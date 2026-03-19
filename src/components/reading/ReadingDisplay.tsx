@@ -67,10 +67,14 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
       </section>
 
       {/* Single expand toggle for all interpretations */}
-      <div className="text-center -mt-6">
+      <div className="flex justify-center -mt-4">
         <button
           onClick={() => setDeepened((d) => !d)}
-          className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors"
+          className={`font-sans text-xs uppercase tracking-widest px-5 py-2 rounded-full border transition-all ${
+            deepened
+              ? "border-arcana-gold/50 text-arcana-gold bg-arcana-gold/10"
+              : "border-arcana-gold/20 text-arcana-mist/70 hover:border-arcana-gold/40 hover:text-arcana-mist"
+          }`}
         >
           {deepened ? t.expandable.less : t.expandable.more}
         </button>
