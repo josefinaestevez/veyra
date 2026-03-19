@@ -6,7 +6,7 @@
 
 set -e
 
-BASE="https://raw.githubusercontent.com/searge/tarot/master/img/rws"
+BASE="https://raw.githubusercontent.com/searge/tarot/master/assets/img/big"
 DEST="public/images/cards"
 
 mkdir -p "$DEST"
