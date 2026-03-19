@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function Header() {
+  const pathname = usePathname();
+  const isLearn = pathname.startsWith("/learn");
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 border-b border-arcana-gold/10 bg-arcana-ink/80 backdrop-blur-sm">
       <Link
@@ -20,12 +24,14 @@ export function Header() {
       </Link>
 
       <div className="flex items-center gap-6">
-        <Link
-          href="/learn"
-          className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-        >
-          Learn
-        </Link>
+        {!isLearn && (
+          <Link
+            href="/learn"
+            className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+          >
+            The Tarot
+          </Link>
+        )}
         <Link
           href="/feedback"
           className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
