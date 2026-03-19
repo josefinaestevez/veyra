@@ -14,7 +14,7 @@ function CardGrid({ cards }: { cards: Card[] }) {
       {cards.map((card) => (
         <Link
           key={card.id}
-          href={`/learn/${card.id}`}
+          href={`/the-tarot/${card.id}`}
           className="group flex flex-col items-center gap-3 border border-arcana-gold/10 rounded-xl p-3 bg-white/[0.02] hover:border-arcana-gold/30 hover:bg-white/[0.04] transition-all"
         >
           <div className="relative h-32 w-20 rounded-lg overflow-hidden">

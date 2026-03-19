@@ -37,7 +37,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
       {/* Back link */}
       <Link
-        href="/learn"
+        href="/the-tarot"
         className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
       >
         {t.learn.back}
@@ -85,7 +85,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
       <div className="flex justify-between mt-14 pt-6 border-t border-arcana-gold/10">
         {prev ? (
           <Link
-            href={`/learn/${prev.id}`}
+            href={`/the-tarot/${prev.id}`}
             className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors"
           >
             ← {prev.name}
@@ -93,7 +93,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
         ) : <span />}
         {next ? (
           <Link
-            href={`/learn/${next.id}`}
+            href={`/the-tarot/${next.id}`}
             className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors"
           >
             {next.name} →

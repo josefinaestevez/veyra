@@ -13,7 +13,7 @@ export default function Home() {
       {/* Top nav — language switcher + learn link */}
       <div className="absolute top-6 right-6 flex items-center gap-6">
         <Link
-          href="/learn"
+          href="/the-tarot"
           className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
         >
           {t.learn.title}

@@ -6,7 +6,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function Header() {
   const pathname = usePathname();
-  const isLearn = pathname.startsWith("/learn");
+  const isLearn = pathname.startsWith("/the-tarot");
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 border-b border-arcana-gold/10 bg-arcana-ink/80 backdrop-blur-sm">
@@ -26,7 +26,7 @@ export function Header() {
       <div className="flex items-center gap-6">
         {!isLearn && (
           <Link
-            href="/learn"
+            href="/the-tarot"
             className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
           >
             The Tarot
