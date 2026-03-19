@@ -7,9 +7,12 @@
 set -e
 
 BASE="https://raw.githubusercontent.com/searge/tarot/master/assets/img/big"
-DEST="public/images/cards"
+DEST_WANDS="public/images/cards/wands"
+DEST_CUPS="public/images/cards/cups"
+DEST_SWORDS="public/images/cards/swords"
+DEST_PENTS="public/images/cards/pentacles"
 
-mkdir -p "$DEST"
+mkdir -p "$DEST_WANDS" "$DEST_CUPS" "$DEST_SWORDS" "$DEST_PENTS"
 
 download() {
   local src="$1"
@@ -31,7 +34,7 @@ names_wands=(
 )
 for i in "${!names_wands[@]}"; do
   n=$(printf "%02d" $((i + 1)))
-  download "$BASE/wands${n}.jpg" "$DEST/${names_wands[$i]}.png"
+  download "$BASE/wands${n}.jpg" "$DEST_WANDS/${names_wands[$i]}.png"
 done
 
 # ── Cups ───────────────────────────────────────────────────────────────────────
@@ -43,7 +46,7 @@ names_cups=(
 )
 for i in "${!names_cups[@]}"; do
   n=$(printf "%02d" $((i + 1)))
-  download "$BASE/cups${n}.jpg" "$DEST/${names_cups[$i]}.png"
+  download "$BASE/cups${n}.jpg" "$DEST_CUPS/${names_cups[$i]}.png"
 done
 
 # ── Swords ─────────────────────────────────────────────────────────────────────
@@ -55,7 +58,7 @@ names_swords=(
 )
 for i in "${!names_swords[@]}"; do
   n=$(printf "%02d" $((i + 1)))
-  download "$BASE/swords${n}.jpg" "$DEST/${names_swords[$i]}.png"
+  download "$BASE/swords${n}.jpg" "$DEST_SWORDS/${names_swords[$i]}.png"
 done
 
 # ── Pentacles ──────────────────────────────────────────────────────────────────
@@ -67,8 +70,8 @@ names_pents=(
 )
 for i in "${!names_pents[@]}"; do
   n=$(printf "%02d" $((i + 1)))
-  download "$BASE/pents${n}.jpg" "$DEST/${names_pents[$i]}.png"
+  download "$BASE/pents${n}.jpg" "$DEST_PENTS/${names_pents[$i]}.png"
 done
 
 echo ""
-echo "Done. $(ls $DEST | wc -l | tr -d ' ') images in $DEST"
+echo "Done. $(find public/images/cards -name '*.png' | wc -l | tr -d ' ') images across public/images/cards/"

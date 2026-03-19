@@ -8,7 +8,7 @@ export const WANDS: Card[] = [
     number: 1,
     name: "Ace of Wands",
     keywords: ["spark", "inspiration", "new beginnings", "creative energy", "potential"],
-    imageUrl: "/images/cards/ace-of-wands.png",
+    imageUrl: "/images/cards/wands/ace-of-wands.png",
     suit: "wands",
     description: {
       en: "A new creative pulse moves through you. The Ace of Wands marks the ignition point — the moment before the idea becomes action — and asks what you are willing to begin.",
@@ -20,7 +20,7 @@ export const WANDS: Card[] = [
     number: 2,
     name: "Two of Wands",
     keywords: ["planning", "vision", "bold decisions", "future", "expansion"],
-    imageUrl: "/images/cards/two-of-wands.png",
+    imageUrl: "/images/cards/wands/two-of-wands.png",
     suit: "wands",
     description: {
       en: "You have already taken the first steps, and now you stand at a crossroads of possibility. The Two of Wands invites you to lift your gaze beyond the immediate and consider where you truly want to go.",
@@ -32,7 +32,7 @@ export const WANDS: Card[] = [
     number: 3,
     name: "Three of Wands",
     keywords: ["expansion", "foresight", "progress", "enterprise", "waiting"],
-    imageUrl: "/images/cards/three-of-wands.png",
+    imageUrl: "/images/cards/wands/three-of-wands.png",
     suit: "wands",
     description: {
       en: "What you set in motion is already reaching farther than you can see. The Three of Wands asks you to trust the momentum you have built and remain patient while results unfold.",
@@ -44,7 +44,7 @@ export const WANDS: Card[] = [
     number: 4,
     name: "Four of Wands",
     keywords: ["celebration", "homecoming", "stability", "joy", "foundations"],
-    imageUrl: "/images/cards/four-of-wands.png",
+    imageUrl: "/images/cards/wands/four-of-wands.png",
     suit: "wands",
     description: {
       en: "A moment of arrival — of stepping back to honor what has been built. The Four of Wands celebrates foundation, belonging, and the quiet joy of having somewhere to return to.",
@@ -56,7 +56,7 @@ export const WANDS: Card[] = [
     number: 5,
     name: "Five of Wands",
     keywords: ["conflict", "competition", "tension", "scattered energy", "friction"],
-    imageUrl: "/images/cards/five-of-wands.png",
+    imageUrl: "/images/cards/wands/five-of-wands.png",
     suit: "wands",
     description: {
       en: "Multiple forces are pulling in different directions. The Five of Wands reflects the friction that arises when energies clash — and asks whether the struggle is productive or simply exhausting.",
@@ -68,7 +68,7 @@ export const WANDS: Card[] = [
     number: 6,
     name: "Six of Wands",
     keywords: ["victory", "recognition", "confidence", "success", "achievement"],
-    imageUrl: "/images/cards/six-of-wands.png",
+    imageUrl: "/images/cards/wands/six-of-wands.png",
     suit: "wands",
     description: {
       en: "Something you worked for is being acknowledged. The Six of Wands reflects a moment of earned confidence — and gently asks whether you can receive recognition without losing your footing.",
@@ -80,7 +80,7 @@ export const WANDS: Card[] = [
     number: 7,
     name: "Seven of Wands",
     keywords: ["perseverance", "defense", "standing firm", "challenge", "conviction"],
-    imageUrl: "/images/cards/seven-of-wands.png",
+    imageUrl: "/images/cards/wands/seven-of-wands.png",
     suit: "wands",
     description: {
       en: "You are holding your ground against pressure from many sides. The Seven of Wands honors the courage it takes to stand by what matters — and asks how long that stance can truly be sustained.",
@@ -92,7 +92,7 @@ export const WANDS: Card[] = [
     number: 8,
     name: "Eight of Wands",
     keywords: ["speed", "momentum", "swift change", "clarity", "movement"],
-    imageUrl: "/images/cards/eight-of-wands.png",
+    imageUrl: "/images/cards/wands/eight-of-wands.png",
     suit: "wands",
     description: {
       en: "Things are moving fast — faster, perhaps, than you expected. The Eight of Wands asks you to stay grounded while remaining open to the rapid shifts that are arriving.",
@@ -104,7 +104,7 @@ export const WANDS: Card[] = [
     number: 9,
     name: "Nine of Wands",
     keywords: ["resilience", "perseverance", "near completion", "weariness", "vigilance"],
-    imageUrl: "/images/cards/nine-of-wands.png",
+    imageUrl: "/images/cards/wands/nine-of-wands.png",
     suit: "wands",
     description: {
       en: "You have come far, and the weariness is real. The Nine of Wands honors the battles you have already survived and asks you not to abandon what you have fought for when the end is finally in sight.",
@@ -116,7 +116,7 @@ export const WANDS: Card[] = [
     number: 10,
     name: "Ten of Wands",
     keywords: ["burden", "overcommitment", "responsibility", "exhaustion", "release"],
-    imageUrl: "/images/cards/ten-of-wands.png",
+    imageUrl: "/images/cards/wands/ten-of-wands.png",
     suit: "wands",
     description: {
       en: "The load has become heavier than it needs to be. The Ten of Wands asks you to look honestly at what you are carrying — and consider what you might lay down with permission.",
@@ -128,7 +128,7 @@ export const WANDS: Card[] = [
     number: 11,
     name: "Page of Wands",
     keywords: ["enthusiasm", "curiosity", "exploration", "new ideas", "messenger"],
-    imageUrl: "/images/cards/page-of-wands.png",
+    imageUrl: "/images/cards/wands/page-of-wands.png",
     suit: "wands",
     description: {
       en: "Something new is calling your attention with infectious energy. The Page of Wands carries the joy of discovery — the excitement that exists before experience complicates things.",
@@ -140,7 +140,7 @@ export const WANDS: Card[] = [
     number: 12,
     name: "Knight of Wands",
     keywords: ["passion", "impulsiveness", "adventure", "boldness", "restlessness"],
-    imageUrl: "/images/cards/knight-of-wands.png",
+    imageUrl: "/images/cards/wands/knight-of-wands.png",
     suit: "wands",
     description: {
       en: "Full of fire and forward momentum, the Knight of Wands rushes toward what excites him without always calculating the cost. This card asks where your passion is driving you — and whether the destination has been considered.",
@@ -152,7 +152,7 @@ export const WANDS: Card[] = [
     number: 13,
     name: "Queen of Wands",
     keywords: ["confidence", "charisma", "warmth", "self-assurance", "independence"],
-    imageUrl: "/images/cards/queen-of-wands.png",
+    imageUrl: "/images/cards/wands/queen-of-wands.png",
     suit: "wands",
     description: {
       en: "She knows her own mind and is unafraid to occupy space. The Queen of Wands invites you to step into your own heat — to lead with warmth and self-trust, without waiting for permission.",
@@ -164,7 +164,7 @@ export const WANDS: Card[] = [
     number: 14,
     name: "King of Wands",
     keywords: ["leadership", "vision", "boldness", "mastery", "inspiration"],
-    imageUrl: "/images/cards/king-of-wands.png",
+    imageUrl: "/images/cards/wands/king-of-wands.png",
     suit: "wands",
     description: {
       en: "The King of Wands has learned to channel fire into purpose. He speaks to the part of you that knows how to inspire — how to hold a vision with such clarity that others feel it too.",
@@ -181,7 +181,7 @@ export const CUPS: Card[] = [
     number: 1,
     name: "Ace of Cups",
     keywords: ["emotional opening", "love", "new feelings", "compassion", "overflow"],
-    imageUrl: "/images/cards/ace-of-cups.png",
+    imageUrl: "/images/cards/cups/ace-of-cups.png",
     suit: "cups",
     description: {
       en: "A wellspring of feeling is available to you right now. The Ace of Cups marks the beginning of an emotional opening — an invitation to let yourself receive, give, and be moved.",
@@ -193,7 +193,7 @@ export const CUPS: Card[] = [
     number: 2,
     name: "Two of Cups",
     keywords: ["connection", "partnership", "mutual recognition", "union", "attraction"],
-    imageUrl: "/images/cards/two-of-cups.png",
+    imageUrl: "/images/cards/cups/two-of-cups.png",
     suit: "cups",
     description: {
       en: "Two people — or two parts of yourself — recognize something true in each other. The Two of Cups speaks to the power of genuine meeting: the moment when you are truly seen and you truly see.",
@@ -205,7 +205,7 @@ export const CUPS: Card[] = [
     number: 3,
     name: "Three of Cups",
     keywords: ["celebration", "friendship", "community", "joy", "abundance"],
-    imageUrl: "/images/cards/three-of-cups.png",
+    imageUrl: "/images/cards/cups/three-of-cups.png",
     suit: "cups",
     description: {
       en: "There is richness in gathering — in the laughter and nourishment that comes from being with people who know you. The Three of Cups is an invitation to receive the joy of belonging.",
@@ -217,7 +217,7 @@ export const CUPS: Card[] = [
     number: 4,
     name: "Four of Cups",
     keywords: ["apathy", "withdrawal", "contemplation", "discontent", "reassessment"],
-    imageUrl: "/images/cards/four-of-cups.png",
+    imageUrl: "/images/cards/cups/four-of-cups.png",
     suit: "cups",
     description: {
       en: "Something is being offered, but you are looking away. The Four of Cups asks you to examine what you are disenchanted with — and whether what you seek might already be within reach.",
@@ -229,7 +229,7 @@ export const CUPS: Card[] = [
     number: 5,
     name: "Five of Cups",
     keywords: ["grief", "loss", "regret", "what remains", "mourning"],
-    imageUrl: "/images/cards/five-of-cups.png",
+    imageUrl: "/images/cards/cups/five-of-cups.png",
     suit: "cups",
     description: {
       en: "There has been a loss, and the grief is real. The Five of Cups does not ask you to minimize it — but gently points toward the cups that remain standing, and what still endures.",
@@ -241,7 +241,7 @@ export const CUPS: Card[] = [
     number: 6,
     name: "Six of Cups",
     keywords: ["nostalgia", "innocence", "past", "memory", "childhood"],
-    imageUrl: "/images/cards/six-of-cups.png",
+    imageUrl: "/images/cards/cups/six-of-cups.png",
     suit: "cups",
     description: {
       en: "The past has resurfaced — a memory, a place, a feeling you once knew. The Six of Cups asks what you are reaching for in that remembering, and whether the past holds comfort or something unfinished.",
@@ -253,7 +253,7 @@ export const CUPS: Card[] = [
     number: 7,
     name: "Seven of Cups",
     keywords: ["fantasy", "illusion", "choices", "wishful thinking", "confusion"],
-    imageUrl: "/images/cards/seven-of-cups.png",
+    imageUrl: "/images/cards/cups/seven-of-cups.png",
     suit: "cups",
     description: {
       en: "The imagination is overflowing with possibilities, not all of them grounded in reality. The Seven of Cups invites you to look closely at what you are projecting — and distinguish between what is truly possible and what you are using to avoid the present.",
@@ -265,7 +265,7 @@ export const CUPS: Card[] = [
     number: 8,
     name: "Eight of Cups",
     keywords: ["walking away", "transition", "seeking meaning", "abandonment", "courage"],
-    imageUrl: "/images/cards/eight-of-cups.png",
+    imageUrl: "/images/cards/cups/eight-of-cups.png",
     suit: "cups",
     description: {
       en: "You are leaving something behind — not because it failed, but because it no longer holds what you need. The Eight of Cups honors the courage it takes to walk toward a more authentic life, even when the path is uncertain.",
@@ -277,7 +277,7 @@ export const CUPS: Card[] = [
     number: 9,
     name: "Nine of Cups",
     keywords: ["contentment", "wishes fulfilled", "satisfaction", "gratitude", "abundance"],
-    imageUrl: "/images/cards/nine-of-cups.png",
+    imageUrl: "/images/cards/cups/nine-of-cups.png",
     suit: "cups",
     description: {
       en: "Something you longed for has arrived — or perhaps you have simply learned to recognize what you already have. The Nine of Cups asks you to fully inhabit your satisfaction without immediately reaching for the next thing.",
@@ -289,7 +289,7 @@ export const CUPS: Card[] = [
     number: 10,
     name: "Ten of Cups",
     keywords: ["harmony", "fulfillment", "emotional completion", "family", "lasting joy"],
-    imageUrl: "/images/cards/ten-of-cups.png",
+    imageUrl: "/images/cards/cups/ten-of-cups.png",
     suit: "cups",
     description: {
       en: "A moment of profound contentment — the kind that is earned through presence and care rather than perfection. The Ten of Cups asks whether you can let yourself arrive, rest, and recognize that this is enough.",
@@ -301,7 +301,7 @@ export const CUPS: Card[] = [
     number: 11,
     name: "Page of Cups",
     keywords: ["sensitivity", "intuition", "creative openness", "dreaming", "tenderness"],
-    imageUrl: "/images/cards/page-of-cups.png",
+    imageUrl: "/images/cards/cups/page-of-cups.png",
     suit: "cups",
     description: {
       en: "Something tender is stirring — an intuitive nudge, a creative pull, a feeling you can't quite name. The Page of Cups asks you to honor what is delicate and emerging, without forcing it into shape too quickly.",
@@ -313,7 +313,7 @@ export const CUPS: Card[] = [
     number: 12,
     name: "Knight of Cups",
     keywords: ["romanticism", "idealism", "following the heart", "charm", "longing"],
-    imageUrl: "/images/cards/knight-of-cups.png",
+    imageUrl: "/images/cards/cups/knight-of-cups.png",
     suit: "cups",
     description: {
       en: "He rides toward what moves him, led by feeling rather than strategy. The Knight of Cups speaks to the part of you that is guided by beauty and longing — and asks whether the heart knows where it's going.",
@@ -325,7 +325,7 @@ export const CUPS: Card[] = [
     number: 13,
     name: "Queen of Cups",
     keywords: ["empathy", "emotional intelligence", "compassion", "depth", "nurturing"],
-    imageUrl: "/images/cards/queen-of-cups.png",
+    imageUrl: "/images/cards/cups/queen-of-cups.png",
     suit: "cups",
     description: {
       en: "She holds space for the full range of human feeling without being overwhelmed by it. The Queen of Cups asks how you are relating to your own emotional landscape — and whether you are offering others the same depth of care you give so freely.",
@@ -337,7 +337,7 @@ export const CUPS: Card[] = [
     number: 14,
     name: "King of Cups",
     keywords: ["emotional mastery", "balance", "wisdom", "compassion", "steadiness"],
-    imageUrl: "/images/cards/king-of-cups.png",
+    imageUrl: "/images/cards/cups/king-of-cups.png",
     suit: "cups",
     description: {
       en: "He has learned to navigate deep waters without losing himself. The King of Cups speaks to the part of you that can hold both feeling and steadiness — present with emotion without being controlled by it.",
@@ -354,7 +354,7 @@ export const SWORDS: Card[] = [
     number: 1,
     name: "Ace of Swords",
     keywords: ["clarity", "breakthrough", "truth", "new perspective", "insight"],
-    imageUrl: "/images/cards/ace-of-swords.png",
+    imageUrl: "/images/cards/swords/ace-of-swords.png",
     suit: "swords",
     description: {
       en: "A moment of piercing clarity has arrived — the kind that cuts through confusion and reveals what is actually true. The Ace of Swords asks you to trust the insight that has surfaced, even if it requires courage to act on it.",
@@ -366,7 +366,7 @@ export const SWORDS: Card[] = [
     number: 2,
     name: "Two of Swords",
     keywords: ["indecision", "stalemate", "avoidance", "blocked perception", "tension"],
-    imageUrl: "/images/cards/two-of-swords.png",
+    imageUrl: "/images/cards/swords/two-of-swords.png",
     suit: "swords",
     description: {
       en: "You are holding two truths in tension, unwilling or unable to choose between them. The Two of Swords asks what you are protecting yourself from seeing — and what becomes possible when you finally remove the blindfold.",
@@ -378,7 +378,7 @@ export const SWORDS: Card[] = [
     number: 3,
     name: "Three of Swords",
     keywords: ["heartbreak", "grief", "painful truth", "sorrow", "loss"],
-    imageUrl: "/images/cards/three-of-swords.png",
+    imageUrl: "/images/cards/swords/three-of-swords.png",
     suit: "swords",
     description: {
       en: "There is a pain here that cannot be bypassed. The Three of Swords does not soften the loss — but it acknowledges it with unflinching honesty, and reminds you that grief is also a form of love.",
@@ -390,7 +390,7 @@ export const SWORDS: Card[] = [
     number: 4,
     name: "Four of Swords",
     keywords: ["rest", "recovery", "retreat", "stillness", "restoration"],
-    imageUrl: "/images/cards/four-of-swords.png",
+    imageUrl: "/images/cards/swords/four-of-swords.png",
     suit: "swords",
     description: {
       en: "The mind has been working too hard, and the body knows it. The Four of Swords asks you to stop — not to surrender, but to restore. What becomes clear in the quiet may be worth more than anything you could force.",
@@ -402,7 +402,7 @@ export const SWORDS: Card[] = [
     number: 5,
     name: "Five of Swords",
     keywords: ["conflict", "hollow victory", "loss of honor", "ego", "defeat"],
-    imageUrl: "/images/cards/five-of-swords.png",
+    imageUrl: "/images/cards/swords/five-of-swords.png",
     suit: "swords",
     description: {
       en: "Something has been won, but at what cost? The Five of Swords asks you to look honestly at the battles you are in — whether winning is truly the point, and what you might be losing in the pursuit of it.",
@@ -414,7 +414,7 @@ export const SWORDS: Card[] = [
     number: 6,
     name: "Six of Swords",
     keywords: ["transition", "moving on", "calmer waters", "healing", "passage"],
-    imageUrl: "/images/cards/six-of-swords.png",
+    imageUrl: "/images/cards/swords/six-of-swords.png",
     suit: "swords",
     description: {
       en: "You are moving away from something difficult — not in defeat, but in search of steadier ground. The Six of Swords speaks to the quiet courage of a transition: carrying what matters forward, leaving what no longer serves behind.",
@@ -426,7 +426,7 @@ export const SWORDS: Card[] = [
     number: 7,
     name: "Seven of Swords",
     keywords: ["strategy", "cunning", "deception", "acting alone", "avoidance"],
-    imageUrl: "/images/cards/seven-of-swords.png",
+    imageUrl: "/images/cards/swords/seven-of-swords.png",
     suit: "swords",
     description: {
       en: "There is something being done in secret — a plan carried out alone, with care taken not to be seen. The Seven of Swords asks you to examine whether the strategy you're employing is truly serving you, or whether something is being avoided.",
@@ -438,7 +438,7 @@ export const SWORDS: Card[] = [
     number: 8,
     name: "Eight of Swords",
     keywords: ["self-limitation", "restriction", "mental trap", "fear", "victimhood"],
-    imageUrl: "/images/cards/eight-of-swords.png",
+    imageUrl: "/images/cards/swords/eight-of-swords.png",
     suit: "swords",
     description: {
       en: "The barriers you see may be more constructed than real. The Eight of Swords asks you to examine the beliefs that feel like walls — and to consider that the blindfold might be something you are choosing to keep on.",
@@ -450,7 +450,7 @@ export const SWORDS: Card[] = [
     number: 9,
     name: "Nine of Swords",
     keywords: ["anxiety", "nightmares", "mental anguish", "worry", "fear"],
-    imageUrl: "/images/cards/nine-of-swords.png",
+    imageUrl: "/images/cards/swords/nine-of-swords.png",
     suit: "swords",
     description: {
       en: "The mind is in a dark spiral in the early hours when perspective is hardest to find. The Nine of Swords does not dismiss the fear — it asks whether what you are imagining is as certain as it feels at 3 a.m.",
@@ -462,7 +462,7 @@ export const SWORDS: Card[] = [
     number: 10,
     name: "Ten of Swords",
     keywords: ["ending", "defeat", "rock bottom", "surrender", "finality"],
-    imageUrl: "/images/cards/ten-of-swords.png",
+    imageUrl: "/images/cards/swords/ten-of-swords.png",
     suit: "swords",
     description: {
       en: "This is the end of something — abrupt, final, and harder than expected. The Ten of Swords asks you to stay with what has fallen and not to rush the grief. Endings of this depth are often clearings for what is next.",
@@ -474,7 +474,7 @@ export const SWORDS: Card[] = [
     number: 11,
     name: "Page of Swords",
     keywords: ["curiosity", "alertness", "sharp mind", "new ideas", "observation"],
-    imageUrl: "/images/cards/page-of-swords.png",
+    imageUrl: "/images/cards/swords/page-of-swords.png",
     suit: "swords",
     description: {
       en: "A quick, watchful mind is picking up on everything around it. The Page of Swords carries the energy of someone who questions, observes, and wants to understand — and asks where that alertness might be best directed.",
@@ -486,7 +486,7 @@ export const SWORDS: Card[] = [
     number: 12,
     name: "Knight of Swords",
     keywords: ["directness", "speed", "intellectual charge", "impulsiveness", "ambition"],
-    imageUrl: "/images/cards/knight-of-swords.png",
+    imageUrl: "/images/cards/swords/knight-of-swords.png",
     suit: "swords",
     description: {
       en: "He charges forward on the force of thought alone, cutting through delay and hesitation. The Knight of Swords asks whether the clarity you feel is wisdom — or whether the rush to act is outpacing your judgment.",
@@ -498,7 +498,7 @@ export const SWORDS: Card[] = [
     number: 13,
     name: "Queen of Swords",
     keywords: ["clarity", "independence", "sharp perception", "truth", "discernment"],
-    imageUrl: "/images/cards/queen-of-swords.png",
+    imageUrl: "/images/cards/swords/queen-of-swords.png",
     suit: "swords",
     description: {
       en: "She has earned her clarity through experience, and she will not pretend otherwise. The Queen of Swords holds the truth with precision and compassion — and asks you to do the same: to see clearly without cruelty, toward others and yourself.",
@@ -510,7 +510,7 @@ export const SWORDS: Card[] = [
     number: 14,
     name: "King of Swords",
     keywords: ["intellect", "authority", "justice", "truth", "analytical mastery"],
-    imageUrl: "/images/cards/king-of-swords.png",
+    imageUrl: "/images/cards/swords/king-of-swords.png",
     suit: "swords",
     description: {
       en: "He governs with logic and principle, unswayed by emotion or personal preference. The King of Swords speaks to the part of you that knows how to think clearly under pressure — and to lead with integrity rather than ego.",
@@ -527,7 +527,7 @@ export const PENTACLES: Card[] = [
     number: 1,
     name: "Ace of Pentacles",
     keywords: ["opportunity", "prosperity", "new beginnings", "grounding", "potential"],
-    imageUrl: "/images/cards/ace-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/ace-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "A new seed is being placed in your hands — a tangible opportunity that, with the right attention, has the potential to become something real. The Ace of Pentacles asks what you are willing to tend with patience and practical care.",
@@ -539,7 +539,7 @@ export const PENTACLES: Card[] = [
     number: 2,
     name: "Two of Pentacles",
     keywords: ["balance", "adaptability", "juggling", "flexibility", "change"],
-    imageUrl: "/images/cards/two-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/two-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "Life is asking you to hold more than one thing at once. The Two of Pentacles reflects the dance of keeping many responsibilities in motion — and asks where you are finding flow, and where you are merely barely managing.",
@@ -551,7 +551,7 @@ export const PENTACLES: Card[] = [
     number: 3,
     name: "Three of Pentacles",
     keywords: ["collaboration", "craftsmanship", "skill", "teamwork", "learning"],
-    imageUrl: "/images/cards/three-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/three-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "Good work is rarely done alone. The Three of Pentacles honors the value of collaboration — of bringing your specific skills into conversation with others, and building something together that none could accomplish separately.",
@@ -563,7 +563,7 @@ export const PENTACLES: Card[] = [
     number: 4,
     name: "Four of Pentacles",
     keywords: ["security", "holding on", "control", "attachment", "conservation"],
-    imageUrl: "/images/cards/four-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/four-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "Something is being held tightly — a resource, a position, a sense of safety. The Four of Pentacles asks what you are protecting, and whether the grip required to keep it is costing you more than you realize.",
@@ -575,7 +575,7 @@ export const PENTACLES: Card[] = [
     number: 5,
     name: "Five of Pentacles",
     keywords: ["hardship", "scarcity", "struggle", "isolation", "feeling left out"],
-    imageUrl: "/images/cards/five-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/five-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "A period of material or emotional scarcity has left its mark. The Five of Pentacles asks you to look toward what shelter and support might be available — and to notice whether pride is keeping you from asking for what you need.",
@@ -587,7 +587,7 @@ export const PENTACLES: Card[] = [
     number: 6,
     name: "Six of Pentacles",
     keywords: ["generosity", "giving", "receiving", "balance of resources", "charity"],
-    imageUrl: "/images/cards/six-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/six-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "Resources are moving between hands — and the question is whether they are moving with equity. The Six of Pentacles asks you to examine your relationship with giving and receiving: where there is generosity, and where there might be imbalance.",
@@ -599,7 +599,7 @@ export const PENTACLES: Card[] = [
     number: 7,
     name: "Seven of Pentacles",
     keywords: ["patience", "investment", "long-term view", "waiting", "assessment"],
-    imageUrl: "/images/cards/seven-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/seven-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "You have planted something and now you must wait. The Seven of Pentacles honors the long game — the willingness to tend what you have started without demanding immediate results.",
@@ -611,7 +611,7 @@ export const PENTACLES: Card[] = [
     number: 8,
     name: "Eight of Pentacles",
     keywords: ["diligence", "mastery", "craft", "focused work", "skill-building"],
-    imageUrl: "/images/cards/eight-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/eight-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "You are deep in the work — focused, methodical, building skill through repetition. The Eight of Pentacles speaks to the quiet dignity of doing something well, and the way mastery is built not in leaps but in steady, attentive practice.",
@@ -623,7 +623,7 @@ export const PENTACLES: Card[] = [
     number: 9,
     name: "Nine of Pentacles",
     keywords: ["self-sufficiency", "refinement", "earned abundance", "independence", "solitude"],
-    imageUrl: "/images/cards/nine-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/nine-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "You have built something truly yours — through effort, discernment, and an unwillingness to settle. The Nine of Pentacles asks you to inhabit that abundance fully, and to recognize how far you have come.",
@@ -635,7 +635,7 @@ export const PENTACLES: Card[] = [
     number: 10,
     name: "Ten of Pentacles",
     keywords: ["legacy", "lasting stability", "family", "fulfillment", "inheritance"],
-    imageUrl: "/images/cards/ten-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/ten-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "Something of lasting value has been built — not just for today, but across time. The Ten of Pentacles asks what kind of foundation you are creating: what you want to pass forward, and what you want to be remembered for.",
@@ -647,7 +647,7 @@ export const PENTACLES: Card[] = [
     number: 11,
     name: "Page of Pentacles",
     keywords: ["ambition", "study", "grounded curiosity", "new skills", "practicality"],
-    imageUrl: "/images/cards/page-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/page-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "A new area of learning or growth is opening up. The Page of Pentacles carries the careful enthusiasm of someone who wants to understand from the ground up — and asks what you are willing to approach as a genuine beginner.",
@@ -659,7 +659,7 @@ export const PENTACLES: Card[] = [
     number: 12,
     name: "Knight of Pentacles",
     keywords: ["reliability", "methodical progress", "patience", "dedication", "endurance"],
-    imageUrl: "/images/cards/knight-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/knight-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "He moves slowly but does not stop — working through each step with care and commitment. The Knight of Pentacles speaks to the part of you that builds through consistency, and asks whether you are honoring the long, unglamorous work of becoming.",
@@ -671,7 +671,7 @@ export const PENTACLES: Card[] = [
     number: 13,
     name: "Queen of Pentacles",
     keywords: ["nurturing", "practicality", "abundance", "warmth", "groundedness"],
-    imageUrl: "/images/cards/queen-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/queen-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "She tends to what matters with both love and good sense. The Queen of Pentacles speaks to the part of you that knows how to create safety, warmth, and plenty — not through grand gestures, but through steady, grounded care.",
@@ -683,7 +683,7 @@ export const PENTACLES: Card[] = [
     number: 14,
     name: "King of Pentacles",
     keywords: ["mastery", "abundance", "reliability", "achievement", "provider"],
-    imageUrl: "/images/cards/king-of-pentacles.png",
+    imageUrl: "/images/cards/pentacles/king-of-pentacles.png",
     suit: "pentacles",
     description: {
       en: "He has built his world with patience and purpose, and it reflects his values. The King of Pentacles asks what kind of abundance you are building — and whether the life you are creating is truly aligned with what you hold most dear.",
