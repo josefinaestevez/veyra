@@ -1,10 +1,13 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { DeckFilter } from "@/types";
 
 interface IntentionMenuProps {
   onOwnQuestion: () => void;
   onFindOne: () => void;
   onBlind: () => void;
   onQuick: () => void;
+  deckFilter: DeckFilter;
+  onSetDeckFilter: (filter: DeckFilter) => void;
 }
 
 const OPTIONS = [
@@ -34,7 +37,7 @@ const OPTIONS = [
   },
 ];
 
-export function IntentionMenu({ onOwnQuestion, onFindOne, onBlind, onQuick }: IntentionMenuProps) {
+export function IntentionMenu({ onOwnQuestion, onFindOne, onBlind, onQuick, deckFilter, onSetDeckFilter }: IntentionMenuProps) {
   const { t } = useLanguage();
   const handlers = { own: onOwnQuestion, find: onFindOne, blind: onBlind, quick: onQuick };
 
@@ -43,6 +46,22 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onBlind, onQuick }: In
       <h2 className="font-serif text-3xl text-arcana-parchment text-center">
         {t.intention.title}
       </h2>
+
+      <div className="flex items-center justify-center gap-1">
+        {(["full", "major"] as DeckFilter[]).map((f) => (
+          <button
+            key={f}
+            onClick={() => onSetDeckFilter(f)}
+            className={`font-sans text-xs px-3 py-1.5 rounded-full border transition-all ${
+              deckFilter === f
+                ? "border-arcana-gold/50 text-arcana-gold bg-arcana-gold/10"
+                : "border-arcana-gold/15 text-arcana-mist/40 hover:text-arcana-mist/60"
+            }`}
+          >
+            {f === "full" ? t.intention.deckFull : t.intention.deckMajor}
+          </button>
+        ))}
+      </div>
 
       <div className="grid grid-cols-1 gap-4">
         {OPTIONS.map(({ key, icon, labelKey, descKey }) => (
