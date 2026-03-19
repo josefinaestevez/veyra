@@ -1,0 +1,52 @@
+// ─── Card Data ────────────────────────────────────────────────────────────────
+
+export interface Card {
+  id: string;        // kebab-case, matches image filename
+  number: number;    // 0–21 (The Fool = 0)
+  name: string;      // Display name
+  keywords: string[]; // 3–5 upright keywords (used in future LLM prompts)
+  imageUrl: string;  // Relative path resolved against /public
+}
+
+// ─── Spread / Draw ────────────────────────────────────────────────────────────
+
+export type SpreadPosition = "past" | "present" | "future";
+
+export interface DrawnCard {
+  card: Card;
+  position: SpreadPosition;
+}
+
+// ─── API Contract ─────────────────────────────────────────────────────────────
+
+export interface ReadingRequest {
+  cards: DrawnCard[];
+}
+
+/** Matches the shape returned by POST /api/reading */
+export interface ReadingResponse {
+  title: string;
+  summary: string;
+  interpretation: string;     // 3 short paragraphs joined by \n\n
+  reflection_questions: string[];
+  actions: string[];
+  closing: string;
+}
+
+// ─── Reading State Machine ────────────────────────────────────────────────────
+
+/**
+ * idle     — waiting to start
+ * drawing  — cards drawn, awaiting user confirmation
+ * loading  — POST /api/reading in flight
+ * result   — reading received, displayed
+ * error    — fetch failed
+ */
+export type ReadingPhase = "idle" | "drawing" | "loading" | "result" | "error";
+
+export interface ReadingState {
+  phase: ReadingPhase;
+  drawnCards: DrawnCard[];
+  reading: ReadingResponse | null;
+  error: string | null;
+}
