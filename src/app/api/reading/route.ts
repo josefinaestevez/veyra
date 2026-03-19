@@ -24,7 +24,11 @@ You must respond with valid JSON only, matching this exact structure:
 {
   "title": string,
   "summary": string,
-  "interpretation": string,
+  "interpretations": [
+    { "short": string, "long": string },
+    { "short": string, "long": string },
+    { "short": string, "long": string }
+  ],
   "reflection_questions": string[],
   "actions": string[],
   "closing": string
@@ -32,8 +36,10 @@ You must respond with valid JSON only, matching this exact structure:
 
 Field guidance:
 - "title": a short evocative title for the reading
-- "summary": 1-2 sentences summarizing the overall energy
-- "interpretation": 3 short paragraphs separated by \\n\\n — (1) the emotional landscape suggested by the cards, (2) the tension or invitation present, (3) a grounded integrative perspective
+- "summary": 1-2 sentences summarizing the overall energy of the full spread
+- "interpretations": exactly 3 objects, one per card in spread order (past, present, future)
+  - "short": 1 sentence capturing the card's core message — shown by default
+  - "long": a full paragraph with deeper reflection — revealed when the user asks for more
 - "reflection_questions": exactly 3 concise questions for journaling or contemplation
 - "actions": exactly 3 gentle and practical next steps
 - "closing": a single short supportive sentence

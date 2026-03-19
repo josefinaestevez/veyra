@@ -22,7 +22,7 @@ export default function ReadingPage() {
     useReading();
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center min-h-screen px-6 py-16">
+    <main className={`flex flex-1 flex-col items-center px-6 py-16 min-h-screen ${phase === "result" ? "" : "justify-center"}`}>
 
       {phase === "idle" && (
         <div className="flex flex-col items-center gap-4 text-center mb-10">
@@ -53,7 +53,7 @@ export default function ReadingPage() {
 
       {/* ── Phase: result ───────────────────────────────────────────────── */}
       {phase === "result" && reading && (
-        <ReadingDisplay reading={reading} onReset={reset} />
+        <ReadingDisplay reading={reading} drawnCards={drawnCards} onReset={reset} />
       )}
 
       {/* ── Phase: error ────────────────────────────────────────────────── */}

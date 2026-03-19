@@ -23,11 +23,16 @@ export interface ReadingRequest {
   cards: DrawnCard[];
 }
 
+export interface CardInterpretation {
+  short: string;  // 1-2 sentences — shown by default
+  long: string;   // full paragraph — revealed on "Show more"
+}
+
 /** Matches the shape returned by POST /api/reading */
 export interface ReadingResponse {
   title: string;
   summary: string;
-  interpretation: string;     // 3 short paragraphs joined by \n\n
+  interpretations: CardInterpretation[];  // one per card, in spread order
   reflection_questions: string[];
   actions: string[];
   closing: string;
