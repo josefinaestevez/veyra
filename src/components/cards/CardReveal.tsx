@@ -95,8 +95,10 @@ export function CardReveal({ drawnCard, delay = 0 }: CardRevealProps) {
       </div>
 
       {/* Card name + keywords */}
-      <div className="text-center space-y-1">
-        <p className="font-serif text-arcana-parchment text-base">{card.name}</p>
+      <div className="text-center space-y-2">
+        <p className="font-serif text-arcana-parchment text-xl font-bold tracking-wide">
+          {card.name}
+        </p>
         <div className="flex flex-wrap justify-center gap-1">
           {card.keywords.slice(0, 3).map((kw) => (
             <span

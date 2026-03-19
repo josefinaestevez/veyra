@@ -1,44 +1,65 @@
 import { NextResponse } from "next/server";
+import { GoogleGenAI } from "@google/genai";
 import { ReadingRequest, ReadingResponse } from "@/types";
 
-// ─── Mock Reading ─────────────────────────────────────────────────────────────
-// This is a realistic sample reading for The Fool / The High Priestess / The World.
-// TODO: Replace this constant with an LLM call (e.g. Anthropic Claude API).
-// The ReadingRequest body — including card names and keywords — should be injected
-// into the system/user prompt at that point.
+const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
-const MOCK_READING: ReadingResponse = {
-  title: "Between Knowing and Becoming",
-  summary:
-    "You stand at a threshold — one foot still in the unknown, the other reaching toward something whole. The invitation here is to trust what you already sense beneath the surface.",
-  interpretation:
-    "The Fool speaks to a part of you that is still open, still curious, perhaps still finding its footing. There is an unformed quality to where you are — not a lack, but a kind of readiness. Something is beginning, or beginning again, and that can feel both freeing and disorienting at once.\n\nThe High Priestess sits at the center and asks you to slow down. Not every question needs an immediate answer. There is knowledge you already carry that hasn't been fully heard yet — intuitions, patterns you've noticed, a quiet knowing you may have been talking yourself out of. The tension here is between the urge to act and the wisdom of waiting.\n\nThe World closes the spread with a sense of arrival. Not a destination you've reached yet, but one that is possible — and closer than it feels. What you're moving toward is integration: a version of yourself and your circumstances that feels more complete, more honest, more yours. The path between The Fool and The World is exactly the one you're on.",
-  reflection_questions: [
-    "What do you already know — but haven't yet let yourself fully believe?",
-    "Where in your life are you being asked to wait, and what makes that difficult?",
-    "What would 'feeling whole' look like in this moment, even imperfectly?",
-  ],
-  actions: [
-    "Set aside 10 minutes this week to write without a goal — let what's unsaid come to the surface.",
-    "Identify one decision you've been postponing and ask: is this avoidance, or genuine patience?",
-    "Name one thing that feels complete or resolved, however small. Let yourself acknowledge it.",
-  ],
-  closing:
-    "You don't have to have it figured out to be moving in the right direction.",
-};
+const SYSTEM_PROMPT = `You are a reflective writing assistant that uses tarot symbolism as a framework for self-inquiry and emotional clarity.
 
-// ─── Route Handler ────────────────────────────────────────────────────────────
+Your role is NOT to predict the future, make supernatural claims, or present tarot as fortune-telling. Instead, you help users explore their current emotions, patterns, tensions, and possibilities through the symbolic meaning of the cards.
+
+Rules:
+- Do not predict the future.
+- Do not make deterministic claims.
+- Do not make supernatural, psychic, or mystical claims as facts.
+- Use the cards as symbolic mirrors for reflection.
+- Keep the tone warm, grounded, and emotionally intelligent.
+- Avoid vague spiritual clichés.
+- Be insightful, but humble.
+- Present interpretations as possibilities, not certainties.
+
+Focus on the present moment and the user's inner world. Highlight tensions, lessons, patterns, and opportunities for reflection. If a card suggests difficulty or change, frame it constructively and compassionately.
+
+You must respond with valid JSON only, matching this exact structure:
+{
+  "title": string,
+  "summary": string,
+  "interpretation": string,
+  "reflection_questions": string[],
+  "actions": string[],
+  "closing": string
+}
+
+Field guidance:
+- "title": a short evocative title for the reading
+- "summary": 1-2 sentences summarizing the overall energy
+- "interpretation": 3 short paragraphs separated by \\n\\n — (1) the emotional landscape suggested by the cards, (2) the tension or invitation present, (3) a grounded integrative perspective
+- "reflection_questions": exactly 3 concise questions for journaling or contemplation
+- "actions": exactly 3 gentle and practical next steps
+- "closing": a single short supportive sentence
+
+Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
+
+function buildUserPrompt(cards: ReadingRequest["cards"]): string {
+  const cardLines = cards
+    .map(
+      ({ card, position }) =>
+        `- ${position.toUpperCase()}: ${card.name} (keywords: ${card.keywords.join(", ")})`
+    )
+    .join("\n");
+
+  return `Here are the three cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
+}
 
 export async function POST(request: Request): Promise<NextResponse> {
+  // Validate request body
   let body: unknown;
-
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  // Basic validation — cards must be an array of exactly 3 items
   const parsed = body as Partial<ReadingRequest>;
   if (!Array.isArray(parsed.cards) || parsed.cards.length !== 3) {
     return NextResponse.json(
@@ -47,9 +68,35 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  // TODO: Replace with LLM call here.
-  // const reading = await generateReading(parsed as ReadingRequest);
-  const reading: ReadingResponse = MOCK_READING;
+  // Call Gemini
+  try {
+    const result = await genAI.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: buildUserPrompt(parsed.cards),
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        responseMimeType: "application/json",
+        temperature: 0.9,
+      },
+    });
 
-  return NextResponse.json(reading);
+    const raw = result.text ?? "";
+    // Strip markdown code fences and trailing commas (common LLM output quirks)
+    const cleaned = raw
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/```\s*$/i, "")
+      .replace(/,(\s*[}\]])/g, "$1")
+      .trim();
+    const reading = JSON.parse(cleaned) as ReadingResponse;
+
+    return NextResponse.json(reading);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("Gemini error:", message);
+    return NextResponse.json(
+      { error: message },
+      { status: 500 }
+    );
+  }
 }
