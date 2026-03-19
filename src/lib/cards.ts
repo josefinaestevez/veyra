@@ -1,5 +1,8 @@
 import { MAJOR_ARCANA, SPREAD_POSITIONS } from "@/constants/majorArcana";
-import { DrawnCard } from "@/types";
+import { MINOR_ARCANA } from "@/constants/minorArcana";
+import { Card, DrawnCard } from "@/types";
+
+export const ALL_CARDS: Card[] = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
 /**
  * Fisher-Yates shuffle — pure, no side effects.
@@ -15,11 +18,11 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 /**
- * Draw `n` unique cards from the Major Arcana and bind each to a spread position.
- * Currently supports 1–3 cards (constrained by SPREAD_POSITIONS length).
+ * Draw `n` unique cards from the full 78-card deck and bind each to a spread position.
+ * Supports 1–3 cards (constrained by SPREAD_POSITIONS length).
  */
 export function drawCards(n: 1 | 2 | 3 = 3): DrawnCard[] {
-  const shuffled = shuffle(MAJOR_ARCANA);
+  const shuffled = shuffle(ALL_CARDS);
   return shuffled.slice(0, n).map((card, index) => ({
     card,
     position: SPREAD_POSITIONS[index],

@@ -35,6 +35,11 @@ export interface Translations {
   learn: {
     title: string;
     subtitle: string;
+    majorArcana: string;
+    suitWands: string;
+    suitCups: string;
+    suitSwords: string;
+    suitPentacles: string;
     back: string;
     keywords: string;
     notFound: string;
@@ -96,8 +101,13 @@ export const translations: Record<Language, Translations> = {
       less: "Step back",
     },
     learn: {
-      title: "The Major Arcana",
-      subtitle: "Twenty-two cards. Twenty-two mirrors.",
+      title: "The Tarot",
+      subtitle: "Seventy-eight cards. Seventy-eight mirrors.",
+      majorArcana: "Major Arcana",
+      suitWands: "Wands",
+      suitCups: "Cups",
+      suitSwords: "Swords",
+      suitPentacles: "Pentacles",
       back: "← Back to all cards",
       keywords: "Keywords",
       notFound: "Card not found.",
@@ -157,8 +167,13 @@ export const translations: Record<Language, Translations> = {
       less: "Dar un paso atrás",
     },
     learn: {
-      title: "Los Arcanos Mayores",
-      subtitle: "Veintidós cartas. Veintidós espejos.",
+      title: "El Tarot",
+      subtitle: "Setenta y ocho cartas. Setenta y ocho espejos.",
+      majorArcana: "Arcanos Mayores",
+      suitWands: "Bastos",
+      suitCups: "Copas",
+      suitSwords: "Espadas",
+      suitPentacles: "Oros",
       back: "← Volver a todas las cartas",
       keywords: "Palabras clave",
       notFound: "Carta no encontrada.",

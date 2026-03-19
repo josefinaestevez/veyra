@@ -3,13 +3,15 @@
 import { use } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { MAJOR_ARCANA } from "@/constants/majorArcana";
+import { ALL_CARDS } from "@/lib/cards";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function CardDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { t, language } = useLanguage();
-  const card = MAJOR_ARCANA.find((c) => c.id === id);
+
+  const index = ALL_CARDS.findIndex((c) => c.id === id);
+  const card = ALL_CARDS[index];
 
   if (!card) {
     return (
@@ -19,9 +21,17 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
     );
   }
 
-  // Previous / next card for navigation
-  const prev = MAJOR_ARCANA[card.number - 1] ?? null;
-  const next = MAJOR_ARCANA[card.number + 1] ?? null;
+  const sectionLabel = card.suit
+    ? {
+        wands: t.learn.suitWands,
+        cups: t.learn.suitCups,
+        swords: t.learn.suitSwords,
+        pentacles: t.learn.suitPentacles,
+      }[card.suit]
+    : t.learn.majorArcana;
+
+  const prev = index > 0 ? ALL_CARDS[index - 1] : null;
+  const next = index < ALL_CARDS.length - 1 ? ALL_CARDS[index + 1] : null;
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
@@ -43,7 +53,7 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
         <div className="flex flex-col gap-5 flex-1">
           <div className="space-y-1">
             <p className="font-sans text-arcana-gold/50 text-xs uppercase tracking-widest">
-              {card.number} — Major Arcana
+              {card.number} — {sectionLabel}
             </p>
             <h1 className="font-serif text-4xl text-arcana-parchment">{card.name}</h1>
           </div>

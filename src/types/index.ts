@@ -1,12 +1,15 @@
 // ─── Card Data ────────────────────────────────────────────────────────────────
 
+export type Suit = "wands" | "cups" | "swords" | "pentacles";
+
 export interface Card {
   id: string;          // kebab-case, matches image filename
-  number: number;      // 0–21 (The Fool = 0)
+  number: number;      // 0–21 for Major Arcana; 1–14 per suit for Minor Arcana
   name: string;        // Display name
   keywords: string[];  // 3–5 upright keywords (used in LLM prompts)
   imageUrl: string;    // Relative path resolved against /public
   description: { en: string; es: string }; // Reflective meaning — shown in the Learn section
+  suit?: Suit;         // undefined for Major Arcana
 }
 
 // ─── Spread / Draw ────────────────────────────────────────────────────────────
