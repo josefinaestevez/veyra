@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useReading } from "@/hooks/useReading";
 import { CardDeck } from "@/components/cards/CardDeck";
 import { CardSpread } from "@/components/cards/CardSpread";
@@ -24,17 +23,6 @@ export default function ReadingPage() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center min-h-screen px-6 py-16">
-      {/* Back link — visible in idle phase only */}
-      {phase === "idle" && (
-        <div className="absolute top-6 left-6">
-          <Link
-            href="/"
-            className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors"
-          >
-            ← Back
-          </Link>
-        </div>
-      )}
 
       {phase === "idle" && (
         <div className="flex flex-col items-center gap-4 text-center mb-10">
