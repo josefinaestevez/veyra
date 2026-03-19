@@ -17,12 +17,14 @@ export default function ReadingPage() {
     reading,
     error,
     suggestedQuestions,
+    deckFilter,
     beginIntention,
     commitIntention,
     requestSuggestions,
     pickSuggestion,
     proceedBlind,
     proceedQuick,
+    setDeckFilter,
     submitReading,
     reset,
   } = useReading(language);
@@ -54,6 +56,8 @@ export default function ReadingPage() {
           onPickSuggestion={pickSuggestion}
           onProceedBlind={proceedBlind}
           onProceedQuick={proceedQuick}
+          deckFilter={deckFilter}
+          onSetDeckFilter={setDeckFilter}
         />
       )}
 

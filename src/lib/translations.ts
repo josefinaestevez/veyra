@@ -62,6 +62,8 @@ export interface Translations {
     findOneSubmit: string;
     pickPrompt: string;
     suggestingLabel: string;
+    deckFull: string;
+    deckMajor: string;
   };
 }
 
@@ -130,6 +132,8 @@ export const translations: Record<Language, Translations> = {
       findOneSubmit: "Suggest Questions",
       pickPrompt: "Which of these feels closest to what you want to explore?",
       suggestingLabel: "Finding the right questions for you\u2026",
+      deckFull: "Full deck · 78 cards",
+      deckMajor: "Major Arcana only · 22 cards",
     },
   },
   es: {
@@ -196,6 +200,8 @@ export const translations: Record<Language, Translations> = {
       findOneSubmit: "Sugerir Preguntas",
       pickPrompt: "¿Cuál de estas sientes más cercana a lo que quieres explorar?",
       suggestingLabel: "Encontrando las preguntas adecuadas para ti\u2026",
+      deckFull: "Mazo completo · 78 cartas",
+      deckMajor: "Solo Arcanos Mayores · 22 cartas",
     },
   },
 };

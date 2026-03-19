@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { IntentionMenu } from "./IntentionMenu";
 import { OwnQuestionInput } from "./OwnQuestionInput";
 import { FindOneInput } from "./FindOneInput";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { DeckFilter } from "@/types";
 
 type View = "menu" | "own-question" | "find-one";
 
@@ -15,6 +17,8 @@ interface IntentionGateProps {
   onPickSuggestion: (question: string) => void;
   onProceedBlind: () => void;
   onProceedQuick: () => void;
+  deckFilter: DeckFilter;
+  onSetDeckFilter: (filter: DeckFilter) => void;
 }
 
 export function IntentionGate({
@@ -25,7 +29,10 @@ export function IntentionGate({
   onPickSuggestion,
   onProceedBlind,
   onProceedQuick,
+  deckFilter,
+  onSetDeckFilter,
 }: IntentionGateProps) {
+  const { t } = useLanguage();
   const [view, setView] = useState<View>("menu");
 
   // When suggestions arrive, ensure we're on the find-one view
@@ -34,7 +41,7 @@ export function IntentionGate({
   }, [suggestedQuestions.length]);
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-4">
+    <div className="w-full max-w-2xl mx-auto px-4 space-y-8">
       {view === "menu" && (
         <IntentionMenu
           onOwnQuestion={() => setView("own-question")}
@@ -60,6 +67,30 @@ export function IntentionGate({
           onBack={() => setView("menu")}
         />
       )}
+
+      {/* Deck filter toggle — always visible */}
+      <div className="flex items-center justify-center gap-1 pt-2">
+        <button
+          onClick={() => onSetDeckFilter("full")}
+          className={`font-sans text-xs px-3 py-1.5 rounded-full border transition-all ${
+            deckFilter === "full"
+              ? "border-arcana-gold/50 text-arcana-gold bg-arcana-gold/10"
+              : "border-arcana-gold/15 text-arcana-mist/40 hover:text-arcana-mist/60"
+          }`}
+        >
+          {t.intention.deckFull}
+        </button>
+        <button
+          onClick={() => onSetDeckFilter("major")}
+          className={`font-sans text-xs px-3 py-1.5 rounded-full border transition-all ${
+            deckFilter === "major"
+              ? "border-arcana-gold/50 text-arcana-gold bg-arcana-gold/10"
+              : "border-arcana-gold/15 text-arcana-mist/40 hover:text-arcana-mist/60"
+          }`}
+        >
+          {t.intention.deckMajor}
+        </button>
+      </div>
     </div>
   );
 }

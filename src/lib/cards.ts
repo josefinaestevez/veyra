@@ -1,6 +1,6 @@
 import { MAJOR_ARCANA, SPREAD_POSITIONS } from "@/constants/majorArcana";
 import { MINOR_ARCANA } from "@/constants/minorArcana";
-import { Card, DrawnCard } from "@/types";
+import { Card, DeckFilter, DrawnCard } from "@/types";
 
 export const ALL_CARDS: Card[] = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
@@ -18,11 +18,12 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 /**
- * Draw `n` unique cards from the full 78-card deck and bind each to a spread position.
+ * Draw `n` unique cards from the deck and bind each to a spread position.
  * Supports 1–3 cards (constrained by SPREAD_POSITIONS length).
  */
-export function drawCards(n: 1 | 2 | 3 = 3): DrawnCard[] {
-  const shuffled = shuffle(ALL_CARDS);
+export function drawCards(n: 1 | 2 | 3 = 3, filter: DeckFilter = "full"): DrawnCard[] {
+  const deck = filter === "major" ? MAJOR_ARCANA : ALL_CARDS;
+  const shuffled = shuffle(deck);
   return shuffled.slice(0, n).map((card, index) => ({
     card,
     position: SPREAD_POSITIONS[index],

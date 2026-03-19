@@ -63,6 +63,8 @@ export type ReadingPhase =
   | "result"
   | "error";
 
+export type DeckFilter = "full" | "major";
+
 export interface ReadingState {
   phase: ReadingPhase;
   drawnCards: DrawnCard[];
@@ -70,6 +72,7 @@ export interface ReadingState {
   error: string | null;
   intention: string | null;
   suggestedQuestions: string[];
+  deckFilter: DeckFilter;
 }
 
 export interface SuggestQuestionsRequest {

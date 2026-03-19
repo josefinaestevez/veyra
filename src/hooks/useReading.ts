@@ -4,7 +4,7 @@ import { useReducer, useCallback } from "react";
 import { drawCards } from "@/lib/cards";
 import { fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
-import { DrawnCard, ReadingResponse, ReadingState } from "@/types";
+import { DeckFilter, DrawnCard, ReadingResponse, ReadingState } from "@/types";
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
@@ -19,6 +19,7 @@ type Action =
   | { type: "FETCH_START" }
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
   | { type: "FETCH_ERROR"; error: string }
+  | { type: "SET_DECK_FILTER"; filter: DeckFilter }
   | { type: "RESET" };
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
@@ -30,12 +31,16 @@ const initialState: ReadingState = {
   error: null,
   intention: null,
   suggestedQuestions: [],
+  deckFilter: "full",
 };
 
 function readingReducer(state: ReadingState, action: Action): ReadingState {
   switch (action.type) {
     case "BEGIN_INTENTION":
-      return { ...initialState, phase: "intention" };
+      return { ...initialState, phase: "intention", deckFilter: state.deckFilter };
+
+    case "SET_DECK_FILTER":
+      return { ...state, deckFilter: action.filter };
 
     case "SET_INTENTION":
       return { ...state, intention: action.intention };
@@ -84,6 +89,7 @@ export interface UseReadingReturn extends ReadingState {
   pickSuggestion: (question: string) => void;
   proceedBlind: () => void;
   proceedQuick: () => void;
+  setDeckFilter: (filter: DeckFilter) => void;
   submitReading: () => Promise<void>;
   reset: () => void;
 }
@@ -99,8 +105,8 @@ export function useReading(language: Language): UseReadingReturn {
   /** "I have a question" path — store intention then draw cards */
   const commitIntention = useCallback((intention: string) => {
     dispatch({ type: "SET_INTENTION", intention });
-    dispatch({ type: "START_DRAW", cards: drawCards(3) });
-  }, []);
+    dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
+  }, [state.deckFilter]);
 
   /** "Help me find one" path — fetch 3 suggested questions from Gemini */
   const requestSuggestions = useCallback(async (context: string) => {
@@ -117,17 +123,21 @@ export function useReading(language: Language): UseReadingReturn {
   /** User picks one of the 3 suggested questions, then draw cards */
   const pickSuggestion = useCallback((question: string) => {
     dispatch({ type: "PICK_SUGGESTED", question });
-    dispatch({ type: "START_DRAW", cards: drawCards(3) });
-  }, []);
+    dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
+  }, [state.deckFilter]);
 
   /** "Blind reading" path — draw cards with no intention */
   const proceedBlind = useCallback(() => {
-    dispatch({ type: "START_DRAW", cards: drawCards(3) });
-  }, []);
+    dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
+  }, [state.deckFilter]);
 
   /** "Quick read" path — draw a single card immediately, no intention */
   const proceedQuick = useCallback(() => {
-    dispatch({ type: "START_DRAW", cards: drawCards(1) });
+    dispatch({ type: "START_DRAW", cards: drawCards(1, state.deckFilter) });
+  }, [state.deckFilter]);
+
+  const setDeckFilter = useCallback((filter: DeckFilter) => {
+    dispatch({ type: "SET_DECK_FILTER", filter });
   }, []);
 
   /** Submit drawn cards + intention to the reading API */
@@ -153,6 +163,7 @@ export function useReading(language: Language): UseReadingReturn {
     pickSuggestion,
     proceedBlind,
     proceedQuick,
+    setDeckFilter,
     submitReading,
     reset,
   };
