@@ -1,10 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import { useReading } from "@/hooks/useReading";
 import { CardDeck } from "@/components/cards/CardDeck";
 import { CardSpread } from "@/components/cards/CardSpread";
 import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
-import { Spinner } from "@/components/ui/Spinner";
+import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -20,6 +21,13 @@ import { Button } from "@/components/ui/Button";
 export default function ReadingPage() {
   const { phase, drawnCards, reading, error, startDraw, submitReading, reset } =
     useReading();
+
+  // Scroll to top when entering loading or result phase
+  useEffect(() => {
+    if (phase === "loading" || phase === "result") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [phase]);
 
   return (
     <main className={`flex flex-1 flex-col items-center px-6 py-16 min-h-screen ${phase === "result" ? "" : "justify-center"}`}>
@@ -44,12 +52,7 @@ export default function ReadingPage() {
       )}
 
       {/* ── Phase: loading ──────────────────────────────────────────────── */}
-      {phase === "loading" && (
-        <div className="flex flex-col items-center gap-4 text-arcana-mist">
-          <Spinner size={36} />
-          <p className="font-sans text-sm">Interpreting your cards&hellip;</p>
-        </div>
-      )}
+      {phase === "loading" && <ReadingLoader />}
 
       {/* ── Phase: result ───────────────────────────────────────────────── */}
       {phase === "result" && reading && (
