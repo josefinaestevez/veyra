@@ -32,12 +32,14 @@ export function Header() {
             The Tarot
           </Link>
         )}
-        <Link
-          href="/feedback"
-          className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-        >
-          Feedback
-        </Link>
+        {pathname !== "/feedback" && (
+          <Link
+            href="/feedback"
+            className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+          >
+            Feedback
+          </Link>
+        )}
         <LanguageSwitcher />
       </div>
     </header>
