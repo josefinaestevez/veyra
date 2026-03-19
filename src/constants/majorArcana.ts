@@ -1,4 +1,5 @@
 import { Card } from "@/types";
+import { EXPANDED_MAJOR } from "./expandedDescriptions";
 
 export const MAJOR_ARCANA: Card[] = [
   {
@@ -244,5 +245,10 @@ export const MAJOR_ARCANA: Card[] = [
     },
   },
 ];
+
+for (const card of MAJOR_ARCANA) {
+  const expanded = EXPANDED_MAJOR[card.id];
+  if (expanded) card.description = expanded;
+}
 
 export const SPREAD_POSITIONS = ["past", "present", "future"] as const;

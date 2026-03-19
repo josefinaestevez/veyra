@@ -1,4 +1,5 @@
 import { Card } from "@/types";
+import { EXPANDED_MINOR } from "./expandedDescriptions";
 
 // ─── Wands ────────────────────────────────────────────────────────────────────
 
@@ -695,3 +696,8 @@ export const PENTACLES: Card[] = [
 // ─── Combined Minor Arcana ────────────────────────────────────────────────────
 
 export const MINOR_ARCANA: Card[] = [...WANDS, ...CUPS, ...SWORDS, ...PENTACLES];
+
+for (const card of MINOR_ARCANA) {
+  const expanded = EXPANDED_MINOR[card.id];
+  if (expanded) card.description = expanded;
+}
