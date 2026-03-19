@@ -17,10 +17,33 @@ const inter = Inter({
   display: "swap",
 });
 
+const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(BASE_URL),
   title: "Veyra — Tarot for Self-Reflection",
   description:
-    "A 3-card Major Arcana reading to help you explore your current emotions, patterns, and possibilities.",
+    "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Veyra",
+  },
+  openGraph: {
+    title: "Veyra — Tarot for Self-Reflection",
+    description:
+      "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
+    url: BASE_URL,
+    siteName: "Veyra",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Veyra — Tarot for Self-Reflection",
+    description:
+      "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
+  },
 };
 
 export default function RootLayout({
