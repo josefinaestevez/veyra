@@ -1,12 +1,18 @@
+"use client";
+
+import { useLanguage } from "@/contexts/LanguageContext";
+
 interface ReflectionQuestionsProps {
   questions: string[];
 }
 
 export function ReflectionQuestions({ questions }: ReflectionQuestionsProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="space-y-2">
       <h3 className="font-serif text-arcana-gold text-lg">
-        Questions for Reflection
+        {t.readingDisplay.reflectionTitle}
       </h3>
       <ol className="space-y-3">
         {questions.map((q, i) => (

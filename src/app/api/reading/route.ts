@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 import { ReadingRequest, ReadingResponse } from "@/types";
+import { Language } from "@/lib/translations";
 
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
@@ -46,7 +47,12 @@ Field guidance:
 
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
-function buildUserPrompt(cards: ReadingRequest["cards"]): string {
+function buildUserPrompt(cards: ReadingRequest["cards"], language: Language): string {
+  const langInstruction =
+    language === "es"
+      ? "IMPORTANT: Respond entirely in Spanish (español). Every field in the JSON must be written in Spanish.\n\n"
+      : "";
+
   const cardLines = cards
     .map(
       ({ card, position }) =>
@@ -54,7 +60,7 @@ function buildUserPrompt(cards: ReadingRequest["cards"]): string {
     )
     .join("\n");
 
-  return `Here are the three cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
+  return `${langInstruction}Here are the three cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -74,11 +80,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
+  const language: Language = parsed.language === "es" ? "es" : "en";
+
   // Call Gemini
   try {
     const result = await genAI.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: buildUserPrompt(parsed.cards),
+      contents: buildUserPrompt(parsed.cards, language),
       config: {
         systemInstruction: SYSTEM_PROMPT,
         responseMimeType: "application/json",

@@ -3,6 +3,7 @@
 import { DrawnCard } from "@/types";
 import { CardReveal } from "./CardReveal";
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CardSpreadProps {
   cards: DrawnCard[];
@@ -10,6 +11,8 @@ interface CardSpreadProps {
 }
 
 export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="flex flex-col items-center gap-10 w-full max-w-6xl px-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
@@ -24,10 +27,8 @@ export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
       </div>
 
       <div className="text-center space-y-3">
-        <p className="font-sans text-arcana-mist text-sm max-w-xs">
-          These are your cards. When you&apos;re ready, receive your reading.
-        </p>
-        <Button onClick={onConfirm}>Get My Reading</Button>
+        <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.reading.spreadConfirm}</p>
+        <Button onClick={onConfirm}>{t.reading.getReading}</Button>
       </div>
     </div>
   );

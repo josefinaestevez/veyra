@@ -1,8 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function Header() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center px-6 py-4 border-b border-arcana-gold/10 bg-arcana-ink/80 backdrop-blur-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 border-b border-arcana-gold/10 bg-arcana-ink/80 backdrop-blur-sm">
       <Link
         href="/"
         className="flex items-center gap-2 group"
@@ -15,6 +18,8 @@ export function Header() {
           Veyra
         </span>
       </Link>
+
+      <LanguageSwitcher />
     </header>
   );
 }

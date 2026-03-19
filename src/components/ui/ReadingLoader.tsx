@@ -1,6 +1,7 @@
 "use client";
 
-// Particle definitions: position (left %), size (px), animation duration (s), delay (s), symbol
+import { useLanguage } from "@/contexts/LanguageContext";
+
 const PARTICLES = [
   { left: 10, size: 10, duration: 3.2, delay: 0.0, symbol: "✦" },
   { left: 20, size:  7, duration: 4.1, delay: 0.6, symbol: "·" },
@@ -17,9 +18,10 @@ const PARTICLES = [
 ];
 
 export function ReadingLoader() {
+  const { t } = useLanguage();
+
   return (
     <div className="relative flex flex-col items-center justify-center gap-8 w-full h-64 overflow-hidden">
-      {/* Floating particles */}
       {PARTICLES.map((p, i) => (
         <span
           key={i}
@@ -34,7 +36,6 @@ export function ReadingLoader() {
         </span>
       ))}
 
-      {/* Central pulsing symbol */}
       <span
         className="font-serif text-arcana-gold text-5xl select-none"
         style={{ animation: "pulse-glow 2s ease-in-out infinite" }}
@@ -42,9 +43,8 @@ export function ReadingLoader() {
         ✦
       </span>
 
-      {/* Label */}
       <p className="font-sans text-arcana-mist text-sm tracking-wide">
-        Interpreting your cards&hellip;
+        {t.reading.loadingLabel}
       </p>
     </div>
   );

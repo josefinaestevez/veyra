@@ -1,19 +1,17 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CardDeckProps {
   onDraw: () => void;
 }
 
-/**
- * Renders a decorative face-down card stack.
- * The stacked shadow effect is purely CSS — no card data needed here.
- */
 export function CardDeck({ onDraw }: CardDeckProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="flex flex-col items-center gap-10">
-      {/* Decorative stacked card backs */}
       <div className="relative h-52 w-36">
         {[3, 2, 1, 0].map((offset) => (
           <div
@@ -28,12 +26,9 @@ export function CardDeck({ onDraw }: CardDeckProps) {
                   : undefined,
             }}
           >
-            {/* Top card gets decorative pattern */}
             {offset === 0 && (
               <div className="absolute inset-3 rounded-lg border border-arcana-gold/30 flex items-center justify-center">
-                <span className="font-serif text-arcana-gold/60 text-3xl select-none">
-                  ✦
-                </span>
+                <span className="font-serif text-arcana-gold/60 text-3xl select-none">✦</span>
               </div>
             )}
           </div>
@@ -41,12 +36,8 @@ export function CardDeck({ onDraw }: CardDeckProps) {
       </div>
 
       <div className="text-center space-y-3">
-        <p className="font-sans text-arcana-mist text-sm max-w-xs">
-          Take a breath. When you feel ready, draw your three cards.
-        </p>
-        <Button onClick={onDraw} size="lg">
-          Draw Cards
-        </Button>
+        <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.reading.drawPrompt}</p>
+        <Button onClick={onDraw} size="lg">{t.reading.drawCards}</Button>
       </div>
     </div>
   );

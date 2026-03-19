@@ -3,12 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { DrawnCard } from "@/types";
-
-const POSITION_LABELS: Record<string, string> = {
-  past: "Past",
-  present: "Present",
-  future: "Future",
-};
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CardRevealProps {
   drawnCard: DrawnCard;
@@ -23,6 +18,7 @@ interface CardRevealProps {
 export function CardReveal({ drawnCard, delay = 0 }: CardRevealProps) {
   const [revealed, setRevealed] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const { t } = useLanguage();
   const { card, position } = drawnCard;
 
   useEffect(() => {
@@ -34,7 +30,7 @@ export function CardReveal({ drawnCard, delay = 0 }: CardRevealProps) {
     <div className="flex flex-col items-center gap-3">
       {/* Position label */}
       <span className="font-sans text-xs uppercase tracking-widest text-arcana-gold/70">
-        {POSITION_LABELS[position]}
+        {t.positions[position]}
       </span>
 
       {/* Card flip container — rounded + overflow-hidden applied here, outside 3D transforms */}

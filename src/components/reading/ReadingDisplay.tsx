@@ -1,8 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import { DrawnCard, ReadingResponse } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { Button } from "@/components/ui/Button";
 import { ExpandableText } from "@/components/ui/ExpandableText";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ReadingDisplayProps {
   reading: ReadingResponse;
@@ -10,13 +13,8 @@ interface ReadingDisplayProps {
   onReset: () => void;
 }
 
-const POSITION_LABELS: Record<string, string> = {
-  past: "Past",
-  present: "Present",
-  future: "Future",
-};
-
 export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayProps) {
+  const { t } = useLanguage();
   const { interpretations } = reading;
 
   return (
@@ -24,12 +22,8 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
 
       {/* Title + summary */}
       <header className="text-center space-y-4 max-w-2xl mx-auto">
-        <h1 className="font-serif text-4xl text-arcana-parchment">
-          {reading.title}
-        </h1>
-        <p className="font-sans text-arcana-gold/80 text-base leading-relaxed">
-          {reading.summary}
-        </p>
+        <h1 className="font-serif text-4xl text-arcana-parchment">{reading.title}</h1>
+        <p className="font-sans text-arcana-gold/80 text-base leading-relaxed">{reading.summary}</p>
       </header>
 
       {/* 3-column card interpretations */}
@@ -39,7 +33,6 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
             key={drawnCard.card.id}
             className="flex flex-col items-center gap-4 border border-arcana-gold/10 rounded-xl p-6 bg-white/[0.02]"
           >
-            {/* Card image */}
             <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
               <Image
                 src={drawnCard.card.imageUrl}
@@ -49,17 +42,15 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
               />
             </div>
 
-            {/* Position + name */}
             <div className="text-center space-y-1">
               <p className="font-sans text-xs uppercase tracking-widest text-arcana-gold/60">
-                {POSITION_LABELS[drawnCard.position]}
+                {t.positions[drawnCard.position]}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">
                 {drawnCard.card.name}
               </p>
             </div>
 
-            {/* Interpretation — short by default, full on expand */}
             {interpretations[i] && (
               <ExpandableText
                 short={interpretations[i].short}
@@ -75,16 +66,12 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
         <ReflectionQuestions questions={reading.reflection_questions} />
 
         <div className="space-y-3">
-          <h3 className="font-serif text-arcana-gold text-lg">Gentle Next Steps</h3>
+          <h3 className="font-serif text-arcana-gold text-lg">{t.readingDisplay.actionsTitle}</h3>
           <ol className="space-y-3">
             {reading.actions.map((action, i) => (
               <li key={i} className="flex gap-3 items-start">
-                <span className="font-sans text-arcana-gold/60 text-sm mt-0.5 shrink-0">
-                  {i + 1}.
-                </span>
-                <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
-                  {action}
-                </p>
+                <span className="font-sans text-arcana-gold/60 text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
               </li>
             ))}
           </ol>
@@ -96,9 +83,7 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
         <p className="font-serif text-arcana-mist text-base italic">
           &ldquo;{reading.closing}&rdquo;
         </p>
-        <Button variant="ghost" onClick={onReset}>
-          Start a New Reading
-        </Button>
+        <Button variant="ghost" onClick={onReset}>{t.readingDisplay.newReading}</Button>
       </footer>
     </article>
   );

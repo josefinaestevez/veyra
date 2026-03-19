@@ -1,12 +1,11 @@
 import { DrawnCard, ReadingRequest, ReadingResponse } from "@/types";
+import { Language } from "@/lib/translations";
 
-/**
- * Sends a POST request to /api/reading with the drawn cards.
- * This is the single location where the API endpoint is defined.
- * When LLM integration is added, only /api/reading/route.ts changes — this wrapper stays the same.
- */
-export async function fetchReading(cards: DrawnCard[]): Promise<ReadingResponse> {
-  const body: ReadingRequest = { cards };
+export async function fetchReading(
+  cards: DrawnCard[],
+  language: Language
+): Promise<ReadingResponse> {
+  const body: ReadingRequest = { cards, language };
 
   const response = await fetch("/api/reading", {
     method: "POST",

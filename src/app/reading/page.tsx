@@ -2,27 +2,18 @@
 
 import { useEffect } from "react";
 import { useReading } from "@/hooks/useReading";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { CardDeck } from "@/components/cards/CardDeck";
 import { CardSpread } from "@/components/cards/CardSpread";
 import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@/components/ui/Button";
 
-/**
- * Reading page — orchestrates the full 3-card flow.
- * All business logic lives in useReading; this component is a pure dispatcher.
- *
- * Phase transitions:
- *   idle → drawing (startDraw)
- *   drawing → loading (submitReading)
- *   loading → result | error
- *   any → idle (reset)
- */
 export default function ReadingPage() {
+  const { language, t } = useLanguage();
   const { phase, drawnCards, reading, error, startDraw, submitReading, reset } =
-    useReading();
+    useReading(language);
 
-  // Scroll to top when entering loading or result phase
   useEffect(() => {
     if (phase === "loading" || phase === "result") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -34,45 +25,32 @@ export default function ReadingPage() {
 
       {phase === "idle" && (
         <div className="flex flex-col items-center gap-4 text-center mb-10">
-          <h2 className="font-serif text-4xl text-arcana-parchment">
-            Your Reading
-          </h2>
-          <p className="font-sans text-arcana-mist text-sm max-w-xs">
-            A 3-card spread: Past · Present · Future
-          </p>
+          <h2 className="font-serif text-4xl text-arcana-parchment">{t.reading.title}</h2>
+          <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.reading.spreadSubtitle}</p>
         </div>
       )}
 
-      {/* ── Phase: idle ─────────────────────────────────────────────────── */}
       {phase === "idle" && <CardDeck onDraw={startDraw} />}
 
-      {/* ── Phase: drawing ──────────────────────────────────────────────── */}
       {phase === "drawing" && (
         <CardSpread cards={drawnCards} onConfirm={submitReading} />
       )}
 
-      {/* ── Phase: loading ──────────────────────────────────────────────── */}
       {phase === "loading" && <ReadingLoader />}
 
-      {/* ── Phase: result ───────────────────────────────────────────────── */}
       {phase === "result" && reading && (
         <ReadingDisplay reading={reading} drawnCards={drawnCards} onReset={reset} />
       )}
 
-      {/* ── Phase: error ────────────────────────────────────────────────── */}
       {phase === "error" && (
         <div className="flex flex-col items-center gap-6 text-center max-w-sm">
-          <p className="font-sans text-arcana-mist text-sm">
-            Something went wrong while fetching your reading.
-          </p>
+          <p className="font-sans text-arcana-mist text-sm">{t.reading.errorMessage}</p>
           {error && (
             <code className="font-mono text-xs text-red-400/80 border border-red-500/20 rounded px-3 py-2 bg-red-500/5 max-w-full overflow-auto">
               {error}
             </code>
           )}
-          <Button variant="ghost" onClick={reset}>
-            Try Again
-          </Button>
+          <Button variant="ghost" onClick={reset}>{t.reading.tryAgain}</Button>
         </div>
       )}
     </main>

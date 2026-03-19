@@ -1,0 +1,108 @@
+export type Language = "en" | "es";
+
+export interface Translations {
+  home: {
+    tagline: string;
+    description: string;
+    cta: string;
+    footerNote: string;
+  };
+  reading: {
+    title: string;
+    spreadSubtitle: string;
+    drawPrompt: string;
+    drawCards: string;
+    spreadConfirm: string;
+    getReading: string;
+    loadingLabel: string;
+    errorMessage: string;
+    tryAgain: string;
+  };
+  positions: {
+    past: string;
+    present: string;
+    future: string;
+  };
+  readingDisplay: {
+    reflectionTitle: string;
+    actionsTitle: string;
+    newReading: string;
+  };
+  expandable: {
+    more: string;
+    less: string;
+  };
+}
+
+export const translations: Record<Language, Translations> = {
+  en: {
+    home: {
+      tagline: "Know thyself through the wisdom of the cards",
+      description:
+        "The tarot is not a window into the future — it is a mirror for the present. Each card carries centuries of symbolic wisdom, offering language for what lives beneath the surface: your patterns, tensions, and unspoken truths. This is a space for honest self-reflection, not prophecy.",
+      cta: "Begin Your Reading",
+      footerNote:
+        "22 Major Arcana · 3-card spread · For self-knowledge, not fortune-telling",
+    },
+    reading: {
+      title: "Your Reading",
+      spreadSubtitle: "A 3-card spread: Past · Present · Future",
+      drawPrompt: "Take a breath. When you feel ready, draw your three cards.",
+      drawCards: "Draw Cards",
+      spreadConfirm: "These are your cards. When you're ready, receive your reading.",
+      getReading: "Get My Reading",
+      loadingLabel: "Interpreting your cards\u2026",
+      errorMessage: "Something went wrong while fetching your reading.",
+      tryAgain: "Try Again",
+    },
+    positions: {
+      past: "Past",
+      present: "Present",
+      future: "Future",
+    },
+    readingDisplay: {
+      reflectionTitle: "Questions for Reflection",
+      actionsTitle: "Gentle Next Steps",
+      newReading: "Start a New Reading",
+    },
+    expandable: {
+      more: "Reflect deeper",
+      less: "Step back",
+    },
+  },
+  es: {
+    home: {
+      tagline: "Conócete a ti mismo a través de la sabiduría de las cartas",
+      description:
+        "El tarot no es una ventana al futuro — es un espejo del presente. Cada carta lleva siglos de sabiduría simbólica, ofreciendo lenguaje para lo que vive bajo la superficie: tus patrones, tensiones y verdades no dichas. Este es un espacio de reflexión honesta, no de profecía.",
+      cta: "Comenzar mi lectura",
+      footerNote:
+        "22 Arcanos Mayores · Tirada de 3 cartas · Para el autoconocimiento, no la adivinación",
+    },
+    reading: {
+      title: "Tu Lectura",
+      spreadSubtitle: "Una tirada de 3 cartas: Pasado · Presente · Futuro",
+      drawPrompt: "Respira profundo. Cuando te sientas listo, saca tus tres cartas.",
+      drawCards: "Sacar Cartas",
+      spreadConfirm: "Estas son tus cartas. Cuando estés listo, recibe tu lectura.",
+      getReading: "Obtener mi Lectura",
+      loadingLabel: "Interpretando tus cartas\u2026",
+      errorMessage: "Algo salió mal al obtener tu lectura.",
+      tryAgain: "Intentar de nuevo",
+    },
+    positions: {
+      past: "Pasado",
+      present: "Presente",
+      future: "Futuro",
+    },
+    readingDisplay: {
+      reflectionTitle: "Preguntas para Reflexionar",
+      actionsTitle: "Próximos Pasos",
+      newReading: "Comenzar una Nueva Lectura",
+    },
+    expandable: {
+      more: "Reflexionar más profundo",
+      less: "Dar un paso atrás",
+    },
+  },
+};

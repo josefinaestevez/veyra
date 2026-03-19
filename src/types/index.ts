@@ -21,6 +21,7 @@ export interface DrawnCard {
 
 export interface ReadingRequest {
   cards: DrawnCard[];
+  language: import("@/lib/translations").Language;
 }
 
 export interface CardInterpretation {
