@@ -12,6 +12,11 @@
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
+@keyframes card-enter {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
 @keyframes float-down {
   0%   { transform: translateY(0px) scale(0.4);  opacity: 0; }
   15%  { opacity: 1; }

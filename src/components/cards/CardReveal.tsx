@@ -1,44 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { DrawnCard } from "@/types";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CardRevealProps {
   drawnCard: DrawnCard;
-  /** Delay in ms before the flip animation begins */
+  /** Staggered entrance delay in ms */
   delay?: number;
+  positionLabel?: string;
+  onFlipped?: () => void;
 }
 
-/**
- * Displays a single card with a CSS flip animation.
- * The card starts face-down and flips to reveal itself after `delay` ms.
- */
-export function CardReveal({ drawnCard, delay = 0 }: CardRevealProps) {
+export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: CardRevealProps) {
   const [revealed, setRevealed] = useState(false);
   const [imgError, setImgError] = useState(false);
   const { t } = useLanguage();
   const { card, position } = drawnCard;
 
-  useEffect(() => {
-    const timer = setTimeout(() => setRevealed(true), delay);
-    return () => clearTimeout(timer);
-  }, [delay]);
+  const label = positionLabel ?? t.positions[position];
+
+  function handleFlip() {
+    if (revealed) return;
+    setRevealed(true);
+    onFlipped?.();
+  }
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div
+      className="flex flex-col items-center gap-3"
+      style={{
+        animation: `card-enter 0.5s ease both`,
+        animationDelay: `${delay}ms`,
+      }}
+    >
       {/* Position label */}
       <span className="font-sans text-xs uppercase tracking-widest text-arcana-gold/70">
-        {t.positions[position]}
+        {label}
       </span>
 
-      {/* Card flip container — rounded + overflow-hidden applied here, outside 3D transforms */}
+      {/* Card flip container */}
       <div
-        className="relative h-52 w-36 rounded-xl overflow-hidden"
+        className={`relative h-52 w-36 rounded-xl overflow-hidden ${!revealed ? "cursor-pointer" : ""}`}
         style={{ perspective: "800px" }}
-        aria-label={revealed ? card.name : "Face-down card"}
+        aria-label={revealed ? card.name : "Face-down card — click to reveal"}
+        onClick={handleFlip}
       >
+        {/* Hover glow ring — only when face-down */}
+        {!revealed && (
+          <div className="absolute inset-0 rounded-xl ring-1 ring-arcana-gold/0 hover:ring-arcana-gold/40 transition-all duration-300 hover:shadow-[0_0_18px_rgba(167,139,250,0.2)] z-10 pointer-events-none" />
+        )}
+
         <div
           className="relative h-full w-full transition-transform duration-700"
           style={{
@@ -76,7 +89,6 @@ export function CardReveal({ drawnCard, delay = 0 }: CardRevealProps) {
                 onError={() => setImgError(true)}
               />
             ) : (
-              /* Fallback: shown only when the image file is missing */
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-b from-stone-200 to-stone-300">
                 <span className="text-stone-500 text-4xl font-serif select-none">
                   {card.number}
@@ -90,8 +102,11 @@ export function CardReveal({ drawnCard, delay = 0 }: CardRevealProps) {
         </div>
       </div>
 
-      {/* Card name + keywords */}
-      <div className="text-center space-y-2">
+      {/* Card name + keywords — fade in after reveal */}
+      <div
+        className="text-center space-y-2 transition-opacity duration-500"
+        style={{ opacity: revealed ? 1 : 0 }}
+      >
         <p className="font-serif text-arcana-parchment text-xl font-bold tracking-wide">
           {card.name}
         </p>
