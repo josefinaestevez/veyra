@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { NavLink } from "@/components/ui/NavLink";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Home() {
@@ -12,18 +13,8 @@ export default function Home() {
     <main className="flex flex-1 flex-col items-center justify-center min-h-screen px-6 py-20 text-center">
       {/* Top nav — language switcher + learn link */}
       <div className="absolute top-6 right-6 flex items-center gap-6">
-        <Link
-          href="/the-tarot"
-          className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-        >
-          {t.learn.title}
-        </Link>
-        <Link
-          href="/feedback"
-          className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-        >
-          Feedback
-        </Link>
+        <NavLink href="/the-tarot">{t.learn.title}</NavLink>
+        <NavLink href="/feedback">Feedback</NavLink>
         <LanguageSwitcher />
       </div>
 

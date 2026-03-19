@@ -25,7 +25,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const { type, message, email } = body as Partial<FeedbackRequest>;
 
-  if (!type || !["bug", "idea", "general"].includes(type)) {
+  if (!type || !(Object.keys(TYPE_LABELS) as FeedbackRequest["type"][]).includes(type)) {
     return NextResponse.json({ error: "Invalid feedback type" }, { status: 400 });
   }
   if (!message || message.trim().length < 3) {

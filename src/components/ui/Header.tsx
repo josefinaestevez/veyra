@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { NavLink } from "./NavLink";
 
 export function Header() {
   const pathname = usePathname();
@@ -24,22 +25,8 @@ export function Header() {
       </Link>
 
       <div className="flex items-center gap-6">
-        {!isLearn && (
-          <Link
-            href="/the-tarot"
-            className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-          >
-            The Tarot
-          </Link>
-        )}
-        {pathname !== "/feedback" && (
-          <Link
-            href="/feedback"
-            className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-          >
-            Feedback
-          </Link>
-        )}
+        {!isLearn && <NavLink href="/the-tarot">The Tarot</NavLink>}
+        {pathname !== "/feedback" && <NavLink href="/feedback">Feedback</NavLink>}
         <LanguageSwitcher />
       </div>
     </header>

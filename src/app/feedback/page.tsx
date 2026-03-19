@@ -82,7 +82,11 @@ export default function FeedbackPage() {
           </div>
 
           {/* Message */}
+          <label htmlFor="feedback-message" className="sr-only">
+            {t.feedback.messagePlaceholder}
+          </label>
           <textarea
+            id="feedback-message"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t.feedback.messagePlaceholder}
@@ -94,7 +98,11 @@ export default function FeedbackPage() {
 
           {/* Email */}
           <div className="space-y-1.5">
+            <label htmlFor="feedback-email" className="sr-only">
+              {t.feedback.emailPlaceholder}
+            </label>
             <input
+              id="feedback-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
