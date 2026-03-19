@@ -9,20 +9,17 @@ interface CardSpreadProps {
   onConfirm: () => void;
 }
 
-/**
- * Renders 3 cards in a horizontal spread on desktop, vertical on mobile.
- * Each card flips with a staggered delay for a sequential reveal effect.
- */
 export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
   return (
-    <div className="flex flex-col items-center gap-10">
-      <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8 sm:gap-6">
+    <div className="flex flex-col items-center gap-10 w-full max-w-6xl px-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
         {cards.map((drawnCard, index) => (
-          <CardReveal
+          <div
             key={drawnCard.card.id}
-            drawnCard={drawnCard}
-            delay={index * 400} // staggered flip: 0ms, 400ms, 800ms
-          />
+            className="flex flex-col items-center gap-4 border border-arcana-gold/10 rounded-xl p-6 bg-white/[0.02]"
+          >
+            <CardReveal drawnCard={drawnCard} delay={index * 400} />
+          </div>
         ))}
       </div>
 
