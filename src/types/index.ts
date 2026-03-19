@@ -35,6 +35,7 @@ export interface CardInterpretation {
 export interface ReadingResponse {
   title: string;
   summary: string;
+  position_labels: string[];  // AI-chosen labels, one per card in spread order
   interpretations: CardInterpretation[];  // one per card, in spread order
   reflection_questions: string[];
   actions: string[];

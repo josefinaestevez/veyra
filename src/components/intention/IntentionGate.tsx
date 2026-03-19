@@ -14,6 +14,7 @@ interface IntentionGateProps {
   onRequestSuggestions: (context: string) => Promise<void>;
   onPickSuggestion: (question: string) => void;
   onProceedBlind: () => void;
+  onProceedQuick: () => void;
 }
 
 export function IntentionGate({
@@ -23,6 +24,7 @@ export function IntentionGate({
   onRequestSuggestions,
   onPickSuggestion,
   onProceedBlind,
+  onProceedQuick,
 }: IntentionGateProps) {
   const [view, setView] = useState<View>("menu");
 
@@ -38,6 +40,7 @@ export function IntentionGate({
           onOwnQuestion={() => setView("own-question")}
           onFindOne={() => setView("find-one")}
           onBlind={onProceedBlind}
+          onQuick={onProceedQuick}
         />
       )}
 

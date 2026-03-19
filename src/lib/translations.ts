@@ -47,6 +47,8 @@ export interface Translations {
     findOneDesc: string;
     blindLabel: string;
     blindDesc: string;
+    quickLabel: string;
+    quickDesc: string;
     ownQuestionPlaceholder: string;
     ownQuestionSubmit: string;
     back: string;
@@ -108,6 +110,8 @@ export const translations: Record<Language, Translations> = {
       findOneDesc: "Share a little context and I'll suggest three focused questions.",
       blindLabel: "Blind reading",
       blindDesc: "Draw without an intention and see what surfaces.",
+      quickLabel: "Quick read",
+      quickDesc: "One card. One message. Right now.",
       ownQuestionPlaceholder: "What question do you want to sit with?",
       ownQuestionSubmit: "Draw My Cards",
       back: "← Back",
@@ -167,6 +171,8 @@ export const translations: Record<Language, Translations> = {
       findOneDesc: "Comparte un poco de contexto y te sugiero tres preguntas enfocadas.",
       blindLabel: "Lectura ciega",
       blindDesc: "Saca las cartas sin intención y observa lo que emerge.",
+      quickLabel: "Lectura rápida",
+      quickDesc: "Una carta. Un mensaje. Ahora mismo.",
       ownQuestionPlaceholder: "¿Qué pregunta quieres explorar?",
       ownQuestionSubmit: "Sacar mis Cartas",
       back: "← Volver",

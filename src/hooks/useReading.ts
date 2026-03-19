@@ -83,6 +83,7 @@ export interface UseReadingReturn extends ReadingState {
   requestSuggestions: (context: string) => Promise<void>;
   pickSuggestion: (question: string) => void;
   proceedBlind: () => void;
+  proceedQuick: () => void;
   submitReading: () => Promise<void>;
   reset: () => void;
 }
@@ -124,6 +125,11 @@ export function useReading(language: Language): UseReadingReturn {
     dispatch({ type: "START_DRAW", cards: drawCards(3) });
   }, []);
 
+  /** "Quick read" path — draw a single card immediately, no intention */
+  const proceedQuick = useCallback(() => {
+    dispatch({ type: "START_DRAW", cards: drawCards(1) });
+  }, []);
+
   /** Submit drawn cards + intention to the reading API */
   const submitReading = useCallback(async () => {
     if (state.drawnCards.length === 0) return;
@@ -146,6 +152,7 @@ export function useReading(language: Language): UseReadingReturn {
     requestSuggestions,
     pickSuggestion,
     proceedBlind,
+    proceedQuick,
     submitReading,
     reset,
   };

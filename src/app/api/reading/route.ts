@@ -25,6 +25,7 @@ You must respond with valid JSON only, matching this exact structure:
 {
   "title": string,
   "summary": string,
+  "position_labels": [string, string, string],
   "interpretations": [
     { "short": string, "long": string },
     { "short": string, "long": string },
@@ -38,7 +39,8 @@ You must respond with valid JSON only, matching this exact structure:
 Field guidance:
 - "title": a short evocative title for the reading
 - "summary": 1-2 sentences summarizing the overall energy of the full spread
-- "interpretations": exactly 3 objects, one per card in spread order (past, present, future)
+- "position_labels": one short label (2-4 words) per card — choose labels that genuinely reflect the energy or role of each card in this specific reading. For a single card, one evocative label (e.g. "The Message", "The Mirror", "The Invitation"). For a 3-card spread, choose labels that form a narrative arc — do NOT default to "Past / Present / Future" unless they truly fit. Examples: "The Root / The Tension / The Invitation"; "What Was / What Pulls / What Opens".
+- "interpretations": one object per card, in the same order as position_labels
   - "short": 1 sentence capturing the card's core message — shown by default
   - "long": a full paragraph with deeper reflection — revealed when the user asks for more
 - "reflection_questions": exactly 3 concise questions for journaling or contemplation
@@ -62,6 +64,11 @@ function buildUserPrompt(
       ? `The user is approaching this reading with a specific intention:\n"${intention}"\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
       : "";
 
+  const spreadNote =
+    cards.length === 1
+      ? "This is a single-card quick reading. Respond with exactly 1 position_label and 1 interpretation."
+      : "This is a 3-card spread reading. Respond with exactly 3 position_labels and 3 interpretations.";
+
   const cardLines = cards
     .map(
       ({ card, position }) =>
@@ -69,7 +76,7 @@ function buildUserPrompt(
     )
     .join("\n");
 
-  return `${langInstruction}${intentionBlock}Here are the three cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
+  return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the card(s) drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -82,9 +89,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const parsed = body as Partial<ReadingRequest>;
-  if (!Array.isArray(parsed.cards) || parsed.cards.length !== 3) {
+  if (!Array.isArray(parsed.cards) || parsed.cards.length < 1 || parsed.cards.length > 3) {
     return NextResponse.json(
-      { error: "Request must include exactly 3 drawn cards" },
+      { error: "Request must include 1–3 drawn cards" },
       { status: 400 }
     );
   }

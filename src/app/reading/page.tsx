@@ -22,6 +22,7 @@ export default function ReadingPage() {
     requestSuggestions,
     pickSuggestion,
     proceedBlind,
+    proceedQuick,
     submitReading,
     reset,
   } = useReading(language);
@@ -52,6 +53,7 @@ export default function ReadingPage() {
           onRequestSuggestions={requestSuggestions}
           onPickSuggestion={pickSuggestion}
           onProceedBlind={proceedBlind}
+          onProceedQuick={proceedQuick}
         />
       )}
 

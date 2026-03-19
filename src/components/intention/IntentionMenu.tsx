@@ -4,6 +4,7 @@ interface IntentionMenuProps {
   onOwnQuestion: () => void;
   onFindOne: () => void;
   onBlind: () => void;
+  onQuick: () => void;
 }
 
 const OPTIONS = [
@@ -25,11 +26,17 @@ const OPTIONS = [
     labelKey: "blindLabel" as const,
     descKey: "blindDesc" as const,
   },
+  {
+    key: "quick" as const,
+    icon: "◈",
+    labelKey: "quickLabel" as const,
+    descKey: "quickDesc" as const,
+  },
 ];
 
-export function IntentionMenu({ onOwnQuestion, onFindOne, onBlind }: IntentionMenuProps) {
+export function IntentionMenu({ onOwnQuestion, onFindOne, onBlind, onQuick }: IntentionMenuProps) {
   const { t } = useLanguage();
-  const handlers = { own: onOwnQuestion, find: onFindOne, blind: onBlind };
+  const handlers = { own: onOwnQuestion, find: onFindOne, blind: onBlind, quick: onQuick };
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6">

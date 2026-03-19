@@ -15,7 +15,7 @@ export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
 
   return (
     <div className="flex flex-col items-center gap-10 w-full max-w-6xl px-4">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
+      <div className={`grid gap-8 w-full ${cards.length === 1 ? "max-w-xs mx-auto" : "grid-cols-1 md:grid-cols-3"}`}>
         {cards.map((drawnCard, index) => (
           <div
             key={drawnCard.card.id}

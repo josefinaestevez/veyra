@@ -26,8 +26,8 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
         <p className="font-sans text-arcana-gold/80 text-base leading-relaxed">{reading.summary}</p>
       </header>
 
-      {/* 3-column card interpretations */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* Card interpretations — 1 column centered for single card, 3-column grid for full spread */}
+      <section className={`grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`}>
         {drawnCards.map((drawnCard, i) => (
           <div
             key={drawnCard.card.id}
@@ -44,7 +44,7 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
 
             <div className="text-center space-y-1">
               <p className="font-sans text-xs uppercase tracking-widest text-arcana-gold/60">
-                {t.positions[drawnCard.position]}
+                {reading.position_labels[i]}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">
                 {drawnCard.card.name}
