@@ -47,10 +47,19 @@ Field guidance:
 
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
-function buildUserPrompt(cards: ReadingRequest["cards"], language: Language): string {
+function buildUserPrompt(
+  cards: ReadingRequest["cards"],
+  language: Language,
+  intention: string | null
+): string {
   const langInstruction =
     language === "es"
       ? "IMPORTANT: Respond entirely in Spanish (español). Every field in the JSON must be written in Spanish.\n\n"
+      : "";
+
+  const intentionBlock =
+    intention
+      ? `The user is approaching this reading with a specific intention:\n"${intention}"\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
       : "";
 
   const cardLines = cards
@@ -60,7 +69,7 @@ function buildUserPrompt(cards: ReadingRequest["cards"], language: Language): st
     )
     .join("\n");
 
-  return `${langInstruction}Here are the three cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
+  return `${langInstruction}${intentionBlock}Here are the three cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -81,12 +90,16 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const language: Language = parsed.language === "es" ? "es" : "en";
+  const intention: string | null =
+    typeof parsed.intention === "string" && parsed.intention.trim().length > 0
+      ? parsed.intention.trim()
+      : null;
 
   // Call Gemini
   try {
     const result = await genAI.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: buildUserPrompt(parsed.cards, language),
+      contents: buildUserPrompt(parsed.cards, language, intention),
       config: {
         systemInstruction: SYSTEM_PROMPT,
         responseMimeType: "application/json",

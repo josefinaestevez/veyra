@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useReading } from "@/hooks/useReading";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { CardDeck } from "@/components/cards/CardDeck";
+import { IntentionGate } from "@/components/intention/IntentionGate";
 import { CardSpread } from "@/components/cards/CardSpread";
 import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
@@ -11,8 +11,26 @@ import { Button } from "@/components/ui/Button";
 
 export default function ReadingPage() {
   const { language, t } = useLanguage();
-  const { phase, drawnCards, reading, error, startDraw, submitReading, reset } =
-    useReading(language);
+  const {
+    phase,
+    drawnCards,
+    reading,
+    error,
+    suggestedQuestions,
+    beginIntention,
+    commitIntention,
+    requestSuggestions,
+    pickSuggestion,
+    proceedBlind,
+    submitReading,
+    reset,
+  } = useReading(language);
+
+  // Skip idle — go straight to intention selection
+  useEffect(() => {
+    beginIntention();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (phase === "loading" || phase === "result") {
@@ -20,28 +38,37 @@ export default function ReadingPage() {
     }
   }, [phase]);
 
-  return (
-    <main className={`flex flex-1 flex-col items-center px-6 py-16 min-h-screen ${phase === "result" ? "" : "justify-center"}`}>
+  const isCentered = phase !== "result";
 
-      {phase === "idle" && (
-        <div className="flex flex-col items-center gap-4 text-center mb-10">
-          <h2 className="font-serif text-4xl text-arcana-parchment">{t.reading.title}</h2>
-          <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.reading.spreadSubtitle}</p>
-        </div>
+  return (
+    <main className={`flex flex-1 flex-col items-center px-6 py-16 min-h-screen ${isCentered ? "justify-center" : ""}`}>
+
+      {/* ── Phase: idle + intention + suggesting ────────────────────────── */}
+      {(phase === "idle" || phase === "intention" || phase === "suggesting") && (
+        <IntentionGate
+          suggestedQuestions={suggestedQuestions}
+          isSuggesting={phase === "suggesting"}
+          onCommitIntention={commitIntention}
+          onRequestSuggestions={requestSuggestions}
+          onPickSuggestion={pickSuggestion}
+          onProceedBlind={proceedBlind}
+        />
       )}
 
-      {phase === "idle" && <CardDeck onDraw={startDraw} />}
-
+      {/* ── Phase: drawing ──────────────────────────────────────────────── */}
       {phase === "drawing" && (
         <CardSpread cards={drawnCards} onConfirm={submitReading} />
       )}
 
+      {/* ── Phase: loading ──────────────────────────────────────────────── */}
       {phase === "loading" && <ReadingLoader />}
 
+      {/* ── Phase: result ───────────────────────────────────────────────── */}
       {phase === "result" && reading && (
         <ReadingDisplay reading={reading} drawnCards={drawnCards} onReset={reset} />
       )}
 
+      {/* ── Phase: error ────────────────────────────────────────────────── */}
       {phase === "error" && (
         <div className="flex flex-col items-center gap-6 text-center max-w-sm">
           <p className="font-sans text-arcana-mist text-sm">{t.reading.errorMessage}</p>

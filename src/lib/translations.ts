@@ -39,6 +39,23 @@ export interface Translations {
     keywords: string;
     notFound: string;
   };
+  intention: {
+    title: string;
+    ownQuestionLabel: string;
+    ownQuestionDesc: string;
+    findOneLabel: string;
+    findOneDesc: string;
+    blindLabel: string;
+    blindDesc: string;
+    ownQuestionPlaceholder: string;
+    ownQuestionSubmit: string;
+    back: string;
+    findOnePrompt: string;
+    findOnePlaceholder: string;
+    findOneSubmit: string;
+    pickPrompt: string;
+    suggestingLabel: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -83,6 +100,23 @@ export const translations: Record<Language, Translations> = {
       keywords: "Keywords",
       notFound: "Card not found.",
     },
+    intention: {
+      title: "How would you like to approach this reading?",
+      ownQuestionLabel: "I have a question",
+      ownQuestionDesc: "Type what's on your mind and let the cards speak to it.",
+      findOneLabel: "Help me find one",
+      findOneDesc: "Share a little context and I'll suggest three focused questions.",
+      blindLabel: "Blind reading",
+      blindDesc: "Draw without an intention and see what surfaces.",
+      ownQuestionPlaceholder: "What question do you want to sit with?",
+      ownQuestionSubmit: "Draw My Cards",
+      back: "← Back",
+      findOnePrompt: "What's on your mind? A few words is enough.",
+      findOnePlaceholder: "e.g. feeling stuck at work, tension with a friend\u2026",
+      findOneSubmit: "Suggest Questions",
+      pickPrompt: "Which of these feels closest to what you want to explore?",
+      suggestingLabel: "Finding the right questions for you\u2026",
+    },
   },
   es: {
     home: {
@@ -124,6 +158,23 @@ export const translations: Record<Language, Translations> = {
       back: "← Volver a todas las cartas",
       keywords: "Palabras clave",
       notFound: "Carta no encontrada.",
+    },
+    intention: {
+      title: "¿Cómo quieres acercarte a esta lectura?",
+      ownQuestionLabel: "Tengo una pregunta",
+      ownQuestionDesc: "Escribe lo que tienes en mente y deja que las cartas hablen.",
+      findOneLabel: "Ayúdame a encontrar una",
+      findOneDesc: "Comparte un poco de contexto y te sugiero tres preguntas enfocadas.",
+      blindLabel: "Lectura ciega",
+      blindDesc: "Saca las cartas sin intención y observa lo que emerge.",
+      ownQuestionPlaceholder: "¿Qué pregunta quieres explorar?",
+      ownQuestionSubmit: "Sacar mis Cartas",
+      back: "← Volver",
+      findOnePrompt: "¿Qué tienes en mente? Unas pocas palabras bastan.",
+      findOnePlaceholder: "ej. me siento estancado en el trabajo, tensión con un amigo\u2026",
+      findOneSubmit: "Sugerir Preguntas",
+      pickPrompt: "¿Cuál de estas sientes más cercana a lo que quieres explorar?",
+      suggestingLabel: "Encontrando las preguntas adecuadas para ti\u2026",
     },
   },
 };

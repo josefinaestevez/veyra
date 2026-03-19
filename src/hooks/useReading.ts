@@ -2,13 +2,19 @@
 
 import { useReducer, useCallback } from "react";
 import { drawCards } from "@/lib/cards";
-import { fetchReading } from "@/lib/api";
+import { fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import { DrawnCard, ReadingResponse, ReadingState } from "@/types";
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
 type Action =
+  | { type: "BEGIN_INTENTION" }
+  | { type: "SET_INTENTION"; intention: string }
+  | { type: "SUGGEST_START" }
+  | { type: "SUGGEST_SUCCESS"; questions: string[] }
+  | { type: "SUGGEST_ERROR"; error: string }
+  | { type: "PICK_SUGGESTED"; question: string }
   | { type: "START_DRAW"; cards: DrawnCard[] }
   | { type: "FETCH_START" }
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
@@ -22,20 +28,46 @@ const initialState: ReadingState = {
   drawnCards: [],
   reading: null,
   error: null,
+  intention: null,
+  suggestedQuestions: [],
 };
 
 function readingReducer(state: ReadingState, action: Action): ReadingState {
   switch (action.type) {
+    case "BEGIN_INTENTION":
+      return { ...initialState, phase: "intention" };
+
+    case "SET_INTENTION":
+      return { ...state, intention: action.intention };
+
+    case "SUGGEST_START":
+      return { ...state, phase: "suggesting", error: null };
+
+    case "SUGGEST_SUCCESS":
+      return { ...state, phase: "intention", suggestedQuestions: action.questions };
+
+    case "SUGGEST_ERROR":
+      return { ...state, phase: "error", error: action.error };
+
+    case "PICK_SUGGESTED":
+      return { ...state, intention: action.question };
+
+    // Preserve intention when moving to drawing
     case "START_DRAW":
-      return { ...initialState, phase: "drawing", drawnCards: action.cards };
+      return { ...state, phase: "drawing", drawnCards: action.cards };
+
     case "FETCH_START":
       return { ...state, phase: "loading", error: null };
+
     case "FETCH_SUCCESS":
       return { ...state, phase: "result", reading: action.reading };
+
     case "FETCH_ERROR":
       return { ...state, phase: "error", error: action.error };
+
     case "RESET":
       return initialState;
+
     default: {
       const _exhaustive: never = action;
       return _exhaustive;
@@ -46,7 +78,11 @@ function readingReducer(state: ReadingState, action: Action): ReadingState {
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export interface UseReadingReturn extends ReadingState {
-  startDraw: () => void;
+  beginIntention: () => void;
+  commitIntention: (intention: string) => void;
+  requestSuggestions: (context: string) => Promise<void>;
+  pickSuggestion: (question: string) => void;
+  proceedBlind: () => void;
   submitReading: () => Promise<void>;
   reset: () => void;
 }
@@ -54,23 +90,63 @@ export interface UseReadingReturn extends ReadingState {
 export function useReading(language: Language): UseReadingReturn {
   const [state, dispatch] = useReducer(readingReducer, initialState);
 
-  const startDraw = useCallback(() => {
+  /** Transition from idle → intention selection screen */
+  const beginIntention = useCallback(() => {
+    dispatch({ type: "BEGIN_INTENTION" });
+  }, []);
+
+  /** "I have a question" path — store intention then draw cards */
+  const commitIntention = useCallback((intention: string) => {
+    dispatch({ type: "SET_INTENTION", intention });
     dispatch({ type: "START_DRAW", cards: drawCards(3) });
   }, []);
 
+  /** "Help me find one" path — fetch 3 suggested questions from Gemini */
+  const requestSuggestions = useCallback(async (context: string) => {
+    dispatch({ type: "SUGGEST_START" });
+    try {
+      const questions = await fetchSuggestions(context, language);
+      dispatch({ type: "SUGGEST_SUCCESS", questions });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Something went wrong";
+      dispatch({ type: "SUGGEST_ERROR", error: message });
+    }
+  }, [language]);
+
+  /** User picks one of the 3 suggested questions, then draw cards */
+  const pickSuggestion = useCallback((question: string) => {
+    dispatch({ type: "PICK_SUGGESTED", question });
+    dispatch({ type: "START_DRAW", cards: drawCards(3) });
+  }, []);
+
+  /** "Blind reading" path — draw cards with no intention */
+  const proceedBlind = useCallback(() => {
+    dispatch({ type: "START_DRAW", cards: drawCards(3) });
+  }, []);
+
+  /** Submit drawn cards + intention to the reading API */
   const submitReading = useCallback(async () => {
     if (state.drawnCards.length === 0) return;
     dispatch({ type: "FETCH_START" });
     try {
-      const reading = await fetchReading(state.drawnCards, language);
+      const reading = await fetchReading(state.drawnCards, language, state.intention);
       dispatch({ type: "FETCH_SUCCESS", reading });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong";
       dispatch({ type: "FETCH_ERROR", error: message });
     }
-  }, [state.drawnCards, language]);
+  }, [state.drawnCards, state.intention, language]);
 
   const reset = useCallback(() => dispatch({ type: "RESET" }), []);
 
-  return { ...state, startDraw, submitReading, reset };
+  return {
+    ...state,
+    beginIntention,
+    commitIntention,
+    requestSuggestions,
+    pickSuggestion,
+    proceedBlind,
+    submitReading,
+    reset,
+  };
 }

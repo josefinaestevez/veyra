@@ -23,6 +23,7 @@ export interface DrawnCard {
 export interface ReadingRequest {
   cards: DrawnCard[];
   language: import("@/lib/translations").Language;
+  intention: string | null;
 }
 
 export interface CardInterpretation {
@@ -49,11 +50,29 @@ export interface ReadingResponse {
  * result   — reading received, displayed
  * error    — fetch failed
  */
-export type ReadingPhase = "idle" | "drawing" | "loading" | "result" | "error";
+export type ReadingPhase =
+  | "idle"
+  | "intention"    // user choosing their approach
+  | "suggesting"   // Gemini call in-flight for question suggestions
+  | "drawing"
+  | "loading"
+  | "result"
+  | "error";
 
 export interface ReadingState {
   phase: ReadingPhase;
   drawnCards: DrawnCard[];
   reading: ReadingResponse | null;
   error: string | null;
+  intention: string | null;
+  suggestedQuestions: string[];
+}
+
+export interface SuggestQuestionsRequest {
+  context: string;
+  language: import("@/lib/translations").Language;
+}
+
+export interface SuggestQuestionsResponse {
+  questions: string[];
 }
