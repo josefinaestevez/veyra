@@ -1,10 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { DrawnCard, ReadingResponse } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { Button } from "@/components/ui/Button";
-import { ExpandableText } from "@/components/ui/ExpandableText";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ReadingDisplayProps {
@@ -16,6 +16,7 @@ interface ReadingDisplayProps {
 export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayProps) {
   const { t } = useLanguage();
   const { interpretations } = reading;
+  const [deepened, setDeepened] = useState(false);
 
   return (
     <article className="w-full max-w-6xl mx-auto px-4 py-10 space-y-14">
@@ -52,14 +53,28 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
             </div>
 
             {interpretations[i] && (
-              <ExpandableText
-                short={interpretations[i].short}
-                long={interpretations[i].long}
-              />
+              <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed text-center">
+                {interpretations[i].short}
+              </p>
+            )}
+            {deepened && interpretations[i] && (
+              <p className="font-sans text-arcana-parchment/60 text-sm leading-relaxed text-center border-t border-arcana-gold/10 pt-4 mt-1">
+                {interpretations[i].long}
+              </p>
             )}
           </div>
         ))}
       </section>
+
+      {/* Single expand toggle for all interpretations */}
+      <div className="text-center -mt-6">
+        <button
+          onClick={() => setDeepened((d) => !d)}
+          className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors"
+        >
+          {deepened ? t.expandable.less : t.expandable.more}
+        </button>
+      </div>
 
       {/* Reflection + Actions */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">
