@@ -1,41 +1,58 @@
-"use client";
-
-import { use } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import { ALL_CARDS } from "@/lib/cards";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/lib/translations";
+import { CardDetailDescription } from "./CardDetailDescription";
 
-export default function CardDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const { t, language } = useLanguage();
+const t = translations.en;
 
+const SUIT_LABELS: Record<string, string> = {
+  wands: t.learn.suitWands,
+  cups: t.learn.suitCups,
+  swords: t.learn.suitSwords,
+  pentacles: t.learn.suitPentacles,
+};
+
+export function generateStaticParams() {
+  return ALL_CARDS.map((card) => ({ id: card.id }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const card = ALL_CARDS.find((c) => c.id === id);
+  if (!card) return {};
+  const description = card.description.en.slice(0, 160);
+  return {
+    title: `${card.name} — Tarot Card | Veyra`,
+    description,
+    openGraph: { title: `${card.name} — Tarot Card`, description },
+    twitter: { title: `${card.name} — Tarot Card`, description },
+  };
+}
+
+export default async function CardDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
   const index = ALL_CARDS.findIndex((c) => c.id === id);
   const card = ALL_CARDS[index];
 
-  if (!card) {
-    return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p className="font-sans text-arcana-mist">{t.learn.notFound}</p>
-      </main>
-    );
-  }
+  if (!card) notFound();
 
-  const sectionLabel = card.suit
-    ? {
-        wands: t.learn.suitWands,
-        cups: t.learn.suitCups,
-        swords: t.learn.suitSwords,
-        pentacles: t.learn.suitPentacles,
-      }[card.suit]
-    : t.learn.majorArcana;
-
+  const sectionLabel = card.suit ? SUIT_LABELS[card.suit] : t.learn.majorArcana;
   const prev = index > 0 ? ALL_CARDS[index - 1] : null;
   const next = index < ALL_CARDS.length - 1 ? ALL_CARDS[index + 1] : null;
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
-      {/* Back link */}
       <Link
         href="/the-tarot"
         className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
@@ -58,9 +75,8 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
             <h1 className="font-serif text-4xl text-arcana-parchment">{card.name}</h1>
           </div>
 
-          <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
-            {card.description[language]}
-          </p>
+          {/* Language-aware description — client component */}
+          <CardDetailDescription card={card} />
 
           {/* Keywords */}
           <div className="space-y-2">
@@ -90,7 +106,9 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
           >
             ← {prev.name}
           </Link>
-        ) : <span />}
+        ) : (
+          <span />
+        )}
         {next ? (
           <Link
             href={`/the-tarot/${next.id}`}
@@ -98,7 +116,9 @@ export default function CardDetailPage({ params }: { params: Promise<{ id: strin
           >
             {next.name} →
           </Link>
-        ) : <span />}
+        ) : (
+          <span />
+        )}
       </div>
     </main>
   );
