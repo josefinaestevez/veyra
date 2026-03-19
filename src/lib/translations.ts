@@ -1,6 +1,22 @@
 export type Language = "en" | "es";
 
 export interface Translations {
+  feedback: {
+    title: string;
+    subtitle: string;
+    typeBug: string;
+    typeIdea: string;
+    typeGeneral: string;
+    messagePlaceholder: string;
+    emailPlaceholder: string;
+    emailNote: string;
+    submit: string;
+    sending: string;
+    successTitle: string;
+    successMessage: string;
+    errorMessage: string;
+    backToApp: string;
+  };
   home: {
     tagline: string;
     description: string;
@@ -75,6 +91,22 @@ export interface Translations {
 
 export const translations: Record<Language, Translations> = {
   en: {
+    feedback: {
+      title: "Share your thoughts",
+      subtitle: "Found a bug, have an idea, or just want to say something? We'd love to hear it.",
+      typeBug: "Bug report",
+      typeIdea: "New idea",
+      typeGeneral: "General feedback",
+      messagePlaceholder: "What's on your mind?",
+      emailPlaceholder: "your@email.com",
+      emailNote: "Optional — only if you'd like a reply",
+      submit: "Send",
+      sending: "Sending…",
+      successTitle: "Thank you",
+      successMessage: "Your message has been sent. We appreciate you taking the time.",
+      errorMessage: "Something went wrong. Please try again.",
+      backToApp: "← Back",
+    },
     home: {
       tagline: "Know thyself through the wisdom of the cards",
       description:
@@ -149,6 +181,22 @@ export const translations: Record<Language, Translations> = {
     },
   },
   es: {
+    feedback: {
+      title: "Comparte tu opinión",
+      subtitle: "¿Encontraste un error, tienes una idea o simplemente quieres decir algo? Nos encantaría escucharte.",
+      typeBug: "Reporte de error",
+      typeIdea: "Nueva idea",
+      typeGeneral: "Comentario general",
+      messagePlaceholder: "¿Qué tienes en mente?",
+      emailPlaceholder: "tu@email.com",
+      emailNote: "Opcional — solo si quieres una respuesta",
+      submit: "Enviar",
+      sending: "Enviando…",
+      successTitle: "Gracias",
+      successMessage: "Tu mensaje ha sido enviado. Agradecemos que te hayas tomado el tiempo.",
+      errorMessage: "Algo salió mal. Por favor intenta de nuevo.",
+      backToApp: "← Volver",
+    },
     home: {
       tagline: "Conócete a ti mismo a través de la sabiduría de las cartas",
       description:
