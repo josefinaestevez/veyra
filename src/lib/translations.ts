@@ -64,6 +64,12 @@ export interface Translations {
     suggestingLabel: string;
     deckFull: string;
     deckMajor: string;
+    exploreLabel: string;
+    exploreDesc: string;
+    themeGrowth: string;
+    themeRelationships: string;
+    themeWork: string;
+    themeInner: string;
   };
 }
 
@@ -134,6 +140,12 @@ export const translations: Record<Language, Translations> = {
       suggestingLabel: "Finding the right questions for you\u2026",
       deckFull: "Full deck · 78 cards",
       deckMajor: "Major Arcana only · 22 cards",
+      exploreLabel: "Explore questions",
+      exploreDesc: "Browse curated questions by theme and pick one that resonates.",
+      themeGrowth: "Growth",
+      themeRelationships: "Relationships",
+      themeWork: "Work & Purpose",
+      themeInner: "Inner World",
     },
   },
   es: {
@@ -202,6 +214,12 @@ export const translations: Record<Language, Translations> = {
       suggestingLabel: "Encontrando las preguntas adecuadas para ti\u2026",
       deckFull: "Mazo completo · 78 cartas",
       deckMajor: "Solo Arcanos Mayores · 22 cartas",
+      exploreLabel: "Explorar preguntas",
+      exploreDesc: "Navega preguntas por tema y elige la que más resuene contigo.",
+      themeGrowth: "Crecimiento",
+      themeRelationships: "Relaciones",
+      themeWork: "Trabajo y Propósito",
+      themeInner: "Mundo Interior",
     },
   },
 };

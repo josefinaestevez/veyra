@@ -4,6 +4,7 @@ import { DeckFilter } from "@/types";
 interface IntentionMenuProps {
   onOwnQuestion: () => void;
   onFindOne: () => void;
+  onExplore: () => void;
   onBlind: () => void;
   onQuick: () => void;
   deckFilter: DeckFilter;
@@ -24,6 +25,12 @@ const OPTIONS = [
     descKey: "findOneDesc" as const,
   },
   {
+    key: "explore" as const,
+    icon: "◇",
+    labelKey: "exploreLabel" as const,
+    descKey: "exploreDesc" as const,
+  },
+  {
     key: "blind" as const,
     icon: "◎",
     labelKey: "blindLabel" as const,
@@ -37,9 +44,9 @@ const OPTIONS = [
   },
 ];
 
-export function IntentionMenu({ onOwnQuestion, onFindOne, onBlind, onQuick, deckFilter, onSetDeckFilter }: IntentionMenuProps) {
+export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, onQuick, deckFilter, onSetDeckFilter }: IntentionMenuProps) {
   const { t } = useLanguage();
-  const handlers = { own: onOwnQuestion, find: onFindOne, blind: onBlind, quick: onQuick };
+  const handlers = { own: onOwnQuestion, find: onFindOne, explore: onExplore, blind: onBlind, quick: onQuick };
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6">

@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { IntentionMenu } from "./IntentionMenu";
 import { OwnQuestionInput } from "./OwnQuestionInput";
 import { FindOneInput } from "./FindOneInput";
+import { CuratedQuestionsInput } from "./CuratedQuestionsInput";
 import { DeckFilter } from "@/types";
 
-type View = "menu" | "own-question" | "find-one";
+type View = "menu" | "own-question" | "find-one" | "curated";
 
 interface IntentionGateProps {
   suggestedQuestions: string[];
@@ -44,6 +45,7 @@ export function IntentionGate({
         <IntentionMenu
           onOwnQuestion={() => setView("own-question")}
           onFindOne={() => setView("find-one")}
+          onExplore={() => setView("curated")}
           onBlind={onProceedBlind}
           onQuick={onProceedQuick}
           deckFilter={deckFilter}
@@ -64,6 +66,13 @@ export function IntentionGate({
           isSuggesting={isSuggesting}
           onRequestSuggestions={onRequestSuggestions}
           onPickSuggestion={onPickSuggestion}
+          onBack={() => setView("menu")}
+        />
+      )}
+
+      {view === "curated" && (
+        <CuratedQuestionsInput
+          onPickQuestion={onCommitIntention}
           onBack={() => setView("menu")}
         />
       )}
