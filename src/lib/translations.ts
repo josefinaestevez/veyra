@@ -56,6 +56,8 @@ export interface Translations {
     suitCups: string;
     suitSwords: string;
     suitPentacles: string;
+    searchPlaceholder: string;
+    searchEmpty: string;
     back: string;
     keywords: string;
     notFound: string;
@@ -148,6 +150,8 @@ export const translations: Record<Language, Translations> = {
       suitCups: "Cups",
       suitSwords: "Swords",
       suitPentacles: "Pentacles",
+      searchPlaceholder: "Search by name, keyword, or meaning…",
+      searchEmpty: "No cards match your search.",
       back: "← Back to all cards",
       keywords: "Keywords",
       notFound: "Card not found.",
@@ -238,6 +242,8 @@ export const translations: Record<Language, Translations> = {
       suitCups: "Copas",
       suitSwords: "Espadas",
       suitPentacles: "Oros",
+      searchPlaceholder: "Buscar por nombre, palabra clave o significado…",
+      searchEmpty: "Ninguna carta coincide con tu búsqueda.",
       back: "← Volver a todas las cartas",
       keywords: "Palabras clave",
       notFound: "Carta no encontrada.",
