@@ -1,11 +1,12 @@
 // ─── Card Data ────────────────────────────────────────────────────────────────
 
 export interface Card {
-  id: string;        // kebab-case, matches image filename
-  number: number;    // 0–21 (The Fool = 0)
-  name: string;      // Display name
-  keywords: string[]; // 3–5 upright keywords (used in future LLM prompts)
-  imageUrl: string;  // Relative path resolved against /public
+  id: string;          // kebab-case, matches image filename
+  number: number;      // 0–21 (The Fool = 0)
+  name: string;        // Display name
+  keywords: string[];  // 3–5 upright keywords (used in LLM prompts)
+  imageUrl: string;    // Relative path resolved against /public
+  description: { en: string; es: string }; // Reflective meaning — shown in the Learn section
 }
 
 // ─── Spread / Draw ────────────────────────────────────────────────────────────

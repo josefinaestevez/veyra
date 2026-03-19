@@ -32,6 +32,13 @@ export interface Translations {
     more: string;
     less: string;
   };
+  learn: {
+    title: string;
+    subtitle: string;
+    back: string;
+    keywords: string;
+    notFound: string;
+  };
 }
 
 export const translations: Record<Language, Translations> = {
@@ -69,6 +76,13 @@ export const translations: Record<Language, Translations> = {
       more: "Reflect deeper",
       less: "Step back",
     },
+    learn: {
+      title: "The Major Arcana",
+      subtitle: "Twenty-two cards. Twenty-two mirrors.",
+      back: "← Back to all cards",
+      keywords: "Keywords",
+      notFound: "Card not found.",
+    },
   },
   es: {
     home: {
@@ -103,6 +117,13 @@ export const translations: Record<Language, Translations> = {
     expandable: {
       more: "Reflexionar más profundo",
       less: "Dar un paso atrás",
+    },
+    learn: {
+      title: "Los Arcanos Mayores",
+      subtitle: "Veintidós cartas. Veintidós espejos.",
+      back: "← Volver a todas las cartas",
+      keywords: "Palabras clave",
+      notFound: "Carta no encontrada.",
     },
   },
 };

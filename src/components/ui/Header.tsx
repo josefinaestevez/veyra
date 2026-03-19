@@ -19,7 +19,15 @@ export function Header() {
         </span>
       </Link>
 
-      <LanguageSwitcher />
+      <div className="flex items-center gap-6">
+        <Link
+          href="/learn"
+          className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+        >
+          Learn
+        </Link>
+        <LanguageSwitcher />
+      </div>
     </header>
   );
 }

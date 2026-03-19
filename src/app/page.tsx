@@ -10,8 +10,14 @@ export default function Home() {
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center min-h-screen px-6 py-20 text-center">
-      {/* Language switcher — top right on home (no header here) */}
-      <div className="absolute top-6 right-6">
+      {/* Top nav — language switcher + learn link */}
+      <div className="absolute top-6 right-6 flex items-center gap-6">
+        <Link
+          href="/learn"
+          className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+        >
+          {t.learn.title}
+        </Link>
         <LanguageSwitcher />
       </div>
 
