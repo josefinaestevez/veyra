@@ -1,14 +1,5 @@
-import { Header } from "@/components/ui/Header";
+import { HeaderLayout } from "@/components/ui/HeaderLayout";
 
-export default function ReadingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      <Header />
-      <div className="pt-16">{children}</div>
-    </>
-  );
+export default function ReadingLayout({ children }: { children: React.ReactNode }) {
+  return <HeaderLayout>{children}</HeaderLayout>;
 }

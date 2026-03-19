@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MAJOR_ARCANA } from "@/constants/majorArcana";
@@ -49,19 +49,22 @@ export default function LearnPage() {
   const q = query.toLowerCase().trim();
   const isSearching = q.length > 0;
 
-  const filteredSections = sections
-    .map(({ label, cards }) => ({
-      label,
-      cards: isSearching
-        ? cards.filter(
-            (c) =>
-              c.name.toLowerCase().includes(q) ||
-              c.keywords.some((kw) => kw.toLowerCase().includes(q)) ||
-              c.description[language].toLowerCase().includes(q)
-          )
-        : cards,
-    }))
-    .filter(({ cards }) => cards.length > 0);
+  const filteredSections = useMemo(() => {
+    return sections
+      .map(({ label, cards }) => ({
+        label,
+        cards: isSearching
+          ? cards.filter(
+              (c) =>
+                c.name.toLowerCase().includes(q) ||
+                c.keywords.some((kw) => kw.toLowerCase().includes(q)) ||
+                c.description[language].toLowerCase().includes(q)
+            )
+          : cards,
+      }))
+      .filter(({ cards }) => cards.length > 0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, language]);
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-7xl mx-auto">
