@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/Button";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { NavLink } from "@/components/ui/NavLink";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Home() {
   const { t } = useLanguage();
+  const { user, isLoadingAuth, openAuthModal, signOut } = useAuth();
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center min-h-screen px-6 py-20 text-center">
@@ -15,6 +17,26 @@ export default function Home() {
       <div className="absolute top-6 right-6 flex items-center gap-6">
         <NavLink href="/the-tarot">{t.learn.title}</NavLink>
         <NavLink href="/feedback">Feedback</NavLink>
+        {!isLoadingAuth && (
+          user ? (
+            <>
+              <NavLink href="/journal">Journal</NavLink>
+              <button
+                onClick={() => signOut()}
+                className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => openAuthModal()}
+              className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+            >
+              Sign in
+            </button>
+          )
+        )}
         <LanguageSwitcher />
       </div>
 

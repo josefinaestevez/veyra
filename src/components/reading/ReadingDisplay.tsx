@@ -1,22 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import Image from "next/image";
 import { DrawnCard, ReadingResponse } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface ReadingDisplayProps {
   reading: ReadingResponse;
   drawnCards: DrawnCard[];
+  intention: string | null;
   onReset: () => void;
 }
 
-export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayProps) {
+type SaveState = "idle" | "saving" | "saved" | "error";
+
+export function ReadingDisplay({ reading, drawnCards, intention, onReset }: ReadingDisplayProps) {
   const { t } = useLanguage();
+  const { user, openAuthModal } = useAuth();
   const { interpretations } = reading;
   const [deepened, setDeepened] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+
+  const saveReading = useCallback(async () => {
+    setSaveState("saving");
+    try {
+      const res = await fetch("/api/readings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ intention, drawn_cards: drawnCards, reading }),
+      });
+      if (!res.ok) throw new Error();
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+    }
+  }, [intention, drawnCards, reading]);
+
+  function handleSave() {
+    if (user) {
+      saveReading();
+    } else {
+      openAuthModal(saveReading);
+    }
+  }
 
   return (
     <article className="w-full max-w-6xl mx-auto px-4 py-10 space-y-14">
@@ -98,11 +127,29 @@ export function ReadingDisplay({ reading, drawnCards, onReset }: ReadingDisplayP
       </section>
 
       {/* Closing */}
-      <footer className="text-center border-t border-arcana-gold/20 pt-8 space-y-4">
+      <footer className="text-center border-t border-arcana-gold/20 pt-8 space-y-6">
         <p className="font-serif text-arcana-mist text-base italic">
           &ldquo;{reading.closing}&rdquo;
         </p>
-        <Button variant="ghost" onClick={onReset}>{t.readingDisplay.newReading}</Button>
+
+        <div className="flex flex-col items-center gap-3">
+          {saveState !== "saved" && (
+            <Button
+              variant="primary"
+              onClick={handleSave}
+              isLoading={saveState === "saving"}
+              disabled={saveState === "saving"}
+            >
+              {saveState === "error" ? "Try again" : "Save to journal"}
+            </Button>
+          )}
+          {saveState === "saved" && (
+            <p className="font-sans text-arcana-gold/80 text-sm">
+              ✦ Saved to your journal
+            </p>
+          )}
+          <Button variant="ghost" onClick={onReset}>{t.readingDisplay.newReading}</Button>
+        </div>
       </footer>
     </article>
   );

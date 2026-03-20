@@ -15,6 +15,7 @@ export default function ReadingPage() {
     phase,
     drawnCards,
     reading,
+    intention,
     error,
     suggestedQuestions,
     deckFilter,
@@ -71,7 +72,7 @@ export default function ReadingPage() {
 
       {/* ── Phase: result ───────────────────────────────────────────────── */}
       {phase === "result" && reading && (
-        <ReadingDisplay reading={reading} drawnCards={drawnCards} onReset={reset} />
+        <ReadingDisplay reading={reading} drawnCards={drawnCards} intention={intention} onReset={reset} />
       )}
 
       {/* ── Phase: error ────────────────────────────────────────────────── */}
