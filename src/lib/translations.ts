@@ -63,6 +63,8 @@ export interface Translations {
     notFound: string;
   };
   intention: {
+    introLine1: string;
+    introLine2: string;
     title: string;
     ownQuestionLabel: string;
     ownQuestionDesc: string;
@@ -110,10 +112,10 @@ export const translations: Record<Language, Translations> = {
       backToApp: "← Back",
     },
     home: {
-      tagline: "Know thyself through the wisdom of the cards",
+      tagline: "A mirror for the present",
       description:
-        "The tarot is not a window into the future — it is a mirror for the present. Each card carries centuries of symbolic wisdom, offering language for what lives beneath the surface: your patterns, tensions, and unspoken truths. This is a space for honest self-reflection, not prophecy.",
-      cta: "Begin Your Reading",
+        "Tarot as a tool for self-reflection, clarity, and emotional insight.",
+      cta: "Begin your reading",
       footerNote:
         "22 Major Arcana · 3-card spread · For self-knowledge, not fortune-telling",
     },
@@ -157,13 +159,15 @@ export const translations: Record<Language, Translations> = {
       notFound: "Card not found.",
     },
     intention: {
-      title: "How would you like to approach this reading?",
+      introLine1: "Take a moment.",
+      introLine2: "This isn't about prediction — it's about seeing more clearly.",
+      title: "How would you like to begin?",
       ownQuestionLabel: "I have a question",
-      ownQuestionDesc: "Type what's on your mind and let the cards speak to it.",
+      ownQuestionDesc: "Start from something on your mind and explore it through the cards.",
       findOneLabel: "Help me find one",
       findOneDesc: "Share a little context and I'll suggest three focused questions.",
       blindLabel: "Blind reading",
-      blindDesc: "Draw without an intention and see what surfaces.",
+      blindDesc: "Let the cards speak without a question. A simple, open reflection.",
       quickLabel: "Quick read",
       quickDesc: "One card. One message. Right now.",
       ownQuestionPlaceholder: "What question do you want to sit with?",
@@ -202,10 +206,10 @@ export const translations: Record<Language, Translations> = {
       backToApp: "← Volver",
     },
     home: {
-      tagline: "Conócete a ti mismo a través de la sabiduría de las cartas",
+      tagline: "Un espejo del presente",
       description:
-        "El tarot no es una ventana al futuro — es un espejo del presente. Cada carta lleva siglos de sabiduría simbólica, ofreciendo lenguaje para lo que vive bajo la superficie: tus patrones, tensiones y verdades no dichas. Este es un espacio de reflexión honesta, no de profecía.",
-      cta: "Comenzar mi lectura",
+        "El tarot como herramienta de autoconocimiento, claridad y reflexión emocional.",
+      cta: "Comenzar lectura",
       footerNote:
         "22 Arcanos Mayores · Tirada de 3 cartas · Para el autoconocimiento, no la adivinación",
     },
@@ -249,13 +253,15 @@ export const translations: Record<Language, Translations> = {
       notFound: "Carta no encontrada.",
     },
     intention: {
-      title: "¿Cómo quieres acercarte a esta lectura?",
+      introLine1: "Tomate un momento.",
+      introLine2: "No se trata de predecir, sino de ver con más claridad.",
+      title: "¿Cómo querés empezar?",
       ownQuestionLabel: "Tengo una pregunta",
-      ownQuestionDesc: "Escribe lo que tienes en mente y deja que las cartas hablen.",
+      ownQuestionDesc: "Partí de algo que tengas en mente y exploralo a través de las cartas.",
       findOneLabel: "Ayúdame a encontrar una",
       findOneDesc: "Comparte un poco de contexto y te sugiero tres preguntas enfocadas.",
-      blindLabel: "Lectura ciega",
-      blindDesc: "Saca las cartas sin intención y observa lo que emerge.",
+      blindLabel: "Lectura abierta",
+      blindDesc: "Dejá que las cartas hablen sin una pregunta previa. Una reflexión simple y abierta.",
       quickLabel: "Lectura rápida",
       quickDesc: "Una carta. Un mensaje. Ahora mismo.",
       ownQuestionPlaceholder: "¿Qué pregunta quieres explorar?",

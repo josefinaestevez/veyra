@@ -13,35 +13,36 @@ interface IntentionMenuProps {
 
 const OPTIONS = [
   {
-    key: "own" as const,
-    icon: "✎",
-    labelKey: "ownQuestionLabel" as const,
-    descKey: "ownQuestionDesc" as const,
-  },
-  {
-    key: "find" as const,
-    icon: "✦",
-    labelKey: "findOneLabel" as const,
-    descKey: "findOneDesc" as const,
-  },
-  {
-    key: "explore" as const,
-    icon: "◇",
-    labelKey: "exploreLabel" as const,
-    descKey: "exploreDesc" as const,
-  },
-  {
     key: "blind" as const,
     icon: "◎",
     labelKey: "blindLabel" as const,
     descKey: "blindDesc" as const,
   },
   {
-    key: "quick" as const,
-    icon: "◈",
-    labelKey: "quickLabel" as const,
-    descKey: "quickDesc" as const,
+    key: "own" as const,
+    icon: "✎",
+    labelKey: "ownQuestionLabel" as const,
+    descKey: "ownQuestionDesc" as const,
   },
+  // Hidden for MVP – can be reintroduced later
+  // {
+  //   key: "find" as const,
+  //   icon: "✦",
+  //   labelKey: "findOneLabel" as const,
+  //   descKey: "findOneDesc" as const,
+  // },
+  // {
+  //   key: "explore" as const,
+  //   icon: "◇",
+  //   labelKey: "exploreLabel" as const,
+  //   descKey: "exploreDesc" as const,
+  // },
+  // {
+  //   key: "quick" as const,
+  //   icon: "◈",
+  //   labelKey: "quickLabel" as const,
+  //   descKey: "quickDesc" as const,
+  // },
 ];
 
 export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, onQuick, deckFilter, onSetDeckFilter }: IntentionMenuProps) {
@@ -50,11 +51,17 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6">
+      <div className="space-y-1 text-center">
+        <p className="font-sans text-arcana-mist/60 text-sm">{t.intention.introLine1}</p>
+        <p className="font-sans text-arcana-mist/60 text-sm">{t.intention.introLine2}</p>
+      </div>
+
       <h2 className="font-serif text-3xl text-arcana-parchment text-center">
         {t.intention.title}
       </h2>
 
-      <div className="flex items-center justify-start gap-3">
+      {/* Hidden for MVP – deck selection may be reintroduced later */}
+      {/* <div className="flex items-center justify-start gap-3">
         <button
           role="switch"
           aria-checked={deckFilter === "major"}
@@ -73,7 +80,7 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
             <span className={`absolute inset-0 ${deckFilter === "major" ? "visible" : "invisible"}`}>{t.intention.deckMajor}</span>
           </span>
         </button>
-      </div>
+      </div> */}
 
       <div className="grid grid-cols-1 gap-4">
         {OPTIONS.map(({ key, icon, labelKey, descKey }) => (

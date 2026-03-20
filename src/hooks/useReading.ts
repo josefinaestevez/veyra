@@ -31,7 +31,7 @@ const initialState: ReadingState = {
   error: null,
   intention: null,
   suggestedQuestions: [],
-  deckFilter: "full",
+  deckFilter: "major",
 };
 
 function readingReducer(state: ReadingState, action: Action): ReadingState {
