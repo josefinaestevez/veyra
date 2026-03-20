@@ -54,7 +54,7 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
         {t.intention.title}
       </h2>
 
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex items-center justify-start gap-3">
         <button
           role="switch"
           aria-checked={deckFilter === "major"}
@@ -68,10 +68,9 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
               deckFilter === "major" ? "translate-x-4" : "translate-x-0"
             }`} />
           </span>
-          <span className={`font-sans text-xs transition-colors ${
-            deckFilter === "major" ? "text-arcana-gold" : "text-arcana-mist/40 group-hover:text-arcana-mist/60"
-          }`}>
-            {t.intention.deckMajor}
+          <span className="relative font-sans text-xs text-arcana-mist/40 group-hover:text-arcana-mist/60 transition-colors whitespace-nowrap">
+            <span className={deckFilter === "major" ? "invisible" : "visible"}>{t.intention.deckFull}</span>
+            <span className={`absolute inset-0 ${deckFilter === "major" ? "visible" : "invisible"}`}>{t.intention.deckMajor}</span>
           </span>
         </button>
       </div>
