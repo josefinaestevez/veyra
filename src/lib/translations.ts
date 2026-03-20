@@ -115,7 +115,7 @@ export const translations: Record<Language, Translations> = {
       tagline: "A mirror for the present",
       description:
         "Tarot as a tool for self-reflection, clarity, and emotional insight.",
-      cta: "Begin your reading",
+      cta: "Start your reading",
       footerNote:
         "22 Major Arcana · 3-card spread · For self-knowledge, not fortune-telling",
     },
@@ -209,7 +209,7 @@ export const translations: Record<Language, Translations> = {
       tagline: "Un espejo del presente",
       description:
         "El tarot como herramienta de autoconocimiento, claridad y reflexión emocional.",
-      cta: "Comenzar lectura",
+      cta: "Iniciar lectura",
       footerNote:
         "22 Arcanos Mayores · Tirada de 3 cartas · Para el autoconocimiento, no la adivinación",
     },
