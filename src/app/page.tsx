@@ -11,7 +11,7 @@ export default function Home() {
   const { user, isLoadingAuth, openAuthModal, signOut } = useAuth();
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center min-h-screen px-6 py-20 text-center">
+    <main className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
       {/* Top nav — language switcher + learn link */}
       <div className="absolute top-6 right-6 flex items-center gap-6">
         <NavLink href="/the-tarot">{t.learn.title}</NavLink>
@@ -55,7 +55,7 @@ export default function Home() {
         <Button size="lg">{t.home.cta}</Button>
       </Link>
 
-      <p className="mt-16 font-sans text-arcana-mist/40 text-xs max-w-xs">
+      <p className="mt-10 font-sans text-arcana-mist/40 text-xs max-w-xs">
         {t.home.footerNote}
       </p>
     </main>
