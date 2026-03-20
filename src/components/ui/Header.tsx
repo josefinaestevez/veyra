@@ -31,7 +31,7 @@ export function Header() {
         {!isLoadingAuth && (
           user ? (
             <>
-              <NavLink href="/journal">Journal</NavLink>
+              {!pathname.startsWith("/journal") && <NavLink href="/journal">Journal</NavLink>}
               <button
                 onClick={() => signOut()}
                 className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
