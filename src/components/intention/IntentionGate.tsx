@@ -40,7 +40,7 @@ export function IntentionGate({
   }, [suggestedQuestions.length]);
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-4 space-y-8">
+    <div className="w-full max-w-2xl mx-auto px-4 space-y-6">
       {view === "menu" && (
         <IntentionMenu
           onOwnQuestion={() => setView("own-question")}

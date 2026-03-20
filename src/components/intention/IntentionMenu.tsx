@@ -50,7 +50,7 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
   const handlers = { own: onOwnQuestion, find: onFindOne, explore: onExplore, blind: onBlind, quick: onQuick };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-6">
+    <div className="w-full max-w-2xl mx-auto space-y-4">
       <div className="space-y-1 text-center">
         <p className="font-sans text-arcana-mist/60 text-sm">{t.intention.introLine1}</p>
         <p className="font-sans text-arcana-mist/60 text-sm">{t.intention.introLine2}</p>
@@ -82,7 +82,7 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
         </button>
       </div> */}
 
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-3">
         {OPTIONS.map(({ key, icon, labelKey, descKey }) => (
           <button
             key={key}
