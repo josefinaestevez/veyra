@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
+import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { DrawnCard, ReadingResponse } from "@/types";
 
 interface SavedReading {
@@ -121,10 +122,11 @@ export default async function JournalEntryPage({
         </section>
 
         {/* Closing */}
-        <footer className="text-center border-t border-arcana-gold/20 pt-8">
+        <footer className="text-center border-t border-arcana-gold/20 pt-8 space-y-6">
           <p className="font-serif text-arcana-mist text-base italic">
             &ldquo;{reading.closing}&rdquo;
           </p>
+          <DeleteReadingButton id={entry.id} />
         </footer>
       </article>
     </HeaderLayout>
