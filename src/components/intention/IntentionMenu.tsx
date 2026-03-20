@@ -54,20 +54,26 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
         {t.intention.title}
       </h2>
 
-      <div className="flex items-center justify-center gap-1">
-        {(["full", "major"] as DeckFilter[]).map((f) => (
-          <button
-            key={f}
-            onClick={() => onSetDeckFilter(f)}
-            className={`font-sans text-xs px-3 py-1.5 rounded-full border transition-all ${
-              deckFilter === f
-                ? "border-arcana-gold/50 text-arcana-gold bg-arcana-gold/10"
-                : "border-arcana-gold/15 text-arcana-mist/40 hover:text-arcana-mist/60"
-            }`}
-          >
-            {f === "full" ? t.intention.deckFull : t.intention.deckMajor}
-          </button>
-        ))}
+      <div className="flex items-center justify-end gap-3">
+        <button
+          role="switch"
+          aria-checked={deckFilter === "major"}
+          onClick={() => onSetDeckFilter(deckFilter === "major" ? "full" : "major")}
+          className="flex items-center gap-2 group"
+        >
+          <span className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors ${
+            deckFilter === "major" ? "border-arcana-gold/50 bg-arcana-gold/20" : "border-arcana-gold/20 bg-white/5"
+          }`}>
+            <span className={`inline-block h-3.5 w-3.5 rounded-full bg-arcana-gold transition-transform self-center mx-0.5 ${
+              deckFilter === "major" ? "translate-x-4" : "translate-x-0"
+            }`} />
+          </span>
+          <span className={`font-sans text-xs transition-colors ${
+            deckFilter === "major" ? "text-arcana-gold" : "text-arcana-mist/40 group-hover:text-arcana-mist/60"
+          }`}>
+            {t.intention.deckMajor}
+          </span>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4">
