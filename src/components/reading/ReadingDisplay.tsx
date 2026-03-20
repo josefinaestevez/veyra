@@ -52,6 +52,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
 
       {/* Title + summary */}
       <header className="text-center space-y-4 max-w-2xl mx-auto">
+        <p className="font-sans text-arcana-mist/40 text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
         <h1 className="font-serif text-4xl text-arcana-parchment">{reading.title}</h1>
         <p className="font-sans text-arcana-gold/80 text-base leading-relaxed">{reading.summary}</p>
       </header>
@@ -82,14 +83,22 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
             </div>
 
             {interpretations[i] && (
-              <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed text-center">
-                {interpretations[i].short}
-              </p>
+              <div className="space-y-2 text-center">
+                {interpretations[i].short.split("\n").filter(Boolean).map((para, j) => (
+                  <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </div>
             )}
             {deepened && interpretations[i] && (
-              <p className="font-sans text-arcana-parchment/60 text-sm leading-relaxed text-center border-t border-arcana-gold/10 pt-4 mt-1">
-                {interpretations[i].long}
-              </p>
+              <div className="space-y-2 text-center border-t border-arcana-gold/10 pt-4 mt-1">
+                {interpretations[i].long.split("\n").filter(Boolean).map((para, j) => (
+                  <p key={j} className="font-sans text-arcana-parchment/60 text-sm leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </div>
             )}
           </div>
         ))}

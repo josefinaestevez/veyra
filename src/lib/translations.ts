@@ -41,6 +41,7 @@ export interface Translations {
     future: string;
   };
   readingDisplay: {
+    tagline: string;
     reflectionTitle: string;
     actionsTitle: string;
     newReading: string;
@@ -138,8 +139,9 @@ export const translations: Record<Language, Translations> = {
       future: "Future",
     },
     readingDisplay: {
-      reflectionTitle: "Questions for Reflection",
-      actionsTitle: "Gentle Next Steps",
+      tagline: "Take what resonates. Leave the rest.",
+      reflectionTitle: "Questions to reflect on",
+      actionsTitle: "Possible next steps",
       newReading: "Start a New Reading",
     },
     expandable: {
@@ -233,8 +235,9 @@ export const translations: Record<Language, Translations> = {
       future: "Futuro",
     },
     readingDisplay: {
-      reflectionTitle: "Preguntas para Reflexionar",
-      actionsTitle: "Próximos Pasos",
+      tagline: "Tomá lo que resuene. Dejá el resto.",
+      reflectionTitle: "Preguntas para reflexionar",
+      actionsTitle: "Posibles próximos pasos",
       newReading: "Comenzar una Nueva Lectura",
     },
     expandable: {
