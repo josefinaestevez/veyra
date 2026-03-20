@@ -45,7 +45,7 @@ export default function ReadingPage() {
   const isCentered = phase !== "result";
 
   return (
-    <main className={`flex flex-1 flex-col items-center px-6 py-8 min-h-screen ${isCentered ? "justify-center" : ""}`}>
+    <main className={`flex flex-1 flex-col items-center px-6 py-8 ${isCentered ? "justify-center" : ""}`}>
 
       {/* ── Phase: idle + intention + suggesting ────────────────────────── */}
       {(phase === "idle" || phase === "intention" || phase === "suggesting") && (
