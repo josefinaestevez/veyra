@@ -166,7 +166,7 @@ export const translations: Record<Language, Translations> = {
       ownQuestionDesc: "Start from something on your mind and explore it through the cards.",
       findOneLabel: "Help me find one",
       findOneDesc: "Share a little context and I'll suggest three focused questions.",
-      blindLabel: "Blind reading",
+      blindLabel: "Open reading",
       blindDesc: "Let the cards speak without a question. A simple, open reflection.",
       quickLabel: "Quick read",
       quickDesc: "One card. One message. Right now.",
