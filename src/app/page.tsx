@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { NavLink } from "@/components/ui/NavLink";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,7 +15,6 @@ export default function Home() {
       {/* Top nav — language switcher + learn link */}
       <div className="absolute top-6 right-6 flex items-center gap-6">
         <NavLink href="/the-tarot">{t.learn.title}</NavLink>
-        <NavLink href="/feedback">Feedback</NavLink>
         {!isLoadingAuth && (
           user ? (
             <>
@@ -37,7 +35,6 @@ export default function Home() {
             </button>
           )
         )}
-        <LanguageSwitcher />
       </div>
 
       <div className="mb-8 text-arcana-gold/40 text-5xl font-serif select-none">✦</div>

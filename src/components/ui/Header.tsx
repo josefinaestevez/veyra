@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NavLink } from "./NavLink";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -28,7 +27,6 @@ export function Header() {
 
       <div className="flex items-center gap-6">
         {!isLearn && <NavLink href="/the-tarot">The Tarot</NavLink>}
-        {pathname !== "/feedback" && <NavLink href="/feedback">Feedback</NavLink>}
 
         {!isLoadingAuth && (
           user ? (
@@ -51,7 +49,6 @@ export function Header() {
           )
         )}
 
-        <LanguageSwitcher />
       </div>
     </header>
   );
