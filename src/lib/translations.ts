@@ -31,6 +31,7 @@ export interface Translations {
     spreadConfirm: string;
     getReading: string;
     loadingLabel: string;
+    loadingSubtext: string;
     errorMessage: string;
     tryAgain: string;
   };
@@ -126,7 +127,8 @@ export const translations: Record<Language, Translations> = {
       drawCards: "Draw Cards",
       spreadConfirm: "These are your cards. When you're ready, receive your reading.",
       getReading: "Get My Reading",
-      loadingLabel: "Interpreting your cards\u2026",
+      loadingLabel: "Reading what's present\u2026",
+      loadingSubtext: "This may take a few seconds",
       errorMessage: "Something went wrong while fetching your reading.",
       tryAgain: "Try Again",
     },
@@ -220,7 +222,8 @@ export const translations: Record<Language, Translations> = {
       drawCards: "Sacar Cartas",
       spreadConfirm: "Estas son tus cartas. Cuando estés listo, recibe tu lectura.",
       getReading: "Obtener mi Lectura",
-      loadingLabel: "Interpretando tus cartas\u2026",
+      loadingLabel: "Leyendo lo que está presente\u2026",
+      loadingSubtext: "Esto puede tardar unos segundos",
       errorMessage: "Algo salió mal al obtener tu lectura.",
       tryAgain: "Intentar de nuevo",
     },

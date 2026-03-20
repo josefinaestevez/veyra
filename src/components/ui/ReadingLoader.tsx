@@ -43,9 +43,14 @@ export function ReadingLoader() {
         ✦
       </span>
 
-      <p className="font-sans text-arcana-mist text-sm tracking-wide">
-        {t.reading.loadingLabel}
-      </p>
+      <div className="flex flex-col items-center gap-2">
+        <p className="font-sans text-arcana-mist text-sm tracking-wide">
+          {t.reading.loadingLabel}
+        </p>
+        <p className="font-sans text-arcana-mist/40 text-xs">
+          {t.reading.loadingSubtext}
+        </p>
+      </div>
     </div>
   );
 }
