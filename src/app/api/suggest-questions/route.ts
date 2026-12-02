@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { generateJson } from "@/lib/gemini";
-import { Language } from "@/lib/translations";
-import { SuggestQuestionsRequest, SuggestQuestionsResponse } from "@/types";
+import {
+  parseBody,
+  suggestQuestionsRequestSchema,
+  suggestQuestionsResponseSchema,
+} from "@/lib/schemas";
 
 const SYSTEM_PROMPT = `You are a thoughtful guide helping someone prepare for a tarot self-reflection reading.
 
@@ -16,30 +19,25 @@ Rules:
 - Return valid JSON only: { "questions": [string, string, string] }`;
 
 export async function POST(request: Request): Promise<NextResponse> {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  const parsed = await parseBody(request, suggestQuestionsRequestSchema);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
+  const { context, language } = parsed.data;
 
-  const parsed = body as Partial<SuggestQuestionsRequest>;
-  if (typeof parsed.context !== "string" || parsed.context.trim().length === 0) {
-    return NextResponse.json({ error: "context is required" }, { status: 400 });
-  }
-
-  const language: Language = parsed.language === "es" ? "es" : "en";
   const langInstruction =
     language === "es"
       ? "IMPORTANT: Respond entirely in Spanish. All questions must be in Spanish.\n\n"
       : "";
 
   try {
-    const data = (await generateJson({
-      prompt: `${langInstruction}The user's context: "${parsed.context.trim()}"\n\nSuggest 3 focused reflection questions for their tarot reading.`,
-      systemInstruction: SYSTEM_PROMPT,
-      temperature: 0.7,
-    })) as SuggestQuestionsResponse;
+    const data = suggestQuestionsResponseSchema.parse(
+      await generateJson({
+        prompt: `${langInstruction}The user's context: ${JSON.stringify(context)}\n\nSuggest 3 focused reflection questions for their tarot reading.`,
+        systemInstruction: SYSTEM_PROMPT,
+        temperature: 0.7,
+      })
+    );
     return NextResponse.json(data);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
