@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { generateJson } from "@/lib/gemini";
 import { parseBody, readingRequestSchema, readingResponseSchema } from "@/lib/schemas";
-import { DrawnCard } from "@/types";
+import { DrawnCard, ReadingResponse } from "@/types";
 import { Language } from "@/lib/translations";
 import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
 
@@ -81,6 +82,22 @@ function buildUserPrompt(
   return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the card(s) drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
 }
 
+/** Retries once when the model returns malformed or off-schema JSON. */
+async function generateReading(prompt: string, cardCount: number): Promise<ReadingResponse> {
+  const schema = readingResponseSchema(cardCount);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return schema.parse(
+        await generateJson({ prompt, systemInstruction: SYSTEM_PROMPT, temperature: 0.9 })
+      );
+    } catch (err) {
+      const isParseError = err instanceof SyntaxError || err instanceof z.ZodError;
+      if (!isParseError || attempt >= 2) throw err;
+      console.warn("Reading output failed to parse, retrying:", err);
+    }
+  }
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   const limited = rateLimit(request, limiter, 10);
   if (limited) return limited;
@@ -92,14 +109,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const { cardIds: cards, language, intention } = parsed.data;
 
   try {
-    const reading = readingResponseSchema.parse(
-      await generateJson({
-        prompt: buildUserPrompt(cards, language, intention),
-        systemInstruction: SYSTEM_PROMPT,
-        temperature: 0.9,
-      })
-    );
-
+    const reading = await generateReading(buildUserPrompt(cards, language, intention), cards.length);
     return NextResponse.json(reading);
   } catch (err) {
     console.error("Reading generation failed:", err);
