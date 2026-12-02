@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ALL_CARDS, drawCards, spreadFromIds } from "./cards";
+import { ALL_CARDS, drawCards, getCard, resolveDrawnCards, spreadFromIds } from "./cards";
+import { DrawnCard } from "@/types";
 
 describe("spreadFromIds", () => {
   it("rebuilds cards from the server-side deck in spread order", () => {
@@ -26,5 +27,27 @@ describe("drawCards", () => {
 
   it("covers all 78 cards", () => {
     expect(ALL_CARDS).toHaveLength(78);
+  });
+});
+
+describe("resolveDrawnCards", () => {
+  const stored = (id: string, imageUrl: string): DrawnCard => ({
+    card: { ...getCard("the-fool")!, id, name: "Stored name", imageUrl },
+    position: "past",
+  });
+
+  it("replaces a stored .png card with the deck's current .jpg card", () => {
+    const [resolved] = resolveDrawnCards([stored("the-fool", "/images/cards/major/the-fool.png")]);
+
+    expect(resolved.card).toBe(getCard("the-fool"));
+    expect(resolved.card.imageUrl).toMatch(/\.jpg$/);
+    expect(resolved.card.name).toBe("The Fool");
+    expect(resolved.position).toBe("past");
+  });
+
+  it("keeps stored data for unknown ids", () => {
+    const unknown = stored("retired-card", "/images/cards/old.png");
+
+    expect(resolveDrawnCards([unknown])).toEqual([unknown]);
   });
 });
