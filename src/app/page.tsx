@@ -65,6 +65,10 @@ export default function Home() {
       <p className="mt-10 font-sans text-arcana-mist/40 text-xs max-w-xs">
         {t.home.footerNote}
       </p>
+
+      <p className="mt-3 font-sans text-arcana-mist/40 text-xs max-w-xs">
+        {t.home.privacyNote}
+      </p>
     </main>
   );
 }
