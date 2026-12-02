@@ -40,8 +40,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("Resend error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("Feedback email failed:", err);
+    return NextResponse.json({ error: "Could not send feedback" }, { status: 500 });
   }
 }
