@@ -47,7 +47,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch (err) {
     const busy = quotaErrorResponse(err);
     if (busy) {
-      console.warn("Question suggestion hit the Gemini quota");
+      console.warn("Question suggestion hit the Gemini quota or an overloaded model");
       return busy;
     }
     console.error("Question suggestion failed:", err);

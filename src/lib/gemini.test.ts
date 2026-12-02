@@ -3,7 +3,9 @@ import {
   DEFAULT_RETRY_AFTER_SECONDS,
   GeminiBusyError,
   isQuotaError,
+  isTransientError,
   parseModelJson,
+  quotaErrorResponse,
   retryAfterSeconds,
 } from "./gemini";
 
@@ -74,5 +76,43 @@ describe("retryAfterSeconds", () => {
 
   it("uses the budget error's own delay", () => {
     expect(retryAfterSeconds(new GeminiBusyError(12))).toBe(12);
+  });
+});
+
+describe("isTransientError", () => {
+  const body = (status: string, code: number, message = "x") =>
+    `{"error":{"code":${code},"message":"${message}","status":"${status}"}}`;
+
+  it("matches 503 UNAVAILABLE, 500 INTERNAL and high-demand messages", () => {
+    const highDemand =
+      "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.";
+    expect(isTransientError({ status: 503, message: body("UNAVAILABLE", 503, highDemand) })).toBe(true);
+    expect(isTransientError({ status: 500, message: body("INTERNAL", 500) })).toBe(true);
+    expect(isTransientError({ code: 503 })).toBe(true);
+    expect(isTransientError({ status: "UNAVAILABLE" })).toBe(true);
+    expect(isTransientError(new Error(`got status: 503. ${body("UNAVAILABLE", 503)}`))).toBe(true);
+    expect(isTransientError(new Error("The model is experiencing High Demand"))).toBe(true);
+  });
+
+  it("does not match quota or other errors", () => {
+    expect(isTransientError({ status: 429, message: body("RESOURCE_EXHAUSTED", 429) })).toBe(false);
+    expect(isTransientError(new GeminiBusyError(5))).toBe(false);
+    expect(isTransientError({ status: 400, message: body("INVALID_ARGUMENT", 400) })).toBe(false);
+    expect(isTransientError(new DOMException("This operation was aborted", "AbortError"))).toBe(false);
+    expect(isTransientError(new SyntaxError("bad json"))).toBe(false);
+    expect(isTransientError(null)).toBe(false);
+  });
+});
+
+describe("quotaErrorResponse", () => {
+  it("returns 503 busy with Retry-After 30 for a transient error", async () => {
+    const response = quotaErrorResponse({ status: 503, message: "high demand" });
+    expect(response?.status).toBe(503);
+    expect(response?.headers.get("Retry-After")).toBe("30");
+    expect(await response?.json()).toEqual({ error: "busy" });
+  });
+
+  it("returns null for other errors", () => {
+    expect(quotaErrorResponse(new SyntaxError("bad json"))).toBeNull();
   });
 });

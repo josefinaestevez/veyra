@@ -18,6 +18,12 @@ export const GEMINI_DEADLINE_MS = 18_000;
 /** A retry is only started if at least this much of the deadline is left. */
 const MIN_ATTEMPT_MS = 1_000;
 
+/** Pause before retrying a transient (overloaded / internal) Gemini error. */
+export const TRANSIENT_RETRY_DELAY_MS = 800;
+
+/** Retry-After sent when Gemini stays overloaded after the retry. */
+export const TRANSIENT_RETRY_AFTER_SECONDS = 30;
+
 /**
  * Instance-wide caps on model calls, sized below the Gemini free tier
  * (roughly 10 requests/minute and a few hundred/day per project). They sit on
@@ -90,8 +96,9 @@ async function callModel(
 
 /**
  * Calls the model and validates its JSON output against `schema`. Malformed
- * or off-schema output is retried once. All attempts share one
- * GEMINI_DEADLINE_MS deadline; a retry that would not have at least
+ * or off-schema output is retried once, and so is a transient error (after
+ * TRANSIENT_RETRY_DELAY_MS); quota errors are never retried. All attempts
+ * share one GEMINI_DEADLINE_MS deadline; a retry that would not have at least
  * MIN_ATTEMPT_MS left is skipped and the last error is thrown instead.
  */
 export async function generateJson<T>(options: {
@@ -102,15 +109,24 @@ export async function generateJson<T>(options: {
 }): Promise<T> {
   const deadline = Date.now() + GEMINI_DEADLINE_MS;
   let badOutputRetries = 1;
+  let transientRetries = 1;
 
   for (;;) {
     try {
       const timeoutMs = Math.min(GEMINI_TIMEOUT_MS, deadline - Date.now());
       return options.schema.parse(await callModel(options, timeoutMs));
     } catch (err) {
-      const isBadOutput = err instanceof SyntaxError || err instanceof z.ZodError;
-      if (!isBadOutput || badOutputRetries-- <= 0 || deadline - Date.now() < MIN_ATTEMPT_MS) throw err;
-      console.warn("Gemini output failed to parse, retrying:", err);
+      if (err instanceof SyntaxError || err instanceof z.ZodError) {
+        if (badOutputRetries-- <= 0 || deadline - Date.now() < MIN_ATTEMPT_MS) throw err;
+        console.warn("Gemini output failed to parse, retrying:", err);
+      } else if (isTransientError(err)) {
+        const left = deadline - Date.now() - TRANSIENT_RETRY_DELAY_MS;
+        if (transientRetries-- <= 0 || left < MIN_ATTEMPT_MS) throw err;
+        console.warn("Gemini is temporarily unavailable, retrying:", err);
+        await new Promise((resolve) => setTimeout(resolve, TRANSIENT_RETRY_DELAY_MS));
+      } else {
+        throw err;
+      }
     }
   }
 }
@@ -140,6 +156,28 @@ export function isQuotaError(err: unknown): boolean {
   );
 }
 
+/**
+ * True when Gemini failed in a way worth one quick retry: 503 UNAVAILABLE
+ * (e.g. "The model is overloaded" / "experiencing high demand") or 500
+ * INTERNAL. Quota errors are never transient, so they are never retried.
+ */
+export function isTransientError(err: unknown): boolean {
+  if (isQuotaError(err)) return false;
+  const status = errorField(err, "status");
+  const code = errorField(err, "code");
+  const message = errorField(err, "message");
+  return (
+    status === 503 ||
+    status === 500 ||
+    code === 503 ||
+    code === 500 ||
+    status === "UNAVAILABLE" ||
+    status === "INTERNAL" ||
+    (typeof message === "string" &&
+      (/"status"\s*:\s*"(UNAVAILABLE|INTERNAL)"/.test(message) || /high demand/i.test(message)))
+  );
+}
+
 /** Seconds to wait after a quota error: the API's RetryInfo delay if present, else a default. */
 export function retryAfterSeconds(err: unknown): number {
   if (err instanceof GeminiBusyError) return err.retryAfterSeconds;
@@ -150,13 +188,14 @@ export function retryAfterSeconds(err: unknown): number {
 }
 
 /**
- * The 503 "busy" response for quota errors, or null for any other error.
- * Provider messages are never passed to the client.
+ * The 503 "busy" response for quota errors and for transient errors that
+ * outlasted the retry, or null for any other error. Provider messages are
+ * never passed to the client.
  */
 export function quotaErrorResponse(err: unknown): NextResponse | null {
-  if (!isQuotaError(err)) return null;
-  return NextResponse.json(
-    { error: "busy" },
-    { status: 503, headers: { "Retry-After": String(retryAfterSeconds(err)) } }
-  );
+  let retryAfter: number;
+  if (isQuotaError(err)) retryAfter = retryAfterSeconds(err);
+  else if (isTransientError(err)) retryAfter = TRANSIENT_RETRY_AFTER_SECONDS;
+  else return null;
+  return NextResponse.json({ error: "busy" }, { status: 503, headers: { "Retry-After": String(retryAfter) } });
 }

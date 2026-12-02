@@ -102,7 +102,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch (err) {
     const busy = quotaErrorResponse(err);
     if (busy) {
-      console.warn("Reading generation hit the Gemini quota");
+      console.warn("Reading generation hit the Gemini quota or an overloaded model");
       return busy;
     }
     console.error("Reading generation failed:", err);
