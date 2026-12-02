@@ -22,7 +22,7 @@ You set an intention, draw three cards, and get a reading that uses tarot symbol
 - [Next.js 16](https://nextjs.org) (App Router), React 19, TypeScript
 - Tailwind CSS 4
 - [Supabase](https://supabase.com) for auth and Postgres
-- Google Gemini (`gemini-2.5-flash`) via `@google/genai`
+- Google Gemini (`gemini-3.5-flash-lite`) via `@google/genai`
 - Resend for feedback email
 - Deployed on Vercel
 
