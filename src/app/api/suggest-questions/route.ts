@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateJson } from "@/lib/gemini";
+import { generateJson, quotaErrorResponse } from "@/lib/gemini";
 import {
   parseBody,
   suggestQuestionsRequestSchema,
@@ -46,6 +46,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
     return NextResponse.json(data);
   } catch (err) {
+    const busy = quotaErrorResponse(err);
+    if (busy) {
+      console.warn("Question suggestion hit the Gemini quota");
+      return busy;
+    }
     console.error("Question suggestion failed:", err);
     return NextResponse.json({ error: "Could not suggest questions" }, { status: 500 });
   }

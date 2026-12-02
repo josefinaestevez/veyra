@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { generateJson } from "@/lib/gemini";
+import { generateJson, quotaErrorResponse } from "@/lib/gemini";
 import { parseBody, readingRequestSchema, readingResponseSchema } from "@/lib/schemas";
 import { DrawnCard, ReadingResponse } from "@/types";
 import { Language } from "@/lib/translations";
@@ -112,6 +112,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     const reading = await generateReading(buildUserPrompt(cards, language, intention), cards.length);
     return NextResponse.json(reading);
   } catch (err) {
+    const busy = quotaErrorResponse(err);
+    if (busy) {
+      console.warn("Reading generation hit the Gemini quota");
+      return busy;
+    }
     console.error("Reading generation failed:", err);
     return NextResponse.json({ error: "Could not generate a reading" }, { status: 500 });
   }

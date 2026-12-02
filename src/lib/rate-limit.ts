@@ -64,3 +64,28 @@ export function rateLimit(request: Request, limiter: RateLimiter, limit: number)
     { status: 429, headers: { "Retry-After": String(retryAfter) } }
   );
 }
+
+/**
+ * Instance-wide budget across several fixed windows (e.g. per minute and per
+ * day). A call is recorded in every window only when all of them allow it,
+ * so a blocked call never uses up budget. Each window keeps at most `limit`
+ * timestamps, so memory stays bounded. In memory, so per-instance and
+ * best-effort like the per-IP limiter. Returns 0 when the call is allowed,
+ * otherwise seconds until retry.
+ */
+export function createGlobalCap(windows: { windowMs: number; limit: number }[]) {
+  const state = windows.map((window) => ({ ...window, times: [] as number[] }));
+
+  return function take(now = Date.now()): number {
+    let retryAfter = 0;
+    for (const window of state) {
+      window.times = window.times.filter((time) => now - time < window.windowMs);
+      if (window.times.length >= window.limit) {
+        retryAfter = Math.max(retryAfter, Math.ceil((window.times[0] + window.windowMs - now) / 1000));
+      }
+    }
+    if (retryAfter > 0) return retryAfter;
+    for (const window of state) window.times.push(now);
+    return 0;
+  };
+}
