@@ -85,6 +85,16 @@ describe("createGlobalCap", () => {
     expect(take(119_900)).toBe(0);
   });
 
+  it("prunes expired timestamps even when they are out of order", () => {
+    const take = createGlobalCap([{ windowMs: 60_000, limit: 2 }]);
+    expect(take(100_000)).toBe(0);
+    // Wall clock jumps back: the log is now [100_000, 30_000].
+    expect(take(30_000)).toBe(0);
+    // At 95_000 only 30_000 has expired; it sits behind a live timestamp.
+    expect(take(95_000)).toBe(0);
+    expect(take(96_000)).toBe(Math.ceil((95_000 + 60_000 - 96_000) / 1000));
+  });
+
   it("slides the daily window across midnight too", () => {
     const day = 24 * 60 * 60_000;
     const take = createGlobalCap([{ windowMs: day, limit: 200 }]);
