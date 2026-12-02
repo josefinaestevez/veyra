@@ -15,6 +15,10 @@ describe("parseModelJson", () => {
     expect(parseModelJson('{"a":[1,2,],"b":{"c":3,},}')).toEqual({ a: [1, 2], b: { c: 3 } });
   });
 
+  it("leaves string values containing comma-bracket sequences intact", () => {
+    expect(parseModelJson('{"a":"x, ]","b":["y ,}"]}')).toEqual({ a: "x, ]", b: ["y ,}"] });
+  });
+
   it("throws on non-JSON output", () => {
     expect(() => parseModelJson("Sorry, I can't help with that.")).toThrow(SyntaxError);
   });

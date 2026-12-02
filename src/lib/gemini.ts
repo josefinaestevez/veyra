@@ -11,14 +11,21 @@ function getClient(): GoogleGenAI {
   return client;
 }
 
-/** Strips code fences and trailing commas, which models sometimes emit despite JSON mode. */
+/**
+ * Strips code fences, which models sometimes emit despite JSON mode. Trailing
+ * commas are only removed if the text does not parse as-is, because the
+ * cleanup regex cannot tell commas inside string values from structural ones.
+ */
 export function parseModelJson(raw: string): unknown {
-  const cleaned = raw
+  const unfenced = raw
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
-    .replace(/,(\s*[}\]])/g, "$1");
-  return JSON.parse(cleaned);
+    .replace(/\s*```$/, "");
+  try {
+    return JSON.parse(unfenced);
+  } catch {
+    return JSON.parse(unfenced.replace(/,(\s*[}\]])/g, "$1"));
+  }
 }
 
 export async function generateJson(options: {
