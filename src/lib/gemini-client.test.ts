@@ -90,6 +90,14 @@ describe("generateJson", () => {
     expect(genai.generateContent).toHaveBeenCalledTimes(1);
   });
 
+  it("does not retry bad output when less than MIN_ATTEMPT_MS is left", async () => {
+    const { generateJson, GEMINI_DEADLINE_MS, MIN_ATTEMPT_MS } = await loadGemini();
+    expect(MIN_ATTEMPT_MS).toBe(5_000);
+    slowReply(GEMINI_DEADLINE_MS - MIN_ATTEMPT_MS + 1, "not json");
+    await expect(generateJson(call)).rejects.toBeInstanceOf(SyntaxError);
+    expect(genai.generateContent).toHaveBeenCalledTimes(1);
+  });
+
   const overloaded = Object.assign(
     new Error(
       '{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}'
@@ -123,6 +131,16 @@ describe("generateJson", () => {
     const { generateJson } = await loadGemini();
     genai.generateContent.mockImplementationOnce(async () => {
       vi.setSystemTime(Date.now() + 16_500);
+      throw overloaded;
+    });
+    await expect(generateJson(call)).rejects.toBe(overloaded);
+    expect(genai.generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts the pause toward MIN_ATTEMPT_MS before a transient retry", async () => {
+    const { generateJson, GEMINI_DEADLINE_MS, MIN_ATTEMPT_MS, TRANSIENT_RETRY_DELAY_MS } = await loadGemini();
+    genai.generateContent.mockImplementationOnce(async () => {
+      vi.setSystemTime(Date.now() + GEMINI_DEADLINE_MS - MIN_ATTEMPT_MS - TRANSIENT_RETRY_DELAY_MS + 1);
       throw overloaded;
     });
     await expect(generateJson(call)).rejects.toBe(overloaded);

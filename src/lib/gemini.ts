@@ -15,8 +15,12 @@ export const GEMINI_TIMEOUT_MS = 15_000;
  */
 export const GEMINI_DEADLINE_MS = 18_000;
 
-/** A retry is only started if at least this much of the deadline is left. */
-const MIN_ATTEMPT_MS = 1_000;
+/**
+ * A retry is only started if at least this much of the deadline is left
+ * (after the transient pause), so it is not sent when it cannot realistically
+ * finish but would still spend call budget.
+ */
+export const MIN_ATTEMPT_MS = 5_000;
 
 /** Pause before retrying a transient (overloaded / internal) Gemini error. */
 export const TRANSIENT_RETRY_DELAY_MS = 800;
