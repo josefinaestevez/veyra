@@ -96,11 +96,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     return NextResponse.json(reading);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("Gemini error:", message);
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
-    );
+    console.error("Reading generation failed:", err);
+    return NextResponse.json({ error: "Could not generate a reading" }, { status: 500 });
   }
 }

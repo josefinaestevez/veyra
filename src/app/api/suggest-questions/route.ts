@@ -40,8 +40,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
     return NextResponse.json(data);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("Suggest questions error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("Question suggestion failed:", err);
+    return NextResponse.json({ error: "Could not suggest questions" }, { status: 500 });
   }
 }
