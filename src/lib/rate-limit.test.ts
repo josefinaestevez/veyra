@@ -72,4 +72,24 @@ describe("createGlobalCap", () => {
     // Blocked calls did not count, so the window reopens on schedule.
     expect(take(600_000)).toBe(0);
   });
+
+  it("slides, so a burst straddling a minute boundary cannot exceed the limit", () => {
+    const take = createGlobalCap([
+      { windowMs: 60_000, limit: 8 },
+      { windowMs: 24 * 60 * 60_000, limit: 200 },
+    ]);
+    for (let i = 0; i < 8; i++) expect(take(59_900)).toBe(0);
+    for (let i = 0; i < 8; i++) expect(take(60_100)).toBeGreaterThan(0);
+    // The first batch leaves the window 60s after it was taken.
+    expect(take(119_899)).toBe(1);
+    expect(take(119_900)).toBe(0);
+  });
+
+  it("slides the daily window across midnight too", () => {
+    const day = 24 * 60 * 60_000;
+    const take = createGlobalCap([{ windowMs: day, limit: 200 }]);
+    for (let i = 0; i < 200; i++) expect(take(day - 1_000)).toBe(0);
+    expect(take(day + 1_000)).toBe(Math.ceil((day - 2_000) / 1000));
+    expect(take(2 * day - 1_000)).toBe(0);
+  });
 });
