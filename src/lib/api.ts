@@ -6,7 +6,11 @@ export async function fetchReading(
   language: Language,
   intention: string | null
 ): Promise<ReadingResponse> {
-  const body: ReadingRequest = { cards, language, intention };
+  const body: ReadingRequest = {
+    cardIds: cards.map(({ card }) => card.id),
+    language,
+    intention,
+  };
 
   const response = await fetch("/api/reading", {
     method: "POST",

@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import Image from "next/image";
-import { DrawnCard, ReadingResponse } from "@/types";
+import { DrawnCard, ReadingResponse, SaveReadingRequest } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -26,11 +26,16 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
 
   const saveReading = useCallback(async () => {
     setSaveState("saving");
+    const body: SaveReadingRequest = {
+      cardIds: drawnCards.map(({ card }) => card.id),
+      intention,
+      reading,
+    };
     try {
       const res = await fetch("/api/readings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ intention, drawn_cards: drawnCards, reading }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) throw new Error();
       setSaveState("saved");

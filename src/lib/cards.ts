@@ -4,6 +4,26 @@ import { Card, DeckFilter, DrawnCard } from "@/types";
 
 export const ALL_CARDS: Card[] = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
+const CARDS_BY_ID = new Map(ALL_CARDS.map((card) => [card.id, card]));
+
+export function getCard(id: string): Card | undefined {
+  return CARDS_BY_ID.get(id);
+}
+
+function toSpread(cards: Card[]): DrawnCard[] {
+  return cards.map((card, index) => ({ card, position: SPREAD_POSITIONS[index] }));
+}
+
+/**
+ * Rebuilds a spread from card ids using the server-side deck, so card names
+ * and keywords never come from the client. Returns null if any id is unknown.
+ */
+export function spreadFromIds(ids: readonly string[]): DrawnCard[] | null {
+  const cards = ids.map(getCard);
+  if (cards.some((card) => card === undefined)) return null;
+  return toSpread(cards as Card[]);
+}
+
 /**
  * Fisher-Yates shuffle — pure, no side effects.
  * Returns a new shuffled array without mutating the input.
@@ -23,9 +43,5 @@ function shuffle<T>(array: T[]): T[] {
  */
 export function drawCards(n: 1 | 2 | 3 = 3, filter: DeckFilter = "full"): DrawnCard[] {
   const deck = filter === "major" ? MAJOR_ARCANA : ALL_CARDS;
-  const shuffled = shuffle(deck);
-  return shuffled.slice(0, n).map((card, index) => ({
-    card,
-    position: SPREAD_POSITIONS[index],
-  }));
+  return toSpread(shuffle(deck).slice(0, n));
 }
