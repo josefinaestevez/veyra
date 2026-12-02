@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_INPUT_LENGTH, readingRequestSchema } from "./schemas";
+import { MAX_INPUT_LENGTH, feedbackRequestSchema, readingRequestSchema } from "./schemas";
 
 describe("readingRequestSchema", () => {
   it("accepts card ids and rebuilds the spread", () => {
@@ -30,5 +30,23 @@ describe("readingRequestSchema", () => {
     ["overlong intention", { cardIds: ["the-fool"], intention: "a".repeat(MAX_INPUT_LENGTH + 1) }],
   ])("rejects %s", (_, body) => {
     expect(readingRequestSchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe("feedbackRequestSchema", () => {
+  const base = { type: "bug", message: "It broke" };
+
+  it.each(["me@localhost", "josé@example.com", "a&b@example.com"])("accepts %s", (email) => {
+    expect(feedbackRequestSchema.parse({ ...base, email }).email).toBe(email);
+  });
+
+  it("strips CR/LF and treats blank email as missing", () => {
+    expect(feedbackRequestSchema.parse({ ...base, email: "a@b.c\r\nBcc: x@y.z" }).email).toBe("a@b.c Bcc: x@y.z");
+    expect(feedbackRequestSchema.parse({ ...base, email: "   " }).email).toBeUndefined();
+    expect(feedbackRequestSchema.parse(base).email).toBeUndefined();
+  });
+
+  it("rejects overlong email", () => {
+    expect(feedbackRequestSchema.safeParse({ ...base, email: "a".repeat(255) }).success).toBe(false);
   });
 });
