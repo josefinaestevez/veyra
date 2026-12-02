@@ -25,6 +25,17 @@ export function spreadFromIds(ids: readonly string[]): DrawnCard[] | null {
 }
 
 /**
+ * Swaps a stored card for the current deck entry so saved readings pick up
+ * renamed cards and new image paths. Unknown ids keep their stored data.
+ */
+export function resolveDrawnCards(drawnCards: readonly DrawnCard[]): DrawnCard[] {
+  return drawnCards.map((drawnCard) => {
+    const card = getCard(drawnCard.card.id);
+    return card ? { ...drawnCard, card } : drawnCard;
+  });
+}
+
+/**
  * Fisher-Yates shuffle — pure, no side effects.
  * Returns a new shuffled array without mutating the input.
  */

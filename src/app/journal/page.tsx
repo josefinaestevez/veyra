@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
+import { resolveDrawnCards } from "@/lib/cards";
 import { DrawnCard, ReadingResponse } from "@/types";
 
 interface SavedReading {
@@ -94,7 +95,7 @@ export default async function JournalPage() {
 
                   {/* Cards */}
                   <div className="flex gap-2 flex-wrap">
-                    {entry.drawn_cards.map((dc) => (
+                    {resolveDrawnCards(entry.drawn_cards).map((dc) => (
                       <span
                         key={dc.card.id}
                         className="font-sans text-xs text-arcana-gold/60 border border-arcana-gold/15 rounded-full px-2.5 py-0.5"

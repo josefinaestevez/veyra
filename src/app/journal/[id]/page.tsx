@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
+import { resolveDrawnCards } from "@/lib/cards";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { DrawnCard, ReadingResponse } from "@/types";
 
@@ -34,7 +35,8 @@ export default async function JournalEntryPage({
   if (!data) notFound();
 
   const entry = data as SavedReading;
-  const { reading, drawn_cards, intention, created_at } = entry;
+  const { reading, intention, created_at } = entry;
+  const drawn_cards = resolveDrawnCards(entry.drawn_cards);
 
   return (
     <HeaderLayout>
