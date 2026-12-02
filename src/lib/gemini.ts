@@ -1,11 +1,22 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { createGlobalCap } from "@/lib/rate-limit";
 
 const MODEL = "gemini-3.5-flash-lite";
 
 /** Aborts a model call that hangs; the abort surfaces as a generic failure. */
 export const GEMINI_TIMEOUT_MS = 15_000;
+
+/**
+ * Overall time budget for one generateJson call, covering every attempt. Each
+ * attempt times out after min(GEMINI_TIMEOUT_MS, time left), so a retry can
+ * never push a request far past what a single call would take.
+ */
+export const GEMINI_DEADLINE_MS = 18_000;
+
+/** A retry is only started if at least this much of the deadline is left. */
+const MIN_ATTEMPT_MS = 1_000;
 
 /**
  * Instance-wide caps on model calls, sized below the Gemini free tier
@@ -57,11 +68,10 @@ export function parseModelJson(raw: string): unknown {
   }
 }
 
-export async function generateJson(options: {
-  prompt: string;
-  systemInstruction: string;
-  temperature: number;
-}): Promise<unknown> {
+async function callModel(
+  options: { prompt: string; systemInstruction: string; temperature: number },
+  timeoutMs: number
+): Promise<unknown> {
   const retryAfter = takeGlobalBudget();
   if (retryAfter > 0) throw new GeminiBusyError(retryAfter);
 
@@ -72,9 +82,37 @@ export async function generateJson(options: {
       systemInstruction: options.systemInstruction,
       responseMimeType: "application/json",
       temperature: options.temperature,
+      httpOptions: { timeout: timeoutMs },
     },
   });
   return parseModelJson(result.text ?? "");
+}
+
+/**
+ * Calls the model and validates its JSON output against `schema`. Malformed
+ * or off-schema output is retried once. All attempts share one
+ * GEMINI_DEADLINE_MS deadline; a retry that would not have at least
+ * MIN_ATTEMPT_MS left is skipped and the last error is thrown instead.
+ */
+export async function generateJson<T>(options: {
+  prompt: string;
+  systemInstruction: string;
+  temperature: number;
+  schema: z.ZodType<T>;
+}): Promise<T> {
+  const deadline = Date.now() + GEMINI_DEADLINE_MS;
+  let badOutputRetries = 1;
+
+  for (;;) {
+    try {
+      const timeoutMs = Math.min(GEMINI_TIMEOUT_MS, deadline - Date.now());
+      return options.schema.parse(await callModel(options, timeoutMs));
+    } catch (err) {
+      const isBadOutput = err instanceof SyntaxError || err instanceof z.ZodError;
+      if (!isBadOutput || badOutputRetries-- <= 0 || deadline - Date.now() < MIN_ATTEMPT_MS) throw err;
+      console.warn("Gemini output failed to parse, retrying:", err);
+    }
+  }
 }
 
 function errorField(err: unknown, key: "status" | "code" | "message"): unknown {
