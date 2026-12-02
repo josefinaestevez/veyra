@@ -78,11 +78,6 @@ export default function ReadingPage() {
           <p className="font-sans text-arcana-mist text-sm">
             {error === BUSY_ERROR ? t.reading.busyMessage : t.reading.errorMessage}
           </p>
-          {error && error !== BUSY_ERROR && (
-            <code className="font-mono text-xs text-red-400/80 border border-red-500/20 rounded px-3 py-2 bg-red-500/5 max-w-full overflow-auto">
-              {error}
-            </code>
-          )}
           <Button variant="ghost" onClick={reset}>{t.reading.tryAgain}</Button>
         </div>
       )}
