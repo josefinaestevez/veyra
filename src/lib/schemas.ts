@@ -34,24 +34,54 @@ export const readingRequestSchema = z.object({
   intention,
 });
 
-const text = z.string().max(4000);
-const textList = z.array(text).max(10);
+// Model output is shaped leniently: overlong text is truncated, overlong
+// lists are trimmed and missing lists default to empty, so a slightly-off
+// response still renders instead of failing the whole reading.
+const MAX_TEXT_LENGTH = 4000;
+const MAX_LIST_LENGTH = 10;
+const text = z.string().transform((value) => value.slice(0, MAX_TEXT_LENGTH));
+const textList = z
+  .array(text)
+  .default([])
+  .transform((list) => list.slice(0, MAX_LIST_LENGTH));
 
-export const readingResponseSchema: z.ZodType<ReadingResponse> = z.object({
+const readingShape = z.object({
   title: text,
   summary: text,
   position_labels: textList,
-  interpretations: z.array(z.object({ short: text, long: text })).max(SPREAD_POSITIONS.length),
+  interpretations: z.array(z.object({ short: text, long: text })),
   reflection_questions: textList,
   actions: textList,
   closing: text,
 });
 
-export const saveReadingRequestSchema = z.object({
-  cardIds: spread,
-  intention,
-  reading: readingResponseSchema,
-});
+/** Trims per-card fields to the spread size; fails only if cards are missing an interpretation. */
+function fitToSpread(reading: ReadingResponse, cardCount: number, ctx: z.RefinementCtx): ReadingResponse {
+  if (reading.interpretations.length < cardCount) {
+    ctx.addIssue({ code: "custom", message: "Missing card interpretations" });
+    return z.NEVER;
+  }
+  return {
+    ...reading,
+    position_labels: reading.position_labels.slice(0, cardCount),
+    interpretations: reading.interpretations.slice(0, cardCount),
+  };
+}
+
+export function readingResponseSchema(cardCount: number): z.ZodType<ReadingResponse> {
+  return readingShape.transform((reading, ctx) => fitToSpread(reading, cardCount, ctx));
+}
+
+export const saveReadingRequestSchema = z
+  .object({
+    cardIds: spread,
+    intention,
+    reading: readingShape,
+  })
+  .transform(({ reading, ...rest }, ctx) => ({
+    ...rest,
+    reading: fitToSpread(reading, rest.cardIds.length, ctx),
+  }));
 
 export const suggestQuestionsRequestSchema = z.object({
   context: z.string().trim().min(1).max(MAX_INPUT_LENGTH),

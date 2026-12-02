@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { MAX_INPUT_LENGTH, feedbackRequestSchema, readingRequestSchema } from "./schemas";
+import {
+  MAX_INPUT_LENGTH,
+  feedbackRequestSchema,
+  readingRequestSchema,
+  readingResponseSchema,
+  saveReadingRequestSchema,
+} from "./schemas";
 
 describe("readingRequestSchema", () => {
   it("accepts card ids and rebuilds the spread", () => {
@@ -48,5 +54,60 @@ describe("feedbackRequestSchema", () => {
 
   it("rejects overlong email", () => {
     expect(feedbackRequestSchema.safeParse({ ...base, email: "a".repeat(255) }).success).toBe(false);
+  });
+});
+
+describe("readingResponseSchema", () => {
+  const interpretation = { short: "s", long: "l" };
+  const reading = {
+    title: "t",
+    summary: "s",
+    position_labels: ["a", "b", "c"],
+    interpretations: [interpretation, interpretation, interpretation],
+    reflection_questions: ["q"],
+    actions: ["a"],
+    closing: "c",
+  };
+
+  it("defaults missing lists to empty", () => {
+    const rest: Partial<typeof reading> = { ...reading };
+    delete rest.position_labels;
+    delete rest.reflection_questions;
+    delete rest.actions;
+    const result = readingResponseSchema(3).parse(rest);
+
+    expect(result.position_labels).toEqual([]);
+    expect(result.reflection_questions).toEqual([]);
+    expect(result.actions).toEqual([]);
+  });
+
+  it("slices extra interpretations and labels to the card count", () => {
+    const result = readingResponseSchema(1).parse(reading);
+
+    expect(result.interpretations).toEqual([interpretation]);
+    expect(result.position_labels).toEqual(["a"]);
+  });
+
+  it("rejects fewer interpretations than cards", () => {
+    expect(readingResponseSchema(3).safeParse({ ...reading, interpretations: [interpretation] }).success).toBe(false);
+  });
+
+  it("truncates overlong text and lists instead of rejecting", () => {
+    const result = readingResponseSchema(3).parse({
+      ...reading,
+      summary: "x".repeat(5000),
+      actions: Array.from({ length: 12 }, (_, i) => `a${i}`),
+    });
+
+    expect(result.summary).toHaveLength(4000);
+    expect(result.actions).toHaveLength(10);
+  });
+
+  it("fits saved readings to the saved spread", () => {
+    const result = saveReadingRequestSchema.parse({ cardIds: ["the-fool"], intention: null, reading });
+    expect(result.reading.interpretations).toHaveLength(1);
+
+    const short = { cardIds: ["the-fool", "the-magician"], reading: { ...reading, interpretations: [interpretation] } };
+    expect(saveReadingRequestSchema.safeParse(short).success).toBe(false);
   });
 });
