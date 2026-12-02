@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
+import { generateJson } from "@/lib/gemini";
 import { Language } from "@/lib/translations";
 import { SuggestQuestionsRequest, SuggestQuestionsResponse } from "@/types";
-
-const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
 const SYSTEM_PROMPT = `You are a thoughtful guide helping someone prepare for a tarot self-reflection reading.
 
@@ -37,25 +35,11 @@ export async function POST(request: Request): Promise<NextResponse> {
       : "";
 
   try {
-    const result = await genAI.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: `${langInstruction}The user's context: "${parsed.context.trim()}"\n\nSuggest 3 focused reflection questions for their tarot reading.`,
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: "application/json",
-        temperature: 0.7,
-      },
-    });
-
-    const raw = result.text ?? "";
-    const cleaned = raw
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/```\s*$/i, "")
-      .replace(/,(\s*[}\]])/g, "$1")
-      .trim();
-
-    const data = JSON.parse(cleaned) as SuggestQuestionsResponse;
+    const data = (await generateJson({
+      prompt: `${langInstruction}The user's context: "${parsed.context.trim()}"\n\nSuggest 3 focused reflection questions for their tarot reading.`,
+      systemInstruction: SYSTEM_PROMPT,
+      temperature: 0.7,
+    })) as SuggestQuestionsResponse;
     return NextResponse.json(data);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

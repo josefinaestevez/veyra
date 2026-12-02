@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export interface FeedbackRequest {
   type: "bug" | "idea" | "general";
   message: string;
@@ -32,13 +30,15 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Message is too short" }, { status: 400 });
   }
 
+  const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.FEEDBACK_TO_EMAIL;
-  if (!to || !process.env.RESEND_API_KEY) {
+  if (!apiKey || !to) {
     return NextResponse.json({ error: "Feedback not configured" }, { status: 503 });
   }
 
   try {
-    await resend.emails.send({
+    const resend = new Resend(apiKey);
+    const { error } = await resend.emails.send({
       from: "Veyra Feedback <onboarding@resend.dev>",
       to,
       replyTo: email || undefined,
@@ -50,6 +50,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         message.trim(),
       ].join("\n"),
     });
+    if (error) throw new Error(error.message);
 
     return NextResponse.json({ ok: true });
   } catch (err) {

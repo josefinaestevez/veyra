@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
+import { generateJson } from "@/lib/gemini";
 import { ReadingRequest, ReadingResponse } from "@/types";
 import { Language } from "@/lib/translations";
-
-const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
 const SYSTEM_PROMPT = `You are a reflective writing assistant that uses tarot symbolism as a framework for self-inquiry and emotional clarity.
 
@@ -104,25 +102,11 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   // Call Gemini
   try {
-    const result = await genAI.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: buildUserPrompt(parsed.cards, language, intention),
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: "application/json",
-        temperature: 0.9,
-      },
-    });
-
-    const raw = result.text ?? "";
-    // Strip markdown code fences and trailing commas (common LLM output quirks)
-    const cleaned = raw
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/```\s*$/i, "")
-      .replace(/,(\s*[}\]])/g, "$1")
-      .trim();
-    const reading = JSON.parse(cleaned) as ReadingResponse;
+    const reading = (await generateJson({
+      prompt: buildUserPrompt(parsed.cards, language, intention),
+      systemInstruction: SYSTEM_PROMPT,
+      temperature: 0.9,
+    })) as ReadingResponse;
 
     return NextResponse.json(reading);
   } catch (err) {
