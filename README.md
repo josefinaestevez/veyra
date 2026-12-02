@@ -14,6 +14,7 @@ You set an intention, draw three cards, and get a reading that uses tarot symbol
 - **Card library.** Browse all 78 cards with extended descriptions.
 - **Bilingual UI.** Switch between English and Spanish at any time.
 - **Feedback form.** Sends email through Resend.
+- **Abuse limits.** API routes validate input with zod, cap free-text length, and rate-limit the Gemini and feedback endpoints per IP. The limiter is in memory, so on serverless it is per-instance and best-effort.
 
 ## Stack
 
@@ -32,7 +33,7 @@ src/
   components/     Cards, intention flow, reading display, journal, UI
   constants/      Card data, descriptions, curated questions
   contexts/       Auth and language providers
-  lib/            Supabase clients, API helpers, translations
+  lib/            Supabase clients, Gemini client, validation, rate limiting, API helpers, translations
 supabase/
   migrations/     Database schema (readings table + RLS policies)
 scripts/          One-off asset scripts
@@ -46,17 +47,19 @@ scripts/          One-off asset scripts
    npm install
    ```
 
-2. Create `.env.local` with:
+2. Copy `.env.example` to `.env.local` and fill it in:
 
-   ```bash
-   NEXT_PUBLIC_SUPABASE_URL=
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=
-   GEMINI_API_KEY=
-   RESEND_API_KEY=          # optional, for the feedback form
-   FEEDBACK_TO_EMAIL=       # optional, where feedback is sent
-   NEXT_PUBLIC_URL=http://localhost:3000
-   NEXT_PUBLIC_GA_ID=       # optional, Google Analytics
-   ```
+   | Variable | Required | Purpose |
+   | --- | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Supabase anon key |
+   | `GEMINI_API_KEY` | yes | Readings and question suggestions |
+   | `RESEND_API_KEY` | no | Feedback email; the form returns 503 without it |
+   | `FEEDBACK_TO_EMAIL` | no | Where feedback is sent |
+   | `NEXT_PUBLIC_URL` | no | Base URL for metadata, sitemap and robots, e.g. `http://localhost:3000` |
+   | `NEXT_PUBLIC_GA_ID` | no | Google Analytics |
+
+   `npm run build` succeeds with none of these set; they are only needed at runtime.
 
 3. Apply the database migration to your Supabase project:
 
@@ -71,6 +74,17 @@ scripts/          One-off asset scripts
    ```
 
    Then open http://localhost:3000.
+
+## Tests and CI
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm test        # Vitest unit tests
+npm run build
+```
+
+GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`). No secrets are needed.
 
 ## Card images
 
