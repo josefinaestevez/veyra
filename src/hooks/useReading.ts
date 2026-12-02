@@ -2,7 +2,7 @@
 
 import { useReducer, useCallback } from "react";
 import { drawCards } from "@/lib/cards";
-import { fetchReading, fetchSuggestions } from "@/lib/api";
+import { BUSY_ERROR, BusyError, fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import { DeckFilter, DrawnCard, ReadingResponse, ReadingState } from "@/types";
 
@@ -80,6 +80,12 @@ function readingReducer(state: ReadingState, action: Action): ReadingState {
   }
 }
 
+/** BUSY_ERROR for quota errors, so the page can show its calm message instead. */
+function errorMessage(err: unknown): string {
+  if (err instanceof BusyError) return BUSY_ERROR;
+  return err instanceof Error ? err.message : "Something went wrong";
+}
+
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export interface UseReadingReturn extends ReadingState {
@@ -115,7 +121,7 @@ export function useReading(language: Language): UseReadingReturn {
       const questions = await fetchSuggestions(context, language);
       dispatch({ type: "SUGGEST_SUCCESS", questions });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Something went wrong";
+      const message = errorMessage(err);
       dispatch({ type: "SUGGEST_ERROR", error: message });
     }
   }, [language]);
@@ -148,7 +154,7 @@ export function useReading(language: Language): UseReadingReturn {
       const reading = await fetchReading(state.drawnCards, language, state.intention);
       dispatch({ type: "FETCH_SUCCESS", reading });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Something went wrong";
+      const message = errorMessage(err);
       dispatch({ type: "FETCH_ERROR", error: message });
     }
   }, [state.drawnCards, state.intention, language]);

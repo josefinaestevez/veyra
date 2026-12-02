@@ -1,6 +1,29 @@
 import { DrawnCard, ReadingRequest, ReadingResponse, SuggestQuestionsRequest, SuggestQuestionsResponse } from "@/types";
 import { Language } from "@/lib/translations";
 
+/** Error code the Gemini routes send (with a 503) when the model is out of quota. */
+export const BUSY_ERROR = "busy";
+
+/** The service is temporarily out of model quota; the user should retry later. */
+export class BusyError extends Error {
+  constructor() {
+    super(BUSY_ERROR);
+    this.name = "BusyError";
+  }
+}
+
+async function requestError(response: Response, label: string): Promise<Error> {
+  const message = await response.text().catch(() => "Unknown error");
+  if (response.status === 503) {
+    try {
+      if ((JSON.parse(message) as { error?: unknown }).error === BUSY_ERROR) return new BusyError();
+    } catch {
+      // Not our JSON error body; fall through to the generic error.
+    }
+  }
+  return new Error(`${label} request failed (${response.status}): ${message}`);
+}
+
 export async function fetchReading(
   cards: DrawnCard[],
   language: Language,
@@ -18,10 +41,7 @@ export async function fetchReading(
     body: JSON.stringify(body),
   });
 
-  if (!response.ok) {
-    const message = await response.text().catch(() => "Unknown error");
-    throw new Error(`Reading request failed (${response.status}): ${message}`);
-  }
+  if (!response.ok) throw await requestError(response, "Reading");
 
   return response.json() as Promise<ReadingResponse>;
 }
@@ -38,10 +58,7 @@ export async function fetchSuggestions(
     body: JSON.stringify(body),
   });
 
-  if (!response.ok) {
-    const message = await response.text().catch(() => "Unknown error");
-    throw new Error(`Suggestion request failed (${response.status}): ${message}`);
-  }
+  if (!response.ok) throw await requestError(response, "Suggestion");
 
   const data = (await response.json()) as SuggestQuestionsResponse;
   return data.questions;
