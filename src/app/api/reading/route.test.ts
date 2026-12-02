@@ -73,6 +73,18 @@ describe("POST /api/reading", () => {
     expect(response.headers.get("Retry-After")).toBe("42");
   });
 
+  it("returns 503 busy with Retry-After 30 when Gemini stays overloaded", async () => {
+    rejectWith(
+      Object.assign(new Error('{"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}'), {
+        status: 503,
+      })
+    );
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("30");
+    expect(await response.json()).toEqual({ error: "busy" });
+  });
+
   it("returns the reading on success", async () => {
     resolveWith({
       title: "t",

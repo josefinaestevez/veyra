@@ -90,6 +90,65 @@ describe("generateJson", () => {
     expect(genai.generateContent).toHaveBeenCalledTimes(1);
   });
 
+  const overloaded = Object.assign(
+    new Error(
+      '{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}'
+    ),
+    { status: 503 }
+  );
+
+  it("retries a transient error once after a short pause", async () => {
+    const { generateJson, TRANSIENT_RETRY_DELAY_MS } = await loadGemini();
+    genai.generateContent.mockRejectedValueOnce(overloaded);
+    const result = generateJson(call);
+    await vi.advanceTimersByTimeAsync(TRANSIENT_RETRY_DELAY_MS - 1);
+    expect(genai.generateContent).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(result).resolves.toEqual({ ok: true });
+    expect(genai.generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after one transient retry and surfaces the transient error", async () => {
+    const { generateJson, isTransientError } = await loadGemini();
+    genai.generateContent.mockRejectedValue(overloaded);
+    const result = generateJson(call).catch((e: unknown) => e);
+    await vi.runAllTimersAsync();
+    const err = await result;
+    expect(err).toBe(overloaded);
+    expect(isTransientError(err)).toBe(true);
+    expect(genai.generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("skips the transient retry when the deadline is nearly spent", async () => {
+    const { generateJson } = await loadGemini();
+    genai.generateContent.mockImplementationOnce(async () => {
+      vi.setSystemTime(Date.now() + 16_500);
+      throw overloaded;
+    });
+    await expect(generateJson(call)).rejects.toBe(overloaded);
+    expect(genai.generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("subtracts the pause from the retry's timeout", async () => {
+    const { generateJson, GEMINI_DEADLINE_MS, TRANSIENT_RETRY_DELAY_MS } = await loadGemini();
+    genai.generateContent.mockImplementationOnce(async () => {
+      vi.setSystemTime(Date.now() + 5_000);
+      throw overloaded;
+    });
+    const result = generateJson(call);
+    await vi.runAllTimersAsync();
+    await expect(result).resolves.toEqual({ ok: true });
+    expect(timeoutOf(1)).toBe(GEMINI_DEADLINE_MS - 5_000 - TRANSIENT_RETRY_DELAY_MS);
+  });
+
+  it("never retries a quota error", async () => {
+    const { generateJson } = await loadGemini();
+    const quota = Object.assign(new Error('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}'), { status: 429 });
+    genai.generateContent.mockRejectedValue(quota);
+    await expect(generateJson(call)).rejects.toBe(quota);
+    expect(genai.generateContent).toHaveBeenCalledTimes(1);
+  });
+
   it("surfaces a timeout as an ordinary failure, not a quota error", async () => {
     const { generateJson, isQuotaError } = await loadGemini();
     const abort = new DOMException("This operation was aborted", "AbortError");
