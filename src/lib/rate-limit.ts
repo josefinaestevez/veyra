@@ -38,7 +38,9 @@ export type RateLimiter = ReturnType<typeof createRateLimiter>;
 
 /**
  * Assumes Vercel, which sets x-real-ip to the client address and overwrites
- * any client-supplied value. x-forwarded-for is a fallback for other hosts.
+ * any client-supplied value. x-forwarded-for is a fallback for other hosts,
+ * but it is only trustworthy behind a proxy that overwrites it (as Vercel
+ * does); elsewhere clients can spoof it to dodge or poison rate limits.
  */
 export function clientIp(request: Request): string | null {
   const realIp = request.headers.get("x-real-ip")?.trim();
@@ -46,7 +48,11 @@ export function clientIp(request: Request): string | null {
   return realIp || forwarded || null;
 }
 
-/** Returns a 429 response when the caller is over `limit`, otherwise null. */
+/**
+ * Returns a 429 response when the caller is over `limit`, otherwise null.
+ * Routes call this before validating the body on purpose: malformed requests
+ * then count against the caller too, so garbage floods are throttled as well.
+ */
 export function rateLimit(request: Request, limiter: RateLimiter, limit: number): NextResponse | null {
   const ip = clientIp(request);
   // Requests without an IP share one bucket, so it gets a tighter budget.
