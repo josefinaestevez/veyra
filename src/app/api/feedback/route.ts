@@ -33,7 +33,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     const { error } = await resend.emails.send({
       from: "Veyra Feedback <onboarding@resend.dev>",
       to,
-      replyTo: email,
+      // The address is not format-checked, so only use it when plausible.
+      replyTo: email?.includes("@") ? email : undefined,
       subject: `[Veyra] ${TYPE_LABELS[type]}`,
       text: [
         `Type: ${TYPE_LABELS[type]}`,

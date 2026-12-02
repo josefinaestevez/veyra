@@ -65,7 +65,14 @@ export const suggestQuestionsResponseSchema: z.ZodType<SuggestQuestionsResponse>
 export const feedbackRequestSchema: z.ZodType<FeedbackRequest> = z.object({
   type: z.enum(["bug", "idea", "general"]),
   message: z.string().trim().min(3).max(5000),
-  email: z.email().optional(),
+  // No format check: the browser's type="email" already validates, and
+  // z.email() rejects addresses it accepts (me@localhost, josé@example.com).
+  // CR/LF are stripped because the value ends up in email headers and body.
+  email: z
+    .string()
+    .max(254)
+    .transform((value) => value.replace(/[\r\n]+/g, " ").trim() || undefined)
+    .optional(),
 });
 
 /** Parses a JSON request body; malformed JSON is reported as a failed parse. */
