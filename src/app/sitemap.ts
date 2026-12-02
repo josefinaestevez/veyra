@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ALL_CARDS } from "@/lib/cards";
 
-const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra.app";
+const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const cardPages: MetadataRoute.Sitemap = ALL_CARDS.map((card) => ({

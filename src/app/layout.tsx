@@ -18,7 +18,7 @@ const inter = Inter({
   display: "swap",
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra.app";
+const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
