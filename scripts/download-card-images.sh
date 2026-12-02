@@ -1,77 +1,91 @@
 #!/usr/bin/env bash
-# Downloads the 56 Minor Arcana card images from github.com/searge/tarot
-# and saves them to public/images/cards/ using the app's naming convention.
+# Downloads all 78 card images from Wikimedia Commons and saves them to
+# public/images/cards/ using the app's naming convention.
 #
-# Usage: bash scripts/download-minor-arcana.sh
+# Source: scans of the original 1909 Rider-Waite deck (Pamela Colman Smith,
+# A. E. Waite), "Roses & Lilies" edition, which are in the public domain:
+# https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)
+#
+# Each scan is scaled to fit 350x600 without distortion, centred on a white
+# background (matching the scans' own white corners) and saved as JPEG.
+#
+# Requirements: curl, python3 with Pillow (pip install Pillow).
+# Usage: bash scripts/download-card-images.sh
+#   Existing output files are skipped; delete a file to fetch it again.
 
-set -e
+set -euo pipefail
 
-BASE="https://raw.githubusercontent.com/searge/tarot/master/assets/img/big"
-DEST_WANDS="public/images/cards/wands"
-DEST_CUPS="public/images/cards/cups"
-DEST_SWORDS="public/images/cards/swords"
-DEST_PENTS="public/images/cards/pentacles"
+cd "$(dirname "$0")/.."
 
-mkdir -p "$DEST_WANDS" "$DEST_CUPS" "$DEST_SWORDS" "$DEST_PENTS"
+COMMONS="https://commons.wikimedia.org/wiki/Special:FilePath"
+USER_AGENT="veyra-card-fetch/1.0 (https://github.com/josefinaestevez/veyra)"
+DEST="public/images/cards"
+WIDTH=350
+HEIGHT=600
+QUALITY=82
 
-download() {
-  local src="$1"
-  local dest="$2"
-  if [ -f "$dest" ]; then
-    echo "  skip  $dest"
-  else
-    echo "  fetch $dest"
-    curl -sL "$src" -o "$dest"
-  fi
+if ! python3 -c "import PIL" 2>/dev/null; then
+  echo "error: python3 with Pillow is required (pip install Pillow)" >&2
+  exit 1
+fi
+
+CACHE="$(mktemp -d)"
+trap 'rm -rf "${CACHE:?}"' EXIT
+
+# convert <source> <dest>: fit inside WIDTHxHEIGHT, pad with white, save JPEG.
+convert() {
+  python3 - "$1" "$2" "$WIDTH" "$HEIGHT" "$QUALITY" <<'PY'
+import sys
+from PIL import Image
+src, dest, w, h, q = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:])
+im = Image.open(src).convert("RGB")
+im.thumbnail((w, h), Image.LANCZOS)
+canvas = Image.new("RGB", (w, h), (255, 255, 255))
+canvas.paste(im, ((w - im.width) // 2, (h - im.height) // 2))
+canvas.save(dest, "JPEG", quality=q, optimize=True, progressive=True)
+PY
 }
 
-# ── Wands ──────────────────────────────────────────────────────────────────────
-names_wands=(
-  "ace-of-wands" "two-of-wands" "three-of-wands" "four-of-wands"
-  "five-of-wands" "six-of-wands" "seven-of-wands" "eight-of-wands"
-  "nine-of-wands" "ten-of-wands"
-  "page-of-wands" "knight-of-wands" "queen-of-wands" "king-of-wands"
+# fetch <commons file name> <dest path>
+fetch() {
+  local name="$1" dest="$2"
+  if [ -f "$dest" ]; then
+    echo "  skip  $dest"
+    return
+  fi
+  echo "  fetch $dest  <-  $name"
+  local tmp="$CACHE/source.jpeg"
+  curl -sSfL --retry 5 --retry-delay 5 -A "$USER_AGENT" \
+    "$COMMONS/${name// /_}" -o "$tmp"
+  mkdir -p "$(dirname "$dest")"
+  convert "$tmp" "$dest"
+  sleep 1 # be polite to Wikimedia
+}
+
+# ── Major Arcana ───────────────────────────────────────────────────────────────
+majors=(
+  "00 Fool:the-fool" "01 Magician:the-magician" "02 High Priestess:the-high-priestess"
+  "03 Empress:the-empress" "04 Emperor:the-emperor" "05 Hierophant:the-hierophant"
+  "06 Lovers:the-lovers" "07 Chariot:the-chariot" "08 Strength:strength"
+  "09 Hermit:the-hermit" "10 Wheel of Fortune:wheel-of-fortune" "11 Justice:justice"
+  "12 Hanged Man:the-hanged-man" "13 Death:death" "14 Temperance:temperance"
+  "15 Devil:the-devil" "16 Tower:the-tower" "17 Star:the-star" "18 Moon:the-moon"
+  "19 Sun:the-sun" "20 Judgement:judgement" "21 World:the-world"
 )
-for i in "${!names_wands[@]}"; do
-  n=$(printf "%02d" $((i + 1)))
-  download "$BASE/wands${n}.jpg" "$DEST_WANDS/${names_wands[$i]}.png"
+for entry in "${majors[@]}"; do
+  fetch "RWS1909 - ${entry%%:*}.jpeg" "$DEST/major/${entry##*:}.jpg"
 done
 
-# ── Cups ───────────────────────────────────────────────────────────────────────
-names_cups=(
-  "ace-of-cups" "two-of-cups" "three-of-cups" "four-of-cups"
-  "five-of-cups" "six-of-cups" "seven-of-cups" "eight-of-cups"
-  "nine-of-cups" "ten-of-cups"
-  "page-of-cups" "knight-of-cups" "queen-of-cups" "king-of-cups"
-)
-for i in "${!names_cups[@]}"; do
-  n=$(printf "%02d" $((i + 1)))
-  download "$BASE/cups${n}.jpg" "$DEST_CUPS/${names_cups[$i]}.png"
-done
-
-# ── Swords ─────────────────────────────────────────────────────────────────────
-names_swords=(
-  "ace-of-swords" "two-of-swords" "three-of-swords" "four-of-swords"
-  "five-of-swords" "six-of-swords" "seven-of-swords" "eight-of-swords"
-  "nine-of-swords" "ten-of-swords"
-  "page-of-swords" "knight-of-swords" "queen-of-swords" "king-of-swords"
-)
-for i in "${!names_swords[@]}"; do
-  n=$(printf "%02d" $((i + 1)))
-  download "$BASE/swords${n}.jpg" "$DEST_SWORDS/${names_swords[$i]}.png"
-done
-
-# ── Pentacles ──────────────────────────────────────────────────────────────────
-names_pents=(
-  "ace-of-pentacles" "two-of-pentacles" "three-of-pentacles" "four-of-pentacles"
-  "five-of-pentacles" "six-of-pentacles" "seven-of-pentacles" "eight-of-pentacles"
-  "nine-of-pentacles" "ten-of-pentacles"
-  "page-of-pentacles" "knight-of-pentacles" "queen-of-pentacles" "king-of-pentacles"
-)
-for i in "${!names_pents[@]}"; do
-  n=$(printf "%02d" $((i + 1)))
-  download "$BASE/pents${n}.jpg" "$DEST_PENTS/${names_pents[$i]}.png"
+# ── Minor Arcana ───────────────────────────────────────────────────────────────
+# Commons numbers each suit 01-14: Ace..Ten, then Page, Knight, Queen, King.
+ranks=(ace two three four five six seven eight nine ten page knight queen king)
+for suit in wands cups swords pentacles; do
+  commons_suit="$(tr '[:lower:]' '[:upper:]' <<<"${suit:0:1}")${suit:1}"
+  for i in "${!ranks[@]}"; do
+    n=$(printf "%02d" $((i + 1)))
+    fetch "RWS1909 - $commons_suit $n.jpeg" "$DEST/$suit/${ranks[$i]}-of-$suit.jpg"
+  done
 done
 
 echo ""
-echo "Done. $(find public/images/cards -name '*.png' | wc -l | tr -d ' ') images across public/images/cards/"
+echo "Done. $(find "$DEST" -name '*.jpg' | wc -l | tr -d ' ') images across $DEST/"

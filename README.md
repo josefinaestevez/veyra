@@ -88,11 +88,13 @@ GitHub Actions runs the same steps on every push to `main` and on pull requests 
 
 ## Card images
 
-The Minor Arcana images are downloaded from [searge/tarot](https://github.com/searge/tarot) by `scripts/download-minor-arcana.sh`. That repository is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and its README describes the images as coming from the public domain Rider-Waite deck. The MIT license below covers Veyra's code, not the card images.
+All 78 card images are scans of the original 1909 Rider-Waite deck, illustrated by Pamela Colman Smith under the direction of A. E. Waite. The scans are in the public domain and come from Wikimedia Commons ([Category:Rider-Waite tarot deck (Roses & Lilies)](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies))). `scripts/download-card-images.sh` fetches them and resizes them for the web (350x600 JPEG, padded rather than stretched). It needs `curl` and Python 3 with Pillow.
+
+Later recoloured editions of this deck (for example the 1971 U.S. Games version) are still under copyright, so only replace these images with scans of the 1909 printing.
 
 ## License
 
-Code is released under the [MIT License](LICENSE). Card images are covered by their own terms (see above).
+Code is released under the [MIT License](LICENSE). The card images are public domain (see above).
 
 ## A note on intent
 
