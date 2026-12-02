@@ -22,6 +22,7 @@ export interface Translations {
     description: string;
     cta: string;
     footerNote: string;
+    privacyNote: string;
     authError: string;
     dismiss: string;
   };
@@ -95,6 +96,7 @@ export interface Translations {
     themeRelationships: string;
     themeWork: string;
     themeInner: string;
+    privacyNote: string;
   };
 }
 
@@ -123,6 +125,7 @@ export const translations: Record<Language, Translations> = {
       cta: "Start your reading",
       footerNote:
         "22 Major Arcana · 3-card spread · For self-knowledge, not fortune-telling",
+      privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
       authError: "We couldn't sign you in. Please try again.",
       dismiss: "Dismiss",
     },
@@ -197,6 +200,7 @@ export const translations: Record<Language, Translations> = {
       themeRelationships: "Relationships",
       themeWork: "Work & Purpose",
       themeInner: "Inner World",
+      privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
     },
   },
   es: {
@@ -223,6 +227,7 @@ export const translations: Record<Language, Translations> = {
       cta: "Iniciar lectura",
       footerNote:
         "22 Arcanos Mayores · Tirada de 3 cartas · Para el autoconocimiento, no la adivinación",
+      privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
       authError: "No pudimos iniciar tu sesión. Por favor intenta de nuevo.",
       dismiss: "Cerrar",
     },
@@ -297,6 +302,7 @@ export const translations: Record<Language, Translations> = {
       themeRelationships: "Relaciones",
       themeWork: "Trabajo y Propósito",
       themeInner: "Mundo Interior",
+      privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
     },
   },
 };
