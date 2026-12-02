@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const gemini = vi.hoisted(() => ({
+  calls: 0,
+  impl: async (): Promise<unknown> => ({}),
+}));
+
+// A plain stub rather than vi.fn: clearing a vi.fn that returned a rejected
+// promise makes Vitest report that rejection as a test failure.
+vi.mock("@/lib/gemini", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/gemini")>()),
+  generateJson: () => {
+    gemini.calls++;
+    return gemini.impl();
+  },
+}));
+
+function rejectWith(err: unknown) {
+  gemini.impl = async () => {
+    throw err;
+  };
+}
+
+function resolveWith(value: unknown) {
+  gemini.impl = async () => value;
+}
+
+import { GeminiBusyError } from "@/lib/gemini";
+import { POST } from "./route";
+
+let ip = 0;
+function request() {
+  return new Request("http://localhost/api/reading", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-real-ip": `10.0.0.${++ip}` },
+    body: JSON.stringify({ cardIds: ["the-fool"], language: "en", intention: null }),
+  });
+}
+
+const quotaError = Object.assign(
+  new Error(
+    '{"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED","details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"21s"}]}}'
+  ),
+  { status: 429 }
+);
+
+describe("POST /api/reading", () => {
+  beforeEach(() => {
+    gemini.calls = 0;
+  });
+
+  it("returns 503 busy with the API's retry delay on a quota error, without retrying", async () => {
+    rejectWith(quotaError);
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("21");
+    expect(await response.json()).toEqual({ error: "busy" });
+    expect(gemini.calls).toBe(1);
+  });
+
+  it("returns 503 busy with a default Retry-After on a billing error", async () => {
+    rejectWith(Object.assign(new Error("Payment Required"), { status: 402 }));
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("60");
+    expect(JSON.stringify(await response.json())).not.toContain("Payment");
+  });
+
+  it("returns 503 busy when the instance-wide budget is spent", async () => {
+    rejectWith(new GeminiBusyError(42));
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Retry-After")).toBe("42");
+  });
+
+  it("returns the reading on success", async () => {
+    resolveWith({
+      title: "t",
+      summary: "s",
+      position_labels: ["The Message"],
+      interpretations: [{ short: "a", long: "b" }],
+      reflection_questions: ["q?"],
+      actions: ["a"],
+      closing: "c",
+    });
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    expect((await response.json()).title).toBe("t");
+  });
+
+  it("returns a generic 500 for other failures, such as a timeout", async () => {
+    rejectWith(new DOMException("This operation was aborted", "AbortError"));
+    const response = await POST(request());
+    expect(response.status).toBe(500);
+    expect(response.headers.get("Retry-After")).toBeNull();
+  });
+});

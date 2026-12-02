@@ -40,6 +40,9 @@ export function FindOneInput({
             rows={3}
             className="w-full bg-transparent border border-arcana-gold/30 rounded-xl p-4 font-sans text-arcana-parchment text-sm leading-relaxed placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-gold/60 resize-none transition-colors"
           />
+          <p className="font-sans text-arcana-mist/40 text-xs text-center">
+            {t.intention.privacyNote}
+          </p>
           <div className="flex items-center justify-between">
             <button
               onClick={onBack}

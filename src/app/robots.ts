@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra.app";
+const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {

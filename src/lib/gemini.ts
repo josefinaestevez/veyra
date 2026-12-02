@@ -1,0 +1,124 @@
+import { GoogleGenAI } from "@google/genai";
+import { NextResponse } from "next/server";
+import { createGlobalCap } from "@/lib/rate-limit";
+
+const MODEL = "gemini-2.5-flash";
+
+/** Aborts a model call that hangs; the abort surfaces as a generic failure. */
+export const GEMINI_TIMEOUT_MS = 15_000;
+
+/**
+ * Instance-wide caps on model calls, sized below the Gemini free tier
+ * (roughly 10 requests/minute and a few hundred/day per project). They sit on
+ * top of the per-IP limits so one busy instance backs off before Google does.
+ */
+export const GEMINI_CALLS_PER_MINUTE = 8;
+export const GEMINI_CALLS_PER_DAY = 200;
+
+/** Fallback Retry-After when a quota error does not say how long to wait. */
+export const DEFAULT_RETRY_AFTER_SECONDS = 60;
+
+const takeGlobalBudget = createGlobalCap([
+  { windowMs: 60_000, limit: GEMINI_CALLS_PER_MINUTE },
+  { windowMs: 24 * 60 * 60_000, limit: GEMINI_CALLS_PER_DAY },
+]);
+
+/** Thrown when this instance's own call budget is spent; handled like a quota error. */
+export class GeminiBusyError extends Error {
+  constructor(readonly retryAfterSeconds: number) {
+    super("Gemini call budget exhausted");
+    this.name = "GeminiBusyError";
+  }
+}
+
+let client: GoogleGenAI | null = null;
+
+function getClient(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
+  client ??= new GoogleGenAI({ apiKey, httpOptions: { timeout: GEMINI_TIMEOUT_MS } });
+  return client;
+}
+
+/**
+ * Strips code fences, which models sometimes emit despite JSON mode. Trailing
+ * commas are only removed if the text does not parse as-is, because the
+ * cleanup regex cannot tell commas inside string values from structural ones.
+ */
+export function parseModelJson(raw: string): unknown {
+  const unfenced = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  try {
+    return JSON.parse(unfenced);
+  } catch {
+    return JSON.parse(unfenced.replace(/,(\s*[}\]])/g, "$1"));
+  }
+}
+
+export async function generateJson(options: {
+  prompt: string;
+  systemInstruction: string;
+  temperature: number;
+}): Promise<unknown> {
+  const retryAfter = takeGlobalBudget();
+  if (retryAfter > 0) throw new GeminiBusyError(retryAfter);
+
+  const result = await getClient().models.generateContent({
+    model: MODEL,
+    contents: options.prompt,
+    config: {
+      systemInstruction: options.systemInstruction,
+      responseMimeType: "application/json",
+      temperature: options.temperature,
+    },
+  });
+  return parseModelJson(result.text ?? "");
+}
+
+function errorField(err: unknown, key: "status" | "code" | "message"): unknown {
+  return typeof err === "object" && err !== null ? (err as Record<string, unknown>)[key] : undefined;
+}
+
+/**
+ * True when a Gemini call failed because a quota, rate limit or billing limit
+ * ran out, or this instance's own budget did. @google/genai throws ApiError
+ * with a numeric HTTP `status` and the JSON error body (which carries
+ * "RESOURCE_EXHAUSTED") as its message. 402 (billing) gets the same handling.
+ */
+export function isQuotaError(err: unknown): boolean {
+  if (err instanceof GeminiBusyError) return true;
+  const status = errorField(err, "status");
+  const code = errorField(err, "code");
+  const message = errorField(err, "message");
+  return (
+    status === 429 ||
+    status === 402 ||
+    code === 429 ||
+    code === 402 ||
+    status === "RESOURCE_EXHAUSTED" ||
+    (typeof message === "string" && message.includes("RESOURCE_EXHAUSTED"))
+  );
+}
+
+/** Seconds to wait after a quota error: the API's RetryInfo delay if present, else a default. */
+export function retryAfterSeconds(err: unknown): number {
+  if (err instanceof GeminiBusyError) return err.retryAfterSeconds;
+  const message = errorField(err, "message");
+  const match = typeof message === "string" ? /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(message) : null;
+  const seconds = match ? Math.ceil(Number(match[1])) : NaN;
+  return seconds > 0 ? Math.min(seconds, 3600) : DEFAULT_RETRY_AFTER_SECONDS;
+}
+
+/**
+ * The 503 "busy" response for quota errors, or null for any other error.
+ * Provider messages are never passed to the client.
+ */
+export function quotaErrorResponse(err: unknown): NextResponse | null {
+  if (!isQuotaError(err)) return null;
+  return NextResponse.json(
+    { error: "busy" },
+    { status: 503, headers: { "Retry-After": String(retryAfterSeconds(err)) } }
+  );
+}

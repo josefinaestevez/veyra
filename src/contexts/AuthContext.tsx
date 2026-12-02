@@ -19,20 +19,19 @@ interface AuthContextValue {
   openAuthModal: (onSuccess?: () => void) => void;
   closeAuthModal: () => void;
   isAuthModalOpen: boolean;
-  onAuthSuccess: (() => void) | null;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const supabase = createClient();
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const pendingCallback = useRef<(() => void) | null>(null);
 
   useEffect(() => {
+    const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user ?? null);
       setIsLoadingAuth(false);
@@ -52,7 +51,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     return () => subscription.unsubscribe();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openAuthModal = useCallback((onSuccess?: () => void) => {
@@ -66,8 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
-  }, [supabase]);
+    await createClient().auth.signOut();
+  }, []);
 
   return (
     <AuthContext.Provider
@@ -77,7 +75,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         openAuthModal,
         closeAuthModal,
         isAuthModalOpen,
-        onAuthSuccess: pendingCallback.current,
         signOut,
       }}
     >

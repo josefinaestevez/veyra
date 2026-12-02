@@ -24,7 +24,7 @@ export interface DrawnCard {
 // ─── API Contract ─────────────────────────────────────────────────────────────
 
 export interface ReadingRequest {
-  cards: DrawnCard[];
+  cardIds: string[];
   language: import("@/lib/translations").Language;
   intention: string | null;
 }
@@ -75,6 +75,12 @@ export interface ReadingState {
   deckFilter: DeckFilter;
 }
 
+export interface SaveReadingRequest {
+  cardIds: string[];
+  intention: string | null;
+  reading: ReadingResponse;
+}
+
 export interface SuggestQuestionsRequest {
   context: string;
   language: import("@/lib/translations").Language;
@@ -82,4 +88,10 @@ export interface SuggestQuestionsRequest {
 
 export interface SuggestQuestionsResponse {
   questions: string[];
+}
+
+export interface FeedbackRequest {
+  type: "bug" | "idea" | "general";
+  message: string;
+  email?: string;
 }

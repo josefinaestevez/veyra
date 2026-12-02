@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI } from "@google/genai";
-import { ReadingRequest, ReadingResponse } from "@/types";
+import { z } from "zod";
+import { generateJson, quotaErrorResponse } from "@/lib/gemini";
+import { parseBody, readingRequestSchema, readingResponseSchema } from "@/lib/schemas";
+import { DrawnCard, ReadingResponse } from "@/types";
 import { Language } from "@/lib/translations";
+import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
 
-const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+const limiter = createRateLimiter({ windowMs: 60_000 });
 
 const SYSTEM_PROMPT = `You are a reflective writing assistant that uses tarot symbolism as a framework for self-inquiry and emotional clarity.
 
@@ -50,7 +53,7 @@ Field guidance:
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
 function buildUserPrompt(
-  cards: ReadingRequest["cards"],
+  cards: DrawnCard[],
   language: Language,
   intention: string | null
 ): string {
@@ -61,7 +64,7 @@ function buildUserPrompt(
 
   const intentionBlock =
     intention
-      ? `The user is approaching this reading with a specific intention:\n"${intention}"\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
+      ? `The user is approaching this reading with a specific intention:\n${JSON.stringify(intention)}\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
       : "";
 
   const spreadNote =
@@ -79,58 +82,42 @@ function buildUserPrompt(
   return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the card(s) drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
 }
 
+/** Retries once when the model returns malformed or off-schema JSON. */
+async function generateReading(prompt: string, cardCount: number): Promise<ReadingResponse> {
+  const schema = readingResponseSchema(cardCount);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return schema.parse(
+        await generateJson({ prompt, systemInstruction: SYSTEM_PROMPT, temperature: 0.9 })
+      );
+    } catch (err) {
+      const isParseError = err instanceof SyntaxError || err instanceof z.ZodError;
+      if (!isParseError || attempt >= 2) throw err;
+      console.warn("Reading output failed to parse, retrying:", err);
+    }
+  }
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
-  // Validate request body
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  const limited = rateLimit(request, limiter, 10);
+  if (limited) return limited;
+
+  const parsed = await parseBody(request, readingRequestSchema);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
+  const { cardIds: cards, language, intention } = parsed.data;
 
-  const parsed = body as Partial<ReadingRequest>;
-  if (!Array.isArray(parsed.cards) || parsed.cards.length < 1 || parsed.cards.length > 3) {
-    return NextResponse.json(
-      { error: "Request must include 1–3 drawn cards" },
-      { status: 400 }
-    );
-  }
-
-  const language: Language = parsed.language === "es" ? "es" : "en";
-  const intention: string | null =
-    typeof parsed.intention === "string" && parsed.intention.trim().length > 0
-      ? parsed.intention.trim()
-      : null;
-
-  // Call Gemini
   try {
-    const result = await genAI.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: buildUserPrompt(parsed.cards, language, intention),
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: "application/json",
-        temperature: 0.9,
-      },
-    });
-
-    const raw = result.text ?? "";
-    // Strip markdown code fences and trailing commas (common LLM output quirks)
-    const cleaned = raw
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/```\s*$/i, "")
-      .replace(/,(\s*[}\]])/g, "$1")
-      .trim();
-    const reading = JSON.parse(cleaned) as ReadingResponse;
-
+    const reading = await generateReading(buildUserPrompt(cards, language, intention), cards.length);
     return NextResponse.json(reading);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("Gemini error:", message);
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
-    );
+    const busy = quotaErrorResponse(err);
+    if (busy) {
+      console.warn("Reading generation hit the Gemini quota");
+      return busy;
+    }
+    console.error("Reading generation failed:", err);
+    return NextResponse.json({ error: "Could not generate a reading" }, { status: 500 });
   }
 }

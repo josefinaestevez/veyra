@@ -1,60 +1,32 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { feedbackRequestSchema, parseBody } from "@/lib/schemas";
+import { sendFeedbackEmail } from "@/lib/feedback-email";
+import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-export interface FeedbackRequest {
-  type: "bug" | "idea" | "general";
-  message: string;
-  email?: string;
-}
-
-const TYPE_LABELS: Record<FeedbackRequest["type"], string> = {
-  bug: "Bug Report",
-  idea: "New Idea",
-  general: "General Feedback",
-};
+const limiter = createRateLimiter({ windowMs: 10 * 60_000 });
 
 export async function POST(request: Request): Promise<NextResponse> {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  const limited = rateLimit(request, limiter, 5);
+  if (limited) return limited;
+
+  const parsed = await parseBody(request, feedbackRequestSchema);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const { type, message, email } = body as Partial<FeedbackRequest>;
-
-  if (!type || !(Object.keys(TYPE_LABELS) as FeedbackRequest["type"][]).includes(type)) {
-    return NextResponse.json({ error: "Invalid feedback type" }, { status: 400 });
-  }
-  if (!message || message.trim().length < 3) {
-    return NextResponse.json({ error: "Message is too short" }, { status: 400 });
-  }
-
+  const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.FEEDBACK_TO_EMAIL;
-  if (!to || !process.env.RESEND_API_KEY) {
+  if (!apiKey || !to) {
     return NextResponse.json({ error: "Feedback not configured" }, { status: 503 });
   }
 
   try {
-    await resend.emails.send({
-      from: "Veyra Feedback <onboarding@resend.dev>",
-      to,
-      replyTo: email || undefined,
-      subject: `[Veyra] ${TYPE_LABELS[type]}`,
-      text: [
-        `Type: ${TYPE_LABELS[type]}`,
-        email ? `From: ${email}` : "From: anonymous",
-        "",
-        message.trim(),
-      ].join("\n"),
-    });
+    await sendFeedbackEmail(new Resend(apiKey).emails, to, parsed.data);
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error("Resend error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("Feedback email failed:", err);
+    return NextResponse.json({ error: "Could not send feedback" }, { status: 500 });
   }
 }

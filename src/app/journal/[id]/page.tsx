@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
+import { resolveDrawnCards } from "@/lib/cards";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { DrawnCard, ReadingResponse } from "@/types";
 
@@ -34,7 +35,8 @@ export default async function JournalEntryPage({
   if (!data) notFound();
 
   const entry = data as SavedReading;
-  const { reading, drawn_cards, intention, created_at } = entry;
+  const { reading, intention, created_at } = entry;
+  const drawn_cards = resolveDrawnCards(entry.drawn_cards);
 
   return (
     <HeaderLayout>
@@ -80,7 +82,7 @@ export default async function JournalEntryPage({
               </div>
               <div className="text-center space-y-1">
                 <p className="font-sans text-xs uppercase tracking-widest text-arcana-gold/60">
-                  {reading.position_labels[i]}
+                  {reading.position_labels[i] ?? dc.position}
                 </p>
                 <p className="font-serif text-arcana-parchment text-lg font-bold">
                   {dc.card.name}
