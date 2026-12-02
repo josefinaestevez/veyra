@@ -80,7 +80,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
 
             <div className="text-center space-y-1">
               <p className="font-sans text-xs uppercase tracking-widest text-arcana-gold/60">
-                {reading.position_labels[i]}
+                {reading.position_labels[i] ?? drawnCard.position}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">
                 {drawnCard.card.name}

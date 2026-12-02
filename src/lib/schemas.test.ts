@@ -76,7 +76,7 @@ describe("readingResponseSchema", () => {
     delete rest.actions;
     const result = readingResponseSchema(3).parse(rest);
 
-    expect(result.position_labels).toEqual([]);
+    expect(result.position_labels).toEqual(["past", "present", "future"]);
     expect(result.reflection_questions).toEqual([]);
     expect(result.actions).toEqual([]);
   });
@@ -86,6 +86,12 @@ describe("readingResponseSchema", () => {
 
     expect(result.interpretations).toEqual([interpretation]);
     expect(result.position_labels).toEqual(["a"]);
+  });
+
+  it("fills missing or blank position labels from the spread positions", () => {
+    const result = readingResponseSchema(3).parse({ ...reading, position_labels: ["a", ""] });
+
+    expect(result.position_labels).toEqual(["a", "present", "future"]);
   });
 
   it("rejects fewer interpretations than cards", () => {

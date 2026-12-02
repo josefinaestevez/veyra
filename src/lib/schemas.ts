@@ -55,7 +55,10 @@ const readingShape = z.object({
   closing: text,
 });
 
-/** Trims per-card fields to the spread size; fails only if cards are missing an interpretation. */
+/**
+ * Fits per-card fields to the spread size, filling missing labels with the
+ * spread position; fails only if cards are missing an interpretation.
+ */
 function fitToSpread(reading: ReadingResponse, cardCount: number, ctx: z.RefinementCtx): ReadingResponse {
   if (reading.interpretations.length < cardCount) {
     ctx.addIssue({ code: "custom", message: "Missing card interpretations" });
@@ -63,7 +66,9 @@ function fitToSpread(reading: ReadingResponse, cardCount: number, ctx: z.Refinem
   }
   return {
     ...reading,
-    position_labels: reading.position_labels.slice(0, cardCount),
+    position_labels: SPREAD_POSITIONS.slice(0, cardCount).map(
+      (position, i) => reading.position_labels[i] || position,
+    ),
     interpretations: reading.interpretations.slice(0, cardCount),
   };
 }
