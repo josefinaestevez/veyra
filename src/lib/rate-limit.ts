@@ -73,7 +73,9 @@ export function rateLimit(request: Request, limiter: RateLimiter, limit: number)
  * every window only when all of them allow it, so a blocked call never uses
  * up budget. A log never holds more than `limit` timestamps, so memory stays
  * bounded. In memory, so per-instance and best-effort like the per-IP
- * limiter. Returns 0 when the call is allowed, otherwise seconds until retry.
+ * limiter. Pruning filters the whole log, so it stays correct when wall-clock
+ * jumps leave timestamps out of order. Returns 0 when the call is allowed,
+ * otherwise seconds until retry.
  */
 export function createGlobalCap(windows: { windowMs: number; limit: number }[]) {
   const state = windows.map((window) => ({ ...window, times: [] as number[] }));
@@ -81,10 +83,13 @@ export function createGlobalCap(windows: { windowMs: number; limit: number }[]) 
   return function take(now = Date.now()): number {
     let retryAfter = 0;
     for (const window of state) {
-      // Timestamps are pushed in order, so expired ones are at the front.
-      while (window.times.length > 0 && now - window.times[0] >= window.windowMs) window.times.shift();
+      // Full filter rather than trimming the front: if the wall clock jumps
+      // back, timestamps are no longer in order and expired ones can sit
+      // anywhere in the log.
+      window.times = window.times.filter((time) => now - time < window.windowMs);
       if (window.times.length >= window.limit) {
-        retryAfter = Math.max(retryAfter, Math.ceil((window.times[0] + window.windowMs - now) / 1000));
+        const oldest = Math.min(...window.times);
+        retryAfter = Math.max(retryAfter, Math.ceil((oldest + window.windowMs - now) / 1000));
       }
     }
     if (retryAfter > 0) return retryAfter;
