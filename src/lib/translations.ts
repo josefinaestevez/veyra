@@ -22,6 +22,9 @@ export interface Translations {
     description: string;
     cta: string;
     footerNote: string;
+    privacyNote: string;
+    authError: string;
+    dismiss: string;
   };
   reading: {
     title: string;
@@ -33,6 +36,7 @@ export interface Translations {
     loadingLabel: string;
     loadingSubtext: string;
     errorMessage: string;
+    busyMessage: string;
     tryAgain: string;
   };
   positions: {
@@ -92,6 +96,7 @@ export interface Translations {
     themeRelationships: string;
     themeWork: string;
     themeInner: string;
+    privacyNote: string;
   };
 }
 
@@ -120,6 +125,9 @@ export const translations: Record<Language, Translations> = {
       cta: "Start your reading",
       footerNote:
         "22 Major Arcana · 3-card spread · For self-knowledge, not fortune-telling",
+      privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
+      authError: "We couldn't sign you in. Please try again.",
+      dismiss: "Dismiss",
     },
     reading: {
       title: "Your Reading",
@@ -131,6 +139,8 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Reading what's present\u2026",
       loadingSubtext: "This may take a few seconds",
       errorMessage: "Something went wrong while fetching your reading.",
+      busyMessage:
+        "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
       tryAgain: "Try Again",
     },
     positions: {
@@ -190,6 +200,7 @@ export const translations: Record<Language, Translations> = {
       themeRelationships: "Relationships",
       themeWork: "Work & Purpose",
       themeInner: "Inner World",
+      privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
     },
   },
   es: {
@@ -216,6 +227,9 @@ export const translations: Record<Language, Translations> = {
       cta: "Iniciar lectura",
       footerNote:
         "22 Arcanos Mayores · Tirada de 3 cartas · Para el autoconocimiento, no la adivinación",
+      privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
+      authError: "No pudimos iniciar tu sesión. Por favor intenta de nuevo.",
+      dismiss: "Cerrar",
     },
     reading: {
       title: "Tu Lectura",
@@ -227,6 +241,8 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Leyendo lo que está presente\u2026",
       loadingSubtext: "Esto puede tardar unos segundos",
       errorMessage: "Algo salió mal al obtener tu lectura.",
+      busyMessage:
+        "Veyra está descansando un momento — hay demasiadas lecturas ahora. Por favor intenta de nuevo en un minuto.",
       tryAgain: "Intentar de nuevo",
     },
     positions: {
@@ -286,6 +302,7 @@ export const translations: Record<Language, Translations> = {
       themeRelationships: "Relaciones",
       themeWork: "Trabajo y Propósito",
       themeInner: "Mundo Interior",
+      privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
     },
   },
 };

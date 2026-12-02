@@ -14,6 +14,8 @@ You set an intention, draw three cards, and get a reading that uses tarot symbol
 - **Card library.** Browse all 78 cards with extended descriptions.
 - **Bilingual UI.** Switch between English and Spanish at any time.
 - **Feedback form.** Sends email through Resend.
+- **Abuse limits.** API routes validate input with zod, cap free-text length, and rate-limit the Gemini and feedback endpoints per IP. The limiter is in memory, so on serverless it is per-instance and best-effort.
+- **Quota-friendly AI calls.** On top of the per-IP limits, Gemini calls share an instance-wide cap of 8 per minute and 200 per day (`src/lib/gemini.ts`), sized for the Gemini free tier, and time out after 15 seconds. When the cap or Google's quota is hit (429, `RESOURCE_EXHAUSTED`, or 402), the reading and suggestion routes return 503 `{ "error": "busy" }` with a `Retry-After` header, and the UI shows a calm "try again in a minute" message.
 
 ## Stack
 
@@ -32,7 +34,7 @@ src/
   components/     Cards, intention flow, reading display, journal, UI
   constants/      Card data, descriptions, curated questions
   contexts/       Auth and language providers
-  lib/            Supabase clients, API helpers, translations
+  lib/            Supabase clients, Gemini client, validation, rate limiting, API helpers, translations
 supabase/
   migrations/     Database schema (readings table + RLS policies)
 scripts/          One-off asset scripts
@@ -46,17 +48,21 @@ scripts/          One-off asset scripts
    npm install
    ```
 
-2. Create `.env.local` with:
+2. Copy `.env.example` to `.env.local` and fill it in:
 
-   ```bash
-   NEXT_PUBLIC_SUPABASE_URL=
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=
-   GEMINI_API_KEY=
-   RESEND_API_KEY=          # optional, for the feedback form
-   FEEDBACK_TO_EMAIL=       # optional, where feedback is sent
-   NEXT_PUBLIC_URL=http://localhost:3000
-   NEXT_PUBLIC_GA_ID=       # optional, Google Analytics
-   ```
+   | Variable | Required | Purpose |
+   | --- | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Supabase anon key |
+   | `GEMINI_API_KEY` | yes | Readings and question suggestions |
+   | `RESEND_API_KEY` | no | Feedback email; the form returns 503 without it |
+   | `FEEDBACK_TO_EMAIL` | no | Where feedback is sent |
+   | `NEXT_PUBLIC_URL` | no | Base URL for metadata, sitemap and robots, e.g. `http://localhost:3000` |
+   | `NEXT_PUBLIC_GA_ID` | no | Google Analytics |
+
+   `npm run build` succeeds with none of these set; they are only needed at runtime.
+
+   The app is set up for the Gemini API free tier, which has low limits (roughly 10 requests per minute and a few hundred per day per project). On the free tier Google may use prompts and responses to improve its products, and human reviewers may read them, so the app asks users not to share sensitive personal details in their intentions. Use a paid tier if that is not acceptable.
 
 3. Apply the database migration to your Supabase project:
 
@@ -72,9 +78,26 @@ scripts/          One-off asset scripts
 
    Then open http://localhost:3000.
 
+## Tests and CI
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm test        # Vitest unit tests
+npm run build
+```
+
+GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`). No secrets are needed.
+
 ## Card images
 
-The Minor Arcana images are downloaded from [searge/tarot](https://github.com/searge/tarot) by `scripts/download-minor-arcana.sh`.
+All 78 card images are scans of the original 1909 Rider-Waite deck, illustrated by Pamela Colman Smith under the direction of A. E. Waite. The scans are in the public domain and come from Wikimedia Commons ([Category:Rider-Waite tarot deck (Roses & Lilies)](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies))). `scripts/download-card-images.sh` fetches them and resizes them for the web (350x600 JPEG, padded rather than stretched). It needs `curl` and Python 3 with Pillow.
+
+Later recoloured editions of this deck (for example the 1971 U.S. Games version) are still under copyright, so only replace these images with scans of the 1909 printing.
+
+## License
+
+Code is released under the [MIT License](LICENSE). The card images are public domain (see above).
 
 ## A note on intent
 
