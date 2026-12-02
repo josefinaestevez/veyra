@@ -147,6 +147,25 @@ describe("generateJson", () => {
     expect(genai.generateContent).toHaveBeenCalledTimes(1);
   });
 
+  it("shares one retry between a transient error and bad output (at most 2 calls)", async () => {
+    const { generateJson, MAX_RETRIES } = await loadGemini();
+    expect(MAX_RETRIES).toBe(1);
+    genai.generateContent.mockRejectedValueOnce(overloaded).mockResolvedValueOnce({ text: "not json" });
+    const result = generateJson(call).catch((e: unknown) => e);
+    await vi.runAllTimersAsync();
+    expect(await result).toBeInstanceOf(SyntaxError);
+    expect(genai.generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one retry between bad output and a transient error (at most 2 calls)", async () => {
+    const { generateJson } = await loadGemini();
+    genai.generateContent.mockResolvedValueOnce({ text: "not json" }).mockRejectedValueOnce(overloaded);
+    const result = generateJson(call).catch((e: unknown) => e);
+    await vi.runAllTimersAsync();
+    expect(await result).toBe(overloaded);
+    expect(genai.generateContent).toHaveBeenCalledTimes(2);
+  });
+
   it("subtracts the pause from the retry's timeout", async () => {
     const { generateJson, GEMINI_DEADLINE_MS, TRANSIENT_RETRY_DELAY_MS } = await loadGemini();
     genai.generateContent.mockImplementationOnce(async () => {
