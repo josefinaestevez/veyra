@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { feedbackRequestSchema, parseBody } from "@/lib/schemas";
 import { FeedbackRequest } from "@/types";
+import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
+
+const limiter = createRateLimiter({ windowMs: 10 * 60_000 });
 
 const TYPE_LABELS: Record<FeedbackRequest["type"], string> = {
   bug: "Bug Report",
@@ -10,6 +13,9 @@ const TYPE_LABELS: Record<FeedbackRequest["type"], string> = {
 };
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limited = rateLimit(request, limiter, 5);
+  if (limited) return limited;
+
   const parsed = await parseBody(request, feedbackRequestSchema);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });

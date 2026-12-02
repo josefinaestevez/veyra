@@ -5,6 +5,9 @@ import {
   suggestQuestionsRequestSchema,
   suggestQuestionsResponseSchema,
 } from "@/lib/schemas";
+import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
+
+const limiter = createRateLimiter({ windowMs: 60_000 });
 
 const SYSTEM_PROMPT = `You are a thoughtful guide helping someone prepare for a tarot self-reflection reading.
 
@@ -19,6 +22,9 @@ Rules:
 - Return valid JSON only: { "questions": [string, string, string] }`;
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limited = rateLimit(request, limiter, 10);
+  if (limited) return limited;
+
   const parsed = await parseBody(request, suggestQuestionsRequestSchema);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });

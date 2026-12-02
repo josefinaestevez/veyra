@@ -3,6 +3,9 @@ import { generateJson } from "@/lib/gemini";
 import { parseBody, readingRequestSchema, readingResponseSchema } from "@/lib/schemas";
 import { DrawnCard } from "@/types";
 import { Language } from "@/lib/translations";
+import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
+
+const limiter = createRateLimiter({ windowMs: 60_000 });
 
 const SYSTEM_PROMPT = `You are a reflective writing assistant that uses tarot symbolism as a framework for self-inquiry and emotional clarity.
 
@@ -79,6 +82,9 @@ function buildUserPrompt(
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const limited = rateLimit(request, limiter, 10);
+  if (limited) return limited;
+
   const parsed = await parseBody(request, readingRequestSchema);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
