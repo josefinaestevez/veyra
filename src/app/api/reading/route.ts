@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateJson } from "@/lib/gemini";
-import { ReadingRequest, ReadingResponse } from "@/types";
+import { parseBody, readingRequestSchema } from "@/lib/schemas";
+import { DrawnCard, ReadingResponse } from "@/types";
 import { Language } from "@/lib/translations";
 
 const SYSTEM_PROMPT = `You are a reflective writing assistant that uses tarot symbolism as a framework for self-inquiry and emotional clarity.
@@ -48,7 +49,7 @@ Field guidance:
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
 function buildUserPrompt(
-  cards: ReadingRequest["cards"],
+  cards: DrawnCard[],
   language: Language,
   intention: string | null
 ): string {
@@ -59,7 +60,7 @@ function buildUserPrompt(
 
   const intentionBlock =
     intention
-      ? `The user is approaching this reading with a specific intention:\n"${intention}"\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
+      ? `The user is approaching this reading with a specific intention:\n${JSON.stringify(intention)}\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
       : "";
 
   const spreadNote =
@@ -78,32 +79,16 @@ function buildUserPrompt(
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  // Validate request body
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  const parsed = await parseBody(request, readingRequestSchema);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
-
-  const parsed = body as Partial<ReadingRequest>;
-  if (!Array.isArray(parsed.cards) || parsed.cards.length < 1 || parsed.cards.length > 3) {
-    return NextResponse.json(
-      { error: "Request must include 1–3 drawn cards" },
-      { status: 400 }
-    );
-  }
-
-  const language: Language = parsed.language === "es" ? "es" : "en";
-  const intention: string | null =
-    typeof parsed.intention === "string" && parsed.intention.trim().length > 0
-      ? parsed.intention.trim()
-      : null;
+  const { cardIds: cards, language, intention } = parsed.data;
 
   // Call Gemini
   try {
     const reading = (await generateJson({
-      prompt: buildUserPrompt(parsed.cards, language, intention),
+      prompt: buildUserPrompt(cards, language, intention),
       systemInstruction: SYSTEM_PROMPT,
       temperature: 0.9,
     })) as ReadingResponse;
