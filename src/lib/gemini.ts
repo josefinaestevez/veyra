@@ -15,8 +15,18 @@ export const GEMINI_TIMEOUT_MS = 15_000;
  */
 export const GEMINI_DEADLINE_MS = 18_000;
 
-/** A retry is only started if at least this much of the deadline is left. */
-const MIN_ATTEMPT_MS = 1_000;
+/**
+ * A retry is only started if at least this much of the deadline is left
+ * (after the transient pause), so it is not sent when it cannot realistically
+ * finish but would still spend call budget.
+ */
+export const MIN_ATTEMPT_MS = 5_000;
+
+/**
+ * Retries allowed per request, shared by every retry reason (bad output or a
+ * transient error), so one request makes at most MAX_RETRIES + 1 model calls.
+ */
+export const MAX_RETRIES = 1;
 
 /** Pause before retrying a transient (overloaded / internal) Gemini error. */
 export const TRANSIENT_RETRY_DELAY_MS = 800;
@@ -95,11 +105,13 @@ async function callModel(
 }
 
 /**
- * Calls the model and validates its JSON output against `schema`. Malformed
- * or off-schema output is retried once, and so is a transient error (after
- * TRANSIENT_RETRY_DELAY_MS); quota errors are never retried. All attempts
- * share one GEMINI_DEADLINE_MS deadline; a retry that would not have at least
- * MIN_ATTEMPT_MS left is skipped and the last error is thrown instead.
+ * Calls the model and validates its JSON output against `schema`. Each
+ * request gets at most one retry (MAX_RETRIES), for whichever comes first:
+ * malformed or off-schema output, or a transient error (after
+ * TRANSIENT_RETRY_DELAY_MS). So the worst case is two model calls. Quota
+ * errors are never retried. All attempts share one GEMINI_DEADLINE_MS
+ * deadline; a retry that would not have at least MIN_ATTEMPT_MS left is
+ * skipped and the last error is thrown instead.
  */
 export async function generateJson<T>(options: {
   prompt: string;
@@ -108,24 +120,24 @@ export async function generateJson<T>(options: {
   schema: z.ZodType<T>;
 }): Promise<T> {
   const deadline = Date.now() + GEMINI_DEADLINE_MS;
-  let badOutputRetries = 1;
-  let transientRetries = 1;
+  let retriesLeft = MAX_RETRIES;
 
   for (;;) {
     try {
       const timeoutMs = Math.min(GEMINI_TIMEOUT_MS, deadline - Date.now());
       return options.schema.parse(await callModel(options, timeoutMs));
     } catch (err) {
-      if (err instanceof SyntaxError || err instanceof z.ZodError) {
-        if (badOutputRetries-- <= 0 || deadline - Date.now() < MIN_ATTEMPT_MS) throw err;
-        console.warn("Gemini output failed to parse, retrying:", err);
-      } else if (isTransientError(err)) {
-        const left = deadline - Date.now() - TRANSIENT_RETRY_DELAY_MS;
-        if (transientRetries-- <= 0 || left < MIN_ATTEMPT_MS) throw err;
+      const badOutput = err instanceof SyntaxError || err instanceof z.ZodError;
+      const transient = !badOutput && isTransientError(err);
+      if (!badOutput && !transient) throw err;
+      const pauseMs = transient ? TRANSIENT_RETRY_DELAY_MS : 0;
+      if (retriesLeft <= 0 || deadline - Date.now() - pauseMs < MIN_ATTEMPT_MS) throw err;
+      retriesLeft--;
+      if (transient) {
         console.warn("Gemini is temporarily unavailable, retrying:", err);
-        await new Promise((resolve) => setTimeout(resolve, TRANSIENT_RETRY_DELAY_MS));
+        await new Promise((resolve) => setTimeout(resolve, pauseMs));
       } else {
-        throw err;
+        console.warn("Gemini output failed to parse, retrying:", err);
       }
     }
   }
