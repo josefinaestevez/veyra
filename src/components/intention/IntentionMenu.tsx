@@ -1,5 +1,4 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { DeckFilter } from "@/types";
 
 interface IntentionMenuProps {
   onOwnQuestion: () => void;
@@ -7,8 +6,6 @@ interface IntentionMenuProps {
   onExplore: () => void;
   onBlind: () => void;
   onQuick: () => void;
-  deckFilter: DeckFilter;
-  onSetDeckFilter: (filter: DeckFilter) => void;
 }
 
 const OPTIONS = [
@@ -24,28 +21,9 @@ const OPTIONS = [
     labelKey: "ownQuestionLabel" as const,
     descKey: "ownQuestionDesc" as const,
   },
-  // Hidden for MVP – can be reintroduced later
-  // {
-  //   key: "find" as const,
-  //   icon: "✦",
-  //   labelKey: "findOneLabel" as const,
-  //   descKey: "findOneDesc" as const,
-  // },
-  // {
-  //   key: "explore" as const,
-  //   icon: "◇",
-  //   labelKey: "exploreLabel" as const,
-  //   descKey: "exploreDesc" as const,
-  // },
-  // {
-  //   key: "quick" as const,
-  //   icon: "◈",
-  //   labelKey: "quickLabel" as const,
-  //   descKey: "quickDesc" as const,
-  // },
 ];
 
-export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, onQuick, deckFilter, onSetDeckFilter }: IntentionMenuProps) {
+export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, onQuick }: IntentionMenuProps) {
   const { t } = useLanguage();
   const handlers = { own: onOwnQuestion, find: onFindOne, explore: onExplore, blind: onBlind, quick: onQuick };
 
@@ -59,28 +37,6 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
       <h2 className="font-serif text-3xl text-arcana-parchment text-center">
         {t.intention.title}
       </h2>
-
-      {/* Hidden for MVP – deck selection may be reintroduced later */}
-      {/* <div className="flex items-center justify-start gap-3">
-        <button
-          role="switch"
-          aria-checked={deckFilter === "major"}
-          onClick={() => onSetDeckFilter(deckFilter === "major" ? "full" : "major")}
-          className="flex items-center gap-2 group"
-        >
-          <span className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors ${
-            deckFilter === "major" ? "border-arcana-gold/50 bg-arcana-gold/20" : "border-arcana-gold/20 bg-white/5"
-          }`}>
-            <span className={`inline-block h-3.5 w-3.5 rounded-full bg-arcana-gold transition-transform self-center mx-0.5 ${
-              deckFilter === "major" ? "translate-x-4" : "translate-x-0"
-            }`} />
-          </span>
-          <span className="relative font-sans text-xs text-arcana-mist/40 group-hover:text-arcana-mist/60 transition-colors whitespace-nowrap">
-            <span className={deckFilter === "major" ? "invisible" : "visible"}>{t.intention.deckFull}</span>
-            <span className={`absolute inset-0 ${deckFilter === "major" ? "visible" : "invisible"}`}>{t.intention.deckMajor}</span>
-          </span>
-        </button>
-      </div> */}
 
       <div className="grid grid-cols-1 gap-3">
         {OPTIONS.map(({ key, icon, labelKey, descKey }) => (
