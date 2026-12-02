@@ -89,3 +89,9 @@ export interface SuggestQuestionsRequest {
 export interface SuggestQuestionsResponse {
   questions: string[];
 }
+
+export interface FeedbackRequest {
+  type: "bug" | "idea" | "general";
+  message: string;
+  email?: string;
+}

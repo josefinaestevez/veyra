@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
-import { FeedbackRequest } from "@/app/api/feedback/route";
+import { FeedbackRequest } from "@/types";
 
 type FeedbackType = FeedbackRequest["type"];
 type Status = "idle" | "sending" | "success" | "error";

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateJson } from "@/lib/gemini";
-import { parseBody, readingRequestSchema } from "@/lib/schemas";
-import { DrawnCard, ReadingResponse } from "@/types";
+import { parseBody, readingRequestSchema, readingResponseSchema } from "@/lib/schemas";
+import { DrawnCard } from "@/types";
 import { Language } from "@/lib/translations";
 
 const SYSTEM_PROMPT = `You are a reflective writing assistant that uses tarot symbolism as a framework for self-inquiry and emotional clarity.
@@ -85,13 +85,14 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   const { cardIds: cards, language, intention } = parsed.data;
 
-  // Call Gemini
   try {
-    const reading = (await generateJson({
-      prompt: buildUserPrompt(cards, language, intention),
-      systemInstruction: SYSTEM_PROMPT,
-      temperature: 0.9,
-    })) as ReadingResponse;
+    const reading = readingResponseSchema.parse(
+      await generateJson({
+        prompt: buildUserPrompt(cards, language, intention),
+        systemInstruction: SYSTEM_PROMPT,
+        temperature: 0.9,
+      })
+    );
 
     return NextResponse.json(reading);
   } catch (err) {
