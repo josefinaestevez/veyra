@@ -7,13 +7,15 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const next = safeRedirectPath(searchParams.get("next"));
 
-  if (!code) return NextResponse.redirect(`${origin}/`);
+  const failureUrl = `${origin}/?auth_error=1`;
+
+  if (!code) return NextResponse.redirect(failureUrl);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     console.error("Auth code exchange failed:", error);
-    return NextResponse.redirect(`${origin}/`);
+    return NextResponse.redirect(failureUrl);
   }
 
   return NextResponse.redirect(`${origin}${next}`);

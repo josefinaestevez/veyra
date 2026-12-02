@@ -22,6 +22,8 @@ export interface Translations {
     description: string;
     cta: string;
     footerNote: string;
+    authError: string;
+    dismiss: string;
   };
   reading: {
     title: string;
@@ -120,6 +122,8 @@ export const translations: Record<Language, Translations> = {
       cta: "Start your reading",
       footerNote:
         "22 Major Arcana · 3-card spread · For self-knowledge, not fortune-telling",
+      authError: "We couldn't sign you in. Please try again.",
+      dismiss: "Dismiss",
     },
     reading: {
       title: "Your Reading",
@@ -216,6 +220,8 @@ export const translations: Record<Language, Translations> = {
       cta: "Iniciar lectura",
       footerNote:
         "22 Arcanos Mayores · Tirada de 3 cartas · Para el autoconocimiento, no la adivinación",
+      authError: "No pudimos iniciar tu sesión. Por favor intenta de nuevo.",
+      dismiss: "Cerrar",
     },
     reading: {
       title: "Tu Lectura",

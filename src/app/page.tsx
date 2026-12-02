@@ -1,10 +1,12 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { NavLink } from "@/components/ui/NavLink";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
 
 export default function Home() {
   const { t } = useLanguage();
@@ -36,6 +38,11 @@ export default function Home() {
           )
         )}
       </div>
+
+      {/* useSearchParams needs a Suspense boundary to keep the page prerenderable. */}
+      <Suspense fallback={null}>
+        <AuthErrorNotice />
+      </Suspense>
 
       <div className="mb-8 text-arcana-gold/40 text-5xl font-serif select-none">✦</div>
 
