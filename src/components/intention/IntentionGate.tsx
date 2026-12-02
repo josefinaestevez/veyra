@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { IntentionMenu } from "./IntentionMenu";
 import { OwnQuestionInput } from "./OwnQuestionInput";
 import { FindOneInput } from "./FindOneInput";
 import { CuratedQuestionsInput } from "./CuratedQuestionsInput";
-import { DeckFilter } from "@/types";
 
 type View = "menu" | "own-question" | "find-one" | "curated";
 
@@ -17,8 +16,6 @@ interface IntentionGateProps {
   onPickSuggestion: (question: string) => void;
   onProceedBlind: () => void;
   onProceedQuick: () => void;
-  deckFilter: DeckFilter;
-  onSetDeckFilter: (filter: DeckFilter) => void;
 }
 
 export function IntentionGate({
@@ -29,15 +26,10 @@ export function IntentionGate({
   onPickSuggestion,
   onProceedBlind,
   onProceedQuick,
-  deckFilter,
-  onSetDeckFilter,
 }: IntentionGateProps) {
-  const [view, setView] = useState<View>("menu");
-
-  // When suggestions arrive, ensure we're on the find-one view
-  useEffect(() => {
-    if (suggestedQuestions.length > 0) setView("find-one");
-  }, [suggestedQuestions.length]);
+  const [view, setView] = useState<View>(() =>
+    suggestedQuestions.length > 0 ? "find-one" : "menu"
+  );
 
   return (
     <div className="w-full max-w-2xl mx-auto px-4 space-y-6">
@@ -48,8 +40,6 @@ export function IntentionGate({
           onExplore={() => setView("curated")}
           onBlind={onProceedBlind}
           onQuick={onProceedQuick}
-          deckFilter={deckFilter}
-          onSetDeckFilter={onSetDeckFilter}
         />
       )}
 
