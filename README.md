@@ -88,7 +88,11 @@ GitHub Actions runs the same steps on every push to `main` and on pull requests 
 
 ## Card images
 
-The Minor Arcana images are downloaded from [searge/tarot](https://github.com/searge/tarot) by `scripts/download-minor-arcana.sh`.
+The Minor Arcana images are downloaded from [searge/tarot](https://github.com/searge/tarot) by `scripts/download-minor-arcana.sh`. That repository is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and its README describes the images as coming from the public domain Rider-Waite deck. The MIT license below covers Veyra's code, not the card images.
+
+## License
+
+Code is released under the [MIT License](LICENSE). Card images are covered by their own terms (see above).
 
 ## A note on intent
 
