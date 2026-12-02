@@ -15,6 +15,7 @@ You set an intention, draw three cards, and get a reading that uses tarot symbol
 - **Bilingual UI.** Switch between English and Spanish at any time.
 - **Feedback form.** Sends email through Resend.
 - **Abuse limits.** API routes validate input with zod, cap free-text length, and rate-limit the Gemini and feedback endpoints per IP. The limiter is in memory, so on serverless it is per-instance and best-effort.
+- **Quota-friendly AI calls.** On top of the per-IP limits, Gemini calls share an instance-wide cap of 8 per minute and 200 per day (`src/lib/gemini.ts`), sized for the Gemini free tier, and time out after 15 seconds. When the cap or Google's quota is hit (429, `RESOURCE_EXHAUSTED`, or 402), the reading and suggestion routes return 503 `{ "error": "busy" }` with a `Retry-After` header, and the UI shows a calm "try again in a minute" message.
 
 ## Stack
 
@@ -60,6 +61,8 @@ scripts/          One-off asset scripts
    | `NEXT_PUBLIC_GA_ID` | no | Google Analytics |
 
    `npm run build` succeeds with none of these set; they are only needed at runtime.
+
+   The app is set up for the Gemini API free tier, which has low limits (roughly 10 requests per minute and a few hundred per day per project). On the free tier Google may use prompts and responses to improve its products, and human reviewers may read them, so the app asks users not to share sensitive personal details in their intentions. Use a paid tier if that is not acceptable.
 
 3. Apply the database migration to your Supabase project:
 
