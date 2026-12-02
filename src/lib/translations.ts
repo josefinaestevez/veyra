@@ -35,6 +35,7 @@ export interface Translations {
     loadingLabel: string;
     loadingSubtext: string;
     errorMessage: string;
+    busyMessage: string;
     tryAgain: string;
   };
   positions: {
@@ -135,6 +136,8 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Reading what's present\u2026",
       loadingSubtext: "This may take a few seconds",
       errorMessage: "Something went wrong while fetching your reading.",
+      busyMessage:
+        "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
       tryAgain: "Try Again",
     },
     positions: {
@@ -233,6 +236,8 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Leyendo lo que está presente\u2026",
       loadingSubtext: "Esto puede tardar unos segundos",
       errorMessage: "Algo salió mal al obtener tu lectura.",
+      busyMessage:
+        "Veyra está descansando un momento — hay demasiadas lecturas ahora. Por favor intenta de nuevo en un minuto.",
       tryAgain: "Intentar de nuevo",
     },
     positions: {
