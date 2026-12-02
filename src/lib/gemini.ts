@@ -2,7 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { createGlobalCap } from "@/lib/rate-limit";
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 
 /** Aborts a model call that hangs; the abort surfaces as a generic failure. */
 export const GEMINI_TIMEOUT_MS = 15_000;
