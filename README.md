@@ -15,7 +15,7 @@ You set an intention, draw three cards, and get a reading that uses tarot symbol
 - **Bilingual UI.** Switch between English and Spanish at any time.
 - **Feedback form.** Sends email through Resend.
 - **Abuse limits.** API routes validate input with zod, cap free-text length, and rate-limit the Gemini and feedback endpoints per IP. The limiter is in memory, so on serverless it is per-instance and best-effort.
-- **Quota-friendly AI calls.** On top of the per-IP limits, Gemini calls share an instance-wide cap of 8 per minute and 200 per day (`src/lib/gemini.ts`), sized for the Gemini free tier, and time out after 15 seconds. When the cap or Google's quota is hit (429, `RESOURCE_EXHAUSTED`, or 402), the reading and suggestion routes return 503 `{ "error": "busy" }` with a `Retry-After` header, and the UI shows a calm "try again in a minute" message.
+- **Quota-friendly AI calls.** On top of the per-IP limits, Gemini calls share an instance-wide sliding-window cap of 8 per minute and 200 per day (`src/lib/gemini.ts`), sized for the Gemini free tier. Each call times out after 15 seconds, and all attempts for one request (one retry on malformed output, one retry 800 ms after a transient 503 `UNAVAILABLE` / 500 `INTERNAL` error) share an 18-second deadline. Quota errors are never retried. When the cap or Google's quota is hit (429, `RESOURCE_EXHAUSTED`, or 402), or the model is still overloaded after the retry, the reading and suggestion routes return 503 `{ "error": "busy" }` with a `Retry-After` header (30 seconds for an overloaded model), and the UI shows a calm "try again in a minute" message.
 
 ## Stack
 

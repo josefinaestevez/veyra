@@ -66,12 +66,14 @@ export function rateLimit(request: Request, limiter: RateLimiter, limit: number)
 }
 
 /**
- * Instance-wide budget across several fixed windows (e.g. per minute and per
- * day). A call is recorded in every window only when all of them allow it,
- * so a blocked call never uses up budget. Each window keeps at most `limit`
- * timestamps, so memory stays bounded. In memory, so per-instance and
- * best-effort like the per-IP limiter. Returns 0 when the call is allowed,
- * otherwise seconds until retry.
+ * Instance-wide budget across several sliding windows (e.g. per minute and
+ * per day). Each window keeps a log of call timestamps and counts every call
+ * in the last `windowMs`, so a burst straddling a window boundary cannot
+ * exceed `limit` the way it could with fixed windows. A call is recorded in
+ * every window only when all of them allow it, so a blocked call never uses
+ * up budget. A log never holds more than `limit` timestamps, so memory stays
+ * bounded. In memory, so per-instance and best-effort like the per-IP
+ * limiter. Returns 0 when the call is allowed, otherwise seconds until retry.
  */
 export function createGlobalCap(windows: { windowMs: number; limit: number }[]) {
   const state = windows.map((window) => ({ ...window, times: [] as number[] }));
@@ -79,7 +81,8 @@ export function createGlobalCap(windows: { windowMs: number; limit: number }[]) 
   return function take(now = Date.now()): number {
     let retryAfter = 0;
     for (const window of state) {
-      window.times = window.times.filter((time) => now - time < window.windowMs);
+      // Timestamps are pushed in order, so expired ones are at the front.
+      while (window.times.length > 0 && now - window.times[0] >= window.windowMs) window.times.shift();
       if (window.times.length >= window.limit) {
         retryAfter = Math.max(retryAfter, Math.ceil((window.times[0] + window.windowMs - now) / 1000));
       }

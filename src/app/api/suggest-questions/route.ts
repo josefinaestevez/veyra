@@ -37,18 +37,17 @@ export async function POST(request: Request): Promise<NextResponse> {
       : "";
 
   try {
-    const data = suggestQuestionsResponseSchema.parse(
-      await generateJson({
-        prompt: `${langInstruction}The user's context: ${JSON.stringify(context)}\n\nSuggest 3 focused reflection questions for their tarot reading.`,
-        systemInstruction: SYSTEM_PROMPT,
-        temperature: 0.7,
-      })
-    );
+    const data = await generateJson({
+      prompt: `${langInstruction}The user's context: ${JSON.stringify(context)}\n\nSuggest 3 focused reflection questions for their tarot reading.`,
+      systemInstruction: SYSTEM_PROMPT,
+      temperature: 0.7,
+      schema: suggestQuestionsResponseSchema,
+    });
     return NextResponse.json(data);
   } catch (err) {
     const busy = quotaErrorResponse(err);
     if (busy) {
-      console.warn("Question suggestion hit the Gemini quota");
+      console.warn("Question suggestion hit the Gemini quota or an overloaded model");
       return busy;
     }
     console.error("Question suggestion failed:", err);
