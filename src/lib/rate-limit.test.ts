@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientIp, createRateLimiter } from "./rate-limit";
+import { clientIp, createGlobalCap, createRateLimiter } from "./rate-limit";
 
 describe("createRateLimiter", () => {
   it("allows up to the limit within the window, then reports seconds to retry", () => {
@@ -44,5 +44,32 @@ describe("clientIp", () => {
 
   it("returns null without either header", () => {
     expect(clientIp(request({}))).toBeNull();
+  });
+});
+
+describe("createGlobalCap", () => {
+  const windows = [
+    { windowMs: 60_000, limit: 2 },
+    { windowMs: 600_000, limit: 3 },
+  ];
+
+  it("blocks once the shortest window is full and reports seconds to retry", () => {
+    const take = createGlobalCap(windows);
+    expect(take(0)).toBe(0);
+    expect(take(1_000)).toBe(0);
+    expect(take(2_000)).toBe(58);
+    expect(take(60_000)).toBe(0);
+  });
+
+  it("blocks on the longer window and does not record blocked calls", () => {
+    const take = createGlobalCap(windows);
+    expect(take(0)).toBe(0);
+    expect(take(0)).toBe(0);
+    expect(take(60_000)).toBe(0);
+    // Long window is full: retry when the first call leaves it.
+    expect(take(120_000)).toBe(480);
+    expect(take(130_000)).toBe(470);
+    // Blocked calls did not count, so the window reopens on schedule.
+    expect(take(600_000)).toBe(0);
   });
 });
