@@ -9,7 +9,6 @@ type Tab = "signin" | "signup";
 
 export function AuthModal() {
   const { isAuthModalOpen, closeAuthModal } = useAuth();
-  const supabase = createClient();
 
   const [tab, setTab] = useState<Tab>("signup");
   const [email, setEmail] = useState("");
@@ -38,6 +37,7 @@ export function AuthModal() {
     setLoading(true);
 
     try {
+      const supabase = createClient();
       if (tab === "signup") {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
@@ -56,7 +56,7 @@ export function AuthModal() {
 
   async function handleGoogle() {
     setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
