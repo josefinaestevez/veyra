@@ -80,6 +80,8 @@ scripts/          One-off asset scripts
 
 ## Tests and CI
 
+The shared [Veyra and Phase UI package](https://www.npmjs.com/package/@josefinaestevez/ui) provides the palette, typography utilities, and common components. Veyra loads its Tailwind theme in `src/app/globals.css` and supplies Cormorant Garamond and Inter through `next/font` in `src/app/layout.tsx`.
+
 ```bash
 npm run lint
 npx tsc --noEmit

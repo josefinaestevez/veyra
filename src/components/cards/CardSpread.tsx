@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DrawnCard } from "@/types";
 import { CardReveal } from "./CardReveal";
-import { Button } from "@/components/ui/Button";
+import { Button, Card } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CardSpreadProps {
@@ -21,16 +21,17 @@ export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
     <div className="flex flex-col items-center gap-10 w-full max-w-6xl px-4">
       <div className={`grid gap-8 w-full ${cards.length === 1 ? "max-w-xs mx-auto" : "grid-cols-1 md:grid-cols-3"}`}>
         {cards.map((drawnCard, index) => (
-          <div
+          <Card
             key={drawnCard.card.id}
-            className="flex flex-col items-center gap-4 border border-arcana-gold/10 rounded-xl p-6 bg-white/[0.02]"
+            variant="muted"
+            className="flex flex-col items-center gap-4"
           >
             <CardReveal
               drawnCard={drawnCard}
               delay={index * 200}
               onFlipped={() => setFlippedCount((n) => n + 1)}
             />
-          </div>
+          </Card>
         ))}
       </div>
 

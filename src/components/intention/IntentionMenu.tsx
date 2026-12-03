@@ -1,4 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cardVariants } from "@josefinaestevez/ui";
 
 interface IntentionMenuProps {
   onOwnQuestion: () => void;
@@ -43,13 +44,15 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
           <button
             key={key}
             onClick={handlers[key]}
-            className="flex items-start gap-5 text-left border border-arcana-gold/15 rounded-xl p-5 bg-white/[0.02] hover:border-arcana-gold/40 hover:bg-white/[0.05] transition-all group"
+            className={cardVariants({
+              className: "group flex items-start gap-5 text-left hover:border-arcana-accent/40 hover:bg-white/[0.05] transition-all",
+            })}
           >
-            <span className="font-serif text-arcana-gold/50 text-2xl mt-0.5 group-hover:text-arcana-gold transition-colors select-none">
+            <span className="font-serif text-arcana-accent/50 text-2xl mt-0.5 group-hover:text-arcana-accent transition-colors select-none">
               {icon}
             </span>
             <div className="space-y-1">
-              <p className="font-serif text-arcana-parchment text-lg group-hover:text-arcana-gold transition-colors">
+              <p className="font-serif text-arcana-parchment text-lg group-hover:text-arcana-accent transition-colors">
                 {t.intention[labelKey]}
               </p>
               <p className="font-sans text-arcana-mist/70 text-sm leading-relaxed">
