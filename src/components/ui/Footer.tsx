@@ -17,7 +17,7 @@ export function Footer() {
 
   return (
     <SharedFooter
-      className="sticky bottom-0 mt-auto max-sm:gap-x-2 max-sm:px-3 max-sm:py-3 max-sm:[&>div:last-child]:gap-x-2 max-sm:[&_nav]:gap-1.5 max-sm:[&_ul]:gap-1.5"
+      className="mt-auto sm:sticky sm:bottom-0 max-sm:gap-x-2 max-sm:px-3 max-sm:py-3 max-sm:[&>div:last-child]:gap-x-2 max-sm:[&_nav]:gap-1.5 max-sm:[&_ul]:gap-1.5"
       linkComponent={Link}
       links={FOOTER_LINKS}
       moreBy={MORE_PROJECTS}
