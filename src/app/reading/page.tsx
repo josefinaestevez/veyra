@@ -7,7 +7,7 @@ import { IntentionGate } from "@/components/intention/IntentionGate";
 import { CardSpread } from "@/components/cards/CardSpread";
 import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@josefinaestevez/ui";
 import { BUSY_ERROR } from "@/lib/api";
 
 export default function ReadingPage() {

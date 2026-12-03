@@ -57,7 +57,7 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-arcana-ink text-arcana-parchment pb-14">
+      <body className="min-h-full flex flex-col">
         <Providers>
           {children}
           <Footer />

@@ -29,14 +29,11 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
 
   return (
     <div
-      className="flex flex-col items-center gap-3"
-      style={{
-        animation: `card-enter 0.5s ease both`,
-        animationDelay: `${delay}ms`,
-      }}
+      className="flex flex-col items-center gap-3 motion-safe:animate-card-enter"
+      style={{ animationDelay: `${delay}ms` }}
     >
       {/* Position label */}
-      <span className="font-sans text-xs uppercase tracking-widest text-arcana-gold/70">
+      <span className="font-sans text-xs uppercase tracking-widest text-arcana-accent/70">
         {label}
       </span>
 
@@ -49,7 +46,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
       >
         {/* Hover glow ring — only when face-down */}
         {!revealed && (
-          <div className="absolute inset-0 rounded-xl ring-1 ring-arcana-gold/0 hover:ring-arcana-gold/40 transition-all duration-300 hover:shadow-[0_0_18px_rgba(167,139,250,0.2)] z-10 pointer-events-none" />
+          <div className="absolute inset-0 rounded-xl ring-1 ring-arcana-accent/0 hover:ring-arcana-accent/40 transition-all duration-300 hover:shadow-[0_0_18px_rgba(167,139,250,0.2)] z-10 pointer-events-none" />
         )}
 
         <div
@@ -67,8 +64,8 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
               background: "radial-gradient(ellipse at 30% 30%, #2a2040 0%, #0D0D0F 70%)",
             }}
           >
-            <div className="absolute inset-3 rounded-lg border border-arcana-gold/30 flex items-center justify-center">
-              <span className="font-serif text-arcana-gold/60 text-3xl select-none">✦</span>
+            <div className="absolute inset-3 rounded-lg border border-arcana-accent/30 flex items-center justify-center">
+              <span className="font-serif text-arcana-accent/60 text-3xl select-none">✦</span>
             </div>
           </div>
 

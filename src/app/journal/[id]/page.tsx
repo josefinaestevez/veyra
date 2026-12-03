@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { resolveDrawnCards } from "@/lib/cards";
@@ -61,11 +62,11 @@ export default async function JournalEntryPage({
           </p>
           <h1 className="font-serif text-arcana-parchment text-4xl">{reading.title}</h1>
           {intention && (
-            <p className="font-sans text-arcana-gold/60 text-sm italic">
+            <p className="font-sans text-arcana-accent/60 text-sm italic">
               &ldquo;{intention}&rdquo;
             </p>
           )}
-          <p className="font-sans text-arcana-gold/80 text-base leading-relaxed">
+          <p className="font-sans text-arcana-accent/80 text-base leading-relaxed">
             {reading.summary}
           </p>
         </header>
@@ -73,15 +74,16 @@ export default async function JournalEntryPage({
         {/* Cards */}
         <section className={`grid gap-8 ${drawn_cards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`}>
           {drawn_cards.map((dc, i) => (
-            <div
+            <Card
               key={dc.card.id}
-              className="flex flex-col items-center gap-4 border border-arcana-gold/10 rounded-xl p-6 bg-white/[0.02]"
+              variant="muted"
+              className="flex flex-col items-center gap-4"
             >
               <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
                 <Image src={dc.card.imageUrl} alt={dc.card.name} fill className="object-contain" />
               </div>
               <div className="text-center space-y-1">
-                <p className="font-sans text-xs uppercase tracking-widest text-arcana-gold/60">
+                <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent/60">
                   {reading.position_labels[i] ?? dc.position}
                 </p>
                 <p className="font-serif text-arcana-parchment text-lg font-bold">
@@ -93,29 +95,29 @@ export default async function JournalEntryPage({
                   {reading.interpretations[i].short}
                 </p>
               )}
-            </div>
+            </Card>
           ))}
         </section>
 
         {/* Reflection + Actions */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
           <div className="space-y-3">
-            <h3 className="font-serif text-arcana-gold text-lg">Reflect</h3>
+            <h3 className="font-serif text-arcana-accent text-lg">Reflect</h3>
             <ul className="space-y-3">
               {reading.reflection_questions.map((q, i) => (
                 <li key={i} className="flex gap-3 items-start">
-                  <span className="text-arcana-gold/40 mt-1 shrink-0">✦</span>
+                  <span className="text-arcana-accent/40 mt-1 shrink-0">✦</span>
                   <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{q}</p>
                 </li>
               ))}
             </ul>
           </div>
           <div className="space-y-3">
-            <h3 className="font-serif text-arcana-gold text-lg">Actions</h3>
+            <h3 className="font-serif text-arcana-accent text-lg">Actions</h3>
             <ol className="space-y-3">
               {reading.actions.map((action, i) => (
                 <li key={i} className="flex gap-3 items-start">
-                  <span className="font-sans text-arcana-gold/60 text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                  <span className="font-sans text-arcana-accent/60 text-sm mt-0.5 shrink-0">{i + 1}.</span>
                   <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
                 </li>
               ))}
@@ -124,7 +126,7 @@ export default async function JournalEntryPage({
         </section>
 
         {/* Closing */}
-        <footer className="text-center border-t border-arcana-gold/20 pt-8 space-y-6">
+        <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
           <p className="font-serif text-arcana-mist text-base italic">
             &ldquo;{reading.closing}&rdquo;
           </p>

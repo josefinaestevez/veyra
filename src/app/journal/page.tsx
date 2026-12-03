@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { cardVariants } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { resolveDrawnCards } from "@/lib/cards";
@@ -54,7 +55,7 @@ export default async function JournalPage() {
             </p>
             <Link
               href="/reading"
-              className="inline-block font-sans text-xs uppercase tracking-widest text-arcana-gold/70 hover:text-arcana-gold transition-colors mt-2"
+              className="inline-block font-sans text-xs uppercase tracking-widest text-arcana-accent/70 hover:text-arcana-accent transition-colors mt-2"
             >
               Start a reading →
             </Link>
@@ -65,7 +66,10 @@ export default async function JournalPage() {
               <li key={entry.id}>
                 <Link
                   href={`/journal/${entry.id}`}
-                  className="flex flex-col gap-3 border border-arcana-gold/10 rounded-xl p-5 hover:border-arcana-gold/30 hover:bg-white/[0.02] transition-all"
+                  className={cardVariants({
+                    variant: "muted",
+                    className: "flex flex-col gap-3 hover:border-arcana-accent/30 hover:bg-white/[0.02] transition-all",
+                  })}
                 >
                   {/* Top row: date + spread type */}
                   <div className="flex items-center justify-between gap-4">
@@ -76,7 +80,7 @@ export default async function JournalPage() {
                         day: "numeric",
                       })}
                     </p>
-                    <span className="font-sans text-arcana-gold/40 text-xs uppercase tracking-widest">
+                    <span className="font-sans text-arcana-accent/40 text-xs uppercase tracking-widest">
                       {spreadLabel(entry.drawn_cards.length)}
                     </span>
                   </div>
@@ -98,7 +102,7 @@ export default async function JournalPage() {
                     {resolveDrawnCards(entry.drawn_cards).map((dc) => (
                       <span
                         key={dc.card.id}
-                        className="font-sans text-xs text-arcana-gold/60 border border-arcana-gold/15 rounded-full px-2.5 py-0.5"
+                        className="font-sans text-xs text-arcana-accent/60 border border-arcana-accent/15 rounded-full px-2.5 py-0.5"
                       >
                         {dc.card.name}
                       </span>

@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import Image from "next/image";
 import { DrawnCard, ReadingResponse, SaveReadingRequest } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
-import { Button } from "@/components/ui/Button";
+import { Button, Card, Disclosure } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -21,8 +21,8 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
   const { t } = useLanguage();
   const { user, openAuthModal } = useAuth();
   const { interpretations } = reading;
-  const [deepened, setDeepened] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const spreadGrid = `grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`;
 
   const saveReading = useCallback(async () => {
     setSaveState("saving");
@@ -59,15 +59,16 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
       <header className="text-center space-y-4 max-w-2xl mx-auto">
         <p className="font-sans text-arcana-mist/40 text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
         <h1 className="font-serif text-4xl text-arcana-parchment">{reading.title}</h1>
-        <p className="font-sans text-arcana-gold/80 text-base leading-relaxed">{reading.summary}</p>
+        <p className="font-sans text-arcana-accent/80 text-base leading-relaxed">{reading.summary}</p>
       </header>
 
       {/* Card interpretations — 1 column centered for single card, 3-column grid for full spread */}
-      <section className={`grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`}>
+      <section className={spreadGrid}>
         {drawnCards.map((drawnCard, i) => (
-          <div
+          <Card
             key={drawnCard.card.id}
-            className="flex flex-col items-center gap-4 border border-arcana-gold/10 rounded-xl p-6 bg-white/[0.02]"
+            variant="muted"
+            className="flex flex-col items-center gap-4"
           >
             <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
               <Image
@@ -79,7 +80,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
             </div>
 
             <div className="text-center space-y-1">
-              <p className="font-sans text-xs uppercase tracking-widest text-arcana-gold/60">
+              <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent/60">
                 {reading.position_labels[i] ?? drawnCard.position}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">
@@ -96,43 +97,41 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
                 ))}
               </div>
             )}
-            {deepened && interpretations[i] && (
-              <div className="space-y-2 text-center border-t border-arcana-gold/10 pt-4 mt-1">
-                {interpretations[i].long.split("\n").filter(Boolean).map((para, j) => (
-                  <p key={j} className="font-sans text-arcana-parchment/60 text-sm leading-relaxed">
-                    {para}
-                  </p>
-                ))}
-              </div>
-            )}
-          </div>
+          </Card>
         ))}
       </section>
 
       {/* Single expand toggle for all interpretations */}
-      <div className="flex justify-center -mt-4">
-        <button
-          onClick={() => setDeepened((d) => !d)}
-          className={`font-sans text-xs uppercase tracking-widest px-5 py-2 rounded-full border transition-all ${
-            deepened
-              ? "border-arcana-gold/50 text-arcana-gold bg-arcana-gold/10"
-              : "border-arcana-gold/20 text-arcana-mist/70 hover:border-arcana-gold/40 hover:text-arcana-mist"
-          }`}
-        >
-          {deepened ? t.expandable.less : t.expandable.more}
-        </button>
-      </div>
+      <Disclosure
+        className="group -mt-4 [&>summary]:mx-auto [&>summary]:w-fit [&>summary]:px-5 [&>summary]:py-2"
+        summary={
+          <>
+            <span className="group-open:hidden">{t.expandable.more}</span>
+            <span className="hidden group-open:inline">{t.expandable.less}</span>
+          </>
+        }
+      >
+        <div className={spreadGrid}>
+          {drawnCards.map(({ card }, i) => interpretations[i] && (
+            <Card key={card.id} variant="muted" title={card.name} headingLevel={2} className="space-y-2 text-center">
+              {interpretations[i].long.split("\n").filter(Boolean).map((para, j) => (
+                <p key={j} className="text-arcana-parchment/70">{para}</p>
+              ))}
+            </Card>
+          ))}
+        </div>
+      </Disclosure>
 
       {/* Reflection + Actions */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">
         <ReflectionQuestions questions={reading.reflection_questions} />
 
         <div className="space-y-3">
-          <h3 className="font-serif text-arcana-gold text-lg">{t.readingDisplay.actionsTitle}</h3>
+          <h3 className="font-serif text-arcana-accent text-lg">{t.readingDisplay.actionsTitle}</h3>
           <ol className="space-y-3">
             {reading.actions.map((action, i) => (
               <li key={i} className="flex gap-3 items-start">
-                <span className="font-sans text-arcana-gold/60 text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                <span className="font-sans text-arcana-accent/60 text-sm mt-0.5 shrink-0">{i + 1}.</span>
                 <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
               </li>
             ))}
@@ -141,7 +140,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
       </section>
 
       {/* Closing */}
-      <footer className="text-center border-t border-arcana-gold/20 pt-8 space-y-6">
+      <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
         <p className="font-serif text-arcana-mist text-base italic">
           &ldquo;{reading.closing}&rdquo;
         </p>
@@ -152,13 +151,12 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
               variant="primary"
               onClick={handleSave}
               isLoading={saveState === "saving"}
-              disabled={saveState === "saving"}
             >
               {saveState === "error" ? "Try again" : "Save to journal"}
             </Button>
           )}
           {saveState === "saved" && (
-            <p className="font-sans text-arcana-gold/80 text-sm">
+            <p className="font-sans text-arcana-accent/80 text-sm">
               ✦ Saved to your journal
             </p>
           )}

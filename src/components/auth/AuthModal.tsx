@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@josefinaestevez/ui";
 
 type Tab = "signin" | "signup";
 
@@ -70,11 +70,11 @@ export function AuthModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-arcana-ink/80 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && closeAuthModal()}
     >
-      <div className="relative w-full max-w-sm bg-arcana-ink border border-arcana-gold/20 rounded-2xl p-8 space-y-6 shadow-2xl">
+      <div className="relative w-full max-w-sm bg-arcana-ink border border-arcana-accent/20 rounded-2xl p-8 space-y-6 shadow-2xl">
 
         {/* Header */}
         <div className="text-center space-y-1">
-          <p className="font-serif text-arcana-gold/60 text-sm">✦</p>
+          <p className="font-serif text-arcana-accent/60 text-sm">✦</p>
           <h2 className="font-serif text-arcana-parchment text-2xl">
             {tab === "signup" ? "Save your reading" : "Welcome back"}
           </h2>
@@ -88,27 +88,27 @@ export function AuthModal() {
         {/* Google */}
         <button
           onClick={handleGoogle}
-          className="w-full flex items-center justify-center gap-3 border border-arcana-gold/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist/80 hover:border-arcana-gold/40 hover:text-arcana-parchment transition-all"
+          className="w-full flex items-center justify-center gap-3 border border-arcana-accent/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist/80 hover:border-arcana-accent/40 hover:text-arcana-parchment transition-all"
         >
           <GoogleIcon />
           Continue with Google
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="flex-1 border-t border-arcana-gold/10" />
+          <div className="flex-1 border-t border-arcana-accent/10" />
           <span className="font-sans text-arcana-mist/30 text-xs">or</span>
-          <div className="flex-1 border-t border-arcana-gold/10" />
+          <div className="flex-1 border-t border-arcana-accent/10" />
         </div>
 
         {/* Tabs */}
-        <div className="flex border border-arcana-gold/20 rounded-xl overflow-hidden">
+        <div className="flex border border-arcana-accent/20 rounded-xl overflow-hidden">
           {(["signup", "signin"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => { setTab(t); setError(null); setMessage(null); }}
               className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
                 tab === t
-                  ? "bg-arcana-gold/10 text-arcana-gold"
+                  ? "bg-arcana-accent/10 text-arcana-accent"
                   : "text-arcana-mist/40 hover:text-arcana-mist/70"
               }`}
             >
@@ -125,7 +125,7 @@ export function AuthModal() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full bg-white/5 border border-arcana-gold/20 rounded-xl px-4 py-2.5 font-sans text-sm text-arcana-parchment placeholder:text-arcana-mist/30 focus:outline-none focus:border-arcana-gold/50"
+            className="w-full bg-white/5 border border-arcana-accent/20 rounded-xl px-4 py-2.5 font-sans text-sm text-arcana-parchment placeholder:text-arcana-mist/30 focus:outline-none focus:border-arcana-accent/50"
           />
           <input
             type="password"
@@ -133,14 +133,14 @@ export function AuthModal() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full bg-white/5 border border-arcana-gold/20 rounded-xl px-4 py-2.5 font-sans text-sm text-arcana-parchment placeholder:text-arcana-mist/30 focus:outline-none focus:border-arcana-gold/50"
+            className="w-full bg-white/5 border border-arcana-accent/20 rounded-xl px-4 py-2.5 font-sans text-sm text-arcana-parchment placeholder:text-arcana-mist/30 focus:outline-none focus:border-arcana-accent/50"
           />
 
           {error && (
             <p className="font-sans text-red-400/80 text-xs">{error}</p>
           )}
           {message && (
-            <p className="font-sans text-arcana-gold/80 text-xs">{message}</p>
+            <p className="font-sans text-arcana-accent/80 text-xs">{message}</p>
           )}
 
           <Button

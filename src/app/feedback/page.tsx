@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@josefinaestevez/ui";
 import { FeedbackRequest } from "@/types";
 
 type FeedbackType = FeedbackRequest["type"];
@@ -40,7 +40,7 @@ export default function FeedbackPage() {
   if (status === "success") {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center px-6 gap-4 text-center">
-        <p className="font-serif text-arcana-gold text-2xl">{t.feedback.successTitle}</p>
+        <p className="font-serif text-arcana-accent text-2xl">{t.feedback.successTitle}</p>
         <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.feedback.successMessage}</p>
         <Link href="/" className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors mt-4">
           {t.feedback.backToApp}
@@ -72,8 +72,8 @@ export default function FeedbackPage() {
                 onClick={() => setType(value)}
                 className={`font-sans text-xs px-4 py-2 rounded-full border transition-all ${
                   type === value
-                    ? "border-arcana-gold/50 text-arcana-gold bg-arcana-gold/10"
-                    : "border-arcana-gold/15 text-arcana-mist/50 hover:text-arcana-mist/70"
+                    ? "border-arcana-accent/50 text-arcana-accent bg-arcana-accent/10"
+                    : "border-arcana-accent/15 text-arcana-mist/50 hover:text-arcana-mist/70"
                 }`}
               >
                 {label}
@@ -93,7 +93,7 @@ export default function FeedbackPage() {
             rows={5}
             maxLength={1000}
             required
-            className="w-full bg-transparent border border-arcana-gold/30 rounded-xl p-4 font-sans text-arcana-parchment text-sm leading-relaxed placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-gold/60 resize-none transition-colors"
+            className="w-full bg-transparent border border-arcana-accent/30 rounded-xl p-4 font-sans text-arcana-parchment text-sm leading-relaxed placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-accent/60 resize-none transition-colors"
           />
 
           {/* Email */}
@@ -107,7 +107,7 @@ export default function FeedbackPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t.feedback.emailPlaceholder}
-              className="w-full bg-transparent border border-arcana-gold/30 rounded-xl px-4 py-3 font-sans text-arcana-parchment text-sm placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-gold/60 transition-colors"
+              className="w-full bg-transparent border border-arcana-accent/30 rounded-xl px-4 py-3 font-sans text-arcana-parchment text-sm placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-accent/60 transition-colors"
             />
             <p className="font-sans text-arcana-mist/40 text-xs px-1">{t.feedback.emailNote}</p>
           </div>

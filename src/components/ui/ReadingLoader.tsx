@@ -25,11 +25,13 @@ export function ReadingLoader() {
       {PARTICLES.map((p, i) => (
         <span
           key={i}
-          className="absolute top-0 text-arcana-gold select-none pointer-events-none"
+          aria-hidden="true"
+          className="absolute top-0 text-arcana-accent select-none pointer-events-none motion-safe:animate-float-down"
           style={{
             left: `${p.left}%`,
             fontSize: `${p.size}px`,
-            animation: `float-down ${p.duration}s ease-in-out ${p.delay}s infinite`,
+            animationDuration: `${p.duration}s`,
+            animationDelay: `${p.delay}s`,
           }}
         >
           {p.symbol}
@@ -37,8 +39,8 @@ export function ReadingLoader() {
       ))}
 
       <span
-        className="font-serif text-arcana-gold text-5xl select-none"
-        style={{ animation: "pulse-glow 2s ease-in-out infinite" }}
+        aria-hidden="true"
+        className="font-serif text-arcana-accent text-5xl select-none motion-safe:animate-pulse-glow"
       >
         ✦
       </span>

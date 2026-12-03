@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { cardVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Card } from "@/types";
 
@@ -18,16 +19,19 @@ function CardGrid({ cards }: { cards: Card[] }) {
         <Link
           key={card.id}
           href={`/the-tarot/${card.id}`}
-          className="group flex flex-col items-center gap-3 border border-arcana-gold/10 rounded-xl p-3 bg-white/[0.02] hover:border-arcana-gold/30 hover:bg-white/[0.04] transition-all"
+          className={cardVariants({
+            variant: "muted",
+            className: "group flex flex-col items-center gap-3 p-3! hover:border-arcana-accent/30 hover:bg-white/[0.04] transition-all",
+          })}
         >
           <div className="relative h-32 w-20 rounded-lg overflow-hidden">
             <Image src={card.imageUrl} alt={card.name} fill className="object-contain" />
           </div>
           <div className="text-center space-y-0.5">
-            <p className="font-sans text-arcana-gold/40 text-[10px] uppercase tracking-widest">
+            <p className="font-sans text-arcana-accent/40 text-[10px] uppercase tracking-widest">
               {card.number}
             </p>
-            <p className="font-serif text-arcana-parchment text-xs group-hover:text-arcana-gold transition-colors leading-snug">
+            <p className="font-serif text-arcana-parchment text-xs group-hover:text-arcana-accent transition-colors leading-snug">
               {card.name}
             </p>
           </div>
@@ -74,7 +78,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
     <main className="min-h-screen px-6 py-16 max-w-7xl mx-auto">
       {/* Header */}
       <div className="text-center mb-10 space-y-3">
-        <p className="font-sans text-arcana-gold/60 text-xs uppercase tracking-widest">
+        <p className="font-sans text-arcana-accent/60 text-xs uppercase tracking-widest">
           {t.learn.subtitle}
         </p>
         <h1 className="font-serif text-5xl text-arcana-parchment">{t.learn.title}</h1>
@@ -87,7 +91,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.learn.searchPlaceholder}
-          className="w-full bg-transparent border border-arcana-gold/30 rounded-xl px-4 py-2.5 font-sans text-arcana-parchment text-sm placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-gold/60 transition-colors"
+          className="w-full bg-transparent border border-arcana-accent/30 rounded-xl px-4 py-2.5 font-sans text-arcana-parchment text-sm placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-accent/60 transition-colors"
         />
       </div>
 
@@ -97,7 +101,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
           {filteredSections.map(({ key, label, cards }) => (
             <section key={key}>
               {!isSearching && (
-                <h2 className="font-serif text-2xl text-arcana-gold/80 mb-6 pb-3 border-b border-arcana-gold/10">
+                <h2 className="font-serif text-2xl text-arcana-accent/80 mb-6 pb-3 border-b border-arcana-accent/10">
                   {label}
                 </h2>
               )}

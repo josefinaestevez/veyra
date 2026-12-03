@@ -62,14 +62,14 @@ export default async function CardDetailPage({
 
       <div className="flex flex-col sm:flex-row gap-10 items-start">
         {/* Card image */}
-        <div className="relative h-72 w-48 rounded-xl overflow-hidden shrink-0 border border-arcana-gold/10 mx-auto sm:mx-0">
+        <div className="relative h-72 w-48 rounded-xl overflow-hidden shrink-0 border border-arcana-accent/10 mx-auto sm:mx-0">
           <Image src={card.imageUrl} alt={card.name} fill className="object-contain" />
         </div>
 
         {/* Card info */}
         <div className="flex flex-col gap-5 flex-1">
           <div className="space-y-1">
-            <p className="font-sans text-arcana-gold/50 text-xs uppercase tracking-widest">
+            <p className="font-sans text-arcana-accent/50 text-xs uppercase tracking-widest">
               {card.number} — {sectionLabel}
             </p>
             <h1 className="font-serif text-4xl text-arcana-parchment">{card.name}</h1>
@@ -80,7 +80,7 @@ export default async function CardDetailPage({
 
           {/* Keywords */}
           <div className="space-y-2">
-            <p className="font-sans text-arcana-gold/60 text-xs uppercase tracking-widest">
+            <p className="font-sans text-arcana-accent/60 text-xs uppercase tracking-widest">
               {t.learn.keywords}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -98,7 +98,7 @@ export default async function CardDetailPage({
       </div>
 
       {/* Prev / Next navigation */}
-      <div className="flex justify-between mt-14 pt-6 border-t border-arcana-gold/10">
+      <div className="flex justify-between mt-14 pt-6 border-t border-arcana-accent/10">
         {prev ? (
           <Link
             href={`/the-tarot/${prev.id}`}

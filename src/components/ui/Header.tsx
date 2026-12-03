@@ -2,54 +2,45 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NavLink } from "./NavLink";
+import { Header as SharedHeader, type HeaderNavItem } from "@josefinaestevez/ui";
 import { useAuth } from "@/contexts/AuthContext";
 
 export function Header() {
   const pathname = usePathname();
-  const isLearn = pathname.startsWith("/the-tarot");
   const { user, isLoadingAuth, openAuthModal, signOut } = useAuth();
 
+  const items: HeaderNavItem<typeof Link>[] = [];
+  if (!pathname.startsWith("/the-tarot")) {
+    items.push({ href: "/the-tarot", label: "The Tarot" });
+  }
+  if (!isLoadingAuth && user && !pathname.startsWith("/journal")) {
+    items.push({ href: "/journal", label: "Journal" });
+  }
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 border-b border-arcana-gold/10 bg-arcana-ink/80 backdrop-blur-sm">
-      <Link
-        href="/"
-        className="flex items-center gap-2 group"
-        aria-label="Veyra — return to home"
-      >
-        <span className="font-serif text-arcana-gold/60 text-lg select-none group-hover:text-arcana-gold transition-colors">
-          ✦
-        </span>
-        <span className="font-serif text-arcana-parchment text-xl tracking-wide group-hover:text-arcana-gold transition-colors">
+    <SharedHeader
+      fixed
+      className="max-sm:gap-3 max-sm:px-4 max-sm:[&>div]:gap-3 max-sm:[&_ul]:gap-3"
+      brand={
+        <>
+          <span aria-hidden="true" className="select-none text-lg text-arcana-accent/60 transition-colors group-hover:text-arcana-accent">
+            ✦
+          </span>
           Veyra
-        </span>
-      </Link>
-
-      <div className="flex items-center gap-6">
-        {!isLearn && <NavLink href="/the-tarot">The Tarot</NavLink>}
-
-        {!isLoadingAuth && (
-          user ? (
-            <>
-              {!pathname.startsWith("/journal") && <NavLink href="/journal">Journal</NavLink>}
-              <button
-                onClick={() => signOut()}
-                className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-              >
-                Sign out
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={() => openAuthModal()}
-              className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-            >
-              Sign in
-            </button>
-          )
-        )}
-
-      </div>
-    </header>
+        </>
+      }
+      brandLabel="Veyra — return to home"
+      linkComponent={Link}
+      items={items}
+      actions={!isLoadingAuth && (
+        <button
+          type="button"
+          onClick={user ? signOut : () => openAuthModal()}
+          className="shrink-0 rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-mist/80 transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60"
+        >
+          {user ? "Sign out" : "Sign in"}
+        </button>
+      )}
+    />
   );
 }

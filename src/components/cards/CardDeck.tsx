@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CardDeckProps {
@@ -16,7 +16,7 @@ export function CardDeck({ onDraw }: CardDeckProps) {
         {[3, 2, 1, 0].map((offset) => (
           <div
             key={offset}
-            className="absolute inset-0 rounded-xl border border-arcana-gold/20 bg-arcana-ink"
+            className="absolute inset-0 rounded-xl border border-arcana-accent/20 bg-arcana-ink"
             style={{
               transform: `translate(${offset * 3}px, ${offset * -3}px)`,
               zIndex: offset === 0 ? 10 : offset,
@@ -27,8 +27,8 @@ export function CardDeck({ onDraw }: CardDeckProps) {
             }}
           >
             {offset === 0 && (
-              <div className="absolute inset-3 rounded-lg border border-arcana-gold/30 flex items-center justify-center">
-                <span className="font-serif text-arcana-gold/60 text-3xl select-none">✦</span>
+              <div className="absolute inset-3 rounded-lg border border-arcana-accent/30 flex items-center justify-center">
+                <span className="font-serif text-arcana-accent/60 text-3xl select-none">✦</span>
               </div>
             )}
           </div>
