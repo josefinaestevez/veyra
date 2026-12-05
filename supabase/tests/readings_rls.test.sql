@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(22);
 
 -- Fixtures, created as the postgres superuser (bypasses RLS).
 insert into auth.users (id, email, aud, role)
@@ -45,6 +45,8 @@ select throws_ok(
 -- No WHERE or RETURNING, so only the delete policy applies (a WHERE clause
 -- would also apply the select policy and hide a too-broad delete policy).
 select lives_ok($$ delete from public.readings $$, 'anon can run an unfiltered delete');
+reset role;
+select is((select count(*)::int from public.readings), 3, 'anon''s unfiltered delete removed nothing');
 
 -- Signed in as user A.
 reset role;
@@ -87,7 +89,7 @@ select is_empty(
 );
 select is_empty(
   $$ delete from public.readings where id = 'bbbbbbbb-0000-0000-0000-000000000001' returning id $$,
-  'A cannot delete B''s reading'
+  'A cannot target B''s reading for deletion (hidden by the select policy)'
 );
 -- isnt_empty rather than results_eq: results_eq opens a cursor, which DML can't use.
 select isnt_empty(
@@ -109,7 +111,7 @@ select results_eq(
 );
 select is_empty(
   $$ delete from public.readings where id = 'aaaaaaaa-0000-0000-0000-000000000001' returning id $$,
-  'B cannot delete A''s reading'
+  'B cannot target A''s reading for deletion (hidden by the select policy)'
 );
 
 -- Signed in as user C, who deletes without a filter: only C's row may go.

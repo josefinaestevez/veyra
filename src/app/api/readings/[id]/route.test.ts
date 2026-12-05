@@ -69,7 +69,7 @@ describe("DELETE /api/readings/[id]", () => {
     expect(await response.json()).not.toHaveProperty("ok");
   });
 
-  it("accepts any id Postgres accepts as a uuid, not only RFC versions", async () => {
+  it("accepts canonical uuids without RFC version and variant bits", async () => {
     fakeSupabase.user = USER;
     fakeSupabase.result = { data: [{ id: "x" }], error: null };
 
