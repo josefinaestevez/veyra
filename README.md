@@ -133,6 +133,20 @@ npx playwright show-report        # open the HTML report after a run
 
 CI runs the suite in a separate workflow (`.github/workflows/e2e.yml`) and uploads the Playwright report and traces as an artifact when it fails.
 
+#### Signed-in flows
+
+`e2e/signed-in/` covers signing in, saving a reading, the journal list and an entry (with its long interpretations), removing a reading, signing out, and the sign-in window's errors (wrong password, an email that already has an account). These tests run against a local Supabase in Docker, never the hosted project, and check the database as well as the screen:
+
+```bash
+npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npm run test:e2e:auth   # builds the app against the local stack and runs e2e/signed-in
+npx supabase stop       # when you're done
+```
+
+A plain `npx supabase start` works too; the `-x` list only skips services the app doesn't use. `playwright.signed-in.config.ts` reads the local URL, anon key and service role key from `npx supabase status -o env` (or from `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY` and `E2E_SUPABASE_SERVICE_ROLE_KEY`) and refuses any URL that isn't `127.0.0.1` or `localhost`. Each test creates its own user with the local admin API (email confirmation is off in `supabase/config.toml`) and deletes it afterwards, along with its readings. Gemini is faked as in the guest suite. Both suites build into `.next`, so don't run them at the same time.
+
+The `e2e (signed in, local Supabase)` job in `.github/workflows/e2e.yml` runs the same steps on every push to `main` and on pull requests.
+
 ## Card images
 
 All 78 card images are scans of the original 1909 Rider-Waite deck, illustrated by Pamela Colman Smith under the direction of A. E. Waite. The scans are in the public domain and come from Wikimedia Commons ([Category:Rider-Waite tarot deck (Roses & Lilies)](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies))). `scripts/download-card-images.sh` fetches them and resizes them for the web (350x600 JPEG, padded rather than stretched). It needs `curl` and Python 3 with Pillow.

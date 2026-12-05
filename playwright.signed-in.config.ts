@@ -1,0 +1,54 @@
+import { defineConfig, devices } from "@playwright/test";
+import { localSupabase } from "./e2e/signed-in/local-supabase";
+
+/**
+ * Signed-in flows (e2e/signed-in/), against a local Supabase in Docker:
+ * `npx supabase start`, then `npm run test:e2e:auth`. Never the hosted
+ * project: localSupabase() refuses any URL that isn't on this machine.
+ * Gemini is still faked in the browser (see e2e/fixtures.ts).
+ */
+const PORT = Number(process.env.E2E_PORT ?? 3100);
+const baseURL = `http://127.0.0.1:${PORT}`;
+const isCI = !!process.env.CI;
+const supabase = localSupabase();
+
+const appEnv = {
+  NEXT_PUBLIC_SUPABASE_URL: supabase.url,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase.anonKey,
+  GEMINI_API_KEY: "e2e-fake-key",
+  RESEND_API_KEY: "",
+  NEXT_PUBLIC_GA_ID: "",
+  NEXT_PUBLIC_URL: baseURL,
+};
+
+export default defineConfig({
+  testDir: "./e2e/signed-in",
+  fullyParallel: true,
+  forbidOnly: isCI,
+  retries: isCI ? 1 : 0,
+  failOnFlakyTests: isCI,
+  workers: isCI ? 2 : undefined,
+  reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL,
+    locale: "en-US",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+  },
+  projects: [
+    {
+      name: "signed-in",
+      testMatch: /.*\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"] },
+    },
+  ],
+  webServer: {
+    command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${PORT}`,
+    url: baseURL,
+    env: appEnv,
+    reuseExistingServer: false,
+    timeout: 240_000,
+    stdout: "ignore",
+    stderr: "pipe",
+  },
+});

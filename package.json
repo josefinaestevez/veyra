@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:auth": "playwright test --config playwright.signed-in.config.ts"
   },
   "dependencies": {
     "@google/genai": "^1.46.0",
