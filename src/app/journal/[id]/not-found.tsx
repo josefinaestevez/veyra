@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { JournalNotice } from "@/components/journal/JournalNotice";
-
-export const metadata: Metadata = { title: "Reading Not Found" };
 
 /** Shown for a missing reading, or one that belongs to someone else (RLS hides it). */
 export default function JournalEntryNotFound() {
