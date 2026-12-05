@@ -23,7 +23,7 @@ const UI = {
   },
   es: {
     cta: "Iniciar lectura",
-    menuTitle: "¿Cómo querés empezar?",
+    menuTitle: "¿Cómo quieres empezar?",
     withQuestion: /Con una pregunta/,
     openReading: /Lectura abierta/,
     questionPlaceholder: "¿Qué pregunta quieres explorar?",

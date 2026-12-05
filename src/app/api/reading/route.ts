@@ -58,7 +58,7 @@ function buildUserPrompt(
 ): string {
   const langInstruction =
     language === "es"
-      ? "IMPORTANT: Respond entirely in Spanish (español). Every field in the JSON must be written in Spanish.\n\n"
+      ? "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted).\n\n"
       : "";
 
   const intentionBlock =

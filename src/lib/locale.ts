@@ -3,7 +3,7 @@ import type { Language } from "@/lib/translations";
 /** The BCP 47 locale used to format dates for each language. */
 export const LOCALES: Record<Language, string> = {
   en: "en-US",
-  es: "es-AR",
+  es: "es-ES",
 };
 
 /**

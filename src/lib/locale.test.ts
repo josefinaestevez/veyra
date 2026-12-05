@@ -18,7 +18,7 @@ describe("formatReadingDate", () => {
     expect(formatReadingDate(lateEvening, "es", "America/Argentina/Buenos_Aires")).toBe("5 de diciembre de 2026");
   });
 
-  it("uses Rioplatense Spanish, like the voseo copy", () => {
-    expect(LOCALES.es).toBe("es-AR");
+  it("uses Spain Spanish, like the tú copy", () => {
+    expect(LOCALES.es).toBe("es-ES");
   });
 });
