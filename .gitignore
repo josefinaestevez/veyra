@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# claude code (local settings stay private; .claude/commands is shared)
+.claude/settings.local.json
