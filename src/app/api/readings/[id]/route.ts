@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-const readingId = z.uuid();
+// z.guid() rather than z.uuid(): Postgres accepts any 8-4-4-4-12 hex value,
+// not only RFC 9562 UUIDs with valid version and variant bits.
+const readingId = z.guid();
 
 export async function DELETE(
   _request: Request,

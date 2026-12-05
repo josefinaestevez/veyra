@@ -69,6 +69,15 @@ describe("DELETE /api/readings/[id]", () => {
     expect(await response.json()).not.toHaveProperty("ok");
   });
 
+  it("accepts any id Postgres accepts as a uuid, not only RFC versions", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: [{ id: "x" }], error: null };
+
+    const response = await remove("aaaaaaaa-0000-0000-0000-000000000001");
+
+    expect(response.status).toBe(200);
+  });
+
   it("returns 404 for a malformed id without querying the database", async () => {
     fakeSupabase.user = USER;
 
