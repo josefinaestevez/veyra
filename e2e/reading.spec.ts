@@ -76,7 +76,7 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language)
   for (const [i, id] of request.cardIds.entries()) {
     const card = getCard(id);
     expect(card, `drawn card ${id} exists`).toBeDefined();
-    await expect(page.getByRole("img", { name: card!.name })).toBeVisible();
+    await expect(page.getByRole("img", { name: card!.name, exact: true })).toBeVisible();
     await expect(page.getByText(text.labels[i], { exact: true })).toBeVisible();
     await expect(page.getByText(text.short(i))).toBeVisible();
   }
