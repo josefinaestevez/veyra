@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,12 @@ interface SavedReading {
   drawn_cards: DrawnCard[];
   reading: ReadingResponse;
 }
+
+export const metadata: Metadata = {
+  title: "Journal Entry",
+  description: "A saved tarot reading from your journal.",
+  robots: { index: false },
+};
 
 export default async function JournalEntryPage({
   params,

@@ -4,7 +4,7 @@ import { WANDS, CUPS, SWORDS, PENTACLES } from "@/constants/minorArcana";
 import { CardBrowser } from "./CardBrowser";
 
 export const metadata: Metadata = {
-  title: "The Tarot — All 78 Cards | Veyra",
+  title: "The Tarot",
   description:
     "Browse all 78 tarot cards — Major Arcana and Minor Arcana. Explore meanings, keywords, and symbolism for every card.",
 };

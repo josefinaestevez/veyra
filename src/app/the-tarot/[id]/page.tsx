@@ -23,10 +23,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const card = ALL_CARDS.find((c) => c.id === id);
-  if (!card) return {};
+  if (!card) notFound();
   const description = card.description.en.slice(0, 160);
   return {
-    title: `${card.name} — Tarot Card | Veyra`,
+    title: `${card.name} · The Tarot`,
     description,
     openGraph: { title: `${card.name} — Tarot Card`, description },
     twitter: { title: `${card.name} — Tarot Card`, description },

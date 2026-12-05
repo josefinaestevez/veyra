@@ -1,20 +1,9 @@
-"use client";
+import type { Metadata } from "next";
+import { CardNotFoundPage } from "@/components/cards/CardNotFoundPage";
 
-import { NotFoundContent } from "@/components/NotFoundContent";
-import { useLanguage } from "@/contexts/LanguageContext";
+export const metadata: Metadata = { title: "Card Not Found" };
 
-/** Unknown card id. The tarot layout already adds the header. */
+/** Unknown card id. */
 export default function CardNotFound() {
-  const { t } = useLanguage();
-
-  return (
-    <main className="max-w-2xl mx-auto px-6 py-16">
-      <NotFoundContent
-        title={t.learn.notFound}
-        message={t.notFound.message}
-        homeLabel={t.learn.back}
-        homeHref="/the-tarot"
-      />
-    </main>
-  );
+  return <CardNotFoundPage />;
 }

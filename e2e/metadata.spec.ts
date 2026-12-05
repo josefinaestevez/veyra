@@ -1,0 +1,80 @@
+import { test, expect } from "./fixtures";
+
+/** Page titles, in English whatever the browser language (it is only known client-side). */
+const TITLES: [path: string, title: string][] = [
+  ["/", "Veyra — Tarot for Self-Reflection"],
+  ["/reading", "Your Reading · Veyra"],
+  ["/the-tarot", "The Tarot · Veyra"],
+  ["/the-tarot/the-fool", "The Fool · The Tarot · Veyra"],
+  ["/the-tarot/the-magician", "The Magician · The Tarot · Veyra"],
+  ["/feedback", "Feedback · Veyra"],
+  // Signed out, the journal pages show a sign-in prompt under their own titles.
+  ["/journal", "Journal · Veyra"],
+  ["/journal/00000000-0000-4000-8000-000000000000", "Journal Entry · Veyra"],
+  ["/no-such-page", "Page Not Found · Veyra"],
+  ["/the-tarot/no-such-card", "Card Not Found · Veyra"],
+];
+
+test("each page has its own title", async ({ page }) => {
+  for (const [path, title] of TITLES) {
+    await page.goto(path);
+    await expect(page, path).toHaveTitle(title);
+    await expect(page.locator("title"), `${path} has one <title>`).toHaveCount(1);
+  }
+  expect(new Set(TITLES.map(([, title]) => title)).size).toBe(TITLES.length);
+});
+
+test("every page has a description", async ({ page }) => {
+  for (const [path] of TITLES) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="description"]'), path).toHaveAttribute("content", /\S/);
+  }
+});
+
+test("the favicon, apple touch icon, manifest and manifest icons load", async ({ page, request }) => {
+  const notFound: string[] = [];
+  page.on("response", (response) => {
+    if (response.status() === 404) notFound.push(response.url());
+  });
+  await page.goto("/");
+
+  const hrefs = (selector: string) =>
+    page.locator(selector).evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href));
+
+  const icons = await hrefs('link[rel="icon"], link[rel="shortcut icon"]');
+  const appleIcons = await hrefs('link[rel="apple-touch-icon"]');
+  const [manifestUrl, ...extraManifests] = await hrefs('link[rel="manifest"]');
+  expect(icons.length, "favicon links").toBeGreaterThanOrEqual(2);
+  expect(appleIcons).toHaveLength(1);
+  expect(manifestUrl, "manifest link").toBeTruthy();
+  expect(extraManifests).toHaveLength(0);
+
+  for (const url of [...icons, ...appleIcons]) {
+    const response = await request.get(url);
+    expect(response.status(), url).toBe(200);
+    expect(response.headers()["content-type"], url).toMatch(/^image\/(png|svg\+xml|x-icon|vnd\.microsoft\.icon)/);
+  }
+
+  const manifestResponse = await request.get(manifestUrl);
+  expect(manifestResponse.status()).toBe(200);
+  expect(manifestResponse.headers()["content-type"]).toMatch(/^application\/(manifest\+)?json/);
+  const manifest = await manifestResponse.json();
+  expect(manifest).toMatchObject({
+    name: "Veyra — Tarot for Self-Reflection",
+    short_name: "Veyra",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#0D0D0F",
+    theme_color: "#0D0D0F",
+  });
+  const purposes = new Set<string>();
+  for (const icon of manifest.icons as { src: string; sizes: string; type: string; purpose: string }[]) {
+    purposes.add(`${icon.sizes} ${icon.purpose}`);
+    const response = await request.get(new URL(icon.src, manifestUrl).href);
+    expect(response.status(), icon.src).toBe(200);
+    expect(response.headers()["content-type"], icon.src).toBe(icon.type);
+  }
+  expect([...purposes].sort()).toEqual(["192x192 any", "192x192 maskable", "512x512 any", "512x512 maskable"]);
+
+  expect(notFound, "no 404s while loading home").toEqual([]);
+});
