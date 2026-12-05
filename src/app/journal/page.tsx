@@ -3,7 +3,9 @@ import Link from "next/link";
 import { cardVariants } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
+import { JournalNotice } from "@/components/journal/JournalNotice";
 import { resolveDrawnCards } from "@/lib/cards";
+import { journalListResult } from "@/lib/journal";
 import { DrawnCard, ReadingResponse } from "@/types";
 
 interface SavedReading {
@@ -28,12 +30,25 @@ export default async function JournalPage() {
 
   if (!user) redirect("/");
 
-  const { data: readings } = await supabase
-    .from("readings")
-    .select("id, created_at, intention, drawn_cards, reading")
-    .order("created_at", { ascending: false });
+  const result = journalListResult<SavedReading>(
+    await supabase
+      .from("readings")
+      .select("id, created_at, intention, drawn_cards, reading")
+      .order("created_at", { ascending: false })
+  );
 
-  const entries = (readings ?? []) as SavedReading[];
+  if (result.status !== "ok") {
+    return (
+      <HeaderLayout>
+        <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
+          <h1 className="font-serif text-arcana-parchment text-4xl">Your Journal</h1>
+          <JournalNotice kind="loadError" />
+        </main>
+      </HeaderLayout>
+    );
+  }
+
+  const entries = result.data;
 
   return (
     <HeaderLayout>

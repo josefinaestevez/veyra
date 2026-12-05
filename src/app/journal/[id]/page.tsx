@@ -5,7 +5,9 @@ import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { resolveDrawnCards } from "@/lib/cards";
+import { isReadingId, journalEntryResult } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
+import { JournalNotice } from "@/components/journal/JournalNotice";
 import { DrawnCard, ReadingResponse } from "@/types";
 
 interface SavedReading {
@@ -27,15 +29,29 @@ export default async function JournalEntryPage({
 
   if (!user) redirect("/");
 
-  const { data } = await supabase
-    .from("readings")
-    .select("id, created_at, intention, drawn_cards, reading")
-    .eq("id", id)
-    .single();
+  // A malformed id can't match a reading, and would make Postgres fail the uuid cast.
+  if (!isReadingId(id)) notFound();
 
-  if (!data) notFound();
+  const result = journalEntryResult<SavedReading>(
+    await supabase
+      .from("readings")
+      .select("id, created_at, intention, drawn_cards, reading")
+      .eq("id", id)
+      .maybeSingle()
+  );
 
-  const entry = data as SavedReading;
+  if (result.status === "not_found") notFound();
+  if (result.status === "error") {
+    return (
+      <HeaderLayout>
+        <main className="max-w-2xl mx-auto px-6 py-16">
+          <JournalNotice kind="entryLoadError" showBackLink />
+        </main>
+      </HeaderLayout>
+    );
+  }
+
+  const entry = result.data;
   const { reading, intention, created_at } = entry;
   const drawn_cards = resolveDrawnCards(entry.drawn_cards);
 
