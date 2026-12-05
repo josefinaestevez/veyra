@@ -32,7 +32,7 @@ export function AuthErrorNotice() {
       role="alert"
       className="mb-8 flex items-center gap-4 rounded-md border border-red-500/20 bg-red-500/5 px-4 py-2 text-left"
     >
-      <p className="font-sans text-red-400/80 text-sm">{t.home.authError}</p>
+      <p className="font-sans text-arcana-danger text-sm">{t.home.authError}</p>
       <button
         type="button"
         onClick={clearError}
