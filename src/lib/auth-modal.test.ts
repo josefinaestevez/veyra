@@ -71,6 +71,53 @@ describe("createAuthModalController", () => {
     expect(setOpen).not.toHaveBeenCalled();
   });
 
+  it("runs beforeRedirect when leaving for an OAuth provider and returns its path", () => {
+    const { controller } = setup();
+    const save = vi.fn();
+    const beforeRedirect = vi.fn(() => "/reading?resume=abc");
+
+    controller.open(save, { beforeRedirect });
+
+    expect(controller.prepareRedirect()).toBe("/reading?resume=abc");
+    expect(beforeRedirect).toHaveBeenCalledTimes(1);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("returns no path when there is nothing to keep", () => {
+    const { controller } = setup();
+
+    controller.open();
+    expect(controller.prepareRedirect()).toBeNull();
+
+    controller.open(vi.fn(), { beforeRedirect: () => undefined });
+    expect(controller.prepareRedirect()).toBeNull();
+  });
+
+  it("still lets sign-in go ahead when beforeRedirect throws", () => {
+    const { controller } = setup();
+
+    controller.open(vi.fn(), {
+      beforeRedirect: () => {
+        throw new Error("storage unavailable");
+      },
+    });
+
+    expect(controller.prepareRedirect()).toBeNull();
+  });
+
+  it("does not run beforeRedirect from an earlier opening", () => {
+    const { controller } = setup();
+    const beforeRedirect = vi.fn();
+
+    controller.open(vi.fn(), { beforeRedirect });
+    controller.close();
+    controller.prepareRedirect();
+    controller.open();
+    expect(controller.prepareRedirect()).toBeNull();
+
+    expect(beforeRedirect).not.toHaveBeenCalled();
+  });
+
   it("does not run a save from an earlier opening when reopened from the header", () => {
     const { controller, schedule } = setup();
 

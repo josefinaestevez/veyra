@@ -14,3 +14,15 @@ export function safeRedirectPath(next: string | null): string {
 
   return `${url.pathname}${url.search}${url.hash}`;
 }
+
+/**
+ * OAuth `redirectTo` for the auth callback route, carrying the page to return
+ * to as `next`. The path goes through safeRedirectPath here and again in the
+ * callback, which never trusts the query string.
+ */
+export function authCallbackUrl(origin: string, returnTo: string | null): string {
+  const next = safeRedirectPath(returnTo);
+  const url = new URL("/auth/callback", origin);
+  if (next !== "/") url.searchParams.set("next", next);
+  return url.toString();
+}

@@ -10,14 +10,19 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { createAuthModalController } from "@/lib/auth-modal";
+import { createAuthModalController, type AuthModalOpenOptions } from "@/lib/auth-modal";
 
 interface AuthContextValue {
   user: User | null;
   isLoadingAuth: boolean;
-  /** Open the auth modal. Optional callback fires after successful sign-in. */
-  openAuthModal: (onSuccess?: () => void) => void;
+  /**
+   * Open the auth modal. Optional callback fires after successful sign-in
+   * without leaving the page; `beforeRedirect` runs before an OAuth redirect.
+   */
+  openAuthModal: (onSuccess?: () => void, options?: AuthModalOpenOptions) => void;
   closeAuthModal: () => void;
+  /** Call right before leaving the page for an OAuth provider; returns the path to come back to, if set. */
+  prepareOAuthRedirect: () => string | null;
   isAuthModalOpen: boolean;
   signOut: () => Promise<void>;
 }
@@ -54,11 +59,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [modal]);
 
   const openAuthModal = useCallback(
-    (onSuccess?: () => void) => modal.open(onSuccess),
+    (onSuccess?: () => void, options?: AuthModalOpenOptions) => modal.open(onSuccess, options),
     [modal]
   );
 
   const closeAuthModal = useCallback(() => modal.close(), [modal]);
+
+  const prepareOAuthRedirect = useCallback(() => modal.prepareRedirect(), [modal]);
 
   const signOut = useCallback(async () => {
     await createClient().auth.signOut();
@@ -71,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoadingAuth,
         openAuthModal,
         closeAuthModal,
+        prepareOAuthRedirect,
         isAuthModalOpen,
         signOut,
       }}

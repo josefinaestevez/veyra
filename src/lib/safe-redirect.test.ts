@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeRedirectPath } from "./safe-redirect";
+import { authCallbackUrl, safeRedirectPath } from "./safe-redirect";
 
 describe("safeRedirectPath", () => {
   it.each(["/", "/journal", "/journal/abc?tab=1#top"])("keeps same-origin path %s", (path) => {
@@ -23,4 +23,24 @@ describe("safeRedirectPath", () => {
       expect(safeRedirectPath(next)).toBe("/");
     }
   );
+});
+
+describe("authCallbackUrl", () => {
+  const origin = "https://veyra.example";
+
+  it("returns to the given page through the callback", () => {
+    const url = new URL(authCallbackUrl(origin, "/reading"));
+    expect(url.origin).toBe(origin);
+    expect(url.pathname).toBe("/auth/callback");
+    expect(url.searchParams.get("next")).toBe("/reading");
+  });
+
+  it("keeps the query string of the page", () => {
+    const url = new URL(authCallbackUrl(origin, "/journal?page=2"));
+    expect(url.searchParams.get("next")).toBe("/journal?page=2");
+  });
+
+  it.each([null, "/", "//evil.com", "https://evil.com"])("omits next for %j", (returnTo) => {
+    expect(authCallbackUrl(origin, returnTo)).toBe(`${origin}/auth/callback`);
+  });
 });

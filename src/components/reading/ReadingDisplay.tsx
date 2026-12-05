@@ -1,36 +1,47 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import { DrawnCard, ReadingResponse, SaveReadingRequest } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { Button, Card, Disclosure } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+  browserSessionStorage,
+  clearPendingReading,
+  createNonce,
+  resumePath,
+  storePendingReading,
+} from "@/lib/pending-reading";
 
 interface ReadingDisplayProps {
   reading: ReadingResponse;
   drawnCards: DrawnCard[];
   intention: string | null;
+  /** Save as soon as the user is known to be signed in (back from Google sign-in). */
+  saveOnSignIn?: boolean;
   onReset: () => void;
 }
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
-export function ReadingDisplay({ reading, drawnCards, intention, onReset }: ReadingDisplayProps) {
+export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = false, onReset }: ReadingDisplayProps) {
   const { t } = useLanguage();
-  const { user, openAuthModal } = useAuth();
+  const { user, isLoadingAuth, openAuthModal } = useAuth();
   const { interpretations } = reading;
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const spreadGrid = `grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`;
 
+  const saveRequest = useCallback((): SaveReadingRequest => ({
+    cardIds: drawnCards.map(({ card }) => card.id),
+    intention,
+    reading,
+  }), [intention, drawnCards, reading]);
+
   const saveReading = useCallback(async () => {
     setSaveState("saving");
-    const body: SaveReadingRequest = {
-      cardIds: drawnCards.map(({ card }) => card.id),
-      intention,
-      reading,
-    };
+    const body = saveRequest();
     try {
       const res = await fetch("/api/readings", {
         method: "POST",
@@ -39,16 +50,41 @@ export function ReadingDisplay({ reading, drawnCards, intention, onReset }: Read
       });
       if (!res.ok) throw new Error();
       setSaveState("saved");
+      const storage = browserSessionStorage();
+      if (storage) clearPendingReading(storage);
     } catch {
       setSaveState("error");
     }
-  }, [intention, drawnCards, reading]);
+  }, [saveRequest]);
+
+  // Back from Google sign-in: the page restored this reading, so finish the
+  // save the user asked for, once. Without a session it is only shown, and
+  // Save to journal works as usual.
+  const resumeHandled = useRef(false);
+  useEffect(() => {
+    if (!saveOnSignIn || isLoadingAuth || resumeHandled.current) return;
+    resumeHandled.current = true;
+    // Starts a request in response to the auth state settling (an external
+    // system), which is what effects are for.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (user) void saveReading();
+  }, [saveOnSignIn, isLoadingAuth, user, saveReading]);
 
   function handleSave() {
     if (user) {
       saveReading();
     } else {
-      openAuthModal(saveReading);
+      openAuthModal(saveReading, {
+        // Google sign-in leaves the page; keep the reading to save it on return,
+        // and come back through a URL carrying the nonce that unlocks it.
+        beforeRedirect: () => {
+          const storage = browserSessionStorage();
+          const nonce = createNonce();
+          if (storage && storePendingReading(storage, saveRequest(), Date.now(), nonce)) {
+            return resumePath(window.location.pathname, nonce);
+          }
+        },
+      });
     }
   }
 

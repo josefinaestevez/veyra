@@ -3,12 +3,13 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { authCallbackUrl } from "@/lib/safe-redirect";
 import { Button } from "@josefinaestevez/ui";
 
 type Tab = "signin" | "signup";
 
 export function AuthModal() {
-  const { isAuthModalOpen, closeAuthModal } = useAuth();
+  const { isAuthModalOpen, closeAuthModal, prepareOAuthRedirect } = useAuth();
 
   const [tab, setTab] = useState<Tab>("signup");
   const [email, setEmail] = useState("");
@@ -58,10 +59,14 @@ export function AuthModal() {
 
   async function handleGoogle() {
     setError(null);
+    // Google sign-in leaves the page: keep what the pending action needs and
+    // come back to this page afterwards.
+    const { pathname, search, origin } = window.location;
+    const returnTo = prepareOAuthRedirect() ?? `${pathname}${search}`;
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: authCallbackUrl(origin, returnTo),
       },
     });
     if (error) setError(error.message);

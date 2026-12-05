@@ -73,6 +73,8 @@ export interface ReadingState {
   intention: string | null;
   suggestedQuestions: string[];
   deckFilter: DeckFilter;
+  /** The reading was restored after a sign-in redirect, with a save pending. */
+  restored: boolean;
 }
 
 export interface SaveReadingRequest {

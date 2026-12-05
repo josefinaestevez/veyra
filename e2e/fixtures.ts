@@ -62,8 +62,11 @@ export const FAKE_SUGGESTIONS = [
 export interface GeminiFake {
   /** Bodies the page sent to /api/reading, in order. */
   readingRequests: ReadingRequestBody[];
-  /** Makes /api/reading answer with this status and JSON body from now on. */
-  failReading(status: number, body: unknown): Promise<void>;
+  /**
+   * Makes /api/reading answer with this status and JSON body from now on, or
+   * only for the next `times` requests (then the working fake answers again).
+   */
+  failReading(status: number, body: unknown, options?: { times?: number }): Promise<void>;
 }
 
 async function fulfillJson(route: Route, status: number, body: unknown) {
@@ -85,12 +88,16 @@ async function installGeminiFake(page: Page): Promise<GeminiFake> {
 
   return {
     readingRequests,
-    async failReading(status, body) {
+    async failReading(status, body, options) {
       // Routes added later take precedence over the default fake.
-      await page.route("**/api/reading", async (route) => {
-        readingRequests.push(route.request().postDataJSON() as ReadingRequestBody);
-        await fulfillJson(route, status, body);
-      });
+      await page.route(
+        "**/api/reading",
+        async (route) => {
+          readingRequests.push(route.request().postDataJSON() as ReadingRequestBody);
+          await fulfillJson(route, status, body);
+        },
+        { times: options?.times },
+      );
     },
   };
 }
