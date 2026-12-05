@@ -21,7 +21,7 @@ export function JournalNotice({ kind, showBackLink = false }: { kind: NoticeKind
   return (
     <div className="text-center py-20 space-y-6">
       <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">✦</p>
-      <p role={isError ? "alert" : undefined} className="font-sans text-arcana-mist/70 text-sm">
+      <p role={isError ? "alert" : undefined} className="font-sans text-arcana-muted text-sm">
         {t.journal[kind]}
       </p>
       <div className="flex flex-col items-center gap-3">
@@ -42,7 +42,7 @@ export function JournalBackLink() {
   return (
     <Link
       href="/journal"
-      className="font-sans text-xs uppercase tracking-widest text-arcana-mist/40 hover:text-arcana-mist/70 transition-colors"
+      className="font-sans text-xs uppercase tracking-widest text-arcana-muted hover:text-arcana-mist transition-colors"
     >
       {t.journal.backToJournal}
     </Link>

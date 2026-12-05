@@ -31,8 +31,8 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
   return (
     <div className="w-full max-w-2xl mx-auto space-y-4">
       <div className="space-y-1 text-center">
-        <p className="font-sans text-arcana-mist/60 text-sm">{t.intention.introLine1}</p>
-        <p className="font-sans text-arcana-mist/60 text-sm">{t.intention.introLine2}</p>
+        <p className="font-sans text-arcana-muted text-sm">{t.intention.introLine1}</p>
+        <p className="font-sans text-arcana-muted text-sm">{t.intention.introLine2}</p>
       </div>
 
       <h2 className="font-serif text-3xl text-arcana-parchment text-center">
@@ -48,14 +48,14 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
               className: "group flex items-start gap-5 text-left hover:border-arcana-accent/40 hover:bg-white/[0.05] transition-all",
             })}
           >
-            <span className="font-serif text-arcana-accent/50 text-2xl mt-0.5 group-hover:text-arcana-accent transition-colors select-none">
+            <span aria-hidden="true" className="font-serif text-arcana-accent/50 text-2xl mt-0.5 group-hover:text-arcana-accent transition-colors select-none">
               {icon}
             </span>
             <div className="space-y-1">
               <p className="font-serif text-arcana-parchment text-lg group-hover:text-arcana-accent transition-colors">
                 {t.intention[labelKey]}
               </p>
-              <p className="font-sans text-arcana-mist/70 text-sm leading-relaxed">
+              <p className="font-sans text-arcana-muted text-sm leading-relaxed">
                 {t.intention[descKey]}
               </p>
             </div>

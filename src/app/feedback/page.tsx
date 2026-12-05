@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@josefinaestevez/ui";
+import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
 import { FeedbackRequest } from "@/types";
 
 type FeedbackType = FeedbackRequest["type"];
@@ -42,7 +42,7 @@ export default function FeedbackPage() {
       <main className="min-h-screen flex flex-col items-center justify-center px-6 gap-4 text-center">
         <p className="font-serif text-arcana-accent text-2xl">{t.feedback.successTitle}</p>
         <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.feedback.successMessage}</p>
-        <Link href="/" className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors mt-4">
+        <Link href="/" className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mt-4">
           {t.feedback.backToApp}
         </Link>
       </main>
@@ -55,11 +55,11 @@ export default function FeedbackPage() {
 
         {/* Header */}
         <div className="space-y-2">
-          <Link href="/" className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors inline-block mb-4">
+          <Link href="/" className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors inline-block mb-4">
             {t.feedback.backToApp}
           </Link>
           <h1 className="font-serif text-3xl text-arcana-parchment">{t.feedback.title}</h1>
-          <p className="font-sans text-arcana-mist/70 text-sm leading-relaxed">{t.feedback.subtitle}</p>
+          <p className="font-sans text-arcana-muted text-sm leading-relaxed">{t.feedback.subtitle}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -73,7 +73,7 @@ export default function FeedbackPage() {
                 className={`font-sans text-xs px-4 py-2 rounded-full border transition-all ${
                   type === value
                     ? "border-arcana-accent/50 text-arcana-accent bg-arcana-accent/10"
-                    : "border-arcana-accent/15 text-arcana-mist/50 hover:text-arcana-mist/70"
+                    : "border-arcana-accent/15 text-arcana-muted hover:text-arcana-mist"
                 }`}
               >
                 {label}
@@ -93,24 +93,22 @@ export default function FeedbackPage() {
             rows={5}
             maxLength={1000}
             required
-            className="w-full bg-transparent border border-arcana-accent/30 rounded-xl p-4 font-sans text-arcana-parchment text-sm leading-relaxed placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-accent/60 resize-none transition-colors"
+            className={inputVariants({ className: "resize-none rounded-xl p-4 leading-relaxed" })}
           />
 
           {/* Email */}
-          <div className="space-y-1.5">
-            <label htmlFor="feedback-email" className="sr-only">
-              {t.feedback.emailPlaceholder}
-            </label>
-            <input
-              id="feedback-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t.feedback.emailPlaceholder}
-              className="w-full bg-transparent border border-arcana-accent/30 rounded-xl px-4 py-3 font-sans text-arcana-parchment text-sm placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-accent/60 transition-colors"
-            />
-            <p className="font-sans text-arcana-mist/40 text-xs px-1">{t.feedback.emailNote}</p>
-          </div>
+          <TextField
+            id="feedback-email"
+            type="email"
+            label={t.feedback.emailPlaceholder}
+            hideLabel
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={t.feedback.emailPlaceholder}
+            hint={t.feedback.emailNote}
+            inputClassName="rounded-xl"
+          />
 
           {status === "error" && (
             <p className="font-sans text-red-400/80 text-sm">{t.feedback.errorMessage}</p>

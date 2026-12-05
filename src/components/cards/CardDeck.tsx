@@ -28,7 +28,7 @@ export function CardDeck({ onDraw }: CardDeckProps) {
           >
             {offset === 0 && (
               <div className="absolute inset-3 rounded-lg border border-arcana-accent/30 flex items-center justify-center">
-                <span className="font-serif text-arcana-accent/60 text-3xl select-none">✦</span>
+                <span aria-hidden="true" className="font-serif text-arcana-accent/60 text-3xl select-none">✦</span>
               </div>
             )}
           </div>

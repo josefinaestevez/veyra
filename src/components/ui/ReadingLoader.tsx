@@ -49,7 +49,7 @@ export function ReadingLoader() {
         <p className="font-sans text-arcana-mist text-sm tracking-wide">
           {t.reading.loadingLabel}
         </p>
-        <p className="font-sans text-arcana-mist/40 text-xs">
+        <p className="font-sans text-arcana-muted text-xs">
           {t.reading.loadingSubtext}
         </p>
       </div>

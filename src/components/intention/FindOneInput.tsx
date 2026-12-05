@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@josefinaestevez/ui";
+import { Button, inputVariants } from "@josefinaestevez/ui";
 
 interface FindOneInputProps {
   suggestedQuestions: string[];
@@ -38,15 +38,15 @@ export function FindOneInput({
             placeholder={t.intention.findOnePlaceholder}
             maxLength={300}
             rows={3}
-            className="w-full bg-transparent border border-arcana-accent/30 rounded-xl p-4 font-sans text-arcana-parchment text-sm leading-relaxed placeholder:text-arcana-mist/40 focus:outline-none focus:border-arcana-accent/60 resize-none transition-colors"
+            className={inputVariants({ className: "resize-none rounded-xl p-4 leading-relaxed" })}
           />
-          <p className="font-sans text-arcana-mist/40 text-xs text-center">
+          <p className="font-sans text-arcana-muted text-xs text-center">
             {t.intention.privacyNote}
           </p>
           <div className="flex items-center justify-between">
             <button
               onClick={onBack}
-              className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors"
+              className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
             >
               {t.intention.back}
             </button>
@@ -77,7 +77,7 @@ export function FindOneInput({
           </div>
           <button
             onClick={onBack}
-            className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors block mx-auto"
+            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors block mx-auto"
           >
             {t.intention.back}
           </button>

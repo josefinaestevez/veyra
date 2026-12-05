@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { authCallbackUrl } from "@/lib/safe-redirect";
-import { Button } from "@josefinaestevez/ui";
+import { Button, TextField } from "@josefinaestevez/ui";
 
 type Tab = "signin" | "signup";
 
@@ -158,7 +158,7 @@ function AuthDialog() {
           <h2 id={titleId} className="font-serif text-arcana-parchment text-2xl">
             {tab === "signup" ? "Save your reading" : "Welcome back"}
           </h2>
-          <p id={descriptionId} className="font-sans text-arcana-mist/50 text-xs">
+          <p id={descriptionId} className="font-sans text-arcana-muted text-xs">
             {tab === "signup"
               ? "Create a free account to build your journal"
               : "Sign in to access your journal"}
@@ -177,7 +177,7 @@ function AuthDialog() {
 
         <div className="flex items-center gap-3">
           <div className="flex-1 border-t border-arcana-accent/10" />
-          <span className="font-sans text-arcana-mist/30 text-xs">or</span>
+          <span className="font-sans text-arcana-muted text-xs">or</span>
           <div className="flex-1 border-t border-arcana-accent/10" />
         </div>
 
@@ -192,7 +192,7 @@ function AuthDialog() {
               className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
                 tab === t
                   ? "bg-arcana-accent/10 text-arcana-accent"
-                  : "text-arcana-mist/40 hover:text-arcana-mist/70"
+                  : "text-arcana-muted hover:text-arcana-mist"
               }`}
             >
               {t === "signup" ? "Sign Up" : "Sign In"}
@@ -202,32 +202,34 @@ function AuthDialog() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-3">
-          <input
+          <TextField
             type="email"
-            aria-label="Email"
+            label="Email"
+            hideLabel
             autoComplete="email"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="w-full bg-white/5 border border-arcana-accent/20 rounded-xl px-4 py-2.5 font-sans text-sm text-arcana-parchment placeholder:text-arcana-mist/30 focus:outline-none focus:border-arcana-accent/50"
+            inputClassName="rounded-xl"
           />
-          <input
+          <TextField
             type="password"
-            aria-label="Password"
+            label="Password"
+            hideLabel
             autoComplete={tab === "signup" ? "new-password" : "current-password"}
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="w-full bg-white/5 border border-arcana-accent/20 rounded-xl px-4 py-2.5 font-sans text-sm text-arcana-parchment placeholder:text-arcana-mist/30 focus:outline-none focus:border-arcana-accent/50"
+            inputClassName="rounded-xl"
           />
 
           {error && (
             <p role="alert" className="font-sans text-red-400/80 text-xs">{error}</p>
           )}
           {message && (
-            <p role="status" className="font-sans text-arcana-accent/80 text-xs">{message}</p>
+            <p role="status" className="font-sans text-arcana-accent text-xs">{message}</p>
           )}
 
           <Button
@@ -244,7 +246,7 @@ function AuthDialog() {
           type="button"
           onClick={closeAuthModal}
           aria-label={text.authModal.close}
-          className="absolute top-4 right-4 font-sans text-arcana-mist/30 hover:text-arcana-mist/70 text-lg leading-none transition-colors"
+          className="absolute top-4 right-4 font-sans text-arcana-muted hover:text-arcana-mist text-lg leading-none transition-colors"
         >
           <span aria-hidden>×</span>
         </button>

@@ -16,7 +16,7 @@ export default function OAuthConsentPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center">
-      <p className="font-sans text-arcana-mist/40 text-sm">Redirecting to Google…</p>
+      <p className="font-sans text-arcana-muted text-sm">Redirecting to Google…</p>
     </main>
   );
 }

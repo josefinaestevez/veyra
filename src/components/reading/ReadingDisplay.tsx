@@ -95,9 +95,9 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
 
       {/* Title + summary */}
       <header className="text-center space-y-4 max-w-2xl mx-auto">
-        <p className="font-sans text-arcana-mist/40 text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
+        <p className="font-sans text-arcana-muted text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
         <h1 className="font-serif text-4xl text-arcana-parchment">{reading.title}</h1>
-        <p className="font-sans text-arcana-accent/80 text-base leading-relaxed">{reading.summary}</p>
+        <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
       </header>
 
       {/* Card interpretations — 1 column centered for single card, 3-column grid for full spread */}
@@ -118,7 +118,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
             </div>
 
             <div className="text-center space-y-1">
-              <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent/60">
+              <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
                 {reading.position_labels[i] ?? drawnCard.position}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">
@@ -151,7 +151,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
           <ol className="space-y-3">
             {reading.actions.map((action, i) => (
               <li key={i} className="flex gap-3 items-start">
-                <span className="font-sans text-arcana-accent/60 text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
                 <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
               </li>
             ))}
@@ -176,7 +176,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
             </Button>
           )}
           {saveState === "saved" && (
-            <p className="font-sans text-arcana-accent/80 text-sm">
+            <p className="font-sans text-arcana-accent text-sm">
               ✦ Saved to your journal
             </p>
           )}

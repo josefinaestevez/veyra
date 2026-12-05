@@ -55,7 +55,7 @@ export default async function CardDetailPage({
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
       <Link
         href="/the-tarot"
-        className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
+        className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
       >
         {t.learn.back}
       </Link>
@@ -69,7 +69,7 @@ export default async function CardDetailPage({
         {/* Card info */}
         <div className="flex flex-col gap-5 flex-1">
           <div className="space-y-1">
-            <p className="font-sans text-arcana-accent/50 text-xs uppercase tracking-widest">
+            <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
               {card.number} — {sectionLabel}
             </p>
             <h1 className="font-serif text-4xl text-arcana-parchment">{card.name}</h1>
@@ -80,7 +80,7 @@ export default async function CardDetailPage({
 
           {/* Keywords */}
           <div className="space-y-2">
-            <p className="font-sans text-arcana-accent/60 text-xs uppercase tracking-widest">
+            <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
               {t.learn.keywords}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -102,7 +102,7 @@ export default async function CardDetailPage({
         {prev ? (
           <Link
             href={`/the-tarot/${prev.id}`}
-            className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors"
+            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
             ← {prev.name}
           </Link>
@@ -112,7 +112,7 @@ export default async function CardDetailPage({
         {next ? (
           <Link
             href={`/the-tarot/${next.id}`}
-            className="font-sans text-arcana-mist/60 text-sm hover:text-arcana-mist transition-colors"
+            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
             {next.name} →
           </Link>
