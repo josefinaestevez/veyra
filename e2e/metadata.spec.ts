@@ -78,3 +78,19 @@ test("the favicon, apple touch icon, manifest and manifest icons load", async ({
 
   expect(notFound, "no 404s while loading home").toEqual([]);
 });
+
+test("the Open Graph image is a 1200x630 PNG", async ({ page, request }) => {
+  await page.goto("/");
+  const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(ogImage, "og:image").toBeTruthy();
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogImage!);
+
+  const url = new URL(ogImage!);
+  const response = await request.get(url.pathname + url.search);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/png");
+  // PNG signature, then the IHDR chunk holds the width and height.
+  const png = await response.body();
+  expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});

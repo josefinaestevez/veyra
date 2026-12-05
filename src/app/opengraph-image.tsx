@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { BRAND_BACKGROUND, BRAND_STAR, starPath } from "@/lib/brand-star.mjs";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -13,7 +14,7 @@ export default function OgImage() {
         justifyContent: "center",
         width: "100%",
         height: "100%",
-        background: "#0D0D0F",
+        background: BRAND_BACKGROUND,
         gap: 0,
       }}
     >
@@ -32,7 +33,10 @@ export default function OgImage() {
         }}
       />
 
-      <div style={{ color: "#A78BFA", fontSize: 64, marginBottom: 8, display: "flex" }}>✦</div>
+      {/* The ✦ mark, drawn as a shape: the renderer's fonts have no glyph for it (#44). */}
+      <svg width={56} height={56} viewBox="0 0 512 512" style={{ marginBottom: 8 }}>
+        <path d={starPath(256)} fill={BRAND_STAR} />
+      </svg>
 
       <div
         style={{
