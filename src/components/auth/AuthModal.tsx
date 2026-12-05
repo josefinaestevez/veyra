@@ -20,6 +20,8 @@ export function AuthModal() {
   // Reset state when modal opens
   useEffect(() => {
     if (isAuthModalOpen) {
+      // Reset the form each time the modal opens. Flagged since eslint-plugin-react-hooks 7.1.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTab("signup");
       setEmail("");
       setPassword("");
