@@ -3,6 +3,7 @@
 import { Card, Disclosure } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { paragraphs } from "@/lib/reading-text";
+import { cardName } from "@/lib/cards";
 import { CardInterpretation, DrawnCard } from "@/types";
 
 interface LongInterpretationsProps {
@@ -19,7 +20,7 @@ interface LongInterpretationsProps {
  * no card has long text.
  */
 export function LongInterpretations({ drawnCards, interpretations = [], gridClassName }: LongInterpretationsProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const cards = drawnCards.map(({ card }, i) => ({ card, paras: paragraphs(interpretations[i]?.long) }));
 
   if (cards.every(({ paras }) => paras.length === 0)) return null;
@@ -39,7 +40,7 @@ export function LongInterpretations({ drawnCards, interpretations = [], gridClas
           // Keeps the other cards in their columns, under their own card.
           <div key={card.id} aria-hidden="true" className="hidden md:block" />
         ) : (
-          <Card key={card.id} variant="muted" title={card.name} headingLevel={2} className="space-y-2 text-center">
+          <Card key={card.id} variant="muted" title={cardName(card, language)} headingLevel={2} className="space-y-2 text-center">
             {paras.map((para, j) => (
               <p key={j} className="text-arcana-parchment/70">{para}</p>
             ))}

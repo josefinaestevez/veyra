@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import Image from "next/image";
 import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
@@ -7,6 +6,8 @@ import { resolveDrawnCards } from "@/lib/cards";
 import { isReadingId, journalEntryResult } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
+import { JournalText, ReadingDate } from "@/components/journal/JournalText";
+import { CardImage, CardName } from "@/components/cards/CardText";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
 import { DrawnCard, ReadingResponse } from "@/types";
@@ -67,11 +68,7 @@ export default async function JournalEntryPage({
         {/* Header */}
         <header className="text-center space-y-3 max-w-2xl mx-auto">
           <p className="font-sans text-arcana-muted text-xs">
-            {new Date(created_at).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
+            <ReadingDate iso={created_at} />
           </p>
           <h1 className="font-serif text-arcana-parchment text-4xl">{reading.title}</h1>
           {intention && (
@@ -93,14 +90,14 @@ export default async function JournalEntryPage({
               className="flex flex-col items-center gap-4"
             >
               <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
-                <Image src={dc.card.imageUrl} alt={dc.card.name} fill className="object-contain" />
+                <CardImage card={dc.card} className="object-contain" />
               </div>
               <div className="text-center space-y-1">
                 <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
                   {reading.position_labels[i] ?? dc.position}
                 </p>
                 <p className="font-serif text-arcana-parchment text-lg font-bold">
-                  {dc.card.name}
+                  <CardName card={dc.card} />
                 </p>
               </div>
               {reading.interpretations?.[i] && (
@@ -126,7 +123,7 @@ export default async function JournalEntryPage({
         {/* Reflection + Actions */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
           <div className="space-y-3">
-            <h3 className="font-serif text-arcana-accent text-lg">Reflect</h3>
+            <h3 className="font-serif text-arcana-accent text-lg"><JournalText name="reflectTitle" /></h3>
             <ul className="space-y-3">
               {reading.reflection_questions.map((q, i) => (
                 <li key={i} className="flex gap-3 items-start">
@@ -137,7 +134,7 @@ export default async function JournalEntryPage({
             </ul>
           </div>
           <div className="space-y-3">
-            <h3 className="font-serif text-arcana-accent text-lg">Actions</h3>
+            <h3 className="font-serif text-arcana-accent text-lg"><JournalText name="actionsTitle" /></h3>
             <ol className="space-y-3">
               {reading.actions.map((action, i) => (
                 <li key={i} className="flex gap-3 items-start">

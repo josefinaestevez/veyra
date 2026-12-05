@@ -49,6 +49,9 @@ export interface Translations {
     reflectionTitle: string;
     actionsTitle: string;
     newReading: string;
+    saveToJournal: string;
+    saveRetry: string;
+    savedToJournal: string;
   };
   expandable: {
     more: string;
@@ -60,6 +63,25 @@ export interface Translations {
   };
   authModal: {
     close: string;
+    signUpTitle: string;
+    signInTitle: string;
+    signUpSubtitle: string;
+    signInSubtitle: string;
+    continueWithGoogle: string;
+    or: string;
+    signUpTab: string;
+    signInTab: string;
+    email: string;
+    password: string;
+    createAccount: string;
+    signIn: string;
+    checkEmail: string;
+  };
+  header: {
+    homeLabel: string;
+    journal: string;
+    signIn: string;
+    signOut: string;
   };
   learn: {
     title: string;
@@ -87,6 +109,18 @@ export interface Translations {
     cancel: string;
     retry: string;
     backToJournal: string;
+    title: string;
+    empty: string;
+    /** "{count}" is replaced with the number of saved readings. */
+    savedOne: string;
+    savedMany: string;
+    emptyHint: string;
+    startReading: string;
+    singleCard: string;
+    /** "{count}" is replaced with the number of cards. */
+    spread: string;
+    reflectTitle: string;
+    actionsTitle: string;
   };
   intention: {
     introLine1: string;
@@ -173,6 +207,9 @@ export const translations: Record<Language, Translations> = {
       reflectionTitle: "Questions to reflect on",
       actionsTitle: "Possible next steps",
       newReading: "Start a New Reading",
+      saveToJournal: "Save to journal",
+      saveRetry: "Try again",
+      savedToJournal: "✦ Saved to your journal",
     },
     expandable: {
       more: "Reflect deeper",
@@ -183,6 +220,25 @@ export const translations: Record<Language, Translations> = {
     },
     authModal: {
       close: "Close",
+      signUpTitle: "Save your reading",
+      signInTitle: "Welcome back",
+      signUpSubtitle: "Create a free account to build your journal",
+      signInSubtitle: "Sign in to access your journal",
+      continueWithGoogle: "Continue with Google",
+      or: "or",
+      signUpTab: "Sign Up",
+      signInTab: "Sign In",
+      email: "Email",
+      password: "Password",
+      createAccount: "Create account",
+      signIn: "Sign in",
+      checkEmail: "Check your email for a confirmation link.",
+    },
+    header: {
+      homeLabel: "Veyra — return to home",
+      journal: "Journal",
+      signIn: "Sign in",
+      signOut: "Sign out",
     },
     learn: {
       title: "The Tarot",
@@ -210,6 +266,16 @@ export const translations: Record<Language, Translations> = {
       cancel: "Cancel",
       retry: "Try again",
       backToJournal: "← Journal",
+      title: "Your Journal",
+      empty: "No readings saved yet.",
+      savedOne: "{count} reading saved",
+      savedMany: "{count} readings saved",
+      emptyHint: "Complete a reading and save it to see it here.",
+      startReading: "Start a reading →",
+      singleCard: "Single card",
+      spread: "{count}-card spread",
+      reflectTitle: "Reflect",
+      actionsTitle: "Actions",
     },
     intention: {
       introLine1: "Take a moment.",
@@ -294,6 +360,9 @@ export const translations: Record<Language, Translations> = {
       reflectionTitle: "Preguntas para reflexionar",
       actionsTitle: "Posibles próximos pasos",
       newReading: "Comenzar una Nueva Lectura",
+      saveToJournal: "Guardar en el diario",
+      saveRetry: "Intentar de nuevo",
+      savedToJournal: "✦ Guardada en tu diario",
     },
     expandable: {
       more: "Reflexionar más profundo",
@@ -304,6 +373,25 @@ export const translations: Record<Language, Translations> = {
     },
     authModal: {
       close: "Cerrar",
+      signUpTitle: "Guardá tu lectura",
+      signInTitle: "Hola de nuevo",
+      signUpSubtitle: "Creá una cuenta gratis para armar tu diario",
+      signInSubtitle: "Iniciá sesión para acceder a tu diario",
+      continueWithGoogle: "Continuar con Google",
+      or: "o",
+      signUpTab: "Crear cuenta",
+      signInTab: "Iniciar sesión",
+      email: "Correo electrónico",
+      password: "Contraseña",
+      createAccount: "Crear cuenta",
+      signIn: "Iniciar sesión",
+      checkEmail: "Revisá tu correo: te enviamos un enlace de confirmación.",
+    },
+    header: {
+      homeLabel: "Veyra — volver al inicio",
+      journal: "Diario",
+      signIn: "Iniciar sesión",
+      signOut: "Cerrar sesión",
     },
     learn: {
       title: "El Tarot",
@@ -331,6 +419,16 @@ export const translations: Record<Language, Translations> = {
       cancel: "Cancelar",
       retry: "Intentar de nuevo",
       backToJournal: "← Diario",
+      title: "Tu diario",
+      empty: "Todavía no guardaste lecturas.",
+      savedOne: "{count} lectura guardada",
+      savedMany: "{count} lecturas guardadas",
+      emptyHint: "Completá una lectura y guardala para verla acá.",
+      startReading: "Comenzar una lectura →",
+      singleCard: "Carta única",
+      spread: "Tirada de {count} cartas",
+      reflectTitle: "Reflexionar",
+      actionsTitle: "Acciones",
     },
     intention: {
       introLine1: "Tomate un momento.",
@@ -364,3 +462,18 @@ export const translations: Record<Language, Translations> = {
     },
   },
 };
+
+/** Fills "{count}" in a translated string. */
+export function withCount(template: string, count: number): string {
+  return template.replaceAll("{count}", String(count));
+}
+
+/** "3 readings saved" / "3 lecturas guardadas". */
+export function savedReadingsLabel(t: Translations, count: number): string {
+  return withCount(count === 1 ? t.journal.savedOne : t.journal.savedMany, count);
+}
+
+/** "Single card" or "3-card spread", in the reader's language. */
+export function spreadLabel(t: Translations, count: number): string {
+  return count === 1 ? t.journal.singleCard : withCount(t.journal.spread, count);
+}

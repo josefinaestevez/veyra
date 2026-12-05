@@ -4,6 +4,8 @@ import { cardVariants } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { JournalNotice } from "@/components/journal/JournalNotice";
+import { JournalText, ReadingDate, SavedReadingsCount, SpreadLabel } from "@/components/journal/JournalText";
+import { CardName } from "@/components/cards/CardText";
 import { resolveDrawnCards } from "@/lib/cards";
 import { journalListResult } from "@/lib/journal";
 import { DrawnCard, ReadingResponse } from "@/types";
@@ -17,12 +19,6 @@ interface SavedReading {
 }
 
 export const metadata = { title: "Journal — Veyra" };
-
-function spreadLabel(count: number) {
-  if (count === 1) return "Single card";
-  if (count === 3) return "3-card spread";
-  return `${count}-card spread`;
-}
 
 export default async function JournalPage() {
   const supabase = await createClient();
@@ -41,7 +37,7 @@ export default async function JournalPage() {
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl">Your Journal</h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
           <JournalNotice kind="loadError" />
         </main>
       </HeaderLayout>
@@ -54,11 +50,9 @@ export default async function JournalPage() {
     <HeaderLayout>
       <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
         <header className="space-y-2">
-          <h1 className="font-serif text-arcana-parchment text-4xl">Your Journal</h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
           <p className="font-sans text-arcana-muted text-sm">
-            {entries.length === 0
-              ? "No readings saved yet."
-              : `${entries.length} reading${entries.length === 1 ? "" : "s"} saved`}
+            <SavedReadingsCount count={entries.length} />
           </p>
         </header>
 
@@ -66,13 +60,13 @@ export default async function JournalPage() {
           <div className="text-center py-20 space-y-4">
             <p aria-hidden="true" className="font-serif text-arcana-mist/40 text-2xl">✦</p>
             <p className="font-sans text-arcana-muted text-sm">
-              Complete a reading and save it to see it here.
+              <JournalText name="emptyHint" />
             </p>
             <Link
               href="/reading"
               className="inline-block font-sans text-xs uppercase tracking-widest text-arcana-accent hover:text-arcana-parchment transition-colors mt-2"
             >
-              Start a reading →
+              <JournalText name="startReading" />
             </Link>
           </div>
         ) : (
@@ -89,14 +83,10 @@ export default async function JournalPage() {
                   {/* Top row: date + spread type */}
                   <div className="flex items-center justify-between gap-4">
                     <p className="font-sans text-arcana-muted text-xs">
-                      {new Date(entry.created_at).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
+                      <ReadingDate iso={entry.created_at} />
                     </p>
                     <span className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-                      {spreadLabel(entry.drawn_cards.length)}
+                      <SpreadLabel count={entry.drawn_cards.length} />
                     </span>
                   </div>
 
@@ -119,7 +109,7 @@ export default async function JournalPage() {
                         key={dc.card.id}
                         className="font-sans text-xs text-arcana-accent border border-arcana-accent/15 rounded-full px-2.5 py-0.5"
                       >
-                        {dc.card.name}
+                        <CardName card={dc.card} />
                       </span>
                     ))}
                   </div>

@@ -19,12 +19,12 @@ export default function Home() {
         {!isLoadingAuth && (
           user ? (
             <>
-              <NavLink href="/journal" linkComponent={Link}>Journal</NavLink>
+              <NavLink href="/journal" linkComponent={Link}>{t.header.journal}</NavLink>
               <button
                 onClick={() => signOut()}
                 className="focus-ring rounded-sm font-sans text-arcana-muted text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
               >
-                Sign out
+                {t.header.signOut}
               </button>
             </>
           ) : (
@@ -32,7 +32,7 @@ export default function Home() {
               onClick={() => openAuthModal()}
               className="focus-ring rounded-sm font-sans text-arcana-muted text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
             >
-              Sign in
+              {t.header.signIn}
             </button>
           )
         )}

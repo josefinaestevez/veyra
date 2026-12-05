@@ -4,17 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Header as SharedHeader, type HeaderNavItem } from "@josefinaestevez/ui";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function Header() {
   const pathname = usePathname();
   const { user, isLoadingAuth, openAuthModal, signOut } = useAuth();
+  const { t } = useLanguage();
 
   const items: HeaderNavItem<typeof Link>[] = [];
   if (!pathname.startsWith("/the-tarot")) {
-    items.push({ href: "/the-tarot", label: "The Tarot" });
+    items.push({ href: "/the-tarot", label: t.learn.title });
   }
   if (!isLoadingAuth && user && !pathname.startsWith("/journal")) {
-    items.push({ href: "/journal", label: "Journal" });
+    items.push({ href: "/journal", label: t.header.journal });
   }
 
   return (
@@ -28,7 +30,7 @@ export function Header() {
           Veyra
         </>
       }
-      brandLabel="Veyra — return to home"
+      brandLabel={t.header.homeLabel}
       linkComponent={Link}
       items={items}
       actions={!isLoadingAuth && (
@@ -37,7 +39,7 @@ export function Header() {
           onClick={user ? signOut : () => openAuthModal()}
           className="shrink-0 rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-muted transition-colors hover:text-arcana-mist focus-ring"
         >
-          {user ? "Sign out" : "Sign in"}
+          {user ? t.header.signOut : t.header.signIn}
         </button>
       )}
     />
