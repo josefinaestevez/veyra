@@ -1,5 +1,6 @@
 // Generates the app icons from the brand mark: the violet four-point star (✦)
-// on the near-black background, as in src/app/opengraph-image.tsx.
+// on the near-black background, as in src/app/opengraph-image.tsx. The star
+// shape and colours live in src/lib/brand-star.mjs.
 //
 //   node scripts/generate-icons.mjs
 //
@@ -13,27 +14,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { BRAND_BACKGROUND, BRAND_STAR, starPath } from "../src/lib/brand-star.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BACKGROUND = "#0D0D0F";
-const STAR = "#A78BFA";
-
-/** Four-point star centred in a 512 box, with the given radius. */
-function star(radius) {
-  const c = 256;
-  const k = radius * 0.12; // how far the curves bow in toward the centre
-  const top = c - radius;
-  const bottom = c + radius;
-  const left = c - radius;
-  const right = c + radius;
-  return (
-    `M${c} ${top}` +
-    `C${c + k} ${c - k} ${c + k} ${c - k} ${right} ${c}` +
-    `C${c + k} ${c + k} ${c + k} ${c + k} ${c} ${bottom}` +
-    `C${c - k} ${c + k} ${c - k} ${c + k} ${left} ${c}` +
-    `C${c - k} ${c - k} ${c - k} ${c - k} ${c} ${top}Z`
-  );
-}
+const BACKGROUND = BRAND_BACKGROUND;
+const STAR = BRAND_STAR;
+const star = starPath;
 
 /**
  * @param {object} options
