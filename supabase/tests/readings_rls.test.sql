@@ -1,0 +1,153 @@
+-- Row-level security tests for public.readings.
+-- Run with `npx supabase test db` against a local Supabase (see README).
+begin;
+
+create extension if not exists pgtap with schema extensions;
+
+select plan(21);
+
+-- Fixtures, created as the postgres superuser (bypasses RLS).
+insert into auth.users (id, email, aud, role)
+values
+  ('11111111-1111-1111-1111-111111111111', 'a@example.com', 'authenticated', 'authenticated'),
+  ('22222222-2222-2222-2222-222222222222', 'b@example.com', 'authenticated', 'authenticated'),
+  ('33333333-3333-3333-3333-333333333333', 'c@example.com', 'authenticated', 'authenticated');
+
+insert into public.readings (id, user_id, intention, drawn_cards, reading)
+values
+  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'A question', '[]', '{}'),
+  ('bbbbbbbb-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'B question', '[]', '{}'),
+  ('cccccccc-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'C question', '[]', '{}');
+
+-- Schema guards: RLS stays on and no update policy exists.
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.readings'::regclass),
+  'row level security is enabled on readings'
+);
+select is_empty(
+  $$ select policyname from pg_policies
+     where schemaname = 'public' and tablename = 'readings' and cmd in ('UPDATE', 'ALL') $$,
+  'readings has no update or catch-all policy'
+);
+
+-- Signed-out visitor (anon role, no JWT subject).
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+
+select is_empty($$ select id from public.readings $$, 'anon sees no readings');
+select throws_ok(
+  $$ insert into public.readings (user_id, drawn_cards, reading)
+     values ('11111111-1111-1111-1111-111111111111', '[]', '{}') $$,
+  '42501',
+  null,
+  'anon cannot insert a reading'
+);
+-- No WHERE or RETURNING, so only the delete policy applies (a WHERE clause
+-- would also apply the select policy and hide a too-broad delete policy).
+select lives_ok($$ delete from public.readings $$, 'anon can run an unfiltered delete');
+
+-- Signed in as user A.
+reset role;
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}',
+  true
+);
+
+select results_eq(
+  $$ select id from public.readings $$,
+  $$ values ('aaaaaaaa-0000-0000-0000-000000000001'::uuid) $$,
+  'A sees only their own readings'
+);
+select is_empty(
+  $$ select id from public.readings where user_id = '22222222-2222-2222-2222-222222222222' $$,
+  'A cannot select B''s readings even when filtering by B''s user_id'
+);
+select lives_ok(
+  $$ insert into public.readings (id, user_id, drawn_cards, reading)
+     values ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', '[]', '{}') $$,
+  'A can insert a reading for themselves'
+);
+select throws_ok(
+  $$ insert into public.readings (user_id, drawn_cards, reading)
+     values ('22222222-2222-2222-2222-222222222222', '[]', '{}') $$,
+  '42501',
+  null,
+  'A cannot insert a reading as B'
+);
+select is_empty(
+  $$ update public.readings set intention = 'changed' returning id $$,
+  'A cannot update any reading, including their own'
+);
+select is_empty(
+  $$ update public.readings set user_id = '11111111-1111-1111-1111-111111111111'
+     where id = 'bbbbbbbb-0000-0000-0000-000000000001' returning id $$,
+  'A cannot take over B''s reading'
+);
+select is_empty(
+  $$ delete from public.readings where id = 'bbbbbbbb-0000-0000-0000-000000000001' returning id $$,
+  'A cannot delete B''s reading'
+);
+-- isnt_empty rather than results_eq: results_eq opens a cursor, which DML can't use.
+select isnt_empty(
+  $$ delete from public.readings where id = 'aaaaaaaa-0000-0000-0000-000000000002' returning id $$,
+  'A can delete their own reading'
+);
+
+-- Signed in as user B.
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}',
+  true
+);
+
+select results_eq(
+  $$ select id from public.readings $$,
+  $$ values ('bbbbbbbb-0000-0000-0000-000000000001'::uuid) $$,
+  'B sees only their own readings'
+);
+select is_empty(
+  $$ delete from public.readings where id = 'aaaaaaaa-0000-0000-0000-000000000001' returning id $$,
+  'B cannot delete A''s reading'
+);
+
+-- Signed in as user C, who deletes without a filter: only C's row may go.
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}',
+  true
+);
+select lives_ok($$ delete from public.readings $$, 'C can run an unfiltered delete');
+
+-- Back to the superuser to check nothing was changed behind RLS.
+reset role;
+
+select results_eq(
+  $$ select id from public.readings order by id $$,
+  $$ values ('aaaaaaaa-0000-0000-0000-000000000001'::uuid), ('bbbbbbbb-0000-0000-0000-000000000001'::uuid) $$,
+  'only A''s extra reading and C''s own reading were deleted'
+);
+select is(
+  (select intention from public.readings where id = 'aaaaaaaa-0000-0000-0000-000000000001'),
+  'A question',
+  'A''s reading was not updated'
+);
+select is(
+  (select intention from public.readings where id = 'bbbbbbbb-0000-0000-0000-000000000001'),
+  'B question',
+  'B''s reading was not updated'
+);
+select is(
+  (select user_id from public.readings where id = 'bbbbbbbb-0000-0000-0000-000000000001'),
+  '22222222-2222-2222-2222-222222222222'::uuid,
+  'B''s reading still belongs to B'
+);
+select is(
+  (select count(*)::int from public.readings where user_id = '22222222-2222-2222-2222-222222222222'),
+  1,
+  'B''s reading was not deleted by anyone else'
+);
+
+select * from finish();
+rollback;

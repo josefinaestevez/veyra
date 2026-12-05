@@ -85,11 +85,23 @@ The shared [Veyra and Phase UI package](https://www.npmjs.com/package/@josefinae
 ```bash
 npm run lint
 npx tsc --noEmit
-npm test        # Vitest unit tests
+npm test        # Vitest unit tests, including the API route tests (Supabase is faked)
 npm run build
 ```
 
 GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`). No secrets are needed.
+
+### Database tests
+
+The row-level security policies on `readings` are tested with [pgTAP](https://pgtap.org) in `supabase/tests/`. They check that a user can only see, add and delete their own readings, that nobody can update a reading, and that a signed-out visitor gets no rows. They run against a local Supabase database in Docker, never against the hosted project:
+
+```bash
+npx supabase db start   # local Postgres with the migrations applied (needs Docker)
+npx supabase test db    # run the pgTAP tests
+npx supabase stop       # when you're done
+```
+
+After changing a migration, run `npx supabase db reset` before `test db` so the local database picks it up. The `Database tests` workflow (`.github/workflows/db-tests.yml`) runs the same commands on every push to `main` and on pull requests.
 
 ## Card images
 

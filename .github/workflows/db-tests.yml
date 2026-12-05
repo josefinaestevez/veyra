@@ -1,0 +1,22 @@
+name: Database tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  db-tests:
+    name: Database tests (pgTAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          # Keep in step with the `supabase` devDependency in package-lock.json.
+          version: 2.83.0
+      # Starts only Postgres and applies supabase/migrations; no other services
+      # are needed for the RLS tests. Uses the local default keys, no secrets.
+      - run: supabase db start
+      - run: supabase test db
