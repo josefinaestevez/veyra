@@ -6,7 +6,7 @@ export default function JournalEntryNotFound() {
   return (
     <HeaderLayout>
       <main className="max-w-2xl mx-auto px-6 py-16">
-        <JournalNotice kind="entryNotFound" showBackLink />
+        <JournalNotice kind="entryNotFound" showBackLink isPageTitle />
       </main>
     </HeaderLayout>
   );

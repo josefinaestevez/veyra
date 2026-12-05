@@ -10,9 +10,18 @@ type NoticeKind = "loadError" | "entryLoadError" | "entryNotFound";
 
 /**
  * A journal load problem, in the reader's language. Errors offer a retry that
- * re-renders the page on the server; "not found" only links back.
+ * re-renders the page on the server; "not found" only links back. On a page
+ * with no other heading, `isPageTitle` makes the message its h1.
  */
-export function JournalNotice({ kind, showBackLink = false }: { kind: NoticeKind; showBackLink?: boolean }) {
+export function JournalNotice({
+  kind,
+  showBackLink = false,
+  isPageTitle = false,
+}: {
+  kind: NoticeKind;
+  showBackLink?: boolean;
+  isPageTitle?: boolean;
+}) {
   const { t } = useLanguage();
   const router = useRouter();
   const [retrying, startRetry] = useTransition();
@@ -21,9 +30,16 @@ export function JournalNotice({ kind, showBackLink = false }: { kind: NoticeKind
   return (
     <div className="text-center py-20 space-y-6">
       <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">✦</p>
-      <p role={isError ? "alert" : undefined} className="font-sans text-arcana-muted text-sm">
-        {t.journal[kind]}
-      </p>
+      {isPageTitle ? (
+        // The alert role sits inside the heading so it doesn't replace it.
+        <h1 className="font-sans text-arcana-muted text-sm">
+          <span role={isError ? "alert" : undefined}>{t.journal[kind]}</span>
+        </h1>
+      ) : (
+        <p role={isError ? "alert" : undefined} className="font-sans text-arcana-muted text-sm">
+          {t.journal[kind]}
+        </p>
+      )}
       <div className="flex flex-col items-center gap-3">
         {isError && (
           <Button variant="primary" isLoading={retrying} onClick={() => startRetry(() => router.refresh())}>
