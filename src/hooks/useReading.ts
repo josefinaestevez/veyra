@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useCallback } from "react";
+import { useReducer, useCallback, type Dispatch } from "react";
 import { drawCards } from "@/lib/cards";
 import { BUSY_ERROR, BusyError, fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
@@ -95,9 +95,57 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
 }
 
 /** BUSY_ERROR for quota errors, so the page can show its calm message instead. */
-function errorMessage(err: unknown): string {
+export function errorMessage(err: unknown): string {
   if (err instanceof BusyError) return BUSY_ERROR;
   return err instanceof Error ? err.message : "Something went wrong";
+}
+
+// ─── Async flows ──────────────────────────────────────────────────────────────
+// Kept outside the hook so each branch can be tested with a plain dispatch.
+
+/** Asks for suggested questions: SUGGEST_START, then SUGGEST_SUCCESS or SUGGEST_ERROR. */
+export async function loadSuggestions(
+  dispatch: Dispatch<Action>,
+  context: string,
+  language: Language,
+  fetcher: typeof fetchSuggestions = fetchSuggestions,
+): Promise<void> {
+  dispatch({ type: "SUGGEST_START" });
+  try {
+    const questions = await fetcher(context, language);
+    dispatch({ type: "SUGGEST_SUCCESS", questions });
+  } catch (err) {
+    dispatch({ type: "SUGGEST_ERROR", error: errorMessage(err) });
+  }
+}
+
+/**
+ * Asks for the reading of the drawn cards: FETCH_START, then FETCH_SUCCESS or
+ * FETCH_ERROR. Does nothing until cards are drawn.
+ */
+export async function loadReading(
+  dispatch: Dispatch<Action>,
+  state: Pick<ReadingState, "drawnCards" | "intention">,
+  language: Language,
+  fetcher: typeof fetchReading = fetchReading,
+): Promise<void> {
+  if (state.drawnCards.length === 0) return;
+  dispatch({ type: "FETCH_START" });
+  try {
+    const reading = await fetcher(state.drawnCards, language, state.intention);
+    dispatch({ type: "FETCH_SUCCESS", reading });
+  } catch (err) {
+    dispatch({ type: "FETCH_ERROR", error: errorMessage(err) });
+  }
+}
+
+/**
+ * What retry does after an error. A failed reading keeps its cards and
+ * intention, so it asks for the same reading again. A failed suggestion has no
+ * cards yet: back to the menu.
+ */
+export function retryStep(state: Pick<ReadingState, "drawnCards">): "resubmit" | "restart" {
+  return state.drawnCards.length > 0 ? "resubmit" : "restart";
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -133,16 +181,10 @@ export function useReading(language: Language): UseReadingReturn {
   }, [state.deckFilter]);
 
   /** "Help me find one" path — fetch 3 suggested questions from Gemini */
-  const requestSuggestions = useCallback(async (context: string) => {
-    dispatch({ type: "SUGGEST_START" });
-    try {
-      const questions = await fetchSuggestions(context, language);
-      dispatch({ type: "SUGGEST_SUCCESS", questions });
-    } catch (err) {
-      const message = errorMessage(err);
-      dispatch({ type: "SUGGEST_ERROR", error: message });
-    }
-  }, [language]);
+  const requestSuggestions = useCallback(
+    (context: string) => loadSuggestions(dispatch, context, language),
+    [language],
+  );
 
   /** User picks one of the 3 suggested questions, then draw cards */
   const pickSuggestion = useCallback((question: string) => {
@@ -165,27 +207,18 @@ export function useReading(language: Language): UseReadingReturn {
   }, []);
 
   /** Submit drawn cards + intention to the reading API */
-  const submitReading = useCallback(async () => {
-    if (state.drawnCards.length === 0) return;
-    dispatch({ type: "FETCH_START" });
-    try {
-      const reading = await fetchReading(state.drawnCards, language, state.intention);
-      dispatch({ type: "FETCH_SUCCESS", reading });
-    } catch (err) {
-      const message = errorMessage(err);
-      dispatch({ type: "FETCH_ERROR", error: message });
-    }
-  }, [state.drawnCards, state.intention, language]);
+  const submitReading = useCallback(
+    () => loadReading(dispatch, { drawnCards: state.drawnCards, intention: state.intention }, language),
+    [state.drawnCards, state.intention, language],
+  );
 
-  // A failed reading keeps its cards and intention, so retrying asks for the
-  // same reading again. A failed suggestion has no cards yet: back to the menu.
   const retry = useCallback(() => {
-    if (state.drawnCards.length > 0) {
+    if (retryStep({ drawnCards: state.drawnCards }) === "resubmit") {
       void submitReading();
     } else {
       dispatch({ type: "BEGIN_INTENTION" });
     }
-  }, [state.drawnCards.length, submitReading]);
+  }, [state.drawnCards, submitReading]);
 
   const restore = useCallback((pending: PendingReading) => {
     dispatch({ type: "RESTORE", pending });
