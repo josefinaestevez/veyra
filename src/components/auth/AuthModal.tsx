@@ -120,7 +120,14 @@ function AuthDialog() {
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      // Escape closes the dialog natively; keep the app state in sync.
+      // Escape: close through the app state right away instead of letting the
+      // browser close the dialog first, so the two never disagree (a quick
+      // reopen would otherwise be lost to the later "close" event).
+      onCancel={(e) => {
+        e.preventDefault();
+        closeAuthModal();
+      }}
+      // Fallback for when the browser closes it without a cancel event.
       onClose={closeAuthModal}
       onKeyDown={handleKeyDown}
       // The panel fills the dialog, so a press on the dialog itself is on the
