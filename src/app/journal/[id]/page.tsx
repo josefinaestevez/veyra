@@ -103,13 +103,15 @@ export default async function JournalEntryPage({
                   {dc.card.name}
                 </p>
               </div>
-              <div className="space-y-2 text-center">
-                {paragraphs(reading.interpretations?.[i]?.short).map((para, j) => (
-                  <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
-                    {para}
-                  </p>
-                ))}
-              </div>
+              {reading.interpretations?.[i] && (
+                <div className="space-y-2 text-center">
+                  {paragraphs(reading.interpretations[i].short).map((para, j) => (
+                    <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              )}
             </Card>
           ))}
         </section>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { DrawnCard, ReadingResponse, SaveReadingRequest } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { LongInterpretations } from "./LongInterpretations";
+import { paragraphs } from "@/lib/reading-text";
 import { Button, Card } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -127,7 +128,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
 
             {interpretations[i] && (
               <div className="space-y-2 text-center">
-                {interpretations[i].short.split("\n").filter(Boolean).map((para, j) => (
+                {paragraphs(interpretations[i].short).map((para, j) => (
                   <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
                     {para}
                   </p>
