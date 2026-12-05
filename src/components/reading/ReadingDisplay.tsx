@@ -4,7 +4,9 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
 import { DrawnCard, ReadingResponse, SaveReadingRequest } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
-import { Button, Card, Disclosure } from "@josefinaestevez/ui";
+import { LongInterpretations } from "./LongInterpretations";
+import { paragraphs } from "@/lib/reading-text";
+import { Button, Card } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -126,7 +128,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
 
             {interpretations[i] && (
               <div className="space-y-2 text-center">
-                {interpretations[i].short.split("\n").filter(Boolean).map((para, j) => (
+                {paragraphs(interpretations[i].short).map((para, j) => (
                   <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
                     {para}
                   </p>
@@ -138,25 +140,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
       </section>
 
       {/* Single expand toggle for all interpretations */}
-      <Disclosure
-        className="group -mt-4 [&>summary]:mx-auto [&>summary]:w-fit [&>summary]:px-5 [&>summary]:py-2"
-        summary={
-          <>
-            <span className="group-open:hidden">{t.expandable.more}</span>
-            <span className="hidden group-open:inline">{t.expandable.less}</span>
-          </>
-        }
-      >
-        <div className={spreadGrid}>
-          {drawnCards.map(({ card }, i) => interpretations[i] && (
-            <Card key={card.id} variant="muted" title={card.name} headingLevel={2} className="space-y-2 text-center">
-              {interpretations[i].long.split("\n").filter(Boolean).map((para, j) => (
-                <p key={j} className="text-arcana-parchment/70">{para}</p>
-              ))}
-            </Card>
-          ))}
-        </div>
-      </Disclosure>
+      <LongInterpretations drawnCards={drawnCards} interpretations={interpretations} gridClassName={spreadGrid} />
 
       {/* Reflection + Actions */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">
