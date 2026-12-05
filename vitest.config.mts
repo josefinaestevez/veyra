@@ -7,5 +7,7 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Playwright specs in e2e/ run with `npm run test:e2e`, not Vitest.
+    exclude: ["e2e/**", "node_modules/**"],
   },
 });
