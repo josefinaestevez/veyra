@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useReading } from "@/hooks/useReading";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IntentionGate } from "@/components/intention/IntentionGate";
@@ -9,7 +9,13 @@ import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
 import { BUSY_ERROR } from "@/lib/api";
-import { browserSessionStorage, clearPendingReading, takePendingReading } from "@/lib/pending-reading";
+import {
+  RESUME_PARAM,
+  browserSessionStorage,
+  clearPendingReading,
+  resumeNonce,
+  takePendingReading,
+} from "@/lib/pending-reading";
 
 export default function ReadingPage() {
   const { language, t } = useLanguage();
@@ -34,10 +40,22 @@ export default function ReadingPage() {
   } = useReading(language);
 
   // Back from Google sign-in with a reading to save: show it again. Otherwise
-  // skip idle and go straight to intention selection.
+  // skip idle and go straight to intention selection. The ref keeps a second
+  // run (React Strict Mode in development) from undoing the restore, since the
+  // stored reading is removed when it is taken.
+  const started = useRef(false);
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const nonce = resumeNonce(window.location.search);
+    if (nonce) {
+      // Drop the one-time nonce from the address bar.
+      const url = new URL(window.location.href);
+      url.searchParams.delete(RESUME_PARAM);
+      window.history.replaceState(window.history.state, "", url);
+    }
     const storage = browserSessionStorage();
-    const pending = storage && takePendingReading(storage, Date.now());
+    const pending = storage && takePendingReading(storage, Date.now(), nonce);
     if (pending) {
       restore(pending);
     } else {

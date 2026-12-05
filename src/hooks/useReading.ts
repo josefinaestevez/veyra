@@ -80,6 +80,7 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
         drawnCards: action.pending.drawnCards,
         intention: action.pending.intention,
         reading: action.pending.reading,
+        deckFilter: state.deckFilter,
         restored: true,
       };
 

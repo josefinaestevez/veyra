@@ -61,12 +61,12 @@ export function AuthModal() {
     setError(null);
     // Google sign-in leaves the page: keep what the pending action needs and
     // come back to this page afterwards.
-    prepareOAuthRedirect();
     const { pathname, search, origin } = window.location;
+    const returnTo = prepareOAuthRedirect() ?? `${pathname}${search}`;
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: authCallbackUrl(origin, `${pathname}${search}`),
+        redirectTo: authCallbackUrl(origin, returnTo),
       },
     });
     if (error) setError(error.message);

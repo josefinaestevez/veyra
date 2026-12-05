@@ -7,7 +7,12 @@ import { ReflectionQuestions } from "./ReflectionQuestions";
 import { Button, Card, Disclosure } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { browserSessionStorage, clearPendingReading, storePendingReading } from "@/lib/pending-reading";
+import {
+  browserSessionStorage,
+  clearPendingReading,
+  resumePath,
+  storePendingReading,
+} from "@/lib/pending-reading";
 
 interface ReadingDisplayProps {
   reading: ReadingResponse;
@@ -68,10 +73,14 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
       saveReading();
     } else {
       openAuthModal(saveReading, {
-        // Google sign-in leaves the page; keep the reading to save it on return.
+        // Google sign-in leaves the page; keep the reading to save it on return,
+        // and come back through a URL carrying the nonce that unlocks it.
         beforeRedirect: () => {
           const storage = browserSessionStorage();
-          if (storage) storePendingReading(storage, saveRequest(), Date.now());
+          const nonce = crypto.randomUUID();
+          if (storage && storePendingReading(storage, saveRequest(), Date.now(), nonce)) {
+            return resumePath(window.location.pathname, nonce);
+          }
         },
       });
     }

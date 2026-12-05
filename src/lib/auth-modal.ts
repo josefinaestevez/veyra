@@ -8,7 +8,8 @@
  *
  * A callback cannot survive a full-page redirect (Google sign-in), so the
  * caller can also pass `beforeRedirect` to persist what the callback needs;
- * the window runs it right before leaving the page.
+ * the window runs it right before leaving the page. It may return the path to
+ * come back to (e.g. carrying a nonce for what it stored).
  */
 export interface AuthModalControllerOptions {
   setOpen: (open: boolean) => void;
@@ -17,15 +18,18 @@ export interface AuthModalControllerOptions {
 }
 
 export interface AuthModalOpenOptions {
-  /** Called right before the page is left for an OAuth provider. */
-  beforeRedirect?: () => void;
+  /**
+   * Called right before the page is left for an OAuth provider. Returns the
+   * path to come back to, or nothing for the current page.
+   */
+  beforeRedirect?: () => string | void;
 }
 
 export interface AuthModalController {
   open: (onSuccess?: () => void, options?: AuthModalOpenOptions) => void;
   close: () => void;
-  /** Call right before redirecting to an OAuth provider. */
-  prepareRedirect: () => void;
+  /** Call right before redirecting to an OAuth provider; returns the path to come back to, if set. */
+  prepareRedirect: () => string | null;
   /** Call from Supabase's onAuthStateChange with whether the session has a user. */
   handleAuthStateChange: (hasUser: boolean) => void;
 }
@@ -36,7 +40,7 @@ export function createAuthModalController({
 }: AuthModalControllerOptions): AuthModalController {
   let isOpen = false;
   let pending: (() => void) | null = null;
-  let beforeRedirect: (() => void) | null = null;
+  let beforeRedirect: (() => string | void) | null = null;
 
   function setOpenState(open: boolean) {
     isOpen = open;
@@ -55,7 +59,8 @@ export function createAuthModalController({
       setOpenState(false);
     },
     prepareRedirect() {
-      if (isOpen) beforeRedirect?.();
+      if (!isOpen || !beforeRedirect) return null;
+      return beforeRedirect() || null;
     },
     handleAuthStateChange(hasUser) {
       // Signed out, or sign-up still waiting for email confirmation: no session yet.

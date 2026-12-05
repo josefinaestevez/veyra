@@ -21,8 +21,8 @@ interface AuthContextValue {
    */
   openAuthModal: (onSuccess?: () => void, options?: AuthModalOpenOptions) => void;
   closeAuthModal: () => void;
-  /** Call right before leaving the page for an OAuth provider. */
-  prepareOAuthRedirect: () => void;
+  /** Call right before leaving the page for an OAuth provider; returns the path to come back to, if set. */
+  prepareOAuthRedirect: () => string | null;
   isAuthModalOpen: boolean;
   signOut: () => Promise<void>;
 }

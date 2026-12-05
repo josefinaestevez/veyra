@@ -191,13 +191,14 @@ test.describe("Google sign-in from Save to journal", () => {
     const request = await revealAndRead(page, gemini, "en");
 
     // Stand in for Google and the auth callback: capture where Supabase is
-    // asked to send the user back, then return to the reading page without a
-    // session (as if sign-in was cancelled), which must still show the reading.
+    // asked to send the user back, then go to the callback's `next` page
+    // without a session (no real sign-in here), which must show the reading.
     let redirectTo: string | null = null;
     await page.route("**/auth/v1/authorize**", async (route) => {
       redirectTo = new URL(route.request().url()).searchParams.get("redirect_to");
-      const appOrigin = redirectTo ? new URL(redirectTo).origin : "";
-      await route.fulfill({ status: 302, headers: { location: `${appOrigin}/reading` } });
+      const callbackUrl = new URL(redirectTo ?? "");
+      const next = callbackUrl.searchParams.get("next") ?? "/";
+      await route.fulfill({ status: 302, headers: { location: `${callbackUrl.origin}${next}` } });
     });
 
     await page.getByRole("button", { name: "Save to journal" }).click();
@@ -206,8 +207,9 @@ test.describe("Google sign-in from Save to journal", () => {
     await expect.poll(() => redirectTo).not.toBeNull();
     const callback = new URL(redirectTo!);
     expect(callback.pathname).toBe("/auth/callback");
-    expect(callback.searchParams.get("next")).toBe("/reading");
+    expect(callback.searchParams.get("next")).toMatch(/^\/reading\?resume=[\w-]+$/);
 
+    // The one-time nonce is dropped from the address bar.
     await expect(page).toHaveURL(/\/reading$/);
     await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
     for (const id of request.cardIds) {

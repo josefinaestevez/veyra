@@ -46,6 +46,14 @@ describe("readingReducer", () => {
     expect(state).toMatchObject({ phase: "result", drawnCards: cards, intention: "Q?", reading, restored: true });
   });
 
+  it("keeps the deck choice when restoring", () => {
+    const state = run([
+      { type: "SET_DECK_FILTER", filter: "full" },
+      { type: "RESTORE", pending: { drawnCards: cards, intention: null, reading } },
+    ]);
+    expect(state.deckFilter).toBe("full");
+  });
+
   it("clears the restored flag on a new reading", () => {
     const restored = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: null, reading } }]);
 
