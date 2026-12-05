@@ -6,11 +6,11 @@ import {
   useEffect,
   useState,
   useCallback,
-  useRef,
   type ReactNode,
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { createAuthModalController } from "@/lib/auth-modal";
 
 interface AuthContextValue {
   user: User | null;
@@ -28,7 +28,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const pendingCallback = useRef<(() => void) | null>(null);
+  const [modal] = useState(() =>
+    createAuthModalController({
+      setOpen: setIsAuthModalOpen,
+      // Defer so the modal close animation runs first
+      schedule: (callback) => setTimeout(callback, 150),
+    })
+  );
 
   useEffect(() => {
     const supabase = createClient();
@@ -40,28 +46,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setUser(session?.user ?? null);
-        if (session?.user && pendingCallback.current) {
-          const cb = pendingCallback.current;
-          pendingCallback.current = null;
-          setIsAuthModalOpen(false);
-          // Defer so modal close animation runs first
-          setTimeout(cb, 150);
-        }
+        modal.handleAuthStateChange(Boolean(session?.user));
       }
     );
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [modal]);
 
-  const openAuthModal = useCallback((onSuccess?: () => void) => {
-    pendingCallback.current = onSuccess ?? null;
-    setIsAuthModalOpen(true);
-  }, []);
+  const openAuthModal = useCallback(
+    (onSuccess?: () => void) => modal.open(onSuccess),
+    [modal]
+  );
 
-  const closeAuthModal = useCallback(() => {
-    pendingCallback.current = null;
-    setIsAuthModalOpen(false);
-  }, []);
+  const closeAuthModal = useCallback(() => modal.close(), [modal]);
 
   const signOut = useCallback(async () => {
     await createClient().auth.signOut();
