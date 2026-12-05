@@ -124,7 +124,7 @@ export const translations: Record<Language, Translations> = {
         "Tarot as a tool for self-reflection, clarity, and emotional insight.",
       cta: "Start your reading",
       footerNote:
-        "Major Arcana or the full 78-card deck · 3-card spread · For self-knowledge, not fortune-telling",
+        "The 22 Major Arcana · 3-card spread · Open reading or your own question · For self-knowledge, not fortune-telling",
       privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
       authError: "We couldn't sign you in. Please try again.",
       dismiss: "Dismiss",
@@ -226,7 +226,7 @@ export const translations: Record<Language, Translations> = {
         "El tarot como herramienta de autoconocimiento, claridad y reflexión emocional.",
       cta: "Iniciar lectura",
       footerNote:
-        "Arcanos Mayores o el mazo completo de 78 cartas · Tirada de 3 cartas · Para el autoconocimiento, no la adivinación",
+        "Los 22 Arcanos Mayores · Tirada de 3 cartas · Lectura abierta o con tu propia pregunta · Para el autoconocimiento, no la adivinación",
       privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
       authError: "No pudimos iniciar tu sesión. Por favor intenta de nuevo.",
       dismiss: "Cerrar",
