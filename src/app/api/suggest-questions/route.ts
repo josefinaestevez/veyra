@@ -33,7 +33,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const langInstruction =
     language === "es"
-      ? "IMPORTANT: Respond entirely in Spanish. All questions must be in Spanish.\n\n"
+      ? "IMPORTANT: Respond entirely in Spanish from Spain (español de España). All questions must be in Spanish. If a question addresses the user, use tú (never vos or usted).\n\n"
       : "";
 
   try {

@@ -55,7 +55,7 @@ test("auth errors follow the UI language", async ({ page }) => {
   await dialog.getByLabel("Contraseña").press("Enter");
 
   await expect(dialog.getByRole("alert")).toHaveText(
-    "Enviamos demasiados correos a esta dirección. Esperá unos minutos e intentá de nuevo.",
+    "Enviamos demasiados correos a esta dirección. Espera unos minutos e inténtalo de nuevo.",
   );
 });
 

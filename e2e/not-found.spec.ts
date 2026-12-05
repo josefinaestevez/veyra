@@ -29,7 +29,7 @@ test("an unknown card returns 404 with a link to the card library", async ({ pag
 });
 
 test.describe("Spanish browser", () => {
-  test.use({ locale: "es-AR" });
+  test.use({ locale: "es-ES" });
 
   test("the 404 page is in Spanish", async ({ page }) => {
     const response = await page.goto("/no-such-page");

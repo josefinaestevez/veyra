@@ -15,7 +15,7 @@ test("home page renders and the language switch persists across pages and reload
   await expect(page.getByText("Un espejo del presente")).toBeVisible();
 
   await page.getByRole("link", { name: "Iniciar lectura" }).click();
-  await expect(page.getByRole("heading", { name: "¿Cómo querés empezar?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Cómo quieres empezar?" })).toBeVisible();
 
   await switchLanguage(page, "en");
   await expect(page.getByRole("heading", { name: "How would you like to begin?" })).toBeVisible();
@@ -31,9 +31,9 @@ test("the header, the page language and the sign-in window follow Spanish", asyn
   await expect(page.getByRole("link", { name: "Veyra — volver al inicio" })).toBeVisible();
   await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
 
-  const dialog = page.getByRole("dialog", { name: "Guardá tu lectura" });
+  const dialog = page.getByRole("dialog", { name: "Guarda tu lectura" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText("Creá una cuenta gratis para armar tu diario")).toBeVisible();
+  await expect(dialog.getByText("Crea una cuenta gratis para empezar tu diario")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
   await expect(dialog.getByRole("textbox", { name: "Correo electrónico" })).toBeVisible();
   await expect(dialog.getByPlaceholder("Contraseña")).toBeVisible();
@@ -44,7 +44,7 @@ test("the header, the page language and the sign-in window follow Spanish", asyn
   await dialog.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   const signInDialog = page.getByRole("dialog", { name: "Hola de nuevo" });
   await expect(signInDialog).toBeVisible();
-  await expect(signInDialog.getByText("Iniciá sesión para acceder a tu diario")).toBeVisible();
+  await expect(signInDialog.getByText("Inicia sesión para acceder a tu diario")).toBeVisible();
   await expect(signInDialog.locator('button[type="submit"]')).toHaveText("Iniciar sesión");
 
   await page.keyboard.press("Escape");
@@ -55,7 +55,7 @@ test("the header, the page language and the sign-in window follow Spanish", asyn
 });
 
 test.describe("browser language", () => {
-  test.use({ locale: "es-AR" });
+  test.use({ locale: "es-ES" });
 
   test("a Spanish browser gets the Spanish UI by default", async ({ page }) => {
     await page.goto("/");
