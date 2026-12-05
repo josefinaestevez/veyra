@@ -8,7 +8,7 @@ import { CardInterpretation, DrawnCard } from "@/types";
 interface LongInterpretationsProps {
   drawnCards: DrawnCard[];
   /** May lack `long` text: older saved readings were stored without it. */
-  interpretations: Partial<CardInterpretation>[];
+  interpretations?: Partial<CardInterpretation>[];
   /** Grid classes, matching the card grid above. */
   gridClassName: string;
 }
@@ -18,13 +18,11 @@ interface LongInterpretationsProps {
  * Shared by the live result and saved journal entries; renders nothing when
  * no card has long text.
  */
-export function LongInterpretations({ drawnCards, interpretations, gridClassName }: LongInterpretationsProps) {
+export function LongInterpretations({ drawnCards, interpretations = [], gridClassName }: LongInterpretationsProps) {
   const { t } = useLanguage();
-  const cards = drawnCards
-    .map(({ card }, i) => ({ card, paras: paragraphs(interpretations[i]?.long) }))
-    .filter(({ paras }) => paras.length > 0);
+  const cards = drawnCards.map(({ card }, i) => ({ card, paras: paragraphs(interpretations[i]?.long) }));
 
-  if (cards.length === 0) return null;
+  if (cards.every(({ paras }) => paras.length === 0)) return null;
 
   return (
     <Disclosure
@@ -37,7 +35,10 @@ export function LongInterpretations({ drawnCards, interpretations, gridClassName
       }
     >
       <div className={gridClassName}>
-        {cards.map(({ card, paras }) => (
+        {cards.map(({ card, paras }) => paras.length === 0 ? (
+          // Keeps the other cards in their columns, under their own card.
+          <div key={card.id} aria-hidden="true" className="hidden md:block" />
+        ) : (
           <Card key={card.id} variant="muted" title={card.name} headingLevel={2} className="space-y-2 text-center">
             {paras.map((para, j) => (
               <p key={j} className="text-arcana-parchment/70">{para}</p>

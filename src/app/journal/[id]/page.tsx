@@ -8,6 +8,7 @@ import { isReadingId, journalEntryResult } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
+import { paragraphs } from "@/lib/reading-text";
 import { DrawnCard, ReadingResponse } from "@/types";
 
 interface SavedReading {
@@ -102,11 +103,13 @@ export default async function JournalEntryPage({
                   {dc.card.name}
                 </p>
               </div>
-              {reading.interpretations[i] && (
-                <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed text-center">
-                  {reading.interpretations[i].short}
-                </p>
-              )}
+              <div className="space-y-2 text-center">
+                {paragraphs(reading.interpretations?.[i]?.short).map((para, j) => (
+                  <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
+                    {para}
+                  </p>
+                ))}
+              </div>
             </Card>
           ))}
         </section>
