@@ -302,4 +302,52 @@ export function forgetPendingReadings(nonces?: Iterable<string>): void {
       for (const nonce of nonces) clearPendingReading(storage, nonce);
     }
   }
+  if (nonces === undefined) {
+    const local = browserLocalStorage();
+    if (local) clearSavedMarker(local);
+  }
+}
+
+/**
+ * localStorage key holding the code of the last kept reading that was saved.
+ * The tab that asked for an email sign-up still shows that reading; this key's
+ * `storage` event tells it the confirmation link's tab saved it, so it shows
+ * "saved" instead of offering a second save. Holds only the code.
+ */
+export const SAVED_READING_KEY = "veyra:pending-reading-saved";
+
+/** Records that the kept reading with this code was saved (best effort). */
+export function markPendingReadingSaved(storage: PendingReadingStorage, nonce: string): void {
+  try {
+    storage.setItem(SAVED_READING_KEY, nonce);
+  } catch {
+    // Storage blocked: other tabs just keep offering Save to journal.
+  }
+}
+
+function clearSavedMarker(storage: PendingReadingStorage): void {
+  try {
+    storage.removeItem(SAVED_READING_KEY);
+  } catch {
+    // Nothing stored to clear.
+  }
+}
+
+/**
+ * Whether a `storage` event (or the current value of SAVED_READING_KEY, read
+ * when the tab becomes visible) says one of these kept readings was saved.
+ */
+export function savedElsewhere(key: string | null, value: string | null, nonces: Iterable<string>): boolean {
+  if (key !== SAVED_READING_KEY || !value) return false;
+  for (const nonce of nonces) if (nonce === value) return true;
+  return false;
+}
+
+/** The code of the last kept reading saved in this browser, if any. */
+export function lastSavedPendingReading(storage: PendingReadingStorage): string | null {
+  try {
+    return storage.getItem(SAVED_READING_KEY);
+  } catch {
+    return null;
+  }
 }

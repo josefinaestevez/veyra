@@ -20,7 +20,11 @@ import {
   clearPendingReading,
   createNonce,
   forgetPendingReadings,
+  lastSavedPendingReading,
   markPendingReadingAttempted,
+  markPendingReadingSaved,
+  SAVED_READING_KEY,
+  savedElsewhere,
   pendingReadingStores,
   resumePath,
   storePendingReading,
@@ -68,6 +72,9 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
     }
   }, []);
 
+  // Cancels the "save after sign-in" requested from this reading, if any.
+  const cancelPendingSave = useRef<(() => void) | null>(null);
+
   const saving = useRef(false);
   const saveReading = useCallback(async () => {
     if (saving.current) return;
@@ -82,6 +89,10 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
       });
       if (!res.ok) throw new Error();
       setSaveState("saved");
+      // Tell another tab showing this kept reading (the one that asked for an
+      // email sign-up) that it is saved, so it doesn't offer a second save.
+      const local = browserLocalStorage();
+      if (local) for (const nonce of keptNonces.current) markPendingReadingSaved(local, nonce);
       forgetKept();
     } catch {
       // A kept copy stays, so a reload still shows this reading.
@@ -109,9 +120,34 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
     void saveReading();
   }, [decision, resume, saveReading]);
 
+  // Saved in another tab (the email confirmation link's): show it as saved
+  // here too. The `storage` event covers an open tab; the visibility check
+  // covers a tab the browser had suspended.
+  useEffect(() => {
+    const markSaved = (key: string | null, value: string | null) => {
+      if (!savedElsewhere(key, value, keptNonces.current)) return;
+      cancelPendingSave.current?.();
+      focusSavedRef.current = false;
+      keptNonces.current.clear();
+      setSaveState("saved");
+    };
+    const onStorage = (e: StorageEvent) => markSaved(e.key, e.newValue);
+    const onVisible = () => {
+      const local = browserLocalStorage();
+      if (document.visibilityState === "visible" && local) {
+        markSaved(SAVED_READING_KEY, lastSavedPendingReading(local));
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
   // The pending "save after sign-in" belongs to this reading: drop it when the
   // reading goes away (new reading, leaving the page).
-  const cancelPendingSave = useRef<(() => void) | null>(null);
   useEffect(() => () => cancelPendingSave.current?.(), []);
 
   function handleReset() {

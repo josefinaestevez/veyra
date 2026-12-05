@@ -3,7 +3,11 @@ import {
   EMAIL_PENDING_TTL_MS,
   OAUTH_PENDING_TTL_MS,
   PENDING_READING_KEY,
+  SAVED_READING_KEY,
   autoSaveDecision,
+  lastSavedPendingReading,
+  markPendingReadingSaved,
+  savedElsewhere,
   bindPendingReading,
   clearPendingReading,
   createNonce,
@@ -269,6 +273,31 @@ describe("resumeReading (the reading page opening)", () => {
     const storage = oauthEntry();
     clearPendingReading(storage, NONCE);
     expect(resumeReading([storage], `?resume=${NONCE}`, NOW)).toBeNull();
+  });
+});
+
+describe("saved in another tab (email sign-up's first tab)", () => {
+  it("the saving tab records the code, and the first tab recognises its own reading", () => {
+    const local = memoryStorage();
+    markPendingReadingSaved(local, NONCE);
+
+    expect(lastSavedPendingReading(local)).toBe(NONCE);
+    expect(savedElsewhere(SAVED_READING_KEY, lastSavedPendingReading(local), new Set([NONCE]))).toBe(true);
+  });
+
+  it("ignores another reading's code, other keys, and a cleared marker", () => {
+    expect(savedElsewhere(SAVED_READING_KEY, "another-code", [NONCE])).toBe(false);
+    expect(savedElsewhere(PENDING_READING_KEY, NONCE, [NONCE])).toBe(false);
+    expect(savedElsewhere(SAVED_READING_KEY, null, [NONCE])).toBe(false);
+    // storage.clear() in another tab fires an event with a null key.
+    expect(savedElsewhere(null, null, [NONCE])).toBe(false);
+    // A tab with nothing kept (e.g. after a reset) never switches.
+    expect(savedElsewhere(SAVED_READING_KEY, NONCE, [])).toBe(false);
+  });
+
+  it("ignores storage that throws", () => {
+    expect(() => markPendingReadingSaved(throwingStorage(), NONCE)).not.toThrow();
+    expect(lastSavedPendingReading(throwingStorage())).toBeNull();
   });
 });
 

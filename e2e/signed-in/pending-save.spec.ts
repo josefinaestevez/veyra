@@ -235,3 +235,34 @@ test("signing out forgets any kept reading", async ({ page, account }) => {
   await expect(page.getByRole("button", { name: /Open reading/ })).toBeVisible();
   await expect(page).toHaveURL(/\/reading$/);
 });
+
+test("once the confirmation link's tab saves the reading, the first tab shows it saved instead of saving it again", async ({
+  page,
+  context,
+  admin,
+  account,
+}) => {
+  // First tab: the reader asked to save while signed out and signed up; the
+  // reading is kept for the new account and still on screen here.
+  const firstSaves = countSaves(page);
+  await page.goto("/");
+  await keep(page, "localStorage", entry("email", "code-tabs", account.id));
+  await page.goto("/reading?resume=code-tabs");
+  await expect(readingHeading(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save to journal" })).toBeVisible();
+
+  // Second tab: the confirmation link signs the reader in and saves it.
+  const linkTab = await context.newPage();
+  const linkSaves = countSaves(linkTab);
+  await linkTab.goto("/");
+  await signIn(linkTab, account);
+  await linkTab.goto("/reading?resume=code-tabs");
+  await expect(saved(linkTab)).toBeVisible();
+
+  // The first tab no longer offers a second save.
+  await expect(saved(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save to journal" })).toHaveCount(0);
+  expect(await readingsOf(admin, account.id)).toHaveLength(1);
+  expect(linkSaves.count).toBe(1);
+  expect(firstSaves.count).toBe(0);
+});
