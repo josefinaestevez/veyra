@@ -35,7 +35,10 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
 
   function handleFlip() {
     if (revealed) return;
-    keepFocus.current = document.activeElement === buttonRef.current;
+    // Also when nothing has focus: some screen readers press buttons from their
+    // virtual cursor without focusing them.
+    const active = document.activeElement;
+    keepFocus.current = active === buttonRef.current || active === null || active === document.body;
     setRevealed(true);
     onFlipped?.();
   }
@@ -130,7 +133,8 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
         style={{ opacity: revealed ? 1 : 0 }}
         aria-hidden={!revealed}
       >
-        <p className="font-serif text-arcana-parchment text-xl font-bold tracking-wide">
+        {/* The revealed card's image already carries the name */}
+        <p aria-hidden className="font-serif text-arcana-parchment text-xl font-bold tracking-wide">
           {card.name}
         </p>
         <div className="flex flex-wrap justify-center gap-1">

@@ -34,6 +34,7 @@ function AuthDialog() {
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const pressedBackdrop = useRef(false);
 
   const [tab, setTab] = useState<Tab>("signup");
   const [email, setEmail] = useState("");
@@ -122,11 +123,20 @@ function AuthDialog() {
       // Escape closes the dialog natively; keep the app state in sync.
       onClose={closeAuthModal}
       onKeyDown={handleKeyDown}
-      // The panel fills the dialog, so a click on the dialog itself is a click on the backdrop.
-      onClick={(e) => e.target === e.currentTarget && closeAuthModal()}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-visible border-0 bg-transparent p-0 text-inherit backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm"
+      // The panel fills the dialog, so a press on the dialog itself is on the
+      // backdrop. Both ends must be there, so dragging a text selection out of
+      // a field does not close the window.
+      onPointerDown={(e) => { pressedBackdrop.current = e.target === e.currentTarget; }}
+      onClick={(e) => {
+        if (pressedBackdrop.current && e.target === e.currentTarget) closeAuthModal();
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto border-0 bg-transparent p-0 text-inherit backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm"
     >
-      <div className="relative w-full bg-arcana-ink border border-arcana-accent/20 rounded-2xl p-8 space-y-6 shadow-2xl">
+      {/* tabIndex -1 keeps focus in the dialog (and the Tab trap working) after a click on plain text */}
+      <div
+        tabIndex={-1}
+        className="relative w-full bg-arcana-ink border border-arcana-accent/20 rounded-2xl p-8 space-y-6 shadow-2xl outline-none"
+      >
 
         {/* Header */}
         <div className="text-center space-y-1">
