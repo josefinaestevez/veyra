@@ -50,7 +50,14 @@ describe("authFailurePath", () => {
     expect(authFailurePath("/reading?resume=abc")).toBe("/reading?resume=abc&auth_error=1");
   });
 
-  it.each(["/", "/journal", "/the-tarot?x=1"])("goes home with the error flag from %j", (next) => {
+  it.each(["/auth/reset-password", "/auth/reset-password?x=1", "/auth/reset-password#top"])(
+    "sends a failed password reset link from %j to the reset page, with the error flag",
+    (next) => {
+      expect(authFailurePath(next)).toBe("/auth/reset-password?auth_error=1");
+    },
+  );
+
+  it.each(["/", "/journal", "/the-tarot?x=1", "/auth", "/auth/reset-password/x"])("goes home with the error flag from %j", (next) => {
     expect(authFailurePath(next)).toBe("/?auth_error=1");
   });
 });

@@ -7,8 +7,9 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const next = safeRedirectPath(searchParams.get("next"));
 
-  // No code: cancelled or denied at the provider. A reading kept for this
-  // sign-in is shown again with the error, not lost.
+  // No code: cancelled or denied at the provider, or an email link that was
+  // used or expired. A reading kept for this sign-in is shown again with the
+  // error, not lost; a password reset link lands on the reset page.
   const failureUrl = `${origin}${authFailurePath(next)}`;
 
   if (!code) return NextResponse.redirect(failureUrl);

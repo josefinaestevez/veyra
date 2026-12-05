@@ -121,6 +121,35 @@ export async function insertReading(
   return data.id as string;
 }
 
+interface MailpitSearch {
+  messages: { ID: string; Subject: string }[];
+}
+
+/**
+ * The first link in the newest email Supabase Auth sent to `to`, read from
+ * the local mail catcher (Mailpit's API). Waits for the email to arrive.
+ */
+export async function linkInEmailTo(to: string, subject: RegExp): Promise<string> {
+  const { mailUrl } = localSupabase();
+  let id: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        const response = await fetch(`${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+        if (!response.ok) return undefined;
+        const { messages } = (await response.json()) as MailpitSearch;
+        id = messages.find((message) => subject.test(message.Subject))?.ID;
+        return id;
+      },
+      { message: `email to ${to}`, timeout: 15_000 },
+    )
+    .toBeTruthy();
+  const message = (await (await fetch(`${mailUrl}/api/v1/message/${id}`)).json()) as { HTML: string };
+  const href = message.HTML.match(/href="([^"]+)"/)?.[1];
+  expect(href, "link in the email").toBeTruthy();
+  return href!.replaceAll("&amp;", "&");
+}
+
 /**
  * The access token of the browser's session, from the Supabase auth cookie
  * (`sb-<ref>-auth-token`, possibly split into `.0`, `.1`… chunks).

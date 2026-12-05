@@ -14,6 +14,7 @@ import {
   createAuthModalController,
   type AuthModalController,
   type AuthModalOpenOptions,
+  type AuthModalView,
 } from "@/lib/auth-modal";
 import { forgetPendingReadings } from "@/lib/pending-reading";
 
@@ -23,10 +24,13 @@ interface AuthContextValue {
   /**
    * Open the auth modal. Optional callback fires after successful sign-in
    * without leaving the page, unless cancelled with the returned function;
-   * `keepForReturn` runs before sign-in continues outside the page.
+   * `keepForReturn` runs before sign-in continues outside the page, and
+   * `view` picks what the window shows first.
    */
   openAuthModal: (onSuccess?: () => void, options?: AuthModalOpenOptions) => () => void;
   closeAuthModal: () => void;
+  /** What the window shows when it opens (see AuthModalOpenOptions.view). */
+  authModalView: AuthModalView;
   /** The sign-in window's side of the controller (see lib/auth-modal). */
   authReturn: Pick<AuthModalController, "prepareReturn" | "settleSignUp" | "abandonReturn">;
   isAuthModalOpen: boolean;
@@ -39,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalView, setAuthModalView] = useState<AuthModalView>("signup");
   const [modal] = useState(() =>
     createAuthModalController({
       setOpen: setIsAuthModalOpen,
@@ -80,7 +85,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [modal]);
 
   const openAuthModal = useCallback(
-    (onSuccess?: () => void, options?: AuthModalOpenOptions) => modal.open(onSuccess, options),
+    (onSuccess?: () => void, options?: AuthModalOpenOptions) => {
+      setAuthModalView(options?.view ?? "signup");
+      return modal.open(onSuccess, options);
+    },
     [modal]
   );
 
@@ -98,6 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoadingAuth,
         openAuthModal,
         closeAuthModal,
+        authModalView,
         authReturn,
         isAuthModalOpen,
         signOut,

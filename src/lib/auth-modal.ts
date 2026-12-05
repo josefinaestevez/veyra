@@ -33,9 +33,14 @@ export interface AuthModalControllerOptions {
   schedule: (callback: () => void) => () => void;
 }
 
+/** What the sign-in window shows: its two tabs, or the password reset view. */
+export type AuthModalView = "signup" | "signin" | "reset";
+
 export interface AuthModalOpenOptions {
   /** Called right before sign-in continues outside this page. */
   keepForReturn?: (via: AuthReturnVia) => KeptForReturn | void;
+  /** What the window shows first (sign-up by default). Only the window reads it. */
+  view?: AuthModalView;
 }
 
 export interface AuthModalController {

@@ -4,6 +4,9 @@ export const RESUME_PARAM = "resume";
 /** Query flag the auth callback adds when sign-in failed. */
 export const AUTH_ERROR_PARAM = "auth_error";
 
+/** Where a password reset link signs the reader in to choose a new password. */
+export const RESET_PASSWORD_PATH = "/auth/reset-password";
+
 /**
  * Returns `next` only if it is a same-origin relative path, otherwise "/".
  * Parsing against a base catches tricks like "//evil.com", "/\evil.com"
@@ -36,12 +39,14 @@ export function authCallbackUrl(origin: string, returnTo: string | null): string
 /**
  * Where a failed sign-in lands, as a path. A page that kept a reading for the
  * sign-in (`?resume=` in `next`) gets the reader back, with `auth_error=1` so
- * it shows the error and doesn't save the reading on its own; anywhere else
- * goes home, which shows the error. `next` must already be safe (see
- * safeRedirectPath).
+ * it shows the error and doesn't save the reading on its own. A password reset
+ * link that failed or expired goes to the reset page, which says so and offers
+ * a new link. Anywhere else goes home, which shows the error. `next` must
+ * already be safe (see safeRedirectPath).
  */
 export function authFailurePath(next: string): string {
   const url = new URL(next, "http://localhost");
+  if (url.pathname === RESET_PASSWORD_PATH) return `${RESET_PASSWORD_PATH}?${AUTH_ERROR_PARAM}=1`;
   if (!url.searchParams.has(RESUME_PARAM)) return `/?${AUTH_ERROR_PARAM}=1`;
   url.searchParams.set(AUTH_ERROR_PARAM, "1");
   return `${url.pathname}${url.search}`;

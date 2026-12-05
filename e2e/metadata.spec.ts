@@ -11,6 +11,8 @@ const TITLES: [path: string, title: string][] = [
   // Signed out, the journal pages show a sign-in prompt under their own titles.
   ["/journal", "Journal · Veyra"],
   ["/journal/00000000-0000-4000-8000-000000000000", "Journal Entry · Veyra"],
+  // Signed out, the reset page says the link is invalid or expired.
+  ["/auth/reset-password", "Reset Password · Veyra"],
   ["/no-such-page", "Page Not Found · Veyra"],
   ["/the-tarot/no-such-card", "Card Not Found · Veyra"],
 ];
@@ -22,6 +24,11 @@ test("each page has its own title", async ({ page }) => {
     await expect(page.locator("title"), `${path} has one <title>`).toHaveCount(1);
   }
   expect(new Set(TITLES.map(([, title]) => title)).size).toBe(TITLES.length);
+});
+
+test("the password reset page is not indexed", async ({ page }) => {
+  await page.goto("/auth/reset-password");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
 test("every page has a description", async ({ page }) => {
