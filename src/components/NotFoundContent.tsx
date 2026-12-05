@@ -11,9 +11,6 @@ export interface NotFoundContentProps {
   secondaryHref?: string;
 }
 
-export const secondaryLinkClass =
-  "font-sans text-xs uppercase tracking-widest text-arcana-mist/60 hover:text-arcana-mist transition-colors";
-
 /**
  * The body of a "not found" page: heading, short message and a link back.
  * Presentational only (text comes in as props), so it can move to the shared
@@ -33,13 +30,13 @@ export function NotFoundContent({
         ✦
       </p>
       <h1 className="font-serif text-4xl sm:text-5xl text-arcana-parchment tracking-wide">{title}</h1>
-      <p className="font-sans text-arcana-mist/70 text-sm max-w-sm leading-relaxed">{message}</p>
-      <div className="flex flex-col items-center gap-4">
-        <Link href={homeHref} className={buttonVariants()}>
+      <p className="font-sans text-arcana-muted text-sm max-w-sm leading-relaxed">{message}</p>
+      <div className="flex flex-col items-center gap-3">
+        <Link href={homeHref} className={buttonVariants({ variant: "primary" })}>
           {homeLabel}
         </Link>
         {secondaryLabel && secondaryHref && (
-          <Link href={secondaryHref} className={secondaryLinkClass}>
+          <Link href={secondaryHref} className={buttonVariants({ variant: "ghost" })}>
             {secondaryLabel}
           </Link>
         )}

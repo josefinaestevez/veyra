@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@josefinaestevez/ui";
-import { secondaryLinkClass } from "./NotFoundContent";
+import { Button, buttonVariants } from "@josefinaestevez/ui";
 
 export interface ErrorContentProps {
   title: string;
@@ -25,14 +24,14 @@ export function ErrorContent({ title, message, retryLabel, onRetry, homeLabel, h
         ✦
       </p>
       <h1 className="font-serif text-4xl sm:text-5xl text-arcana-parchment tracking-wide">{title}</h1>
-      <p role="alert" className="font-sans text-arcana-mist/70 text-sm max-w-sm leading-relaxed">
+      <p role="alert" className="font-sans text-arcana-muted text-sm max-w-sm leading-relaxed">
         {message}
       </p>
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-3">
         <Button variant="primary" onClick={onRetry}>
           {retryLabel}
         </Button>
-        <Link href={homeHref} className={secondaryLinkClass}>
+        <Link href={homeHref} className={buttonVariants({ variant: "ghost" })}>
           {homeLabel}
         </Link>
       </div>
