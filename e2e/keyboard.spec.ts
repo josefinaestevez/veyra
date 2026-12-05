@@ -90,6 +90,11 @@ test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }
     expect(await focusIsInside(dialog), `focus after Shift+Tab ${i + 1}`).toBe(true);
   }
 
+  // Also after a click on plain text inside the window.
+  await dialog.getByText("Create a free account to build your journal").click();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(signIn).toBeFocused();

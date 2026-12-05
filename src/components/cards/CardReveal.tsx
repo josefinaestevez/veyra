@@ -33,12 +33,14 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
     }
   }, [revealed]);
 
-  function handleFlip() {
+  function handleFlip(e: React.MouseEvent) {
     if (revealed) return;
-    // Also when nothing has focus: some screen readers press buttons from their
-    // virtual cursor without focusing them.
+    // Also when nothing has focus after a non-pointer activation (detail 0):
+    // some screen readers press buttons without focusing them. A mouse click
+    // in Safari also leaves focus on the body, and should not move it.
     const active = document.activeElement;
-    keepFocus.current = active === buttonRef.current || active === null || active === document.body;
+    const nothingFocused = active === null || active === document.body;
+    keepFocus.current = active === buttonRef.current || (nothingFocused && e.detail === 0);
     setRevealed(true);
     onFlipped?.();
   }

@@ -67,10 +67,15 @@ function AuthDialog() {
     if (focusable.length === 0) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
+    const active = document.activeElement;
+    // Focus on the panel, the dialog or a control that was just disabled.
+    if (!focusable.includes(active as HTMLElement)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && active === first) {
       e.preventDefault();
       last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
+    } else if (!e.shiftKey && active === last) {
       e.preventDefault();
       first.focus();
     }
@@ -137,12 +142,14 @@ function AuthDialog() {
       onClick={(e) => {
         if (pressedBackdrop.current && e.target === e.currentTarget) closeAuthModal();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto border-0 bg-transparent p-0 text-inherit backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-visible border-0 bg-transparent p-0 text-inherit backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm"
     >
-      {/* tabIndex -1 keeps focus in the dialog (and the Tab trap working) after a click on plain text */}
+      {/* tabIndex -1 keeps focus in the dialog (and the Tab trap working) after
+          a click on plain text. The panel, not the dialog, scrolls on short
+          screens, so its scrollbar never counts as a backdrop click. */}
       <div
         tabIndex={-1}
-        className="relative w-full bg-arcana-ink border border-arcana-accent/20 rounded-2xl p-8 space-y-6 shadow-2xl outline-none"
+        className="relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto bg-arcana-ink border border-arcana-accent/20 rounded-2xl p-8 space-y-6 shadow-2xl outline-none"
       >
 
         {/* Header */}
