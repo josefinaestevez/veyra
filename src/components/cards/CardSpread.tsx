@@ -35,9 +35,11 @@ export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
         ))}
       </div>
 
+      {/* Inert (not focusable, hidden from assistive tech) until every card is revealed */}
       <div
-        className="text-center space-y-3 transition-opacity duration-500"
-        style={{ opacity: allFlipped ? 1 : 0, pointerEvents: allFlipped ? "auto" : "none" }}
+        className="text-center space-y-3 transition-opacity duration-500 motion-reduce:transition-none"
+        style={{ opacity: allFlipped ? 1 : 0 }}
+        inert={!allFlipped}
       >
         <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.reading.spreadConfirm}</p>
         <Button onClick={onConfirm}>{t.reading.getReading}</Button>
