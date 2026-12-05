@@ -7,6 +7,7 @@ import { resolveDrawnCards } from "@/lib/cards";
 import { isReadingId, journalEntryResult } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
+import { LongInterpretations } from "@/components/reading/LongInterpretations";
 import { DrawnCard, ReadingResponse } from "@/types";
 
 interface SavedReading {
@@ -53,6 +54,7 @@ export default async function JournalEntryPage({
   const entry = result.data;
   const { reading, intention, created_at } = entry;
   const drawn_cards = resolveDrawnCards(entry.drawn_cards);
+  const spreadGrid = `grid gap-8 ${drawn_cards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`;
 
   return (
     <HeaderLayout>
@@ -82,7 +84,7 @@ export default async function JournalEntryPage({
         </header>
 
         {/* Cards */}
-        <section className={`grid gap-8 ${drawn_cards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`}>
+        <section className={spreadGrid}>
           {drawn_cards.map((dc, i) => (
             <Card
               key={dc.card.id}
@@ -108,6 +110,13 @@ export default async function JournalEntryPage({
             </Card>
           ))}
         </section>
+
+        {/* Long interpretations, as on the live result */}
+        <LongInterpretations
+          drawnCards={drawn_cards}
+          interpretations={reading.interpretations}
+          gridClassName={spreadGrid}
+        />
 
         {/* Reflection + Actions */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
