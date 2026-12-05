@@ -16,6 +16,8 @@ export default function NotFound() {
           message={t.notFound.message}
           homeLabel={t.notFound.home}
           homeHref="/"
+          secondaryLabel={t.notFound.library}
+          secondaryHref="/the-tarot"
         />
       </main>
     </HeaderLayout>

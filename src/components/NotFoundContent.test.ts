@@ -29,4 +29,22 @@ describe("NotFoundContent", () => {
   it("leaves the main landmark to the caller", () => {
     expect(html).not.toContain("<main");
   });
+
+  it("has no secondary link unless both label and href are given", () => {
+    expect(html.match(/<a /g)).toHaveLength(1);
+  });
+
+  it("renders the optional secondary link", () => {
+    const withSecondary = renderToStaticMarkup(
+      createElement(NotFoundContent, {
+        title: "Page not found",
+        message: "Gone.",
+        homeLabel: "Back to home",
+        homeHref: "/",
+        secondaryLabel: "Explore the cards",
+        secondaryHref: "/the-tarot",
+      })
+    );
+    expect(withSecondary).toMatch(/<a [^>]*href="\/the-tarot"[^>]*>Explore the cards<\/a>/);
+  });
 });

@@ -10,6 +10,7 @@ test("an unknown URL returns 404 with a themed page and a link home", async ({ p
   await expect(main.getByText("This page doesn't exist, or it has moved.")).toBeVisible();
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Explore the cards" })).toHaveAttribute("href", "/the-tarot");
 
   await main.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -38,5 +39,6 @@ test.describe("Spanish browser", () => {
     await expect(main.getByRole("heading", { level: 1, name: "Página no encontrada" })).toBeVisible();
     await expect(main.getByText("Esta página no existe o se ha movido.")).toBeVisible();
     await expect(main.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
+    await expect(main.getByRole("link", { name: "Explorar las cartas" })).toHaveAttribute("href", "/the-tarot");
   });
 });
