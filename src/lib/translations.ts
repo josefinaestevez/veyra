@@ -75,6 +75,19 @@ export interface Translations {
     keywords: string;
     notFound: string;
   };
+  journal: {
+    loadError: string;
+    entryLoadError: string;
+    entryNotFound: string;
+    deleteError: string;
+    removeReading: string;
+    removeConfirm: string;
+    removeYes: string;
+    removing: string;
+    cancel: string;
+    retry: string;
+    backToJournal: string;
+  };
   intention: {
     introLine1: string;
     introLine2: string;
@@ -185,6 +198,19 @@ export const translations: Record<Language, Translations> = {
       keywords: "Keywords",
       notFound: "Card not found.",
     },
+    journal: {
+      loadError: "We couldn't load your journal right now.",
+      entryLoadError: "We couldn't open this reading right now.",
+      entryNotFound: "This reading isn't in your journal. It may have been removed.",
+      deleteError: "We couldn't remove this reading. Please try again.",
+      removeReading: "Remove reading",
+      removeConfirm: "Remove this reading?",
+      removeYes: "Yes, remove",
+      removing: "Removing…",
+      cancel: "Cancel",
+      retry: "Try again",
+      backToJournal: "← Journal",
+    },
     intention: {
       introLine1: "Take a moment.",
       introLine2: "This isn't about prediction — it's about seeing more clearly.",
@@ -292,6 +318,19 @@ export const translations: Record<Language, Translations> = {
       back: "← Volver a todas las cartas",
       keywords: "Palabras clave",
       notFound: "Carta no encontrada.",
+    },
+    journal: {
+      loadError: "No pudimos cargar tu diario en este momento.",
+      entryLoadError: "No pudimos abrir esta lectura en este momento.",
+      entryNotFound: "Esta lectura no está en tu diario. Puede que se haya eliminado.",
+      deleteError: "No pudimos eliminar esta lectura. Por favor intenta de nuevo.",
+      removeReading: "Eliminar lectura",
+      removeConfirm: "¿Eliminar esta lectura?",
+      removeYes: "Sí, eliminar",
+      removing: "Eliminando…",
+      cancel: "Cancelar",
+      retry: "Intentar de nuevo",
+      backToJournal: "← Diario",
     },
     intention: {
       introLine1: "Tomate un momento.",

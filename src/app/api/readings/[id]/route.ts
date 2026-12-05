@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-
-// z.guid() rather than z.uuid(): ids only need the canonical 8-4-4-4-12 hex
-// form, not RFC 9562 version and variant bits (Postgres doesn't check them).
-const readingId = z.guid();
+import { isReadingId } from "@/lib/journal";
 
 export async function DELETE(
   _request: Request,
@@ -20,7 +16,7 @@ export async function DELETE(
 
   // A malformed id can't match any reading; answering here also keeps a
   // Postgres uuid cast error from being reported as a 500.
-  if (!readingId.safeParse(id).success) {
+  if (!isReadingId(id)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
