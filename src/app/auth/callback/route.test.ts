@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const supabase = vi.hoisted(() => ({
+  codes: [] as string[],
+  error: null as { message: string } | null,
+}));
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: {
+      exchangeCodeForSession: async (code: string) => {
+        supabase.codes.push(code);
+        return { data: {}, error: supabase.error };
+      },
+    },
+  }),
+}));
+
+import { GET } from "./route";
+
+const ORIGIN = "https://veyra.test";
+
+function callback(query: string) {
+  return GET(new Request(`${ORIGIN}/auth/callback${query}`));
+}
+
+describe("GET /auth/callback", () => {
+  beforeEach(() => {
+    supabase.codes = [];
+    supabase.error = null;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("redirects to the auth error page without a code and skips the exchange", async () => {
+    const response = await callback("?next=/journal");
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
+    expect(supabase.codes).toEqual([]);
+  });
+
+  it("redirects to the auth error page when the code exchange fails", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    supabase.error = { message: "invalid code" };
+    const response = await callback("?code=bad&next=/journal");
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
+    expect(supabase.codes).toEqual(["bad"]);
+    expect(consoleError).toHaveBeenCalled();
+  });
+
+  it("redirects to a safe next path after a successful exchange", async () => {
+    const response = await callback(`?code=abc&next=${encodeURIComponent("/journal/42?tab=1#top")}`);
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/journal/42?tab=1#top`);
+    expect(supabase.codes).toEqual(["abc"]);
+  });
+
+  it("redirects to / when next is missing", async () => {
+    const response = await callback("?code=abc");
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/`);
+  });
+
+  // Raw query strings, so both literal and percent-encoded payloads are covered.
+  it.each([
+    "//evil.com",
+    "/\\evil.com",
+    "https://evil.com",
+    "%2F%2Fevil.com",
+    "%2F%5Cevil.com",
+    "/%09/evil.com",
+    "/%0A/evil.com",
+    "%09//evil.com",
+    "/.//evil.com",
+    "/%2e%2e//evil.com",
+    "javascript:alert(1)",
+  ])("redirects to / for the unsafe next %s", async (next) => {
+    const response = await callback(`?code=abc&next=${next}`);
+    expect(response.status).toBe(307);
+    const location = response.headers.get("location")!;
+    expect(location).toBe(`${ORIGIN}/`);
+    expect(new URL(location).origin).toBe(ORIGIN);
+  });
+});

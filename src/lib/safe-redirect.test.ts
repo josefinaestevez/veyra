@@ -6,7 +6,18 @@ describe("safeRedirectPath", () => {
     expect(safeRedirectPath(path)).toBe(path);
   });
 
-  it.each([null, "", "journal", "https://evil.com", "//evil.com", "/\\evil.com", "/\t/evil.com"])(
+  it.each([
+    null,
+    "",
+    "journal",
+    "https://evil.com",
+    "//evil.com",
+    "/\\evil.com",
+    "/\t/evil.com",
+    "/.//evil.com",
+    "/..//evil.com",
+    "/%2e%2e//evil.com",
+  ])(
     "falls back to / for %j",
     (next) => {
       expect(safeRedirectPath(next)).toBe("/");
