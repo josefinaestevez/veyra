@@ -71,7 +71,22 @@ scripts/          One-off asset scripts
    npx supabase db push
    ```
 
-4. Start the dev server:
+4. Configure Supabase Auth. In the dashboard, open **Authentication → URL Configuration**:
+
+   - **Site URL:** the production origin, e.g. `https://veyra-one.vercel.app`.
+   - **Redirect URLs:** one entry per origin that needs sign-in:
+
+     | Entry | For |
+     | --- | --- |
+     | `https://veyra-one.vercel.app/auth/callback**` | Production |
+     | `https://veyra-*-<vercel-scope>.vercel.app/auth/callback**` | Vercel previews (optional) |
+     | `http://localhost:3000/auth/callback**` | Local development |
+
+   The trailing `**` is required. Sign-in sends readers back to the page they were on with `/auth/callback?next=…` (see `authCallbackUrl()` in `src/lib/safe-redirect.ts`), and Supabase also compares the query string. If a URL is not allowed, Supabase falls back to the Site URL, and readers land on the home page.
+
+   Under **Authentication → Emails → Confirm signup**, keep the default `{{ .ConfirmationURL }}` link so the confirmation goes through `/auth/callback`. The reader has to open the link in the browser they signed up in. For Google sign-in, enable the Google provider and use the Supabase callback URL it shows in Google Cloud.
+
+5. Start the dev server:
 
    ```bash
    npm run dev
