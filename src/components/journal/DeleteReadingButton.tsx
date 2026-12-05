@@ -28,10 +28,9 @@ export function DeleteReadingButton({ id }: { id: string }) {
       return;
     }
     if (outcome === "signed_out") {
-      // The page redirects signed-out visitors home when it re-renders.
-      setDeleting(false);
+      // The page redirects signed-out visitors home when it re-renders; if it
+      // doesn't, the error below still tells the reader the delete failed.
       router.refresh();
-      return;
     }
     setDeleting(false);
     setFailed(true);
