@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { savedReadingsLabel, spreadLabel, translations, withCount } from "./translations";
+import { authModalLabels, savedReadingsLabel, spreadLabel, translations, withCount } from "./translations";
 
 const { en, es } = translations;
 
@@ -39,6 +39,45 @@ describe("translations", () => {
     for (const path of keyPaths(en)) {
       expect(placeholders(valueAt(es, path) as string), path).toEqual(placeholders(valueAt(en, path) as string));
     }
+  });
+});
+
+describe("Spanish copy", () => {
+  // Spain Spanish with tú ("elige", "comprueba"), never the voseo forms.
+  const VOSEO =
+    /(?<!\p{L})(vos|podés|tenés|querés|sabés|elegí|revisá|probá|escribí|comprobá|intentá|volvé|abrí|pedí|usá)(?!\p{L})/iu;
+
+  it("catches the voseo forms", () => {
+    expect("Elegí otra contraseña.").toMatch(VOSEO);
+    expect("Revisá tu correo").toMatch(VOSEO);
+    expect("Elige otra contraseña.").not.toMatch(VOSEO);
+  });
+
+  it("uses tú, not vos", () => {
+    for (const path of keyPaths(es)) {
+      expect(valueAt(es, path) as string, path).not.toMatch(VOSEO);
+    }
+  });
+});
+
+describe("authModalLabels", () => {
+  it("names the window and its button for each view", () => {
+    expect(authModalLabels(en, "signup")).toEqual({
+      title: "Save your reading",
+      subtitle: "Create a free account to build your journal",
+      submit: "Create account",
+    });
+    expect(authModalLabels(en, "signin")).toEqual({
+      title: "Welcome back",
+      subtitle: "Sign in to access your journal",
+      submit: "Sign in",
+    });
+    expect(authModalLabels(en, "reset")).toEqual({
+      title: "Reset your password",
+      subtitle: "Enter your email and we'll send you a link to choose a new one",
+      submit: "Send reset link",
+    });
+    expect(authModalLabels(es, "reset").submit).toBe("Enviar enlace");
   });
 });
 

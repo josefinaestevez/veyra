@@ -5,10 +5,16 @@ import { localSupabase } from "./e2e/signed-in/local-supabase";
  * Signed-in flows (e2e/signed-in/), against a local Supabase in Docker:
  * `npx supabase start`, then `npm run test:e2e:auth`. Never the hosted
  * project: localSupabase() refuses any URL that isn't on this machine.
- * Gemini is still faked in the browser (see e2e/fixtures.ts).
+ * Gemini is still faked in the browser (see e2e/fixtures.ts). Emails (the
+ * password reset link) are read from the stack's mail catcher, Mailpit.
+ *
+ * The browser uses `localhost`, not 127.0.0.1: `next start` gives route
+ * handlers a `localhost` request URL whatever host was used, so the auth
+ * callback redirects there, and its session cookies must be for that host.
+ * The server still only listens on 127.0.0.1.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
-const baseURL = `http://127.0.0.1:${PORT}`;
+const baseURL = `http://localhost:${PORT}`;
 const isCI = !!process.env.CI;
 const supabase = localSupabase();
 

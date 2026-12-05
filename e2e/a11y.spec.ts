@@ -16,6 +16,12 @@ const UI = {
     resultTitle: "The Quiet Threshold",
     feedbackMessage: "What's on your mind?",
     send: "Send",
+    signIn: "Sign in",
+    signInTab: "Sign In",
+    forgotPassword: "Forgot password?",
+    resetTitle: "Reset your password",
+    linkExpired: "This link is invalid or has expired",
+    requestNewLink: "Send a new link",
   },
   es: {
     withQuestion: /Con una pregunta/,
@@ -28,6 +34,12 @@ const UI = {
     resultTitle: "El Umbral Tranquilo",
     feedbackMessage: "¿Qué tienes en mente?",
     send: "Enviar",
+    signIn: "Iniciar sesión",
+    signInTab: "Iniciar sesión",
+    forgotPassword: "¿Has olvidado tu contraseña?",
+    resetTitle: "Restablece tu contraseña",
+    linkExpired: "Este enlace no es válido o ha caducado",
+    requestNewLink: "Pedir un enlace nuevo",
   },
 } as const;
 
@@ -75,6 +87,28 @@ for (const language of ["en", "es"] as const) {
         await expect(page.getByRole("main").getByRole("button")).toBeVisible();
         await expectNoA11yViolations(page, `${path} signed out`);
       }
+    });
+
+    test("the password reset view of the sign-in window and the reset page", async ({ page }) => {
+      await page.goto("/the-tarot");
+      await page.getByRole("banner").getByRole("button", { name: ui.signIn, exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      // The tab, not the submit button with the same Spanish label.
+      await dialog.getByRole("button", { name: ui.signInTab, exact: true, pressed: false }).click();
+      await dialog.getByRole("button", { name: ui.forgotPassword }).click();
+      await expect(dialog.getByRole("heading", { name: ui.resetTitle })).toBeVisible();
+      await expect(dialog.getByRole("textbox")).toBeFocused();
+      await expectNoA11yViolations(page, "sign-in window, reset view");
+
+      // Signed out, the reset page says the link is invalid or expired.
+      await page.goto("/auth/reset-password");
+      await expect(page.getByRole("heading", { level: 1, name: ui.linkExpired })).toBeVisible();
+      await expectNoA11yViolations(page, "reset page, signed out");
+
+      // Its button opens the window straight in the reset view.
+      await page.getByRole("button", { name: ui.requestNewLink }).click();
+      await expect(dialog.getByRole("heading", { name: ui.resetTitle })).toBeVisible();
+      await expectNoA11yViolations(page, "reset page, window open");
     });
 
     test("every step of a reading", async ({ page, gemini }) => {

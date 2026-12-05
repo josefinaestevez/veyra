@@ -94,6 +94,33 @@ export interface Translations {
     createAccount: string;
     signIn: string;
     checkEmail: string;
+    /** The sign-in tab's link to the reset view (#30). */
+    forgotPassword: string;
+    resetTitle: string;
+    resetSubtitle: string;
+    sendResetLink: string;
+    backToSignIn: string;
+    /** The same whether or not the email has an account, so it reveals neither. */
+    resetSent: string;
+  };
+  /** /auth/reset-password, where a reset link lets the reader choose a new password (#30). */
+  resetPassword: {
+    title: string;
+    subtitle: string;
+    newPassword: string;
+    confirmPassword: string;
+    /** "{count}" is replaced with the minimum password length. */
+    passwordHint: string;
+    save: string;
+    /** "{count}" is replaced with the minimum password length. */
+    tooShort: string;
+    mismatch: string;
+    successTitle: string;
+    successMessage: string;
+    home: string;
+    expiredTitle: string;
+    expiredMessage: string;
+    requestNewLink: string;
   };
   header: {
     homeLabel: string;
@@ -270,6 +297,30 @@ export const translations: Record<Language, Translations> = {
       createAccount: "Create account",
       signIn: "Sign in",
       checkEmail: "Check your email for a confirmation link.",
+      forgotPassword: "Forgot password?",
+      resetTitle: "Reset your password",
+      resetSubtitle: "Enter your email and we'll send you a link to choose a new one",
+      sendResetLink: "Send reset link",
+      backToSignIn: "Back to sign in",
+      resetSent:
+        "If there's an account for that email, we've sent a link to reset your password. Open it in this browser within an hour.",
+    },
+    resetPassword: {
+      title: "Choose a new password",
+      subtitle: "Enter your new password twice to confirm it.",
+      newPassword: "New password",
+      confirmPassword: "Confirm new password",
+      passwordHint: "At least {count} characters.",
+      save: "Save new password",
+      tooShort: "Your password needs at least {count} characters.",
+      mismatch: "The passwords don't match. Check that both are the same.",
+      successTitle: "Password changed",
+      successMessage: "Your password has been changed. Use it the next time you sign in.",
+      home: "Back to home",
+      expiredTitle: "This link is invalid or has expired",
+      expiredMessage:
+        "Password reset links work once, for an hour, and only in the browser where you asked for them. Ask for a new one and open it here.",
+      requestNewLink: "Send a new link",
     },
     header: {
       homeLabel: "Veyra — return to home",
@@ -355,6 +406,8 @@ export const translations: Record<Language, Translations> = {
         emailRateLimit: "We've sent too many emails to this address. Please wait a few minutes and try again.",
         rateLimit: "Too many attempts. Please wait a moment and try again.",
         signupDisabled: "New accounts can't be created right now. Please try again later.",
+        samePassword: "That's your current password. Please choose a different one.",
+        sessionExpired: "Your session has expired. Ask for a new reset link and try again.",
         network: "We couldn't reach the server. Check your connection and try again.",
         generic: "Something went wrong. Please try again.",
       },
@@ -451,6 +504,30 @@ export const translations: Record<Language, Translations> = {
       createAccount: "Crear cuenta",
       signIn: "Iniciar sesión",
       checkEmail: "Revisa tu correo: te enviamos un enlace de confirmación.",
+      forgotPassword: "¿Has olvidado tu contraseña?",
+      resetTitle: "Restablece tu contraseña",
+      resetSubtitle: "Escribe tu correo y te enviaremos un enlace para elegir una nueva",
+      sendResetLink: "Enviar enlace",
+      backToSignIn: "Volver a iniciar sesión",
+      resetSent:
+        "Si hay una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contraseña. Ábrelo en este navegador antes de que pase una hora.",
+    },
+    resetPassword: {
+      title: "Elige una contraseña nueva",
+      subtitle: "Escribe tu contraseña nueva dos veces para confirmarla.",
+      newPassword: "Contraseña nueva",
+      confirmPassword: "Repite la contraseña nueva",
+      passwordHint: "Al menos {count} caracteres.",
+      save: "Guardar contraseña",
+      tooShort: "Tu contraseña debe tener al menos {count} caracteres.",
+      mismatch: "Las contraseñas no coinciden. Comprueba que las dos sean iguales.",
+      successTitle: "Contraseña cambiada",
+      successMessage: "Tu contraseña se ha cambiado. Úsala la próxima vez que inicies sesión.",
+      home: "Volver al inicio",
+      expiredTitle: "Este enlace no es válido o ha caducado",
+      expiredMessage:
+        "Los enlaces para restablecer la contraseña solo sirven una vez, durante una hora y en el navegador donde los pediste. Pide uno nuevo y ábrelo aquí.",
+      requestNewLink: "Pedir un enlace nuevo",
     },
     header: {
       homeLabel: "Veyra — volver al inicio",
@@ -536,6 +613,8 @@ export const translations: Record<Language, Translations> = {
         emailRateLimit: "Enviamos demasiados correos a esta dirección. Espera unos minutos e inténtalo de nuevo.",
         rateLimit: "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
         signupDisabled: "Ahora no se pueden crear cuentas nuevas. Inténtalo más tarde.",
+        samePassword: "Esa es tu contraseña actual. Elige otra distinta.",
+        sessionExpired: "Tu sesión ha caducado. Pide un enlace nuevo para restablecer la contraseña e inténtalo de nuevo.",
         network: "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         generic: "Algo salió mal. Inténtalo de nuevo.",
       },
@@ -551,6 +630,22 @@ export function withCount(template: string, count: number): string {
 /** "3 readings saved" / "3 lecturas guardadas". */
 export function savedReadingsLabel(t: Translations, count: number): string {
   return withCount(count === 1 ? t.journal.savedOne : t.journal.savedMany, count);
+}
+
+/** The sign-in window's title, subtitle and submit button for what it shows. */
+export function authModalLabels(
+  t: Translations,
+  view: "signup" | "signin" | "reset",
+): { title: string; subtitle: string; submit: string } {
+  const m = t.authModal;
+  switch (view) {
+    case "signup":
+      return { title: m.signUpTitle, subtitle: m.signUpSubtitle, submit: m.createAccount };
+    case "signin":
+      return { title: m.signInTitle, subtitle: m.signInSubtitle, submit: m.signIn };
+    case "reset":
+      return { title: m.resetTitle, subtitle: m.resetSubtitle, submit: m.sendResetLink };
+  }
 }
 
 /** "Single card" or "3-card spread", in the reader's language. */

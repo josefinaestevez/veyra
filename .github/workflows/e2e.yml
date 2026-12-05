@@ -64,10 +64,11 @@ jobs:
       - run: npm ci
 
       # Local Supabase in Docker with the migrations applied, using the CLI
-      # from package-lock.json. Only Postgres, Auth, PostgREST and the API
-      # gateway are needed. Default local keys, no secrets.
+      # from package-lock.json. Only Postgres, Auth, PostgREST, the API
+      # gateway and Mailpit (the password reset test reads its email there)
+      # are needed. Default local keys, no secrets.
       - name: Start local Supabase
-        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Get Playwright version
         id: playwright

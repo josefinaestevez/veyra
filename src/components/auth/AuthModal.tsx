@@ -4,11 +4,13 @@ import { useState, useEffect, useId, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { authCallbackUrl } from "@/lib/safe-redirect";
+import { authCallbackUrl, RESET_PASSWORD_PATH } from "@/lib/safe-redirect";
 import { authErrorKey } from "@/lib/auth-errors";
+import type { AuthModalView } from "@/lib/auth-modal";
+import { authModalLabels } from "@/lib/translations";
 import { Button, TextField } from "@josefinaestevez/ui";
 
-type Tab = "signin" | "signup";
+type Tab = Exclude<AuthModalView, "reset">;
 
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
@@ -29,15 +31,20 @@ export function AuthModal() {
  * opened it.
  */
 function AuthDialog() {
-  const { closeAuthModal, authReturn } = useAuth();
+  const { closeAuthModal, authReturn, authModalView } = useAuth();
   const { t: text } = useLanguage();
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const pressedBackdrop = useRef(false);
+  const focusEmailAfterSwitch = useRef(false);
 
-  const [tab, setTab] = useState<Tab>("signup");
+  const [view, setView] = useState<AuthModalView>(authModalView);
+  // The tabs' state; the reset view is reached from (and returns to) sign-in.
+  const tab: Tab = view === "reset" ? "signin" : view;
+  const isReset = view === "reset";
+  const labels = authModalLabels(text, view);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +68,22 @@ function AuthDialog() {
       });
     };
   }, []);
+
+  // Switching to or from the reset view removes the control that had focus
+  // ("Forgot password?" or "Back to sign in"): move it to the email field,
+  // which is where the reader continues, instead of losing it to the page.
+  useEffect(() => {
+    if (!focusEmailAfterSwitch.current) return;
+    focusEmailAfterSwitch.current = false;
+    dialogRef.current?.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
+  }, [view]);
+
+  function switchView(next: AuthModalView) {
+    focusEmailAfterSwitch.current = next === "reset" || view === "reset";
+    setView(next);
+    setError(null);
+    setMessage(null);
+  }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLDialogElement>) {
     if (e.key !== "Tab") return;
@@ -90,7 +113,18 @@ function AuthDialog() {
 
     try {
       const supabase = createClient();
-      if (tab === "signup") {
+      if (isReset) {
+        // The link goes through the auth callback, which signs the reader in
+        // with a recovery session and opens the reset page. PKCE keeps the
+        // code verifier in this browser, so the link only works here.
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: authCallbackUrl(window.location.origin, RESET_PASSWORD_PATH),
+        });
+        if (error) throw error;
+        // Supabase answers the same for an email without an account, and so
+        // does this message, so it never tells who has an account.
+        setMessage(text.authModal.resetSent);
+      } else if (tab === "signup") {
         // The confirmation link goes through the auth callback, which signs the
         // reader in and brings them back to this page, usually in a new tab:
         // keep what the pending action needs for that tab.
@@ -188,49 +222,50 @@ function AuthDialog() {
         <div className="text-center space-y-1">
           <p aria-hidden className="font-serif text-arcana-accent/60 text-sm">✦</p>
           <h2 id={titleId} className="font-serif text-arcana-parchment text-2xl">
-            {tab === "signup" ? text.authModal.signUpTitle : text.authModal.signInTitle}
+            {labels.title}
           </h2>
           <p id={descriptionId} className="font-sans text-arcana-muted text-xs">
-            {tab === "signup"
-              ? text.authModal.signUpSubtitle
-              : text.authModal.signInSubtitle}
+            {labels.subtitle}
           </p>
         </div>
 
-        {/* Google */}
-        <button
-          type="button"
-          onClick={handleGoogle}
-          className="w-full flex items-center justify-center gap-3 border border-arcana-accent/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist hover:border-arcana-accent/40 hover:text-arcana-parchment transition-all"
-        >
-          <GoogleIcon />
-          {text.authModal.continueWithGoogle}
-        </button>
-
-        <div className="flex items-center gap-3">
-          <div className="flex-1 border-t border-arcana-accent/10" />
-          <span className="font-sans text-arcana-muted text-xs">{text.authModal.or}</span>
-          <div className="flex-1 border-t border-arcana-accent/10" />
-        </div>
-
-        {/* Tabs */}
-        <div className="flex border border-arcana-accent/20 rounded-xl overflow-hidden">
-          {(["signup", "signin"] as Tab[]).map((t) => (
+        {/* Google and the tabs; the reset view only asks for the email */}
+        {!isReset && (
+          <>
             <button
-              key={t}
               type="button"
-              aria-pressed={tab === t}
-              onClick={() => { setTab(t); setError(null); setMessage(null); }}
-              className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
-                tab === t
-                  ? "bg-arcana-accent/10 text-arcana-accent"
-                  : "text-arcana-muted hover:text-arcana-mist"
-              }`}
+              onClick={handleGoogle}
+              className="w-full flex items-center justify-center gap-3 border border-arcana-accent/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist hover:border-arcana-accent/40 hover:text-arcana-parchment transition-all"
             >
-              {t === "signup" ? text.authModal.signUpTab : text.authModal.signInTab}
+              <GoogleIcon />
+              {text.authModal.continueWithGoogle}
             </button>
-          ))}
-        </div>
+
+            <div className="flex items-center gap-3">
+              <div className="flex-1 border-t border-arcana-accent/10" />
+              <span className="font-sans text-arcana-muted text-xs">{text.authModal.or}</span>
+              <div className="flex-1 border-t border-arcana-accent/10" />
+            </div>
+
+            <div className="flex border border-arcana-accent/20 rounded-xl overflow-hidden">
+              {(["signup", "signin"] as Tab[]).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={tab === t}
+                  onClick={() => switchView(t)}
+                  className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
+                    tab === t
+                      ? "bg-arcana-accent/10 text-arcana-accent"
+                      : "text-arcana-muted hover:text-arcana-mist"
+                  }`}
+                >
+                  {t === "signup" ? text.authModal.signUpTab : text.authModal.signInTab}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-3">
@@ -245,17 +280,30 @@ function AuthDialog() {
             required
             inputClassName="rounded-xl"
           />
-          <TextField
-            type="password"
-            label={text.authModal.password}
-            hideLabel
-            autoComplete={tab === "signup" ? "new-password" : "current-password"}
-            placeholder={text.authModal.password}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            inputClassName="rounded-xl"
-          />
+          {!isReset && (
+            <TextField
+              type="password"
+              label={text.authModal.password}
+              hideLabel
+              autoComplete={tab === "signup" ? "new-password" : "current-password"}
+              placeholder={text.authModal.password}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              inputClassName="rounded-xl"
+            />
+          )}
+          {tab === "signin" && !isReset && (
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={() => switchView("reset")}
+                className="font-sans text-arcana-muted text-xs underline underline-offset-2 hover:text-arcana-mist transition-colors"
+              >
+                {text.authModal.forgotPassword}
+              </button>
+            </div>
+          )}
 
           {error && (
             <p role="alert" className="font-sans text-arcana-danger text-xs">{error}</p>
@@ -270,9 +318,21 @@ function AuthDialog() {
             className="w-full"
             disabled={loading}
           >
-            {loading ? "…" : tab === "signup" ? text.authModal.createAccount : text.authModal.signIn}
+            {loading ? "…" : labels.submit}
           </Button>
         </form>
+
+        {isReset && (
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => switchView("signin")}
+              className="font-sans text-arcana-muted text-xs underline underline-offset-2 hover:text-arcana-mist transition-colors"
+            >
+              {text.authModal.backToSignIn}
+            </button>
+          </div>
+        )}
 
         <button
           type="button"

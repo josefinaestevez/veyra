@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   AuthApiError,
   AuthRetryableFetchError,
+  AuthSessionMissingError,
   AuthWeakPasswordError,
 } from "@supabase/supabase-js";
 import { authErrorKey } from "./auth-errors";
@@ -19,6 +20,14 @@ describe("authErrorKey", () => {
     ["over_request_rate_limit", "rateLimit"],
     ["signup_disabled", "signupDisabled"],
     ["email_provider_disabled", "signupDisabled"],
+    ["same_password", "samePassword"],
+    ["session_not_found", "sessionExpired"],
+    ["session_expired", "sessionExpired"],
+    ["refresh_token_not_found", "sessionExpired"],
+    ["refresh_token_already_used", "sessionExpired"],
+    ["reauthentication_needed", "sessionExpired"],
+    ["reauthentication_not_valid", "sessionExpired"],
+    ["reauth_nonce_missing", "sessionExpired"],
   ])("maps the %s code to %s", (code, key) => {
     expect(authErrorKey(new AuthApiError("raw provider text", 400, code))).toBe(key);
   });
@@ -40,6 +49,10 @@ describe("authErrorKey", () => {
 
   it("maps failed requests to the network message", () => {
     expect(authErrorKey(new AuthRetryableFetchError("Failed to fetch", 0))).toBe("network");
+  });
+
+  it("maps a missing session to the expired session message", () => {
+    expect(authErrorKey(new AuthSessionMissingError())).toBe("sessionExpired");
   });
 
   it.each([

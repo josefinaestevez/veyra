@@ -15,6 +15,8 @@ export type AuthErrorKey =
   | "emailRateLimit"
   | "rateLimit"
   | "signupDisabled"
+  | "samePassword"
+  | "sessionExpired"
   | "network"
   | "generic";
 
@@ -32,6 +34,17 @@ const BY_CODE: Record<string, AuthErrorKey> = {
   over_request_rate_limit: "rateLimit",
   signup_disabled: "signupDisabled",
   email_provider_disabled: "signupDisabled",
+  // Choosing a new password (lib/password-reset): the same one as before, or
+  // a session that is gone or too old to change it (the reset link's session
+  // ended, or "Secure password change" wants a recent sign-in).
+  same_password: "samePassword",
+  session_not_found: "sessionExpired",
+  session_expired: "sessionExpired",
+  refresh_token_not_found: "sessionExpired",
+  refresh_token_already_used: "sessionExpired",
+  reauthentication_needed: "sessionExpired",
+  reauthentication_not_valid: "sessionExpired",
+  reauth_nonce_missing: "sessionExpired",
 };
 
 export function authErrorKey(error: unknown): AuthErrorKey {
@@ -42,5 +55,7 @@ export function authErrorKey(error: unknown): AuthErrorKey {
   // supabase-js wraps failed requests (offline, server unreachable or down) in
   // this error, which has no code.
   if (name === "AuthRetryableFetchError") return "network";
+  // Thrown by supabase-js, without a code, when there is no session at all.
+  if (name === "AuthSessionMissingError") return "sessionExpired";
   return "generic";
 }
