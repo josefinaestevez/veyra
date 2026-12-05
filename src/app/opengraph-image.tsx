@@ -71,7 +71,7 @@ export default function OgImage() {
           display: "flex",
         }}
       >
-        78 cards · tarot for self-reflection
+        3-card readings · tarot for self-reflection
       </div>
     </div>,
     { ...size }
