@@ -34,6 +34,11 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
   const { user, isLoadingAuth, openAuthModal } = useAuth();
   const { interpretations } = reading;
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const savedRef = useRef<HTMLParagraphElement>(null);
+  // Set when the reader pressed Save to journal (directly or through the
+  // sign-in window), so the saved message can take focus from the removed
+  // button. Not set for the automatic save after Google sign-in.
+  const focusSavedRef = useRef(false);
   const spreadGrid = `grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`;
 
   const saveRequest = useCallback((): SaveReadingRequest => ({
@@ -73,7 +78,17 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
     if (user) void saveReading();
   }, [saveOnSignIn, isLoadingAuth, user, saveReading]);
 
+  // Save to journal is replaced by the saved message: move focus there instead
+  // of letting it drop to the page, unless the reader has moved on meanwhile.
+  useEffect(() => {
+    if (saveState !== "saved" || !focusSavedRef.current) return;
+    focusSavedRef.current = false;
+    const active = document.activeElement;
+    if (active === null || active === document.body) savedRef.current?.focus();
+  }, [saveState]);
+
   function handleSave() {
+    focusSavedRef.current = true;
     if (user) {
       saveReading();
     } else {
@@ -148,7 +163,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
         <ReflectionQuestions questions={reading.reflection_questions} />
 
         <div className="space-y-3">
-          <h3 className="font-serif text-arcana-accent text-lg">{t.readingDisplay.actionsTitle}</h3>
+          <h2 className="font-serif text-arcana-accent text-lg">{t.readingDisplay.actionsTitle}</h2>
           <ol className="space-y-3">
             {reading.actions.map((action, i) => (
               <li key={i} className="flex gap-3 items-start">
@@ -177,7 +192,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
             </Button>
           )}
           {saveState === "saved" && (
-            <p className="font-sans text-arcana-accent text-sm">
+            <p ref={savedRef} tabIndex={-1} className="font-sans text-arcana-accent text-sm outline-none">
               {t.readingDisplay.savedToJournal}
             </p>
           )}

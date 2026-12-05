@@ -11,9 +11,9 @@ export function ReflectionQuestions({ questions }: ReflectionQuestionsProps) {
 
   return (
     <div className="space-y-2">
-      <h3 className="font-serif text-arcana-accent text-lg">
+      <h2 className="font-serif text-arcana-accent text-lg">
         {t.readingDisplay.reflectionTitle}
-      </h3>
+      </h2>
       <ol className="space-y-3">
         {questions.map((q, i) => (
           <li key={i} className="flex gap-3 items-start">

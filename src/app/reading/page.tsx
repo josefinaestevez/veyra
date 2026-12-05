@@ -77,9 +77,13 @@ export default function ReadingPage() {
   }, [phase]);
 
   const isCentered = phase !== "result";
+  // The intention menu and the result have a visible h1. The other steps have
+  // no visible heading, so they get a visually hidden one.
+  const needsHiddenHeading = phase === "drawing" || phase === "loading" || phase === "error";
 
   return (
     <main className={`flex flex-1 flex-col items-center px-6 py-8 ${isCentered ? "justify-center" : ""}`}>
+      {needsHiddenHeading && <h1 className="sr-only">{t.reading.title}</h1>}
 
       {/* ── Phase: idle + intention + suggesting ────────────────────────── */}
       {(phase === "idle" || phase === "intention" || phase === "suggesting") && (

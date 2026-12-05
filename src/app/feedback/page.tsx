@@ -40,7 +40,7 @@ export default function FeedbackPage() {
   if (status === "success") {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center px-6 gap-4 text-center">
-        <p className="font-serif text-arcana-accent text-2xl">{t.feedback.successTitle}</p>
+        <h1 className="font-serif text-arcana-accent text-2xl">{t.feedback.successTitle}</h1>
         <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.feedback.successMessage}</p>
         <Link href="/" className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mt-4">
           {t.feedback.backToApp}

@@ -35,9 +35,9 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
         <p className="font-sans text-arcana-muted text-sm">{t.intention.introLine2}</p>
       </div>
 
-      <h2 className="font-serif text-3xl text-arcana-parchment text-center">
+      <h1 className="font-serif text-3xl text-arcana-parchment text-center">
         {t.intention.title}
-      </h2>
+      </h1>
 
       <div className="grid grid-cols-1 gap-3">
         {OPTIONS.map(({ key, icon, labelKey, descKey }) => (

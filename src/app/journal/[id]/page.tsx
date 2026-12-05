@@ -58,7 +58,7 @@ export default async function JournalEntryPage({
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16">
-          <JournalNotice kind="entryLoadError" showBackLink />
+          <JournalNotice kind="entryLoadError" showBackLink isPageTitle />
         </main>
       </HeaderLayout>
     );
@@ -71,100 +71,102 @@ export default async function JournalEntryPage({
 
   return (
     <HeaderLayout>
-      <article className="w-full max-w-4xl mx-auto px-6 py-16 space-y-12">
+      <main>
+        <article className="w-full max-w-4xl mx-auto px-6 py-16 space-y-12">
 
-        {/* Back */}
-        <JournalBackLink />
+          {/* Back */}
+          <JournalBackLink />
 
-        {/* Header */}
-        <header className="text-center space-y-3 max-w-2xl mx-auto">
-          <p className="font-sans text-arcana-muted text-xs">
-            <ReadingDate iso={created_at} />
-          </p>
-          <h1 className="font-serif text-arcana-parchment text-4xl">{reading.title}</h1>
-          {intention && (
-            <p className="font-sans text-arcana-accent text-sm italic">
-              &ldquo;{intention}&rdquo;
+          {/* Header */}
+          <header className="text-center space-y-3 max-w-2xl mx-auto">
+            <p className="font-sans text-arcana-muted text-xs">
+              <ReadingDate iso={created_at} />
             </p>
-          )}
-          <p className="font-sans text-arcana-accent text-base leading-relaxed">
-            {reading.summary}
-          </p>
-        </header>
+            <h1 className="font-serif text-arcana-parchment text-4xl">{reading.title}</h1>
+            {intention && (
+              <p className="font-sans text-arcana-accent text-sm italic">
+                &ldquo;{intention}&rdquo;
+              </p>
+            )}
+            <p className="font-sans text-arcana-accent text-base leading-relaxed">
+              {reading.summary}
+            </p>
+          </header>
 
-        {/* Cards */}
-        <section className={spreadGrid}>
-          {drawn_cards.map((dc, i) => (
-            <Card
-              key={dc.card.id}
-              variant="muted"
-              className="flex flex-col items-center gap-4"
-            >
-              <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
-                <CardImage card={dc.card} className="object-contain" />
-              </div>
-              <div className="text-center space-y-1">
-                <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
-                  {reading.position_labels[i] ?? dc.position}
-                </p>
-                <p className="font-serif text-arcana-parchment text-lg font-bold">
-                  <CardName card={dc.card} />
-                </p>
-              </div>
-              {reading.interpretations?.[i] && (
-                <div className="space-y-2 text-center">
-                  {paragraphs(reading.interpretations[i].short).map((para, j) => (
-                    <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
-                      {para}
-                    </p>
-                  ))}
+          {/* Cards */}
+          <section className={spreadGrid}>
+            {drawn_cards.map((dc, i) => (
+              <Card
+                key={dc.card.id}
+                variant="muted"
+                className="flex flex-col items-center gap-4"
+              >
+                <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
+                  <CardImage card={dc.card} className="object-contain" />
                 </div>
-              )}
-            </Card>
-          ))}
-        </section>
+                <div className="text-center space-y-1">
+                  <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
+                    {reading.position_labels[i] ?? dc.position}
+                  </p>
+                  <p className="font-serif text-arcana-parchment text-lg font-bold">
+                    <CardName card={dc.card} />
+                  </p>
+                </div>
+                {reading.interpretations?.[i] && (
+                  <div className="space-y-2 text-center">
+                    {paragraphs(reading.interpretations[i].short).map((para, j) => (
+                      <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            ))}
+          </section>
 
-        {/* Long interpretations, as on the live result */}
-        <LongInterpretations
-          drawnCards={drawn_cards}
-          interpretations={reading.interpretations}
-          gridClassName={spreadGrid}
-        />
+          {/* Long interpretations, as on the live result */}
+          <LongInterpretations
+            drawnCards={drawn_cards}
+            interpretations={reading.interpretations}
+            gridClassName={spreadGrid}
+          />
 
-        {/* Reflection + Actions */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
-          <div className="space-y-3">
-            <h3 className="font-serif text-arcana-accent text-lg"><JournalText name="reflectTitle" /></h3>
-            <ul className="space-y-3">
-              {reading.reflection_questions.map((q, i) => (
-                <li key={i} className="flex gap-3 items-start">
-                  <span aria-hidden="true" className="text-arcana-accent/40 mt-1 shrink-0">✦</span>
-                  <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{q}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="space-y-3">
-            <h3 className="font-serif text-arcana-accent text-lg"><JournalText name="actionsTitle" /></h3>
-            <ol className="space-y-3">
-              {reading.actions.map((action, i) => (
-                <li key={i} className="flex gap-3 items-start">
-                  <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
-                  <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+          {/* Reflection + Actions */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
+            <div className="space-y-3">
+              <h2 className="font-serif text-arcana-accent text-lg"><JournalText name="reflectTitle" /></h2>
+              <ul className="space-y-3">
+                {reading.reflection_questions.map((q, i) => (
+                  <li key={i} className="flex gap-3 items-start">
+                    <span aria-hidden="true" className="text-arcana-accent/40 mt-1 shrink-0">✦</span>
+                    <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{q}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="space-y-3">
+              <h2 className="font-serif text-arcana-accent text-lg"><JournalText name="actionsTitle" /></h2>
+              <ol className="space-y-3">
+                {reading.actions.map((action, i) => (
+                  <li key={i} className="flex gap-3 items-start">
+                    <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                    <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
 
-        {/* Closing */}
-        <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
-          <p className="font-serif text-arcana-mist text-base italic">
-            &ldquo;{reading.closing}&rdquo;
-          </p>
-          <DeleteReadingButton id={entry.id} />
-        </footer>
-      </article>
+          {/* Closing */}
+          <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
+            <p className="font-serif text-arcana-mist text-base italic">
+              &ldquo;{reading.closing}&rdquo;
+            </p>
+            <DeleteReadingButton id={entry.id} />
+          </footer>
+        </article>
+      </main>
     </HeaderLayout>
   );
 }

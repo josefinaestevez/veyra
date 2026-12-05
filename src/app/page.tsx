@@ -16,25 +16,18 @@ export default function Home() {
       {/* Top nav */}
       <div className="absolute top-6 right-6 flex items-center gap-6">
         <NavLink href="/the-tarot" linkComponent={Link}>{t.learn.title}</NavLink>
+        {!isLoadingAuth && user && (
+          <NavLink href="/journal" linkComponent={Link}>{t.header.journal}</NavLink>
+        )}
+        {/* One button for both states, so it keeps focus when the sign-in
+            window closes after signing in (as in the header). */}
         {!isLoadingAuth && (
-          user ? (
-            <>
-              <NavLink href="/journal" linkComponent={Link}>{t.header.journal}</NavLink>
-              <button
-                onClick={() => signOut()}
-                className="focus-ring rounded-sm font-sans text-arcana-muted text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-              >
-                {t.header.signOut}
-              </button>
-            </>
-          ) : (
-            <button
-              onClick={() => openAuthModal()}
-              className="focus-ring rounded-sm font-sans text-arcana-muted text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
-            >
-              {t.header.signIn}
-            </button>
-          )
+          <button
+            onClick={user ? () => signOut() : () => openAuthModal()}
+            className="focus-ring rounded-sm font-sans text-arcana-muted text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+          >
+            {user ? t.header.signOut : t.header.signIn}
+          </button>
         )}
       </div>
 
