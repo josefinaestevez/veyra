@@ -1,3 +1,5 @@
+import type { AuthErrorKey } from "./auth-errors";
+
 export type Language = "en" | "es";
 
 export interface Translations {
@@ -151,6 +153,10 @@ export interface Translations {
     themeWork: string;
     themeInner: string;
     privacyNote: string;
+  };
+  /** Friendly, translated auth errors for the sign-in window (see auth-errors.ts). */
+  authFeedback: {
+    errors: Record<AuthErrorKey, string>;
   };
 }
 
@@ -307,6 +313,20 @@ export const translations: Record<Language, Translations> = {
       themeInner: "Inner World",
       privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
     },
+    authFeedback: {
+      errors: {
+        invalidCredentials: "That email and password don't match. Please try again.",
+        emailNotConfirmed: "Please confirm your email first: open the link we sent you.",
+        userExists: "There's already an account with this email. Try signing in instead.",
+        weakPassword: "That password is too weak. Try a longer one, mixing letters, numbers and symbols.",
+        invalidEmail: "That email address doesn't look right. Please check it.",
+        emailRateLimit: "We've sent too many emails to this address. Please wait a few minutes and try again.",
+        rateLimit: "Too many attempts. Please wait a moment and try again.",
+        signupDisabled: "New accounts can't be created right now. Please try again later.",
+        network: "We couldn't reach the server. Check your connection and try again.",
+        generic: "Something went wrong. Please try again.",
+      },
+    },
   },
   es: {
     feedback: {
@@ -459,6 +479,20 @@ export const translations: Record<Language, Translations> = {
       themeWork: "Trabajo y Propósito",
       themeInner: "Mundo Interior",
       privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
+    },
+    authFeedback: {
+      errors: {
+        invalidCredentials: "El correo y la contraseña no coinciden. Intentá de nuevo.",
+        emailNotConfirmed: "Primero confirmá tu correo: abrí el enlace que te enviamos.",
+        userExists: "Ya existe una cuenta con este correo. Probá iniciar sesión.",
+        weakPassword: "La contraseña es demasiado débil. Probá una más larga, con letras, números y símbolos.",
+        invalidEmail: "Esa dirección de correo no parece válida. Revisala.",
+        emailRateLimit: "Enviamos demasiados correos a esta dirección. Esperá unos minutos e intentá de nuevo.",
+        rateLimit: "Demasiados intentos. Esperá un momento e intentá de nuevo.",
+        signupDisabled: "Ahora no se pueden crear cuentas nuevas. Intentá más tarde.",
+        network: "No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.",
+        generic: "Algo salió mal. Intentá de nuevo.",
+      },
     },
   },
 };

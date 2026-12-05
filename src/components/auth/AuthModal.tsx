@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { authCallbackUrl } from "@/lib/safe-redirect";
+import { authErrorKey } from "@/lib/auth-errors";
 import { Button, TextField } from "@josefinaestevez/ui";
 
 type Tab = "signin" | "signup";
@@ -90,16 +91,25 @@ function AuthDialog() {
     try {
       const supabase = createClient();
       if (tab === "signup") {
-        const { error } = await supabase.auth.signUp({ email, password });
+        // The confirmation link goes through the auth callback, which signs the
+        // reader in and brings them back to this page.
+        const { pathname, search, origin } = window.location;
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: authCallbackUrl(origin, `${pathname}${search}`) },
+        });
         if (error) throw error;
-        setMessage(text.authModal.checkEmail);
+        // With a session the reader is signed in and onAuthStateChange closes
+        // the window; without one the email still has to be confirmed.
+        if (!data.session) setMessage(text.authModal.checkEmail);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         // onAuthStateChange in AuthContext handles close + callback
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(text.authFeedback.errors[authErrorKey(err)]);
     } finally {
       setLoading(false);
     }
@@ -117,7 +127,7 @@ function AuthDialog() {
         redirectTo: authCallbackUrl(origin, returnTo),
       },
     });
-    if (error) setError(error.message);
+    if (error) setError(text.authFeedback.errors[authErrorKey(error)]);
   }
 
   return (
