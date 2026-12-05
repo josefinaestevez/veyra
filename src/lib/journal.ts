@@ -41,8 +41,11 @@ export function journalEntryResult<T>({ data, error }: QueryResult<T>): LoadResu
 /**
  * What the delete button should do with a DELETE /api/readings/[id] status.
  * A 404 means the reading is missing (or not the user's), so it is already
- * gone from their journal and is treated like a successful delete.
+ * gone from their journal and is treated like a successful delete. A 401
+ * means the session expired, so retrying can't help.
  */
-export function deleteOutcome(status: number): "removed" | "error" {
-  return (status >= 200 && status < 300) || status === 404 ? "removed" : "error";
+export function deleteOutcome(status: number): "removed" | "signed_out" | "error" {
+  if ((status >= 200 && status < 300) || status === 404) return "removed";
+  if (status === 401) return "signed_out";
+  return "error";
 }

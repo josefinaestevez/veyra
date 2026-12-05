@@ -1,5 +1,4 @@
 import { notFound, redirect } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +6,7 @@ import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { resolveDrawnCards } from "@/lib/cards";
 import { isReadingId, journalEntryResult } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
-import { JournalNotice } from "@/components/journal/JournalNotice";
+import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
 import { DrawnCard, ReadingResponse } from "@/types";
 
 interface SavedReading {
@@ -60,12 +59,7 @@ export default async function JournalEntryPage({
       <article className="w-full max-w-4xl mx-auto px-6 py-16 space-y-12">
 
         {/* Back */}
-        <Link
-          href="/journal"
-          className="font-sans text-xs uppercase tracking-widest text-arcana-mist/40 hover:text-arcana-mist/70 transition-colors"
-        >
-          ← Journal
-        </Link>
+        <JournalBackLink />
 
         {/* Header */}
         <header className="text-center space-y-3 max-w-2xl mx-auto">

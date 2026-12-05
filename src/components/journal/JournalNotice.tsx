@@ -30,15 +30,21 @@ export function JournalNotice({ kind, showBackLink = false }: { kind: NoticeKind
             {t.journal.retry}
           </Button>
         )}
-        {showBackLink && (
-          <Link
-            href="/journal"
-            className="font-sans text-xs uppercase tracking-widest text-arcana-mist/40 hover:text-arcana-mist/70 transition-colors"
-          >
-            {t.journal.backToJournal}
-          </Link>
-        )}
+        {showBackLink && <JournalBackLink />}
       </div>
     </div>
+  );
+}
+
+/** "← Journal" in the reader's language. */
+export function JournalBackLink() {
+  const { t } = useLanguage();
+  return (
+    <Link
+      href="/journal"
+      className="font-sans text-xs uppercase tracking-widest text-arcana-mist/40 hover:text-arcana-mist/70 transition-colors"
+    >
+      {t.journal.backToJournal}
+    </Link>
   );
 }

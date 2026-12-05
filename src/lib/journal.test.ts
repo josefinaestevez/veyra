@@ -66,8 +66,12 @@ describe("deleteOutcome", () => {
     expect(deleteOutcome(404)).toBe("removed");
   });
 
-  it("treats server errors and a lost session as errors", () => {
+  it("reports an expired session separately, since retrying can't help", () => {
+    expect(deleteOutcome(401)).toBe("signed_out");
+  });
+
+  it("treats server errors as errors", () => {
     expect(deleteOutcome(500)).toBe("error");
-    expect(deleteOutcome(401)).toBe("error");
+    expect(deleteOutcome(503)).toBe("error");
   });
 });

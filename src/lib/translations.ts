@@ -73,6 +73,11 @@ export interface Translations {
     entryLoadError: string;
     entryNotFound: string;
     deleteError: string;
+    removeReading: string;
+    removeConfirm: string;
+    removeYes: string;
+    removing: string;
+    cancel: string;
     retry: string;
     backToJournal: string;
   };
@@ -185,6 +190,11 @@ export const translations: Record<Language, Translations> = {
       entryLoadError: "We couldn't open this reading right now.",
       entryNotFound: "This reading isn't in your journal. It may have been removed.",
       deleteError: "We couldn't remove this reading. Please try again.",
+      removeReading: "Remove reading",
+      removeConfirm: "Remove this reading?",
+      removeYes: "Yes, remove",
+      removing: "Removing…",
+      cancel: "Cancel",
       retry: "Try again",
       backToJournal: "← Journal",
     },
@@ -295,6 +305,11 @@ export const translations: Record<Language, Translations> = {
       entryLoadError: "No pudimos abrir esta lectura en este momento.",
       entryNotFound: "Esta lectura no está en tu diario. Puede que se haya eliminado.",
       deleteError: "No pudimos eliminar esta lectura. Por favor intenta de nuevo.",
+      removeReading: "Eliminar lectura",
+      removeConfirm: "¿Eliminar esta lectura?",
+      removeYes: "Sí, eliminar",
+      removing: "Eliminando…",
+      cancel: "Cancelar",
       retry: "Intentar de nuevo",
       backToJournal: "← Diario",
     },

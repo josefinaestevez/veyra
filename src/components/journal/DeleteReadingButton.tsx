@@ -27,6 +27,12 @@ export function DeleteReadingButton({ id }: { id: string }) {
       router.refresh();
       return;
     }
+    if (outcome === "signed_out") {
+      // The page redirects signed-out visitors home when it re-renders.
+      setDeleting(false);
+      router.refresh();
+      return;
+    }
     setDeleting(false);
     setFailed(true);
   }
@@ -35,13 +41,13 @@ export function DeleteReadingButton({ id }: { id: string }) {
     return (
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-4">
-          <span className="font-sans text-arcana-mist/50 text-xs">Remove this reading?</span>
+          <span className="font-sans text-arcana-mist/50 text-xs">{t.journal.removeConfirm}</span>
           <button
             onClick={handleDelete}
             disabled={deleting}
             className="font-sans text-red-400/70 text-xs hover:text-red-400 transition-colors disabled:opacity-40"
           >
-            {deleting ? "Removing…" : "Yes, remove"}
+            {deleting ? t.journal.removing : t.journal.removeYes}
           </button>
           <button
             onClick={() => {
@@ -51,7 +57,7 @@ export function DeleteReadingButton({ id }: { id: string }) {
             disabled={deleting}
             className="font-sans text-arcana-mist/40 text-xs hover:text-arcana-mist/60 transition-colors disabled:opacity-40"
           >
-            Cancel
+            {t.journal.cancel}
           </button>
         </div>
         {failed && (
@@ -68,7 +74,7 @@ export function DeleteReadingButton({ id }: { id: string }) {
       onClick={() => setConfirming(true)}
       className="font-sans text-arcana-mist/30 text-xs hover:text-red-400/60 transition-colors"
     >
-      Remove reading
+      {t.journal.removeReading}
     </button>
   );
 }
