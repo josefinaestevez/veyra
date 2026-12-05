@@ -59,6 +59,20 @@ export interface Translations {
     more: string;
     less: string;
   };
+  /** App-level 404 page (#31). */
+  notFound: {
+    title: string;
+    message: string;
+    home: string;
+    library: string;
+  };
+  /** App-level error page (#31). */
+  errorPage: {
+    title: string;
+    message: string;
+    retry: string;
+    home: string;
+  };
   cardReveal: {
     /** Accessible name of a face-down card, after its position, e.g. "Past: …". */
     faceDown: string;
@@ -220,6 +234,18 @@ export const translations: Record<Language, Translations> = {
     expandable: {
       more: "Reflect deeper",
       less: "Step back",
+    },
+    notFound: {
+      title: "Page not found",
+      message: "This page doesn't exist, or it has moved.",
+      home: "Back to home",
+      library: "Explore the cards",
+    },
+    errorPage: {
+      title: "Something went wrong",
+      message: "This page couldn't load right now.",
+      retry: "Try again",
+      home: "Back to home",
     },
     cardReveal: {
       faceDown: "face-down card, press to reveal",
@@ -387,6 +413,18 @@ export const translations: Record<Language, Translations> = {
     expandable: {
       more: "Reflexionar más profundo",
       less: "Dar un paso atrás",
+    },
+    notFound: {
+      title: "Página no encontrada",
+      message: "Esta página no existe o se ha movido.",
+      home: "Volver al inicio",
+      library: "Explorar las cartas",
+    },
+    errorPage: {
+      title: "Algo salió mal",
+      message: "No se pudo cargar esta página en este momento.",
+      retry: "Intentar de nuevo",
+      home: "Volver al inicio",
     },
     cardReveal: {
       faceDown: "carta boca abajo, pulsa para revelarla",
