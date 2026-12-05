@@ -35,12 +35,13 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  // Add more projects here (for example a setup project plus signed-in flows)
-  // by matching on file names; guest specs live in e2e/*.spec.ts.
+  // Guest specs live in e2e/*.spec.ts. Signed-in flows need a local Supabase
+  // and have their own config (playwright.signed-in.config.ts).
   projects: [
     {
       name: "guest",
       testMatch: /.*\.spec\.ts/,
+      testIgnore: /signed-in\//,
       use: { ...devices["Desktop Chrome"] },
     },
   ],

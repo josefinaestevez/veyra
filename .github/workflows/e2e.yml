@@ -50,3 +50,51 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  e2e-signed-in:
+    name: e2e (signed in, local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+
+      # Local Supabase in Docker with the migrations applied, using the CLI
+      # from package-lock.json. Only Postgres, Auth, PostgREST and the API
+      # gateway are needed. Default local keys, no secrets.
+      - name: Start local Supabase
+        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # Reads the local URL and keys from `supabase status`, builds the app
+      # with them and runs e2e/signed-in. Gemini is still faked in the browser.
+      - run: npm run test:e2e:auth
+
+      - name: Upload Playwright report and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-signed-in
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
