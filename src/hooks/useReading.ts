@@ -4,11 +4,12 @@ import { useReducer, useCallback } from "react";
 import { drawCards } from "@/lib/cards";
 import { BUSY_ERROR, BusyError, fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
+import type { PendingReading } from "@/lib/pending-reading";
 import { DeckFilter, DrawnCard, ReadingResponse, ReadingState } from "@/types";
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
-type Action =
+export type Action =
   | { type: "BEGIN_INTENTION" }
   | { type: "SET_INTENTION"; intention: string }
   | { type: "SUGGEST_START" }
@@ -20,11 +21,12 @@ type Action =
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
   | { type: "FETCH_ERROR"; error: string }
   | { type: "SET_DECK_FILTER"; filter: DeckFilter }
+  | { type: "RESTORE"; pending: PendingReading }
   | { type: "RESET" };
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
 
-const initialState: ReadingState = {
+export const initialState: ReadingState = {
   phase: "idle",
   drawnCards: [],
   reading: null,
@@ -32,9 +34,10 @@ const initialState: ReadingState = {
   intention: null,
   suggestedQuestions: [],
   deckFilter: "major",
+  restored: false,
 };
 
-function readingReducer(state: ReadingState, action: Action): ReadingState {
+export function readingReducer(state: ReadingState, action: Action): ReadingState {
   switch (action.type) {
     case "BEGIN_INTENTION":
       return { ...initialState, phase: "intention", deckFilter: state.deckFilter };
@@ -70,6 +73,16 @@ function readingReducer(state: ReadingState, action: Action): ReadingState {
     case "FETCH_ERROR":
       return { ...state, phase: "error", error: action.error };
 
+    case "RESTORE":
+      return {
+        ...initialState,
+        phase: "result",
+        drawnCards: action.pending.drawnCards,
+        intention: action.pending.intention,
+        reading: action.pending.reading,
+        restored: true,
+      };
+
     case "RESET":
       return initialState;
 
@@ -97,6 +110,10 @@ export interface UseReadingReturn extends ReadingState {
   proceedQuick: () => void;
   setDeckFilter: (filter: DeckFilter) => void;
   submitReading: () => Promise<void>;
+  /** After an error: asks again for the same cards and intention, if any were drawn. */
+  retry: () => void;
+  /** Shows a reading kept across a sign-in redirect (see lib/pending-reading). */
+  restore: (pending: PendingReading) => void;
   reset: () => void;
 }
 
@@ -159,6 +176,20 @@ export function useReading(language: Language): UseReadingReturn {
     }
   }, [state.drawnCards, state.intention, language]);
 
+  // A failed reading keeps its cards and intention, so retrying asks for the
+  // same reading again. A failed suggestion has no cards yet: back to the menu.
+  const retry = useCallback(() => {
+    if (state.drawnCards.length > 0) {
+      void submitReading();
+    } else {
+      dispatch({ type: "BEGIN_INTENTION" });
+    }
+  }, [state.drawnCards.length, submitReading]);
+
+  const restore = useCallback((pending: PendingReading) => {
+    dispatch({ type: "RESTORE", pending });
+  }, []);
+
   const reset = useCallback(() => dispatch({ type: "RESET" }), []);
 
   return {
@@ -171,6 +202,8 @@ export function useReading(language: Language): UseReadingReturn {
     proceedQuick,
     setDeckFilter,
     submitReading,
+    retry,
+    restore,
     reset,
   };
 }

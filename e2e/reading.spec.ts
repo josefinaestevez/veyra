@@ -134,7 +134,7 @@ test("curated question: pick a question and get a reading", async ({ page, gemin
 });
 
 test.describe("Gemini failures", () => {
-  test("a server error shows the error state and Try again starts over", async ({ page, gemini }) => {
+  test("a server error shows the error state and Start a New Reading goes back to the menu", async ({ page, gemini }) => {
     await gemini.failReading(500, { error: "Could not generate a reading" });
     await startReading(page, "en");
     await askOwnQuestion(page, "en", "What do I need to let go of?");
@@ -146,8 +146,29 @@ test.describe("Gemini failures", () => {
     await expect(page.getByText("Could not generate a reading")).toHaveCount(0);
     expect(gemini.readingRequests).toHaveLength(1);
 
-    await page.getByRole("button", { name: UI.en.tryAgain }).click();
+    await page.getByRole("button", { name: UI.en.newReading }).click();
     await expect(page.getByRole("heading", { name: UI.en.menuTitle })).toBeVisible();
+  });
+
+  test("Try again asks for the same cards and question again", async ({ page, gemini }) => {
+    const question = "What do I need to let go of?";
+    await gemini.failReading(500, { error: "Could not generate a reading" }, { times: 1 });
+    await startReading(page, "en");
+    await askOwnQuestion(page, "en", question);
+    await revealAllCards(page, 3);
+    await page.getByRole("button", { name: UI.en.getReading }).click();
+    await expect(page.getByText(UI.en.error)).toBeVisible();
+
+    await page.getByRole("button", { name: UI.en.tryAgain }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
+    expect(gemini.readingRequests).toHaveLength(2);
+    const [failed, retried] = gemini.readingRequests;
+    expect(retried.cardIds).toEqual(failed.cardIds);
+    expect(retried.intention).toBe(question);
+    for (const id of failed.cardIds) {
+      await expect(page.getByRole("img", { name: getCard(id)!.name, exact: true })).toBeVisible();
+    }
   });
 
   test("an out-of-quota answer shows the busy message in Spanish", async ({ page, gemini }) => {
@@ -159,5 +180,45 @@ test.describe("Gemini failures", () => {
 
     await expect(page.getByText(UI.es.busy)).toBeVisible();
     await expect(page.getByRole("button", { name: UI.es.tryAgain })).toBeVisible();
+  });
+});
+
+test.describe("Google sign-in from Save to journal", () => {
+  test("the reading survives the redirect and comes back to the reading page", async ({ page, gemini }) => {
+    const question = "What do I need to let go of?";
+    await startReading(page, "en");
+    await askOwnQuestion(page, "en", question);
+    const request = await revealAndRead(page, gemini, "en");
+
+    // Stand in for Google and the auth callback: capture where Supabase is
+    // asked to send the user back, then return to the reading page without a
+    // session (as if sign-in was cancelled), which must still show the reading.
+    let redirectTo: string | null = null;
+    await page.route("**/auth/v1/authorize**", async (route) => {
+      redirectTo = new URL(route.request().url()).searchParams.get("redirect_to");
+      const appOrigin = redirectTo ? new URL(redirectTo).origin : "";
+      await route.fulfill({ status: 302, headers: { location: `${appOrigin}/reading` } });
+    });
+
+    await page.getByRole("button", { name: "Save to journal" }).click();
+    await page.getByRole("button", { name: "Continue with Google" }).click();
+
+    await expect.poll(() => redirectTo).not.toBeNull();
+    const callback = new URL(redirectTo!);
+    expect(callback.pathname).toBe("/auth/callback");
+    expect(callback.searchParams.get("next")).toBe("/reading");
+
+    await expect(page).toHaveURL(/\/reading$/);
+    await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
+    for (const id of request.cardIds) {
+      await expect(page.getByRole("img", { name: getCard(id)!.name, exact: true })).toBeVisible();
+    }
+    // Restored from storage, not fetched again.
+    expect(gemini.readingRequests).toHaveLength(1);
+    await expect(page.getByRole("button", { name: "Save to journal" })).toBeVisible();
+
+    // Restored once: a reload starts a fresh reading.
+    await page.reload();
+    await expect(page.getByRole("heading", { name: UI.en.menuTitle })).toBeVisible();
   });
 });

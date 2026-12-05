@@ -71,6 +71,31 @@ describe("createAuthModalController", () => {
     expect(setOpen).not.toHaveBeenCalled();
   });
 
+  it("runs beforeRedirect when leaving for an OAuth provider", () => {
+    const { controller } = setup();
+    const save = vi.fn();
+    const beforeRedirect = vi.fn();
+
+    controller.open(save, { beforeRedirect });
+    controller.prepareRedirect();
+
+    expect(beforeRedirect).toHaveBeenCalledTimes(1);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("does not run beforeRedirect from an earlier opening", () => {
+    const { controller } = setup();
+    const beforeRedirect = vi.fn();
+
+    controller.open(vi.fn(), { beforeRedirect });
+    controller.close();
+    controller.prepareRedirect();
+    controller.open();
+    controller.prepareRedirect();
+
+    expect(beforeRedirect).not.toHaveBeenCalled();
+  });
+
   it("does not run a save from an earlier opening when reopened from the header", () => {
     const { controller, schedule } = setup();
 

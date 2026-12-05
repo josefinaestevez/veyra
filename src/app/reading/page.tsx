@@ -9,6 +9,7 @@ import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
 import { BUSY_ERROR } from "@/lib/api";
+import { browserSessionStorage, clearPendingReading, takePendingReading } from "@/lib/pending-reading";
 
 export default function ReadingPage() {
   const { language, t } = useLanguage();
@@ -19,6 +20,7 @@ export default function ReadingPage() {
     intention,
     error,
     suggestedQuestions,
+    restored,
     beginIntention,
     commitIntention,
     requestSuggestions,
@@ -26,14 +28,29 @@ export default function ReadingPage() {
     proceedBlind,
     proceedQuick,
     submitReading,
+    retry,
+    restore,
     reset,
   } = useReading(language);
 
-  // Skip idle — go straight to intention selection
+  // Back from Google sign-in with a reading to save: show it again. Otherwise
+  // skip idle and go straight to intention selection.
   useEffect(() => {
-    beginIntention();
+    const storage = browserSessionStorage();
+    const pending = storage && takePendingReading(storage, Date.now());
+    if (pending) {
+      restore(pending);
+    } else {
+      beginIntention();
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const startOver = () => {
+    const storage = browserSessionStorage();
+    if (storage) clearPendingReading(storage);
+    reset();
+  };
 
   useEffect(() => {
     if (phase === "loading" || phase === "result") {
@@ -69,7 +86,13 @@ export default function ReadingPage() {
 
       {/* ── Phase: result ───────────────────────────────────────────────── */}
       {phase === "result" && reading && (
-        <ReadingDisplay reading={reading} drawnCards={drawnCards} intention={intention} onReset={reset} />
+        <ReadingDisplay
+          reading={reading}
+          drawnCards={drawnCards}
+          intention={intention}
+          saveOnSignIn={restored}
+          onReset={startOver}
+        />
       )}
 
       {/* ── Phase: error ────────────────────────────────────────────────── */}
@@ -78,7 +101,10 @@ export default function ReadingPage() {
           <p className="font-sans text-arcana-mist text-sm">
             {error === BUSY_ERROR ? t.reading.busyMessage : t.reading.errorMessage}
           </p>
-          <Button variant="ghost" onClick={reset}>{t.reading.tryAgain}</Button>
+          <Button variant="primary" onClick={retry}>{t.reading.tryAgain}</Button>
+          {drawnCards.length > 0 && (
+            <Button variant="ghost" onClick={startOver}>{t.readingDisplay.newReading}</Button>
+          )}
         </div>
       )}
     </main>
