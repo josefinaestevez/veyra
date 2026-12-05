@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
@@ -6,6 +6,7 @@ import { resolveDrawnCards } from "@/lib/cards";
 import { isReadingId, journalEntryResult } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
+import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { JournalText, ReadingDate } from "@/components/journal/JournalText";
 import { CardImage, CardName } from "@/components/cards/CardText";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
@@ -29,7 +30,17 @@ export default async function JournalEntryPage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user) redirect("/");
+  // Signed out: ask to sign in here; the entry shows once the session exists.
+  if (!user) {
+    return (
+      <HeaderLayout>
+        <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
+          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
+          <JournalSignIn />
+        </main>
+      </HeaderLayout>
+    );
+  }
 
   // A malformed id can't match a reading, and would make Postgres fail the uuid cast.
   if (!isReadingId(id)) notFound();

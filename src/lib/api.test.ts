@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BusyError, fetchSuggestions } from "./api";
+import { BusyError, fetchReading, fetchSuggestions } from "./api";
+import { spreadFromIds } from "./cards";
 
 function stubFetch(status: number, body: string) {
   vi.stubGlobal("fetch", async () => new Response(body, { status }));
@@ -23,5 +24,17 @@ describe("API client errors", () => {
   it("does not treat an unrelated 503 as busy", async () => {
     stubFetch(503, "Service Unavailable");
     await expect(fetchSuggestions("ctx", "en")).rejects.not.toBeInstanceOf(BusyError);
+  });
+
+  it("passes the abort signal on to fetch", async () => {
+    const seen: (AbortSignal | null | undefined)[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init?: RequestInit) => {
+      seen.push(init?.signal);
+      return new Response('{"questions":[]}', { status: 200 });
+    });
+    const controller = new AbortController();
+    await fetchSuggestions("ctx", "en", controller.signal);
+    await fetchReading(spreadFromIds(["the-fool"])!, "en", null, controller.signal);
+    expect(seen).toEqual([controller.signal, controller.signal]);
   });
 });

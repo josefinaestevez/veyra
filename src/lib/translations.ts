@@ -39,6 +39,8 @@ export interface Translations {
     loadingSubtext: string;
     errorMessage: string;
     busyMessage: string;
+    /** Shown when a reading or suggestion request gets no answer in time. */
+    timeoutMessage: string;
     tryAgain: string;
   };
   positions: {
@@ -114,6 +116,8 @@ export interface Translations {
     notFound: string;
   };
   journal: {
+    /** Shown instead of the journal (or an entry) to visitors who are signed out. */
+    signInPrompt: string;
     loadError: string;
     entryLoadError: string;
     entryNotFound: string;
@@ -215,6 +219,7 @@ export const translations: Record<Language, Translations> = {
       errorMessage: "Something went wrong while fetching your reading.",
       busyMessage:
         "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
+      timeoutMessage: "Veyra took too long to answer. Please try again.",
       tryAgain: "Try Again",
     },
     positions: {
@@ -287,6 +292,7 @@ export const translations: Record<Language, Translations> = {
       notFound: "Card not found.",
     },
     journal: {
+      signInPrompt: "Sign in to see your journal.",
       loadError: "We couldn't load your journal right now.",
       entryLoadError: "We couldn't open this reading right now.",
       entryNotFound: "This reading isn't in your journal. It may have been removed.",
@@ -394,6 +400,7 @@ export const translations: Record<Language, Translations> = {
       errorMessage: "Algo salió mal al obtener tu lectura.",
       busyMessage:
         "Veyra está descansando un momento — hay demasiadas lecturas ahora. Por favor, inténtalo de nuevo en un minuto.",
+      timeoutMessage: "Veyra ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",
       tryAgain: "Intentar de nuevo",
     },
     positions: {
@@ -466,6 +473,7 @@ export const translations: Record<Language, Translations> = {
       notFound: "Carta no encontrada.",
     },
     journal: {
+      signInPrompt: "Inicia sesión para ver tu diario.",
       loadError: "No pudimos cargar tu diario en este momento.",
       entryLoadError: "No pudimos abrir esta lectura en este momento.",
       entryNotFound: "Esta lectura no está en tu diario. Puede que se haya eliminado.",

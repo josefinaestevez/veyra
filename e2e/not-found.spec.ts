@@ -28,6 +28,18 @@ test("an unknown card returns 404 with a link to the card library", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "The Tarot" })).toBeVisible();
 });
 
+test("/oauth/consent no longer starts a Google sign-in", async ({ page }) => {
+  let authorize = 0;
+  await page.route("**/auth/v1/authorize**", (route) => {
+    authorize++;
+    return route.abort();
+  });
+  const response = await page.goto("/oauth/consent");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  expect(authorize).toBe(0);
+});
+
 test.describe("Spanish browser", () => {
   test.use({ locale: "es-ES" });
 

@@ -22,9 +22,10 @@ test("signing out ends the session and closes the journal", async ({ page, admin
     .poll(async () => (await admin.auth.getUser(token)).error?.status, { message: "old token rejected" })
     .toBeGreaterThanOrEqual(400);
 
-  // The journal and its API turn the visitor away; the reading is untouched.
+  // The journal asks the visitor to sign in and its API turns them away; the reading is untouched.
   await page.goto("/journal");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/journal$/);
+  await expect(page.getByRole("main").getByText("Sign in to see your journal.")).toBeVisible();
   await expect(page.getByText("A Private Reading")).toHaveCount(0);
   expect((await page.request.get("/api/readings")).status()).toBe(401);
   expect(await readingsOf(admin, account.id)).toHaveLength(1);
@@ -44,7 +45,7 @@ test("a wrong password shows the friendly message and doesn't sign in", async ({
   await dialog.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   await page.goto("/journal");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("main").getByText("Sign in to see your journal.")).toBeVisible();
 });
 
 test("signing up with an email that has an account says so", async ({ page, admin, account }) => {

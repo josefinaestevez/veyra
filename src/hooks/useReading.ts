@@ -1,8 +1,8 @@
 "use client";
 
-import { useReducer, useCallback, type Dispatch } from "react";
+import { useReducer, useCallback, useEffect, useRef, type Dispatch } from "react";
 import { drawCards } from "@/lib/cards";
-import { BUSY_ERROR, BusyError, fetchReading, fetchSuggestions } from "@/lib/api";
+import { BUSY_ERROR, BusyError, TIMEOUT_ERROR, TimeoutError, fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import type { PendingReading } from "@/lib/pending-reading";
 import { DeckFilter, DrawnCard, ReadingResponse, ReadingState } from "@/types";
@@ -94,14 +94,69 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
   }
 }
 
-/** BUSY_ERROR for quota errors, so the page can show its calm message instead. */
+/**
+ * BUSY_ERROR for quota errors and TIMEOUT_ERROR for requests that got no
+ * answer, so the page can show a specific message instead of the generic one.
+ */
 export function errorMessage(err: unknown): string {
   if (err instanceof BusyError) return BUSY_ERROR;
+  if (err instanceof TimeoutError) return TIMEOUT_ERROR;
   return err instanceof Error ? err.message : "Something went wrong";
+}
+
+// ─── Requests ─────────────────────────────────────────────────────────────────
+
+/**
+ * How long the reader waits for /api/reading or /api/suggest-questions. The
+ * server gives Gemini at most GEMINI_DEADLINE_MS (18 s, in lib/gemini) across
+ * all attempts and then answers with a clean error, so 25 s leaves room for
+ * the network and a cold start: normally the server's own answer arrives
+ * first, and this only fires when the request hangs.
+ */
+export const REQUEST_TIMEOUT_MS = 25_000;
+
+export interface RequestOptions {
+  /** Aborts the request without reporting an error (the reader moved on). */
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}
+
+/**
+ * Runs `run` with a signal that aborts after `timeoutMs` (rejecting with
+ * TimeoutError) or when `signal` aborts (rejecting with its reason). Settles
+ * on abort even if `run` ignores its signal.
+ */
+export async function withTimeout<T>(
+  run: (signal: AbortSignal) => Promise<T>,
+  { signal, timeoutMs = REQUEST_TIMEOUT_MS }: RequestOptions = {},
+): Promise<T> {
+  const controller = new AbortController();
+  const abortFromCaller = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abortFromCaller();
+  else signal?.addEventListener("abort", abortFromCaller, { once: true });
+  const timer = setTimeout(() => controller.abort(new TimeoutError()), timeoutMs);
+
+  const aborted = new Promise<never>((_, reject) => {
+    const fail = () => reject(controller.signal.reason);
+    if (controller.signal.aborted) fail();
+    else controller.signal.addEventListener("abort", fail, { once: true });
+  });
+
+  try {
+    return await Promise.race([run(controller.signal), aborted]);
+  } catch (err) {
+    // fetch rejects with its own AbortError; report why it was aborted instead.
+    throw controller.signal.aborted ? controller.signal.reason : err;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abortFromCaller);
+  }
 }
 
 // ─── Async flows ──────────────────────────────────────────────────────────────
 // Kept outside the hook so each branch can be tested with a plain dispatch.
+// A request aborted through options.signal dispatches nothing after its start
+// action: the reader has already moved on.
 
 /** Asks for suggested questions: SUGGEST_START, then SUGGEST_SUCCESS or SUGGEST_ERROR. */
 export async function loadSuggestions(
@@ -109,13 +164,14 @@ export async function loadSuggestions(
   context: string,
   language: Language,
   fetcher: typeof fetchSuggestions = fetchSuggestions,
+  options: RequestOptions = {},
 ): Promise<void> {
   dispatch({ type: "SUGGEST_START" });
   try {
-    const questions = await fetcher(context, language);
-    dispatch({ type: "SUGGEST_SUCCESS", questions });
+    const questions = await withTimeout((signal) => fetcher(context, language, signal), options);
+    if (!options.signal?.aborted) dispatch({ type: "SUGGEST_SUCCESS", questions });
   } catch (err) {
-    dispatch({ type: "SUGGEST_ERROR", error: errorMessage(err) });
+    if (!options.signal?.aborted) dispatch({ type: "SUGGEST_ERROR", error: errorMessage(err) });
   }
 }
 
@@ -128,14 +184,18 @@ export async function loadReading(
   state: Pick<ReadingState, "drawnCards" | "intention">,
   language: Language,
   fetcher: typeof fetchReading = fetchReading,
+  options: RequestOptions = {},
 ): Promise<void> {
   if (state.drawnCards.length === 0) return;
   dispatch({ type: "FETCH_START" });
   try {
-    const reading = await fetcher(state.drawnCards, language, state.intention);
-    dispatch({ type: "FETCH_SUCCESS", reading });
+    const reading = await withTimeout(
+      (signal) => fetcher(state.drawnCards, language, state.intention, signal),
+      options,
+    );
+    if (!options.signal?.aborted) dispatch({ type: "FETCH_SUCCESS", reading });
   } catch (err) {
-    dispatch({ type: "FETCH_ERROR", error: errorMessage(err) });
+    if (!options.signal?.aborted) dispatch({ type: "FETCH_ERROR", error: errorMessage(err) });
   }
 }
 
@@ -169,10 +229,25 @@ export interface UseReadingReturn extends ReadingState {
 export function useReading(language: Language): UseReadingReturn {
   const [state, dispatch] = useReducer(readingReducer, initialState);
 
+  // The request in flight, if any. Starting another one, going back to the
+  // menu, resetting or leaving the page aborts it.
+  const inFlight = useRef<AbortController | null>(null);
+  const cancelRequest = useCallback(() => {
+    inFlight.current?.abort();
+    inFlight.current = null;
+  }, []);
+  const nextRequest = useCallback((): RequestOptions => {
+    cancelRequest();
+    inFlight.current = new AbortController();
+    return { signal: inFlight.current.signal };
+  }, [cancelRequest]);
+  useEffect(() => cancelRequest, [cancelRequest]);
+
   /** Transition from idle → intention selection screen */
   const beginIntention = useCallback(() => {
+    cancelRequest();
     dispatch({ type: "BEGIN_INTENTION" });
-  }, []);
+  }, [cancelRequest]);
 
   /** "I have a question" path — store intention then draw cards */
   const commitIntention = useCallback((intention: string) => {
@@ -182,8 +257,8 @@ export function useReading(language: Language): UseReadingReturn {
 
   /** "Help me find one" path — fetch 3 suggested questions from Gemini */
   const requestSuggestions = useCallback(
-    (context: string) => loadSuggestions(dispatch, context, language),
-    [language],
+    (context: string) => loadSuggestions(dispatch, context, language, fetchSuggestions, nextRequest()),
+    [language, nextRequest],
   );
 
   /** User picks one of the 3 suggested questions, then draw cards */
@@ -208,23 +283,33 @@ export function useReading(language: Language): UseReadingReturn {
 
   /** Submit drawn cards + intention to the reading API */
   const submitReading = useCallback(
-    () => loadReading(dispatch, { drawnCards: state.drawnCards, intention: state.intention }, language),
-    [state.drawnCards, state.intention, language],
+    () =>
+      loadReading(
+        dispatch,
+        { drawnCards: state.drawnCards, intention: state.intention },
+        language,
+        fetchReading,
+        nextRequest(),
+      ),
+    [state.drawnCards, state.intention, language, nextRequest],
   );
 
   const retry = useCallback(() => {
     if (retryStep({ drawnCards: state.drawnCards }) === "resubmit") {
       void submitReading();
     } else {
-      dispatch({ type: "BEGIN_INTENTION" });
+      beginIntention();
     }
-  }, [state.drawnCards, submitReading]);
+  }, [state.drawnCards, submitReading, beginIntention]);
 
   const restore = useCallback((pending: PendingReading) => {
     dispatch({ type: "RESTORE", pending });
   }, []);
 
-  const reset = useCallback(() => dispatch({ type: "RESET" }), []);
+  const reset = useCallback(() => {
+    cancelRequest();
+    dispatch({ type: "RESET" });
+  }, [cancelRequest]);
 
   return {
     ...state,

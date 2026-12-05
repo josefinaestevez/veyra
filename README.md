@@ -135,7 +135,7 @@ CI runs the suite in a separate workflow (`.github/workflows/e2e.yml`) and uploa
 
 #### Signed-in flows
 
-`e2e/signed-in/` covers signing in, saving a reading, the journal list and an entry (with its long interpretations), removing a reading, signing out, and the sign-in window's errors (wrong password, an email that already has an account). These tests run against a local Supabase in Docker, never the hosted project, and check the database as well as the screen:
+`e2e/signed-in/` covers signing in, saving a reading, the journal list and an entry (with its long interpretations), removing a reading, signing in from a journal page while signed out, signing out, and the sign-in window's errors (wrong password, an email that already has an account). These tests run against a local Supabase in Docker, never the hosted project, and check the database as well as the screen:
 
 ```bash
 npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor

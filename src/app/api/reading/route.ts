@@ -7,6 +7,14 @@ import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
 
 const limiter = createRateLimiter({ windowMs: 60_000 });
 
+/**
+ * Seconds the platform lets this route run. Gemini gets at most
+ * GEMINI_DEADLINE_MS (18 s) across attempts (lib/gemini), so 30 s lets the
+ * route answer with its own error instead of being cut off by a shorter
+ * platform default.
+ */
+export const maxDuration = 30;
+
 const SYSTEM_PROMPT = `You are a reflective writing assistant that uses tarot symbolism as a framework for self-inquiry and emotional clarity.
 
 Your role is NOT to predict the future, make supernatural claims, or present tarot as fortune-telling. Instead, you help users explore their current emotions, patterns, tensions, and possibilities through the symbolic meaning of the cards.
