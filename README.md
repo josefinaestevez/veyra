@@ -103,6 +103,20 @@ npx supabase stop       # when you're done
 
 After changing a migration, run `npx supabase db reset` before `test db` so the local database picks it up. The `Database tests` workflow (`.github/workflows/db-tests.yml`) runs the same commands on every push to `main` and on pull requests.
 
+### End-to-end tests
+
+Playwright smoke tests in `e2e/` drive the guest flows in Chromium: the home page, the reading flow (own question and open reading, in English and Spanish, through draw, reveal and reading), the Gemini error and busy states, the tarot browser and a card page, and the language switch.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e                  # builds the app and runs the suite
+npx playwright show-report        # open the HTML report after a run
+```
+
+`playwright.config.ts` builds the app and serves it with `next start` on port 3100 (set `E2E_PORT` to change it; the port must be free). The build goes to the usual `.next` folder with the dummy values below baked in, so run `npm run build` again before using `npm start` with your real keys. The app gets dummy Supabase and Gemini values, so no `.env.local` is needed and no real service is called: Gemini is faked by intercepting `/api/reading` and `/api/suggest-questions` in the browser (`e2e/fixtures.ts`), and guest flows never reach Supabase.
+
+CI runs the suite in a separate workflow (`.github/workflows/e2e.yml`) and uploads the Playwright report and traces as an artifact when it fails.
+
 ## Card images
 
 All 78 card images are scans of the original 1909 Rider-Waite deck, illustrated by Pamela Colman Smith under the direction of A. E. Waite. The scans are in the public domain and come from Wikimedia Commons ([Category:Rider-Waite tarot deck (Roses & Lilies)](https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies))). `scripts/download-card-images.sh` fetches them and resizes them for the web (350x600 JPEG, padded rather than stretched). It needs `curl` and Python 3 with Pillow.
