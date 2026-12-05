@@ -9,6 +9,14 @@ import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
 
 const limiter = createRateLimiter({ windowMs: 60_000 });
 
+/**
+ * Seconds the platform lets this route run. Gemini gets at most
+ * GEMINI_DEADLINE_MS (18 s) across attempts (lib/gemini), so 30 s lets the
+ * route answer with its own error instead of being cut off by a shorter
+ * platform default.
+ */
+export const maxDuration = 30;
+
 const SYSTEM_PROMPT = `You are a thoughtful guide helping someone prepare for a tarot self-reflection reading.
 
 The user has shared a brief context about what they are experiencing. Your task is to suggest exactly 3 focused, introspective questions they could bring to their reading.

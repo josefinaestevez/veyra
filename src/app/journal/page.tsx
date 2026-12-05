@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { cardVariants } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { JournalNotice } from "@/components/journal/JournalNotice";
+import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { JournalText, ReadingDate, SavedReadingsCount, SpreadLabel } from "@/components/journal/JournalText";
 import { CardName } from "@/components/cards/CardText";
 import { resolveDrawnCards } from "@/lib/cards";
@@ -24,7 +24,17 @@ export default async function JournalPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user) redirect("/");
+  // Signed out: ask to sign in here rather than sending the visitor away.
+  if (!user) {
+    return (
+      <HeaderLayout>
+        <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
+          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
+          <JournalSignIn />
+        </main>
+      </HeaderLayout>
+    );
+  }
 
   const result = journalListResult<SavedReading>(
     await supabase

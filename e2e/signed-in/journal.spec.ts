@@ -121,3 +121,27 @@ test("removing a reading deletes it from the database and the journal", async ({
   await page.goto(`/journal/${removed}`);
   await expect(page.getByText("This reading isn't in your journal. It may have been removed.")).toBeVisible();
 });
+
+test("a signed-out visitor to a journal entry signs in from the page and then sees it", async ({
+  page,
+  admin,
+  account,
+}) => {
+  const id = await insertReading(admin, account.id, { title: "Behind The Sign-In", cardIds: ["the-star"] });
+
+  await page.goto(`/journal/${id}`);
+  const main = page.getByRole("main");
+  await expect(main.getByText("Sign in to see your journal.")).toBeVisible();
+  await expect(page.getByText("Behind The Sign-In")).toHaveCount(0);
+
+  await main.getByRole("button", { name: "Sign in", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
+  await dialog.getByLabel("Password").fill(account.password);
+  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`/journal/${id}$`));
+  await expect(page.getByRole("heading", { level: 1, name: "Behind The Sign-In" })).toBeVisible();
+});

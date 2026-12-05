@@ -8,7 +8,7 @@ import { CardSpread } from "@/components/cards/CardSpread";
 import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
-import { BUSY_ERROR } from "@/lib/api";
+import { BUSY_ERROR, TIMEOUT_ERROR } from "@/lib/api";
 import {
   RESUME_PARAM,
   browserSessionStorage,
@@ -117,7 +117,11 @@ export default function ReadingPage() {
       {phase === "error" && (
         <div className="flex flex-col items-center gap-6 text-center max-w-sm">
           <p className="font-sans text-arcana-mist text-sm">
-            {error === BUSY_ERROR ? t.reading.busyMessage : t.reading.errorMessage}
+            {error === BUSY_ERROR
+              ? t.reading.busyMessage
+              : error === TIMEOUT_ERROR
+                ? t.reading.timeoutMessage
+                : t.reading.errorMessage}
           </p>
           <Button variant="primary" onClick={retry}>{t.reading.tryAgain}</Button>
           {drawnCards.length > 0 && (

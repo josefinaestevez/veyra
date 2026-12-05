@@ -1,14 +1,17 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   errorMessage,
   initialState,
   loadReading,
   loadSuggestions,
   readingReducer,
+  REQUEST_TIMEOUT_MS,
   retryStep,
+  withTimeout,
   type Action,
 } from "./useReading";
-import { BUSY_ERROR, BusyError } from "@/lib/api";
+import { BUSY_ERROR, BusyError, TIMEOUT_ERROR, TimeoutError } from "@/lib/api";
+import { GEMINI_DEADLINE_MS } from "@/lib/gemini";
 import { drawCards, spreadFromIds } from "@/lib/cards";
 import { ReadingResponse, ReadingState } from "@/types";
 
@@ -203,6 +206,10 @@ describe("errorMessage", () => {
     expect(errorMessage(new Error("Reading request failed (500): oops"))).toBe("Reading request failed (500): oops");
   });
 
+  it("maps a timeout to TIMEOUT_ERROR", () => {
+    expect(errorMessage(new TimeoutError())).toBe(TIMEOUT_ERROR);
+  });
+
   it("falls back to a generic message for non-errors", () => {
     expect(errorMessage("string thrown")).toBe("Something went wrong");
     expect(errorMessage(undefined)).toBe("Something went wrong");
@@ -222,7 +229,7 @@ describe("loadSuggestions", () => {
 
     await loadSuggestions(dispatch, "work", "es", fetcher);
 
-    expect(fetcher).toHaveBeenCalledWith("work", "es");
+    expect(fetcher).toHaveBeenCalledWith("work", "es", expect.any(AbortSignal));
     expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_SUCCESS", questions: ["A?", "B?", "C?"] }]);
   });
 
@@ -260,7 +267,7 @@ describe("loadReading", () => {
 
     await loadReading(dispatch, { drawnCards: cards, intention: "Q?" }, "es", fetcher);
 
-    expect(fetcher).toHaveBeenCalledWith(cards, "es", "Q?");
+    expect(fetcher).toHaveBeenCalledWith(cards, "es", "Q?", expect.any(AbortSignal));
     expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_SUCCESS", reading }]);
   });
 
@@ -300,5 +307,134 @@ describe("retryStep", () => {
     const failed = run([{ type: "BEGIN_INTENTION" }, { type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "x" }]);
     expect(retryStep(failed)).toBe("restart");
     expect(run([{ type: "BEGIN_INTENTION" }], failed)).toMatchObject({ phase: "intention", error: null });
+  });
+});
+
+/** A fetcher that never answers on its own, but rejects like fetch when its signal aborts. */
+function hangingFetcher() {
+  return vi.fn((...args: unknown[]) => {
+    const signal = args.at(-1) as AbortSignal;
+    return new Promise<never>((_, reject) => {
+      signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+    });
+  });
+}
+
+describe("request timeouts", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("waits longer than the server's Gemini deadline", () => {
+    expect(REQUEST_TIMEOUT_MS).toBeGreaterThan(GEMINI_DEADLINE_MS);
+  });
+
+  it("withTimeout rejects with TimeoutError after the timeout, even if the request ignores its signal", async () => {
+    vi.useFakeTimers();
+    const result = withTimeout(() => new Promise(() => {}), { timeoutMs: 1000 });
+    const settled = expect(result).rejects.toBeInstanceOf(TimeoutError);
+    await vi.advanceTimersByTimeAsync(1000);
+    await settled;
+  });
+
+  it("withTimeout aborts the request's signal on timeout", async () => {
+    vi.useFakeTimers();
+    let seen: AbortSignal | undefined;
+    const result = withTimeout((signal) => {
+      seen = signal;
+      return new Promise(() => {});
+    }, { timeoutMs: 1000 });
+    const settled = expect(result).rejects.toBeInstanceOf(TimeoutError);
+    await vi.advanceTimersByTimeAsync(999);
+    expect(seen?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await settled;
+    expect(seen?.aborted).toBe(true);
+  });
+
+  it("withTimeout clears its timer once the request answers", async () => {
+    vi.useFakeTimers();
+    await expect(withTimeout(async () => "ok", { timeoutMs: 1000 })).resolves.toBe("ok");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("a reading that never answers ends in a timeout error after REQUEST_TIMEOUT_MS", async () => {
+    vi.useFakeTimers();
+    let state = run([{ type: "START_DRAW", cards }]);
+    const dispatch = (action: Action) => void (state = readingReducer(state, action));
+
+    const done = loadReading(dispatch, state, "en", hangingFetcher());
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+    expect(state.phase).toBe("loading");
+    await vi.advanceTimersByTimeAsync(1);
+    await done;
+
+    expect(state).toMatchObject({ phase: "error", error: TIMEOUT_ERROR, drawnCards: cards });
+    expect(retryStep(state)).toBe("resubmit");
+  });
+
+  it("suggestions that never answer end in a timeout error", async () => {
+    vi.useFakeTimers();
+    const { actions, dispatch } = recorder();
+
+    const done = loadSuggestions(dispatch, "work", "en", hangingFetcher(), { timeoutMs: 500 });
+    await vi.advanceTimersByTimeAsync(500);
+    await done;
+
+    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: TIMEOUT_ERROR }]);
+  });
+});
+
+describe("aborting a request", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("a reading aborted by the reader dispatches nothing after FETCH_START", async () => {
+    const { actions, dispatch } = recorder();
+    const controller = new AbortController();
+    const fetcher = hangingFetcher();
+
+    const done = loadReading(dispatch, { drawnCards: cards, intention: null }, "en", fetcher, {
+      signal: controller.signal,
+    });
+    controller.abort();
+    await done;
+
+    expect(actions).toEqual([{ type: "FETCH_START" }]);
+    // The abort reaches the request itself, so fetch cancels it.
+    expect((fetcher.mock.calls[0].at(-1) as AbortSignal).aborted).toBe(true);
+  });
+
+  it("an answer that arrives after the abort is ignored", async () => {
+    const { actions, dispatch } = recorder();
+    const controller = new AbortController();
+    let answer!: (r: ReadingResponse) => void;
+    const fetcher = vi.fn(() => new Promise<ReadingResponse>((resolve) => (answer = resolve)));
+
+    const done = loadReading(dispatch, { drawnCards: cards, intention: null }, "en", fetcher, {
+      signal: controller.signal,
+    });
+    answer(reading);
+    controller.abort();
+    await done;
+
+    expect(actions).toEqual([{ type: "FETCH_START" }]);
+  });
+
+  it("suggestions aborted by the reader dispatch nothing after SUGGEST_START", async () => {
+    const { actions, dispatch } = recorder();
+    const controller = new AbortController();
+
+    const done = loadSuggestions(dispatch, "work", "en", hangingFetcher(), { signal: controller.signal });
+    controller.abort();
+    await done;
+
+    expect(actions).toEqual([{ type: "SUGGEST_START" }]);
+  });
+
+  it("an abort does not leave the timeout running", async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const result = withTimeout(() => new Promise(() => {}), { signal: controller.signal, timeoutMs: 1000 });
+    controller.abort();
+    await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

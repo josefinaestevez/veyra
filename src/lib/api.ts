@@ -12,6 +12,17 @@ export class BusyError extends Error {
   }
 }
 
+/** Error code for a request that got no answer within the client timeout. */
+export const TIMEOUT_ERROR = "timeout";
+
+/** The request was aborted because the server did not answer in time. */
+export class TimeoutError extends Error {
+  constructor() {
+    super(TIMEOUT_ERROR);
+    this.name = "TimeoutError";
+  }
+}
+
 async function requestError(response: Response, label: string): Promise<Error> {
   const message = await response.text().catch(() => "Unknown error");
   if (response.status === 503) {
@@ -27,7 +38,8 @@ async function requestError(response: Response, label: string): Promise<Error> {
 export async function fetchReading(
   cards: DrawnCard[],
   language: Language,
-  intention: string | null
+  intention: string | null,
+  signal?: AbortSignal
 ): Promise<ReadingResponse> {
   const body: ReadingRequest = {
     cardIds: cards.map(({ card }) => card.id),
@@ -39,6 +51,7 @@ export async function fetchReading(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
 
   if (!response.ok) throw await requestError(response, "Reading");
@@ -48,7 +61,8 @@ export async function fetchReading(
 
 export async function fetchSuggestions(
   context: string,
-  language: Language
+  language: Language,
+  signal?: AbortSignal
 ): Promise<string[]> {
   const body: SuggestQuestionsRequest = { context, language };
 
@@ -56,6 +70,7 @@ export async function fetchSuggestions(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
 
   if (!response.ok) throw await requestError(response, "Suggestion");

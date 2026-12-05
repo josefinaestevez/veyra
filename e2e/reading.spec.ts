@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { cardName, getCard } from "@/lib/cards";
+import { REQUEST_TIMEOUT_MS } from "@/hooks/useReading";
 import { test, expect, FAKE_READING, type GeminiFake } from "./fixtures";
 import { revealAllCards, switchLanguage } from "./helpers";
 
@@ -18,6 +19,7 @@ const UI = {
     newReading: "Start a New Reading",
     error: "Something went wrong while fetching your reading.",
     busy: /Veyra is resting for a moment/,
+    timeout: "Veyra took too long to answer. Please try again.",
     tryAgain: "Try Again",
     saveToJournal: "Save to journal",
   },
@@ -35,6 +37,7 @@ const UI = {
     newReading: "Comenzar una Nueva Lectura",
     error: "Algo salió mal al obtener tu lectura.",
     busy: /Veyra está descansando un momento/,
+    timeout: "Veyra ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",
     tryAgain: "Intentar de nuevo",
     saveToJournal: "Guardar en el diario",
   },
@@ -172,6 +175,31 @@ test.describe("Gemini failures", () => {
     for (const id of failed.cardIds) {
       await expect(page.getByRole("img", { name: getCard(id)!.name, exact: true })).toBeVisible();
     }
+  });
+
+  test("a reading request that never answers times out into the error state, and Try again works", async ({
+    page,
+    gemini,
+  }) => {
+    // The page's clock runs normally until fast-forwarded past the timeout.
+    await page.clock.install();
+    // A request that is never answered, once; the default fake answers the retry.
+    let hung = 0;
+    await page.route("**/api/reading", () => void hung++, { times: 1 });
+
+    await startReading(page, "en");
+    await page.getByRole("button", { name: UI.en.openReading }).click();
+    await revealAllCards(page, 3);
+    await page.getByRole("button", { name: UI.en.getReading }).click();
+
+    await expect(page.getByText("Reading what's present…")).toBeVisible();
+    await expect.poll(() => hung).toBe(1);
+    await page.clock.fastForward(REQUEST_TIMEOUT_MS);
+
+    await expect(page.getByText(UI.en.timeout)).toBeVisible();
+    await page.getByRole("button", { name: UI.en.tryAgain }).click();
+    await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
+    expect(gemini.readingRequests).toHaveLength(1);
   });
 
   test("an out-of-quota answer shows the busy message in Spanish", async ({ page, gemini }) => {
