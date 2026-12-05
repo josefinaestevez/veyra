@@ -113,7 +113,7 @@ npm run test:e2e                  # builds the app and runs the suite
 npx playwright show-report        # open the HTML report after a run
 ```
 
-`playwright.config.ts` builds the app and serves it with `next start` on port 3100 (set `E2E_PORT` to change it). Locally it reuses a server already running on that port. The app gets dummy Supabase and Gemini values, so no `.env.local` is needed and no real service is called: Gemini is faked by intercepting `/api/reading` and `/api/suggest-questions` in the browser (`e2e/fixtures.ts`), and guest flows never reach Supabase.
+`playwright.config.ts` builds the app and serves it with `next start` on port 3100 (set `E2E_PORT` to change it; the port must be free). The build goes to the usual `.next` folder with the dummy values below baked in, so run `npm run build` again before using `npm start` with your real keys. The app gets dummy Supabase and Gemini values, so no `.env.local` is needed and no real service is called: Gemini is faked by intercepting `/api/reading` and `/api/suggest-questions` in the browser (`e2e/fixtures.ts`), and guest flows never reach Supabase.
 
 CI runs the suite in a separate workflow (`.github/workflows/e2e.yml`) and uploads the Playwright report and traces as an artifact when it fails.
 

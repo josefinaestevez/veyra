@@ -23,7 +23,10 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: isCI,
+  // One retry in CI marks a test as flaky in the report; failOnFlakyTests still
+  // fails the job, so flakes are not hidden and their traces get uploaded.
   retries: isCI ? 1 : 0,
+  failOnFlakyTests: isCI,
   workers: isCI ? 2 : undefined,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
   use: {
@@ -45,7 +48,9 @@ export default defineConfig({
     command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${PORT}`,
     url: baseURL,
     env: appEnv,
-    reuseExistingServer: !isCI,
+    // Always start a fresh server so tests never run against a stale build
+    // or a server that has real keys.
+    reuseExistingServer: false,
     timeout: 240_000,
     stdout: "ignore",
     stderr: "pipe",
