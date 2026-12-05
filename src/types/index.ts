@@ -73,8 +73,18 @@ export interface ReadingState {
   intention: string | null;
   suggestedQuestions: string[];
   deckFilter: DeckFilter;
-  /** The reading was restored after a sign-in redirect, with a save pending. */
-  restored: boolean;
+  /** The reading was restored after sign-in left the page, with a save pending. */
+  resume: ResumedSave | null;
+}
+
+/** A reading kept across a sign-in that left the page (see lib/pending-reading). */
+export interface ResumedSave {
+  /** The one-time code in `?resume=` and in the stored entry. */
+  nonce: string;
+  /** Only this account may have it saved automatically; null for whoever signs in. */
+  userId: string | null;
+  /** Save it as soon as the reader is signed in. False after one try or a failed sign-in. */
+  autoSave: boolean;
 }
 
 export interface SaveReadingRequest {

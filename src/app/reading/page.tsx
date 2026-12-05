@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useReading } from "@/hooks/useReading";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IntentionGate } from "@/components/intention/IntentionGate";
@@ -9,12 +9,12 @@ import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
 import { BUSY_ERROR, TIMEOUT_ERROR } from "@/lib/api";
+import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
 import {
-  RESUME_PARAM,
-  browserSessionStorage,
-  clearPendingReading,
+  pendingReadingStores,
   resumeNonce,
-  takePendingReading,
+  resumeReading,
+  withoutResumeParam,
 } from "@/lib/pending-reading";
 
 export default function ReadingPage() {
@@ -26,7 +26,7 @@ export default function ReadingPage() {
     intention,
     error,
     suggestedQuestions,
-    restored,
+    resume,
     beginIntention,
     commitIntention,
     requestSuggestions,
@@ -39,36 +39,30 @@ export default function ReadingPage() {
     reset,
   } = useReading(language);
 
-  // Back from Google sign-in with a reading to save: show it again. Otherwise
-  // skip idle and go straight to intention selection. The ref keeps a second
-  // run (React Strict Mode in development) from undoing the restore, since the
-  // stored reading is removed when it is taken.
+  // Back from a sign-in that left the page (Google, or an email confirmation
+  // link) with a reading to save: show it again. The `?resume=` code stays in
+  // the address bar until it is saved or the reader starts a new reading, so a
+  // reload shows it again. Otherwise skip idle and go straight to intention
+  // selection. The ref keeps a second run (React Strict Mode in development)
+  // from repeating this.
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const nonce = resumeNonce(window.location.search);
-    if (nonce) {
-      // Drop the one-time nonce from the address bar.
-      const url = new URL(window.location.href);
-      url.searchParams.delete(RESUME_PARAM);
-      window.history.replaceState(window.history.state, "", url);
+    const { search } = window.location;
+    const resumed = resumeReading(pendingReadingStores(), search, Date.now());
+    if (resumed) {
+      restore(resumed.pending, resumed.resume);
+      return;
     }
-    const storage = browserSessionStorage();
-    const pending = storage && takePendingReading(storage, Date.now(), nonce);
-    if (pending) {
-      restore(pending);
-    } else {
-      beginIntention();
+    if (resumeNonce(search)) {
+      // Nothing kept for this code: drop it from the address bar.
+      window.history.replaceState(window.history.state, "", withoutResumeParam(window.location.href));
     }
+    beginIntention();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const startOver = () => {
-    const storage = browserSessionStorage();
-    if (storage) clearPendingReading(storage);
-    reset();
-  };
 
   useEffect(() => {
     if (phase === "loading" || phase === "result") {
@@ -84,6 +78,12 @@ export default function ReadingPage() {
   return (
     <main className={`flex flex-1 flex-col items-center px-6 py-8 ${isCentered ? "justify-center" : ""}`}>
       {needsHiddenHeading && <h1 className="sr-only">{t.reading.title}</h1>}
+
+      {/* A failed sign-in comes back here when a reading was kept for it.
+          useSearchParams needs a Suspense boundary to keep the page prerenderable. */}
+      <Suspense fallback={null}>
+        <AuthErrorNotice />
+      </Suspense>
 
       {/* ── Phase: idle + intention + suggesting ────────────────────────── */}
       {(phase === "idle" || phase === "intention" || phase === "suggesting") && (
@@ -112,8 +112,8 @@ export default function ReadingPage() {
           reading={reading}
           drawnCards={drawnCards}
           intention={intention}
-          saveOnSignIn={restored}
-          onReset={startOver}
+          resume={resume}
+          onReset={reset}
         />
       )}
 
@@ -129,7 +129,7 @@ export default function ReadingPage() {
           </p>
           <Button variant="primary" onClick={retry}>{t.reading.tryAgain}</Button>
           {drawnCards.length > 0 && (
-            <Button variant="ghost" onClick={startOver}>{t.readingDisplay.newReading}</Button>
+            <Button variant="ghost" onClick={reset}>{t.readingDisplay.newReading}</Button>
           )}
         </div>
       )}

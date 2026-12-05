@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authCallbackUrl, safeRedirectPath } from "./safe-redirect";
+import { authCallbackUrl, authFailurePath, safeRedirectPath } from "./safe-redirect";
 
 describe("safeRedirectPath", () => {
   it.each(["/", "/journal", "/journal/abc?tab=1#top"])("keeps same-origin path %s", (path) => {
@@ -42,5 +42,15 @@ describe("authCallbackUrl", () => {
 
   it.each([null, "/", "//evil.com", "https://evil.com"])("omits next for %j", (returnTo) => {
     expect(authCallbackUrl(origin, returnTo)).toBe(`${origin}/auth/callback`);
+  });
+});
+
+describe("authFailurePath", () => {
+  it("returns to a page that kept a reading, with the error flag", () => {
+    expect(authFailurePath("/reading?resume=abc")).toBe("/reading?resume=abc&auth_error=1");
+  });
+
+  it.each(["/", "/journal", "/the-tarot?x=1"])("goes home with the error flag from %j", (next) => {
+    expect(authFailurePath(next)).toBe("/?auth_error=1");
   });
 });

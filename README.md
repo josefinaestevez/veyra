@@ -84,7 +84,7 @@ scripts/          One-off asset scripts
 
    The trailing `**` is required. Sign-in sends readers back to the page they were on with `/auth/callback?next=…` (see `authCallbackUrl()` in `src/lib/safe-redirect.ts`), and Supabase also compares the query string. If a URL is not allowed, Supabase falls back to the Site URL, and readers land on the home page.
 
-   Under **Authentication → Emails → Confirm signup**, keep the default `{{ .ConfirmationURL }}` link so the confirmation goes through `/auth/callback`. The reader has to open the link in the browser they signed up in. For Google sign-in, enable the Google provider and use the Supabase callback URL it shows in Google Cloud.
+   Under **Authentication → Emails → Confirm signup**, keep the default `{{ .ConfirmationURL }}` link so the confirmation goes through `/auth/callback`. The reader has to open the link in the browser they signed up in. A reading the reader asked to save before signing up is kept in that browser for an hour (the link's default lifetime) and saved when the link signs them in; Google sign-in keeps it for 10 minutes in the tab (see `src/lib/pending-reading.ts`). For Google sign-in, enable the Google provider and use the Supabase callback URL it shows in Google Cloud.
 
 5. Start the dev server:
 
@@ -135,7 +135,7 @@ CI runs the suite in a separate workflow (`.github/workflows/e2e.yml`) and uploa
 
 #### Signed-in flows
 
-`e2e/signed-in/` covers signing in, saving a reading, the journal list and an entry (with its long interpretations), removing a reading, signing in from a journal page while signed out, signing out, and the sign-in window's errors (wrong password, an email that already has an account). These tests run against a local Supabase in Docker, never the hosted project, and check the database as well as the screen:
+`e2e/signed-in/` covers signing in, saving a reading (also while signed out, then signing in, and on return from a sign-in that left the page), the journal list and an entry (with its long interpretations), removing a reading, signing in from a journal page while signed out, signing out, and the sign-in window's errors (wrong password, an email that already has an account). These tests run against a local Supabase in Docker, never the hosted project, and check the database as well as the screen:
 
 ```bash
 npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor

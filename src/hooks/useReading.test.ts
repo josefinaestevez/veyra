@@ -15,6 +15,7 @@ import { GEMINI_DEADLINE_MS } from "@/lib/gemini";
 import { drawCards, spreadFromIds } from "@/lib/cards";
 import { ReadingResponse, ReadingState } from "@/types";
 
+const resume = { nonce: "n1", userId: null, autoSave: true };
 const cards = spreadFromIds(["the-fool", "the-magician", "the-high-priestess"])!;
 const reading: ReadingResponse = {
   title: "Title",
@@ -53,24 +54,24 @@ describe("readingReducer", () => {
   });
 
   it("restores a reading kept across sign-in and flags it for saving", () => {
-    const state = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: "Q?", reading } }]);
+    const state = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: "Q?", reading }, resume }]);
 
-    expect(state).toMatchObject({ phase: "result", drawnCards: cards, intention: "Q?", reading, restored: true });
+    expect(state).toMatchObject({ phase: "result", drawnCards: cards, intention: "Q?", reading, resume });
   });
 
   it("keeps the deck choice when restoring", () => {
     const state = run([
       { type: "SET_DECK_FILTER", filter: "full" },
-      { type: "RESTORE", pending: { drawnCards: cards, intention: null, reading } },
+      { type: "RESTORE", pending: { drawnCards: cards, intention: null, reading }, resume },
     ]);
     expect(state.deckFilter).toBe("full");
   });
 
-  it("clears the restored flag on a new reading", () => {
-    const restored = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: null, reading } }]);
+  it("clears the pending save on a new reading", () => {
+    const restored = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: null, reading }, resume }]);
 
-    expect(run([{ type: "RESET" }], restored).restored).toBe(false);
-    expect(run([{ type: "BEGIN_INTENTION" }], restored).restored).toBe(false);
+    expect(run([{ type: "RESET" }], restored).resume).toBeNull();
+    expect(run([{ type: "BEGIN_INTENTION" }], restored).resume).toBeNull();
   });
 });
 
@@ -84,7 +85,7 @@ describe("readingReducer transitions", () => {
       intention: null,
       suggestedQuestions: [],
       deckFilter: "major",
-      restored: false,
+      resume: null,
     });
   });
 
@@ -164,7 +165,7 @@ describe("readingReducer transitions", () => {
 
   it("FETCH_SUCCESS shows the reading", () => {
     const state = run([{ type: "START_DRAW", cards }, { type: "FETCH_START" }, { type: "FETCH_SUCCESS", reading }]);
-    expect(state).toMatchObject({ phase: "result", reading, drawnCards: cards, error: null, restored: false });
+    expect(state).toMatchObject({ phase: "result", reading, drawnCards: cards, error: null, resume: null });
   });
 
   it("FETCH_ERROR moves to error with the message", () => {
@@ -174,8 +175,8 @@ describe("readingReducer transitions", () => {
 
   it("RESTORE replaces any state in progress", () => {
     const busy = run([{ type: "START_DRAW", cards }, { type: "FETCH_START" }, { type: "FETCH_ERROR", error: "x" }]);
-    const state = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: null, reading } }], busy);
-    expect(state).toEqual({ ...initialState, phase: "result", drawnCards: cards, reading, restored: true });
+    const state = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: null, reading }, resume }], busy);
+    expect(state).toEqual({ ...initialState, phase: "result", drawnCards: cards, reading, resume });
   });
 
   it("RESET returns to the initial state, deck choice included", () => {

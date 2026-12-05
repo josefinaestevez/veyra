@@ -5,7 +5,7 @@ import { drawCards } from "@/lib/cards";
 import { BUSY_ERROR, BusyError, TIMEOUT_ERROR, TimeoutError, fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import type { PendingReading } from "@/lib/pending-reading";
-import { DeckFilter, DrawnCard, ReadingResponse, ReadingState } from "@/types";
+import { DeckFilter, DrawnCard, ReadingResponse, ReadingState, ResumedSave } from "@/types";
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
@@ -21,7 +21,7 @@ export type Action =
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
   | { type: "FETCH_ERROR"; error: string }
   | { type: "SET_DECK_FILTER"; filter: DeckFilter }
-  | { type: "RESTORE"; pending: PendingReading }
+  | { type: "RESTORE"; pending: PendingReading; resume: ResumedSave }
   | { type: "RESET" };
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
@@ -34,7 +34,7 @@ export const initialState: ReadingState = {
   intention: null,
   suggestedQuestions: [],
   deckFilter: "major",
-  restored: false,
+  resume: null,
 };
 
 export function readingReducer(state: ReadingState, action: Action): ReadingState {
@@ -81,7 +81,7 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
         intention: action.pending.intention,
         reading: action.pending.reading,
         deckFilter: state.deckFilter,
-        restored: true,
+        resume: action.resume,
       };
 
     case "RESET":
@@ -222,7 +222,7 @@ export interface UseReadingReturn extends ReadingState {
   /** After an error: asks again for the same cards and intention, if any were drawn. */
   retry: () => void;
   /** Shows a reading kept across a sign-in redirect (see lib/pending-reading). */
-  restore: (pending: PendingReading) => void;
+  restore: (pending: PendingReading, resume: ResumedSave) => void;
   reset: () => void;
 }
 
@@ -302,8 +302,8 @@ export function useReading(language: Language): UseReadingReturn {
     }
   }, [state.drawnCards, submitReading, beginIntention]);
 
-  const restore = useCallback((pending: PendingReading) => {
-    dispatch({ type: "RESTORE", pending });
+  const restore = useCallback((pending: PendingReading, resume: ResumedSave) => {
+    dispatch({ type: "RESTORE", pending, resume });
   }, []);
 
   const reset = useCallback(() => {
