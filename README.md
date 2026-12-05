@@ -105,7 +105,22 @@ npm test        # Vitest unit tests, including the API route tests (Supabase is 
 npm run build
 ```
 
-GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`). No secrets are needed.
+GitHub Actions runs the same steps on every push to `main` and on pull requests (`.github/workflows/ci.yml`), on Node 22, with `npm run test:coverage` in place of `npm test`. No secrets are needed.
+
+### Coverage
+
+```bash
+npm run test:coverage   # the Vitest suite with v8 coverage; HTML report in coverage/index.html
+```
+
+`vitest.config.mts` measures every file under `src`, so untested files count as 0% instead of being left out. It leaves out the tests and their helpers (`src/test/`), the type-only `src/types/`, and `src/constants/`, which holds the card data and other large constant tables. The run fails below these thresholds, set a little under the numbers measured when coverage was added:
+
+| Scope | Statements | Branches | Functions | Lines |
+| --- | --- | --- | --- | --- |
+| All of `src` | 43% | 45% | 34% | 41% |
+| `src/lib` | 91% | 91% | 86% | 92% |
+
+The React pages and components are covered by the Playwright tests rather than by Vitest, which is why the overall numbers are much lower than `src/lib`. Raise the thresholds when coverage goes up. In CI, the `check` job writes a coverage table to the job summary and uploads the HTML and lcov report as the `coverage-report` artifact.
 
 ### Database tests
 
@@ -130,6 +145,8 @@ npx playwright show-report        # open the HTML report after a run
 ```
 
 `playwright.config.ts` builds the app and serves it with `next start` on port 3100 (set `E2E_PORT` to change it; the port must be free). The build goes to the usual `.next` folder with the dummy values below baked in, so run `npm run build` again before using `npm start` with your real keys. The app gets dummy Supabase and Gemini values, so no `.env.local` is needed and no real service is called: Gemini is faked by intercepting `/api/reading` and `/api/suggest-questions` in the browser (`e2e/fixtures.ts`), and guest flows never reach Supabase.
+
+Accessibility is checked with [axe-core](https://github.com/dequelabs/axe-core) in the same suite (`e2e/axe.ts`). `e2e/a11y.spec.ts` runs it, in English and Spanish, on the home page, the card library and a card page, the feedback page before and after sending, the 404 pages, the signed-out journal pages and every step of a reading; `e2e/signed-in/a11y.spec.ts` runs it on the journal and a journal entry. A step fails on any serious or critical violation and on the heading and landmark rules (one `main`, one `h1`, no skipped heading levels). Set `AXE_LOG=1` to print every violation, whatever its impact.
 
 CI runs the suite in a separate workflow (`.github/workflows/e2e.yml`) and uploads the Playwright report and traces as an artifact when it fails.
 

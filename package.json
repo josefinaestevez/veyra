@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:auth": "playwright test --config playwright.signed-in.config.ts"
+    "test:e2e:auth": "playwright test --config playwright.signed-in.config.ts",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@google/genai": "^1.46.0",
@@ -29,6 +30,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^4.1.12",
     "axe-core": "^4.14.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
