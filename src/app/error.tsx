@@ -24,6 +24,15 @@ export default function ErrorPage({ error, reset, unstable_retry }: ErrorPagePro
     console.error(error);
   }, [error]);
 
+  // Error pages are client components, so they can't export metadata.
+  useEffect(() => {
+    const previous = document.title;
+    document.title = "Something Went Wrong · Veyra";
+    return () => {
+      document.title = previous;
+    };
+  }, []);
+
   const retry = () => {
     if (unstable_retry) {
       unstable_retry();

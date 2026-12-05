@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Providers } from "@/components/Providers";
@@ -22,10 +22,14 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  title: "Veyra — Tarot for Self-Reflection",
+  // Pages set their own title; the template adds the app name, e.g. "The Tarot · Veyra".
+  // Titles stay in English: the language is only known in the browser.
+  title: {
+    default: "Veyra — Tarot for Self-Reflection",
+    template: "%s · Veyra",
+  },
   description:
     "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
-  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -45,6 +49,10 @@ export const metadata: Metadata = {
     description:
       "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0D0D0F",
 };
 
 export default function RootLayout({

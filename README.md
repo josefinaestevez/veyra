@@ -153,6 +153,10 @@ All 78 card images are scans of the original 1909 Rider-Waite deck, illustrated 
 
 Later recoloured editions of this deck (for example the 1971 U.S. Games version) are still under copyright, so only replace these images with scans of the 1909 printing.
 
+## App icons
+
+The favicon (`src/app/favicon.ico`, `src/app/icon.svg`), the Apple touch icon (`src/app/apple-icon.png`) and the manifest icons (`public/icons/`) are the violet ✦ on the dark background. `node scripts/generate-icons.mjs` regenerates them all with `sharp`, which Next.js already installs. The web app manifest is `src/app/manifest.ts`, served at `/manifest.webmanifest`.
+
 ## License
 
 Code is released under the [MIT License](LICENSE). The card images are public domain (see above).
