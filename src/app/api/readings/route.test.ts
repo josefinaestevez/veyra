@@ -1,0 +1,133 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeSupabase, resetFakeSupabase } from "@/test/supabase-query-fake";
+
+vi.mock("@/lib/supabase/server", async () => {
+  const { fakeSupabase } = await import("@/test/supabase-query-fake");
+  return { createClient: async () => fakeSupabase.client };
+});
+
+import { GET, POST } from "./route";
+
+const USER = { id: "11111111-1111-4111-8111-111111111111" };
+
+const reading = {
+  title: "t",
+  summary: "s",
+  position_labels: ["Past"],
+  interpretations: [{ short: "a", long: "b" }],
+  reflection_questions: ["q?"],
+  actions: ["a"],
+  closing: "c",
+};
+
+function post(body: unknown) {
+  return new Request("http://localhost/api/readings", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+function calls(method: string) {
+  return fakeSupabase.calls.filter((call) => call.method === method);
+}
+
+beforeEach(() => {
+  resetFakeSupabase();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("POST /api/readings", () => {
+  const validBody = { cardIds: ["the-fool"], intention: "  What now?  ", reading };
+
+  it("returns 401 when signed out, without touching the database", async () => {
+    const response = await POST(post(validBody));
+    expect(response.status).toBe(401);
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
+  it.each([
+    ["malformed JSON", "{not json"],
+    ["a missing reading", { cardIds: ["the-fool"], intention: null }],
+    ["an unknown card id", { cardIds: ["not-a-card"], intention: null, reading }],
+    ["duplicate card ids", { cardIds: ["the-fool", "the-fool"], intention: null, reading }],
+    ["an intention that is too long", { cardIds: ["the-fool"], intention: "x".repeat(501), reading }],
+  ])("returns 400 for %s", async (_label, body) => {
+    fakeSupabase.user = USER;
+    const response = await POST(post(body));
+    expect(response.status).toBe(400);
+    expect(calls("insert")).toEqual([]);
+  });
+
+  it("saves the reading for the signed-in user and returns its id", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: { id: "new-id" }, error: null };
+
+    const response = await POST(post(validBody));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ id: "new-id" });
+    expect(calls("from")).toEqual([{ method: "from", args: ["readings"] }]);
+    const [insert] = calls("insert");
+    expect(insert.args[0]).toMatchObject({
+      user_id: USER.id,
+      intention: "What now?",
+      reading: { title: "t", interpretations: [{ short: "a", long: "b" }] },
+    });
+    expect((insert.args[0] as { drawn_cards: unknown[] }).drawn_cards).toHaveLength(1);
+  });
+
+  it("ignores a user_id in the body and saves as the signed-in user", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: { id: "new-id" }, error: null };
+
+    await POST(post({ ...validBody, user_id: "22222222-2222-4222-8222-222222222222" }));
+
+    expect(calls("insert")[0].args[0]).toMatchObject({ user_id: USER.id });
+  });
+
+  it("returns 500 on a database error, without leaking it", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: null, error: { message: "secret db detail" } };
+
+    const response = await POST(post(validBody));
+
+    expect(response.status).toBe(500);
+    expect(JSON.stringify(await response.json())).not.toContain("secret");
+  });
+});
+
+describe("GET /api/readings", () => {
+  it("returns 401 when signed out, without touching the database", async () => {
+    const response = await GET();
+    expect(response.status).toBe(401);
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
+  it("returns the readings newest first", async () => {
+    fakeSupabase.user = USER;
+    const rows = [{ id: "r1" }, { id: "r2" }];
+    fakeSupabase.result = { data: rows, error: null };
+
+    const response = await GET();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(rows);
+    expect(calls("from")[0].args).toEqual(["readings"]);
+    expect(calls("order")[0].args).toEqual(["created_at", { ascending: false }]);
+  });
+
+  it("returns 500 on a database error, without leaking it", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: null, error: { message: "secret db detail" } };
+
+    const response = await GET();
+
+    expect(response.status).toBe(500);
+    expect(JSON.stringify(await response.json())).not.toContain("secret");
+  });
+});
