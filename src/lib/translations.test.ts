@@ -10,12 +10,34 @@ function keyPaths(value: object, prefix = ""): string[] {
   );
 }
 
+function valueAt(root: object, path: string): unknown {
+  return path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], root);
+}
+
+/** The {placeholders} in a template, sorted. */
+function placeholders(text: string): string[] {
+  return (text.match(/\{\w+\}/g) ?? []).sort();
+}
+
 describe("translations", () => {
-  it("has the same keys in English and Spanish, none empty", () => {
-    expect(keyPaths(es)).toEqual(keyPaths(en));
-    for (const path of keyPaths(es)) {
-      const value = path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], es);
-      expect(value, path).not.toBe("");
+  it("has the same keys in English and Spanish, at every depth", () => {
+    expect(keyPaths(es).sort()).toEqual(keyPaths(en).sort());
+    expect(keyPaths(en).length).toBeGreaterThan(0);
+  });
+
+  it("has a non-blank string for every key in both languages", () => {
+    for (const [language, root] of Object.entries(translations)) {
+      for (const path of keyPaths(root)) {
+        const value = valueAt(root, path);
+        expect(typeof value, `${language}.${path}`).toBe("string");
+        expect((value as string).trim(), `${language}.${path}`).not.toBe("");
+      }
+    }
+  });
+
+  it("uses the same {placeholders} in both languages", () => {
+    for (const path of keyPaths(en)) {
+      expect(placeholders(valueAt(es, path) as string), path).toEqual(placeholders(valueAt(en, path) as string));
     }
   });
 });
