@@ -1,8 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Face-down cards in the spread. The label is the same in both languages. */
+/** Face-down cards in the spread, in either language, e.g. "Past: face-down card, press to reveal". */
 export function faceDownCards(page: Page) {
-  return page.getByLabel("Face-down card — click to reveal");
+  return page.getByRole("button", {
+    name: /: (face-down card, press to reveal|carta boca abajo, pulsa para revelarla)$/,
+  });
 }
 
 /** Flips every drawn card, one at a time, waiting for each flip to register. */

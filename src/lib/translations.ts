@@ -54,6 +54,13 @@ export interface Translations {
     more: string;
     less: string;
   };
+  cardReveal: {
+    /** Accessible name of a face-down card, after its position, e.g. "Past: …". */
+    faceDown: string;
+  };
+  authModal: {
+    close: string;
+  };
   learn: {
     title: string;
     subtitle: string;
@@ -158,6 +165,12 @@ export const translations: Record<Language, Translations> = {
       more: "Reflect deeper",
       less: "Step back",
     },
+    cardReveal: {
+      faceDown: "face-down card, press to reveal",
+    },
+    authModal: {
+      close: "Close",
+    },
     learn: {
       title: "The Tarot",
       subtitle: "Seventy-eight cards. Seventy-eight mirrors.",
@@ -259,6 +272,12 @@ export const translations: Record<Language, Translations> = {
     expandable: {
       more: "Reflexionar más profundo",
       less: "Dar un paso atrás",
+    },
+    cardReveal: {
+      faceDown: "carta boca abajo, pulsa para revelarla",
+    },
+    authModal: {
+      close: "Cerrar",
     },
     learn: {
       title: "El Tarot",
