@@ -51,7 +51,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Position label */}
-      <span className="font-sans text-xs uppercase tracking-widest text-arcana-accent/70">
+      <span className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
         {label}
       </span>
 
@@ -95,7 +95,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
             }}
           >
             <div className="absolute inset-3 rounded-lg border border-arcana-accent/30 flex items-center justify-center">
-              <span className="font-serif text-arcana-accent/60 text-3xl select-none">✦</span>
+              <span aria-hidden="true" className="font-serif text-arcana-accent/60 text-3xl select-none">✦</span>
             </div>
           </div>
 
@@ -143,7 +143,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
           {card.keywords.slice(0, 3).map((kw) => (
             <span
               key={kw}
-              className="font-sans text-[10px] uppercase tracking-wide text-arcana-mist/70 border border-arcana-mist/20 rounded px-1.5 py-0.5"
+              className="font-sans text-[10px] uppercase tracking-wide text-arcana-muted border border-arcana-mist/20 rounded px-1.5 py-0.5"
             >
               {kw}
             </span>

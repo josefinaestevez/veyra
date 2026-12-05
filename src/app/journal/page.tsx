@@ -55,7 +55,7 @@ export default async function JournalPage() {
       <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
         <header className="space-y-2">
           <h1 className="font-serif text-arcana-parchment text-4xl">Your Journal</h1>
-          <p className="font-sans text-arcana-mist/50 text-sm">
+          <p className="font-sans text-arcana-muted text-sm">
             {entries.length === 0
               ? "No readings saved yet."
               : `${entries.length} reading${entries.length === 1 ? "" : "s"} saved`}
@@ -64,13 +64,13 @@ export default async function JournalPage() {
 
         {entries.length === 0 ? (
           <div className="text-center py-20 space-y-4">
-            <p className="font-serif text-arcana-mist/40 text-2xl">✦</p>
-            <p className="font-sans text-arcana-mist/40 text-sm">
+            <p aria-hidden="true" className="font-serif text-arcana-mist/40 text-2xl">✦</p>
+            <p className="font-sans text-arcana-muted text-sm">
               Complete a reading and save it to see it here.
             </p>
             <Link
               href="/reading"
-              className="inline-block font-sans text-xs uppercase tracking-widest text-arcana-accent/70 hover:text-arcana-accent transition-colors mt-2"
+              className="inline-block font-sans text-xs uppercase tracking-widest text-arcana-accent hover:text-arcana-parchment transition-colors mt-2"
             >
               Start a reading →
             </Link>
@@ -88,14 +88,14 @@ export default async function JournalPage() {
                 >
                   {/* Top row: date + spread type */}
                   <div className="flex items-center justify-between gap-4">
-                    <p className="font-sans text-arcana-mist/40 text-xs">
+                    <p className="font-sans text-arcana-muted text-xs">
                       {new Date(entry.created_at).toLocaleDateString("en-US", {
                         year: "numeric",
                         month: "long",
                         day: "numeric",
                       })}
                     </p>
-                    <span className="font-sans text-arcana-accent/40 text-xs uppercase tracking-widest">
+                    <span className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
                       {spreadLabel(entry.drawn_cards.length)}
                     </span>
                   </div>
@@ -107,7 +107,7 @@ export default async function JournalPage() {
 
                   {/* Intention if present */}
                   {entry.intention && (
-                    <p className="font-sans text-arcana-mist/50 text-sm italic line-clamp-1">
+                    <p className="font-sans text-arcana-muted text-sm italic line-clamp-1">
                       &ldquo;{entry.intention}&rdquo;
                     </p>
                   )}
@@ -117,7 +117,7 @@ export default async function JournalPage() {
                     {resolveDrawnCards(entry.drawn_cards).map((dc) => (
                       <span
                         key={dc.card.id}
-                        className="font-sans text-xs text-arcana-accent/60 border border-arcana-accent/15 rounded-full px-2.5 py-0.5"
+                        className="font-sans text-xs text-arcana-accent border border-arcana-accent/15 rounded-full px-2.5 py-0.5"
                       >
                         {dc.card.name}
                       </span>

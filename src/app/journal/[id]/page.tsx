@@ -66,7 +66,7 @@ export default async function JournalEntryPage({
 
         {/* Header */}
         <header className="text-center space-y-3 max-w-2xl mx-auto">
-          <p className="font-sans text-arcana-mist/40 text-xs">
+          <p className="font-sans text-arcana-muted text-xs">
             {new Date(created_at).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
@@ -75,11 +75,11 @@ export default async function JournalEntryPage({
           </p>
           <h1 className="font-serif text-arcana-parchment text-4xl">{reading.title}</h1>
           {intention && (
-            <p className="font-sans text-arcana-accent/60 text-sm italic">
+            <p className="font-sans text-arcana-accent text-sm italic">
               &ldquo;{intention}&rdquo;
             </p>
           )}
-          <p className="font-sans text-arcana-accent/80 text-base leading-relaxed">
+          <p className="font-sans text-arcana-accent text-base leading-relaxed">
             {reading.summary}
           </p>
         </header>
@@ -96,7 +96,7 @@ export default async function JournalEntryPage({
                 <Image src={dc.card.imageUrl} alt={dc.card.name} fill className="object-contain" />
               </div>
               <div className="text-center space-y-1">
-                <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent/60">
+                <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
                   {reading.position_labels[i] ?? dc.position}
                 </p>
                 <p className="font-serif text-arcana-parchment text-lg font-bold">
@@ -130,7 +130,7 @@ export default async function JournalEntryPage({
             <ul className="space-y-3">
               {reading.reflection_questions.map((q, i) => (
                 <li key={i} className="flex gap-3 items-start">
-                  <span className="text-arcana-accent/40 mt-1 shrink-0">✦</span>
+                  <span aria-hidden="true" className="text-arcana-accent/40 mt-1 shrink-0">✦</span>
                   <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{q}</p>
                 </li>
               ))}
@@ -141,7 +141,7 @@ export default async function JournalEntryPage({
             <ol className="space-y-3">
               {reading.actions.map((action, i) => (
                 <li key={i} className="flex gap-3 items-start">
-                  <span className="font-sans text-arcana-accent/60 text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                  <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
                   <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
                 </li>
               ))}

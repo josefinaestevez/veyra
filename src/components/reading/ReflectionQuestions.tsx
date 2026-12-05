@@ -17,7 +17,7 @@ export function ReflectionQuestions({ questions }: ReflectionQuestionsProps) {
       <ol className="space-y-3">
         {questions.map((q, i) => (
           <li key={i} className="flex gap-3 items-start">
-            <span className="font-sans text-arcana-accent/60 text-sm mt-0.5 shrink-0">
+            <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">
               {i + 1}.
             </span>
             <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed border-l border-arcana-accent/30 pl-3">

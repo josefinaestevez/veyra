@@ -21,6 +21,6 @@ export async function revealAllCards(page: Page, count: number) {
 export async function switchLanguage(page: Page, language: "en" | "es") {
   await page
     .getByRole("contentinfo")
-    .getByRole("button", { name: language === "es" ? /^(ES|Español)$/ : /^(EN|English)$/ })
+    .getByRole("button", { name: language === "es" ? "ES Español" : "EN English" })
     .click();
 }

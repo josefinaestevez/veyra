@@ -15,7 +15,7 @@ export function CuratedQuestionsInput({ onPickQuestion, onBack }: CuratedQuestio
     <div className="w-full max-w-xl mx-auto space-y-6">
       {CURATED_THEMES.map((theme) => (
         <div key={theme.key} className="space-y-2">
-          <p className="font-sans text-arcana-accent/60 text-xs uppercase tracking-widest">
+          <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
             {t.intention[theme.labelKey]}
           </p>
           <div className="space-y-2">
@@ -34,7 +34,7 @@ export function CuratedQuestionsInput({ onPickQuestion, onBack }: CuratedQuestio
 
       <button
         onClick={onBack}
-        className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors block mx-auto"
+        className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors block mx-auto"
       >
         {t.intention.back}
       </button>

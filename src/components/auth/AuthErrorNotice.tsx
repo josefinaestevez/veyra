@@ -37,7 +37,7 @@ export function AuthErrorNotice() {
         type="button"
         onClick={clearError}
         aria-label={t.home.dismiss}
-        className="font-sans text-arcana-mist/50 text-sm hover:text-arcana-mist transition-colors"
+        className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
       >
         ✕
       </button>

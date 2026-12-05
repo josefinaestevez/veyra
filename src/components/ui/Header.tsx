@@ -20,7 +20,6 @@ export function Header() {
   return (
     <SharedHeader
       fixed
-      className="max-sm:gap-3 max-sm:px-4 max-sm:[&>div]:gap-3 max-sm:[&_ul]:gap-3"
       brand={
         <>
           <span aria-hidden="true" className="select-none text-lg text-arcana-accent/60 transition-colors group-hover:text-arcana-accent">
@@ -36,7 +35,7 @@ export function Header() {
         <button
           type="button"
           onClick={user ? signOut : () => openAuthModal()}
-          className="shrink-0 rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-mist/80 transition-colors hover:text-arcana-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent/60"
+          className="shrink-0 rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-muted transition-colors hover:text-arcana-mist focus-ring"
         >
           {user ? "Sign out" : "Sign in"}
         </button>

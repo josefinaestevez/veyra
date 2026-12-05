@@ -22,7 +22,7 @@ export default function Home() {
               <NavLink href="/journal" linkComponent={Link}>Journal</NavLink>
               <button
                 onClick={() => signOut()}
-                className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+                className="focus-ring rounded-sm font-sans text-arcana-muted text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
               >
                 Sign out
               </button>
@@ -30,7 +30,7 @@ export default function Home() {
           ) : (
             <button
               onClick={() => openAuthModal()}
-              className="font-sans text-arcana-mist/60 text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
+              className="focus-ring rounded-sm font-sans text-arcana-muted text-xs uppercase tracking-widest hover:text-arcana-mist transition-colors"
             >
               Sign in
             </button>
@@ -43,7 +43,7 @@ export default function Home() {
         <AuthErrorNotice />
       </Suspense>
 
-      <div className="mb-8 text-arcana-accent/40 text-5xl font-serif select-none">✦</div>
+      <div aria-hidden="true" className="mb-8 text-arcana-accent/40 text-5xl font-serif select-none">✦</div>
 
       <h1 className="font-serif text-6xl sm:text-7xl text-arcana-parchment tracking-wide mb-4">
         Veyra
@@ -53,7 +53,7 @@ export default function Home() {
         {t.home.tagline}
       </p>
 
-      <p className="font-sans text-arcana-mist/70 text-sm max-w-sm leading-relaxed mb-10">
+      <p className="font-sans text-arcana-muted text-sm max-w-sm leading-relaxed mb-10">
         {t.home.description}
       </p>
 
@@ -61,11 +61,11 @@ export default function Home() {
         {t.home.cta}
       </Link>
 
-      <p className="mt-10 font-sans text-arcana-mist/40 text-xs max-w-xs">
+      <p className="mt-10 font-sans text-arcana-muted text-xs max-w-xs">
         {t.home.footerNote}
       </p>
 
-      <p className="mt-3 font-sans text-arcana-mist/40 text-xs max-w-xs">
+      <p className="mt-3 font-sans text-arcana-muted text-xs max-w-xs">
         {t.home.privacyNote}
       </p>
     </main>

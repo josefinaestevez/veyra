@@ -20,7 +20,7 @@ export function Footer() {
 
   return (
     <SharedFooter
-      className={`mt-auto ${desktopPosition} max-sm:px-3 max-sm:py-3`}
+      className={`mt-auto ${desktopPosition}`}
       linkComponent={Link}
       links={FOOTER_LINKS}
     >

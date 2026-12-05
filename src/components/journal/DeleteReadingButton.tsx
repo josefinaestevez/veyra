@@ -40,11 +40,11 @@ export function DeleteReadingButton({ id }: { id: string }) {
     return (
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-4">
-          <span className="font-sans text-arcana-mist/50 text-xs">{t.journal.removeConfirm}</span>
+          <span className="font-sans text-arcana-muted text-xs">{t.journal.removeConfirm}</span>
           <button
             onClick={handleDelete}
             disabled={deleting}
-            className="font-sans text-red-400/70 text-xs hover:text-red-400 transition-colors disabled:opacity-40"
+            className="font-sans text-arcana-danger text-xs transition-colors disabled:opacity-40"
           >
             {deleting ? t.journal.removing : t.journal.removeYes}
           </button>
@@ -54,7 +54,7 @@ export function DeleteReadingButton({ id }: { id: string }) {
               setFailed(false);
             }}
             disabled={deleting}
-            className="font-sans text-arcana-mist/40 text-xs hover:text-arcana-mist/60 transition-colors disabled:opacity-40"
+            className="font-sans text-arcana-muted text-xs hover:text-arcana-mist transition-colors disabled:opacity-40"
           >
             {t.journal.cancel}
           </button>
@@ -71,7 +71,7 @@ export function DeleteReadingButton({ id }: { id: string }) {
   return (
     <button
       onClick={() => setConfirming(true)}
-      className="font-sans text-arcana-mist/30 text-xs hover:text-red-400/60 transition-colors"
+      className="font-sans text-arcana-muted text-xs hover:text-arcana-danger transition-colors"
     >
       {t.journal.removeReading}
     </button>
