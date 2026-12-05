@@ -111,7 +111,7 @@ export default function FeedbackPage() {
           />
 
           {status === "error" && (
-            <p className="font-sans text-red-400/80 text-sm">{t.feedback.errorMessage}</p>
+            <p role="alert" className="font-sans text-arcana-danger text-sm">{t.feedback.errorMessage}</p>
           )}
 
           <Button

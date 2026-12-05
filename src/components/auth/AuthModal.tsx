@@ -179,7 +179,7 @@ function AuthDialog() {
         <button
           type="button"
           onClick={handleGoogle}
-          className="w-full flex items-center justify-center gap-3 border border-arcana-accent/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist/80 hover:border-arcana-accent/40 hover:text-arcana-parchment transition-all"
+          className="w-full flex items-center justify-center gap-3 border border-arcana-accent/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist hover:border-arcana-accent/40 hover:text-arcana-parchment transition-all"
         >
           <GoogleIcon />
           {text.authModal.continueWithGoogle}
@@ -236,7 +236,7 @@ function AuthDialog() {
           />
 
           {error && (
-            <p role="alert" className="font-sans text-red-400/80 text-xs">{error}</p>
+            <p role="alert" className="font-sans text-arcana-danger text-xs">{error}</p>
           )}
           {message && (
             <p role="status" className="font-sans text-arcana-accent text-xs">{message}</p>

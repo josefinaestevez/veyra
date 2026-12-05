@@ -60,7 +60,7 @@ export function DeleteReadingButton({ id }: { id: string }) {
           </button>
         </div>
         {failed && (
-          <p role="alert" className="font-sans text-red-400/80 text-xs">
+          <p role="alert" className="font-sans text-arcana-danger text-xs">
             {t.journal.deleteError}
           </p>
         )}
