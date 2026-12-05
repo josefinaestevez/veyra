@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 import { Language, Translations, translations } from "@/lib/translations";
 
 const STORAGE_KEY = "veyra-language";
@@ -52,6 +52,11 @@ function setLanguage(lang: Language) {
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  // The root layout renders lang="en" on the server; follow the chosen language.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   return (
     <LanguageContext.Provider

@@ -92,7 +92,7 @@ function AuthDialog() {
       if (tab === "signup") {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
-        setMessage("Check your email for a confirmation link.");
+        setMessage(text.authModal.checkEmail);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -156,12 +156,12 @@ function AuthDialog() {
         <div className="text-center space-y-1">
           <p aria-hidden className="font-serif text-arcana-accent/60 text-sm">✦</p>
           <h2 id={titleId} className="font-serif text-arcana-parchment text-2xl">
-            {tab === "signup" ? "Save your reading" : "Welcome back"}
+            {tab === "signup" ? text.authModal.signUpTitle : text.authModal.signInTitle}
           </h2>
           <p id={descriptionId} className="font-sans text-arcana-muted text-xs">
             {tab === "signup"
-              ? "Create a free account to build your journal"
-              : "Sign in to access your journal"}
+              ? text.authModal.signUpSubtitle
+              : text.authModal.signInSubtitle}
           </p>
         </div>
 
@@ -172,12 +172,12 @@ function AuthDialog() {
           className="w-full flex items-center justify-center gap-3 border border-arcana-accent/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist/80 hover:border-arcana-accent/40 hover:text-arcana-parchment transition-all"
         >
           <GoogleIcon />
-          Continue with Google
+          {text.authModal.continueWithGoogle}
         </button>
 
         <div className="flex items-center gap-3">
           <div className="flex-1 border-t border-arcana-accent/10" />
-          <span className="font-sans text-arcana-muted text-xs">or</span>
+          <span className="font-sans text-arcana-muted text-xs">{text.authModal.or}</span>
           <div className="flex-1 border-t border-arcana-accent/10" />
         </div>
 
@@ -195,7 +195,7 @@ function AuthDialog() {
                   : "text-arcana-muted hover:text-arcana-mist"
               }`}
             >
-              {t === "signup" ? "Sign Up" : "Sign In"}
+              {t === "signup" ? text.authModal.signUpTab : text.authModal.signInTab}
             </button>
           ))}
         </div>
@@ -204,10 +204,10 @@ function AuthDialog() {
         <form onSubmit={handleSubmit} className="space-y-3">
           <TextField
             type="email"
-            label="Email"
+            label={text.authModal.email}
             hideLabel
             autoComplete="email"
-            placeholder="Email"
+            placeholder={text.authModal.email}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -215,10 +215,10 @@ function AuthDialog() {
           />
           <TextField
             type="password"
-            label="Password"
+            label={text.authModal.password}
             hideLabel
             autoComplete={tab === "signup" ? "new-password" : "current-password"}
-            placeholder="Password"
+            placeholder={text.authModal.password}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -238,7 +238,7 @@ function AuthDialog() {
             className="w-full"
             disabled={loading}
           >
-            {loading ? "…" : tab === "signup" ? "Create account" : "Sign in"}
+            {loading ? "…" : tab === "signup" ? text.authModal.createAccount : text.authModal.signIn}
           </Button>
         </form>
 

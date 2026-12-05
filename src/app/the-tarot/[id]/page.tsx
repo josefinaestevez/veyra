@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ALL_CARDS } from "@/lib/cards";
-import { translations } from "@/lib/translations";
-import { CardDetailDescription } from "./CardDetailDescription";
+import { CardImage, CardKeywords, CardName } from "@/components/cards/CardText";
+import { CardDetailDescription, LearnText } from "./CardDetailDescription";
 
-const t = translations.en;
-
-const SUIT_LABELS: Record<string, string> = {
-  wands: t.learn.suitWands,
-  cups: t.learn.suitCups,
-  swords: t.learn.suitSwords,
-  pentacles: t.learn.suitPentacles,
-};
+const SUIT_LABELS = {
+  wands: "suitWands",
+  cups: "suitCups",
+  swords: "suitSwords",
+  pentacles: "suitPentacles",
+} as const;
 
 export function generateStaticParams() {
   return ALL_CARDS.map((card) => ({ id: card.id }));
@@ -47,7 +44,7 @@ export default async function CardDetailPage({
 
   if (!card) notFound();
 
-  const sectionLabel = card.suit ? SUIT_LABELS[card.suit] : t.learn.majorArcana;
+  const sectionLabel = card.suit ? SUIT_LABELS[card.suit] : "majorArcana";
   const prev = index > 0 ? ALL_CARDS[index - 1] : null;
   const next = index < ALL_CARDS.length - 1 ? ALL_CARDS[index + 1] : null;
 
@@ -57,22 +54,22 @@ export default async function CardDetailPage({
         href="/the-tarot"
         className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
       >
-        {t.learn.back}
+        <LearnText name="back" />
       </Link>
 
       <div className="flex flex-col sm:flex-row gap-10 items-start">
         {/* Card image */}
         <div className="relative h-72 w-48 rounded-xl overflow-hidden shrink-0 border border-arcana-accent/10 mx-auto sm:mx-0">
-          <Image src={card.imageUrl} alt={card.name} fill className="object-contain" />
+          <CardImage card={card} className="object-contain" />
         </div>
 
         {/* Card info */}
         <div className="flex flex-col gap-5 flex-1">
           <div className="space-y-1">
             <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-              {card.number} — {sectionLabel}
+              {card.number} — <LearnText name={sectionLabel} />
             </p>
-            <h1 className="font-serif text-4xl text-arcana-parchment">{card.name}</h1>
+            <h1 className="font-serif text-4xl text-arcana-parchment"><CardName card={card} /></h1>
           </div>
 
           {/* Language-aware description — client component */}
@@ -81,17 +78,13 @@ export default async function CardDetailPage({
           {/* Keywords */}
           <div className="space-y-2">
             <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-              {t.learn.keywords}
+              <LearnText name="keywords" />
             </p>
             <div className="flex flex-wrap gap-2">
-              {card.keywords.map((kw) => (
-                <span
-                  key={kw}
-                  className="font-sans text-xs text-arcana-mist border border-arcana-mist/20 rounded px-2 py-1"
-                >
-                  {kw}
-                </span>
-              ))}
+              <CardKeywords
+                card={card}
+                className="font-sans text-xs text-arcana-mist border border-arcana-mist/20 rounded px-2 py-1"
+              />
             </div>
           </div>
         </div>
@@ -104,7 +97,7 @@ export default async function CardDetailPage({
             href={`/the-tarot/${prev.id}`}
             className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
-            ← {prev.name}
+            ← <CardName card={prev} />
           </Link>
         ) : (
           <span />
@@ -114,7 +107,7 @@ export default async function CardDetailPage({
             href={`/the-tarot/${next.id}`}
             className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
-            {next.name} →
+            <CardName card={next} /> →
           </Link>
         ) : (
           <span />

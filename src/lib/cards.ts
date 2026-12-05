@@ -1,5 +1,7 @@
 import { MAJOR_ARCANA, SPREAD_POSITIONS } from "@/constants/majorArcana";
 import { MINOR_ARCANA } from "@/constants/minorArcana";
+import { KEYWORDS_ES, MAJOR_NAMES_ES, RANKS_ES, SUITS_ES } from "@/constants/cardNamesEs";
+import type { Language } from "@/lib/translations";
 import { Card, DeckFilter, DrawnCard } from "@/types";
 
 export const ALL_CARDS: Card[] = [...MAJOR_ARCANA, ...MINOR_ARCANA];
@@ -8,6 +10,22 @@ const CARDS_BY_ID = new Map(ALL_CARDS.map((card) => [card.id, card]));
 
 export function getCard(id: string): Card | undefined {
   return CARDS_BY_ID.get(id);
+}
+
+/** The card's name in the reader's language. Falls back to the English name. */
+export function cardName(card: Card, language: Language): string {
+  if (language === "en") return card.name;
+  if (card.suit) {
+    const rank = RANKS_ES[card.number - 1];
+    return rank ? `${rank} de ${SUITS_ES[card.suit]}` : card.name;
+  }
+  return MAJOR_NAMES_ES[card.id] ?? card.name;
+}
+
+/** The card's keywords in the reader's language. Untranslated ones stay in English. */
+export function cardKeywords(card: Card, language: Language): string[] {
+  if (language === "en") return card.keywords;
+  return card.keywords.map((keyword) => KEYWORDS_ES[keyword] ?? keyword);
 }
 
 function toSpread(cards: Card[]): DrawnCard[] {

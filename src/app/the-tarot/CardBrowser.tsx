@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { cardVariants, inputVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cardKeywords, cardName } from "@/lib/cards";
 import { Card } from "@/types";
 
 interface Section {
@@ -13,6 +14,7 @@ interface Section {
 }
 
 function CardGrid({ cards }: { cards: Card[] }) {
+  const { language } = useLanguage();
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
       {cards.map((card) => (
@@ -25,14 +27,14 @@ function CardGrid({ cards }: { cards: Card[] }) {
           })}
         >
           <div className="relative h-32 w-20 rounded-lg overflow-hidden">
-            <Image src={card.imageUrl} alt={card.name} fill className="object-contain" />
+            <Image src={card.imageUrl} alt={cardName(card, language)} fill className="object-contain" />
           </div>
           <div className="text-center space-y-0.5">
             <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">
               {card.number}
             </p>
             <p className="font-serif text-arcana-parchment text-xs group-hover:text-arcana-accent transition-colors leading-snug">
-              {card.name}
+              {cardName(card, language)}
             </p>
           </div>
         </Link>
@@ -64,8 +66,8 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
         cards: isSearching
           ? cards.filter(
               (c) =>
-                c.name.toLowerCase().includes(q) ||
-                c.keywords.some((kw) => kw.toLowerCase().includes(q)) ||
+                cardName(c, language).toLowerCase().includes(q) ||
+                cardKeywords(c, language).some((kw) => kw.toLowerCase().includes(q)) ||
                 c.description[language].toLowerCase().includes(q)
             )
           : cards,

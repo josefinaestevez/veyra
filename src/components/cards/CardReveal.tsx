@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { DrawnCard } from "@/types";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cardKeywords, cardName } from "@/lib/cards";
 
 interface CardRevealProps {
   drawnCard: DrawnCard;
@@ -16,8 +17,9 @@ interface CardRevealProps {
 export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: CardRevealProps) {
   const [revealed, setRevealed] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { card, position } = drawnCard;
+  const name = cardName(card, language);
 
   const label = positionLabel ?? t.positions[position];
   const cardRef = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
         className="relative h-52 w-36 rounded-xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent"
         style={{ perspective: "800px" }}
         role={revealed ? "img" : undefined}
-        aria-label={revealed ? `${label}: ${card.name}` : undefined}
+        aria-label={revealed ? `${label}: ${name}` : undefined}
         tabIndex={revealed ? -1 : undefined}
       >
         {/* Face-down: the whole card is a button, with a hover and focus glow */}
@@ -110,7 +112,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
             {!imgError ? (
               <Image
                 src={card.imageUrl}
-                alt={card.name}
+                alt={name}
                 fill
                 className="object-contain"
                 onError={() => setImgError(true)}
@@ -121,7 +123,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
                   {card.number}
                 </span>
                 <span className="text-stone-600 text-xs font-sans text-center px-2">
-                  {card.name}
+                  {name}
                 </span>
               </div>
             )}
@@ -137,10 +139,10 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
       >
         {/* The revealed card's image already carries the name */}
         <p aria-hidden className="font-serif text-arcana-parchment text-xl font-bold tracking-wide">
-          {card.name}
+          {name}
         </p>
         <div className="flex flex-wrap justify-center gap-1">
-          {card.keywords.slice(0, 3).map((kw) => (
+          {cardKeywords(card, language).slice(0, 3).map((kw) => (
             <span
               key={kw}
               className="font-sans text-[10px] uppercase tracking-wide text-arcana-muted border border-arcana-mist/20 rounded px-1.5 py-0.5"

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { getCard } from "@/lib/cards";
+import { cardName, getCard } from "@/lib/cards";
 import { test, expect, FAKE_READING, type GeminiFake } from "./fixtures";
 import { revealAllCards, switchLanguage } from "./helpers";
 
@@ -19,6 +19,7 @@ const UI = {
     error: "Something went wrong while fetching your reading.",
     busy: /Veyra is resting for a moment/,
     tryAgain: "Try Again",
+    saveToJournal: "Save to journal",
   },
   es: {
     cta: "Iniciar lectura",
@@ -35,6 +36,7 @@ const UI = {
     error: "Algo salió mal al obtener tu lectura.",
     busy: /Veyra está descansando un momento/,
     tryAgain: "Intentar de nuevo",
+    saveToJournal: "Guardar en el diario",
   },
 } as const;
 
@@ -76,7 +78,7 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language)
   for (const [i, id] of request.cardIds.entries()) {
     const card = getCard(id);
     expect(card, `drawn card ${id} exists`).toBeDefined();
-    await expect(page.getByRole("img", { name: card!.name, exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: cardName(card!, language), exact: true })).toBeVisible();
     await expect(page.getByText(text.labels[i], { exact: true })).toBeVisible();
     await expect(page.getByText(text.short(i))).toBeVisible();
   }
@@ -91,6 +93,7 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language)
   for (const question of text.questions) await expect(page.getByText(question)).toBeVisible();
   for (const action of text.actions) await expect(page.getByText(action)).toBeVisible();
   await expect(page.getByText(text.closing)).toBeVisible();
+  await expect(page.getByRole("button", { name: ui.saveToJournal })).toBeVisible();
 
   return request;
 }

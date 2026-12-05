@@ -8,6 +8,7 @@ import { LongInterpretations } from "./LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
 import { Button, Card } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cardName } from "@/lib/cards";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   browserSessionStorage,
@@ -29,7 +30,7 @@ interface ReadingDisplayProps {
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = false, onReset }: ReadingDisplayProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user, isLoadingAuth, openAuthModal } = useAuth();
   const { interpretations } = reading;
   const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -111,7 +112,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
             <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
               <Image
                 src={drawnCard.card.imageUrl}
-                alt={drawnCard.card.name}
+                alt={cardName(drawnCard.card, language)}
                 fill
                 className="object-contain"
               />
@@ -122,7 +123,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
                 {reading.position_labels[i] ?? drawnCard.position}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">
-                {drawnCard.card.name}
+                {cardName(drawnCard.card, language)}
               </p>
             </div>
 
@@ -172,12 +173,12 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
               onClick={handleSave}
               isLoading={saveState === "saving"}
             >
-              {saveState === "error" ? "Try again" : "Save to journal"}
+              {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}
             </Button>
           )}
           {saveState === "saved" && (
             <p className="font-sans text-arcana-accent text-sm">
-              ✦ Saved to your journal
+              {t.readingDisplay.savedToJournal}
             </p>
           )}
           <Button variant="ghost" onClick={onReset}>{t.readingDisplay.newReading}</Button>
