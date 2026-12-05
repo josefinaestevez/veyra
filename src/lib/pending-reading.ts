@@ -46,6 +46,15 @@ export function serializePendingReading(save: SaveReadingRequest, now: number, n
   return JSON.stringify(stored);
 }
 
+/**
+ * A random one-time nonce. Uses getRandomValues, which unlike randomUUID is
+ * also available outside secure contexts (e.g. http on a LAN address).
+ */
+export function createNonce(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 /** The path to come back to after sign-in, with the nonce added to its query. */
 export function resumePath(path: string, nonce: string): string {
   const url = new URL(path, "http://localhost");

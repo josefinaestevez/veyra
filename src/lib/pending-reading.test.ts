@@ -3,6 +3,7 @@ import {
   PENDING_READING_KEY,
   PENDING_READING_TTL_MS,
   clearPendingReading,
+  createNonce,
   parsePendingReading,
   resumeNonce,
   resumePath,
@@ -107,6 +108,12 @@ describe("resumePath and resumeNonce", () => {
 
   it("keeps other query parameters", () => {
     expect(resumePath("/reading?x=1", "n")).toBe("/reading?x=1&resume=n");
+  });
+
+  it("creates distinct URL-safe nonces", () => {
+    const a = createNonce();
+    expect(a).toMatch(/^[0-9a-f]{32}$/);
+    expect(createNonce()).not.toBe(a);
   });
 
   it("finds no nonce in an ordinary visit", () => {

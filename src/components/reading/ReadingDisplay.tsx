@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import {
   browserSessionStorage,
   clearPendingReading,
+  createNonce,
   resumePath,
   storePendingReading,
 } from "@/lib/pending-reading";
@@ -57,7 +58,8 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
   }, [saveRequest]);
 
   // Back from Google sign-in: the page restored this reading, so finish the
-  // save the user asked for, once. A guest (sign-in cancelled) just sees it.
+  // save the user asked for, once. Without a session it is only shown, and
+  // Save to journal works as usual.
   const resumeHandled = useRef(false);
   useEffect(() => {
     if (!saveOnSignIn || isLoadingAuth || resumeHandled.current) return;
@@ -77,7 +79,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, saveOnSignIn = 
         // and come back through a URL carrying the nonce that unlocks it.
         beforeRedirect: () => {
           const storage = browserSessionStorage();
-          const nonce = crypto.randomUUID();
+          const nonce = createNonce();
           if (storage && storePendingReading(storage, saveRequest(), Date.now(), nonce)) {
             return resumePath(window.location.pathname, nonce);
           }

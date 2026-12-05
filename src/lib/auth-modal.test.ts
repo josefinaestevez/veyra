@@ -93,6 +93,18 @@ describe("createAuthModalController", () => {
     expect(controller.prepareRedirect()).toBeNull();
   });
 
+  it("still lets sign-in go ahead when beforeRedirect throws", () => {
+    const { controller } = setup();
+
+    controller.open(vi.fn(), {
+      beforeRedirect: () => {
+        throw new Error("storage unavailable");
+      },
+    });
+
+    expect(controller.prepareRedirect()).toBeNull();
+  });
+
   it("does not run beforeRedirect from an earlier opening", () => {
     const { controller } = setup();
     const beforeRedirect = vi.fn();

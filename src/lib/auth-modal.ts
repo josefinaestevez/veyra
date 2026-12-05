@@ -60,7 +60,12 @@ export function createAuthModalController({
     },
     prepareRedirect() {
       if (!isOpen || !beforeRedirect) return null;
-      return beforeRedirect() || null;
+      // Keeping state is best effort: a failing hook must never block sign-in.
+      try {
+        return beforeRedirect() || null;
+      } catch {
+        return null;
+      }
     },
     handleAuthStateChange(hasUser) {
       // Signed out, or sign-up still waiting for email confirmation: no session yet.
