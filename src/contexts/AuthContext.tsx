@@ -10,19 +10,25 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { createAuthModalController, type AuthModalOpenOptions } from "@/lib/auth-modal";
+import {
+  createAuthModalController,
+  type AuthModalController,
+  type AuthModalOpenOptions,
+} from "@/lib/auth-modal";
+import { forgetPendingReadings } from "@/lib/pending-reading";
 
 interface AuthContextValue {
   user: User | null;
   isLoadingAuth: boolean;
   /**
    * Open the auth modal. Optional callback fires after successful sign-in
-   * without leaving the page; `beforeRedirect` runs before an OAuth redirect.
+   * without leaving the page, unless cancelled with the returned function;
+   * `keepForReturn` runs before sign-in continues outside the page.
    */
-  openAuthModal: (onSuccess?: () => void, options?: AuthModalOpenOptions) => void;
+  openAuthModal: (onSuccess?: () => void, options?: AuthModalOpenOptions) => () => void;
   closeAuthModal: () => void;
-  /** Call right before leaving the page for an OAuth provider; returns the path to come back to, if set. */
-  prepareOAuthRedirect: () => string | null;
+  /** The sign-in window's side of the controller (see lib/auth-modal). */
+  authReturn: Pick<AuthModalController, "prepareReturn" | "settleSignUp" | "abandonReturn">;
   isAuthModalOpen: boolean;
   signOut: () => Promise<void>;
 }
@@ -37,25 +43,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     createAuthModalController({
       setOpen: setIsAuthModalOpen,
       // Defer so the modal close animation runs first
-      schedule: (callback) => setTimeout(callback, 150),
+      schedule: (callback) => {
+        const timer = setTimeout(callback, 150);
+        return () => clearTimeout(timer);
+      },
     })
   );
+  const [authReturn] = useState(() => ({
+    prepareReturn: modal.prepareReturn,
+    settleSignUp: modal.settleSignUp,
+    abandonReturn: modal.abandonReturn,
+  }));
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user ?? null);
-      setIsLoadingAuth(false);
-    });
+    supabase.auth
+      .getUser()
+      .then(({ data }) => setUser(data.user ?? null))
+      // Keep what onAuthStateChange reported; the page must not wait forever.
+      .catch(() => {})
+      .finally(() => setIsLoadingAuth(false));
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
         setUser(session?.user ?? null);
-        modal.handleAuthStateChange(Boolean(session?.user));
+        // A kept reading must never be saved for whoever signs in next.
+        if (event === "SIGNED_OUT") forgetPendingReadings();
+        modal.handleAuthStateChange(session?.user?.id ?? null);
       }
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      modal.dispose();
+    };
   }, [modal]);
 
   const openAuthModal = useCallback(
@@ -65,9 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const closeAuthModal = useCallback(() => modal.close(), [modal]);
 
-  const prepareOAuthRedirect = useCallback(() => modal.prepareRedirect(), [modal]);
-
   const signOut = useCallback(async () => {
+    forgetPendingReadings();
     await createClient().auth.signOut();
   }, []);
 
@@ -78,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoadingAuth,
         openAuthModal,
         closeAuthModal,
-        prepareOAuthRedirect,
+        authReturn,
         isAuthModalOpen,
         signOut,
       }}

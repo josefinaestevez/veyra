@@ -51,6 +51,25 @@ describe("GET /auth/callback", () => {
     expect(consoleError).toHaveBeenCalled();
   });
 
+  it("brings a cancelled Google sign-in back to the kept reading, with the error flag", async () => {
+    const next = encodeURIComponent("/reading?resume=abc123");
+    const response = await callback(`?next=${next}&error=access_denied&error_description=denied`);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/reading?resume=abc123&auth_error=1`);
+    expect(supabase.codes).toEqual([]);
+  });
+
+  it("brings a failed code exchange back to the kept reading, with the error flag", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    supabase.error = { message: "code verifier missing" };
+    const response = await callback(`?code=bad&next=${encodeURIComponent("/reading?resume=abc123")}`);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/reading?resume=abc123&auth_error=1`);
+  });
+
+  it("never sends a failed sign-in to an unsafe next path", async () => {
+    const response = await callback(`?next=${encodeURIComponent("//evil.com/?resume=x")}`);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
+  });
+
   it("redirects to a safe next path after a successful exchange", async () => {
     const response = await callback(`?code=abc&next=${encodeURIComponent("/journal/42?tab=1#top")}`);
     expect(response.status).toBe(307);

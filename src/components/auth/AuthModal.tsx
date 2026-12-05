@@ -29,7 +29,7 @@ export function AuthModal() {
  * opened it.
  */
 function AuthDialog() {
-  const { closeAuthModal, prepareOAuthRedirect } = useAuth();
+  const { closeAuthModal, authReturn } = useAuth();
   const { t: text } = useLanguage();
   const titleId = useId();
   const descriptionId = useId();
@@ -92,13 +92,26 @@ function AuthDialog() {
       const supabase = createClient();
       if (tab === "signup") {
         // The confirmation link goes through the auth callback, which signs the
-        // reader in and brings them back to this page.
+        // reader in and brings them back to this page, usually in a new tab:
+        // keep what the pending action needs for that tab.
         const { pathname, search, origin } = window.location;
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: authCallbackUrl(origin, `${pathname}${search}`) },
-        });
+        const returnTo = authReturn.prepareReturn("email") ?? `${pathname}${search}`;
+        let result: Awaited<ReturnType<typeof supabase.auth.signUp>> | null = null;
+        try {
+          result = await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: authCallbackUrl(origin, returnTo) },
+          });
+        } finally {
+          // Ties what was kept to the new account, or drops it if not needed.
+          authReturn.settleSignUp(
+            !result || result.error
+              ? null
+              : { userId: result.data.user?.id ?? null, signedIn: Boolean(result.data.session) },
+          );
+        }
+        const { data, error } = result;
         if (error) throw error;
         // With a session the reader is signed in and onAuthStateChange closes
         // the window; without one the email still has to be confirmed.
@@ -120,14 +133,23 @@ function AuthDialog() {
     // Google sign-in leaves the page: keep what the pending action needs and
     // come back to this page afterwards.
     const { pathname, search, origin } = window.location;
-    const returnTo = prepareOAuthRedirect() ?? `${pathname}${search}`;
-    const { error } = await createClient().auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: authCallbackUrl(origin, returnTo),
-      },
-    });
-    if (error) setError(text.authFeedback.errors[authErrorKey(error)]);
+    const returnTo = authReturn.prepareReturn("oauth") ?? `${pathname}${search}`;
+    let error: unknown = null;
+    try {
+      ({ error } = await createClient().auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: authCallbackUrl(origin, returnTo),
+        },
+      }));
+    } catch (err) {
+      error = err;
+    }
+    if (error) {
+      // Still on this page: nothing was kept for a return.
+      authReturn.abandonReturn();
+      setError(text.authFeedback.errors[authErrorKey(error)]);
+    }
   }
 
   return (

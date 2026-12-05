@@ -240,8 +240,9 @@ test.describe("Google sign-in from Save to journal", () => {
     expect(callback.pathname).toBe("/auth/callback");
     expect(callback.searchParams.get("next")).toMatch(/^\/reading\?resume=[\w-]+$/);
 
-    // The one-time nonce is dropped from the address bar.
-    await expect(page).toHaveURL(/\/reading$/);
+    // The one-time code stays in the address bar until the reading is saved or
+    // the reader starts a new one, so a reload doesn't lose it.
+    await expect(page).toHaveURL(/\/reading\?resume=[\w-]+$/);
     await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
     for (const id of request.cardIds) {
       await expect(page.getByRole("img", { name: getCard(id)!.name, exact: true })).toBeVisible();
@@ -250,8 +251,16 @@ test.describe("Google sign-in from Save to journal", () => {
     expect(gemini.readingRequests).toHaveLength(1);
     await expect(page.getByRole("button", { name: "Save to journal" })).toBeVisible();
 
-    // Restored once: a reload starts a fresh reading.
+    // Not saved yet (no session here), so a reload shows it again.
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
+    expect(gemini.readingRequests).toHaveLength(1);
+
+    // A new reading forgets it: the code leaves the address bar and a reload starts fresh.
+    await page.getByRole("button", { name: "Start a New Reading" }).click();
+    await expect(page).toHaveURL(/\/reading$/);
     await page.reload();
     await expect(page.getByRole("heading", { name: UI.en.menuTitle })).toBeVisible();
+    expect(await page.evaluate(() => sessionStorage.getItem("veyra:pending-reading"))).toBeNull();
   });
 });

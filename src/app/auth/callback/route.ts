@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { safeRedirectPath } from "@/lib/safe-redirect";
+import { authFailurePath, safeRedirectPath } from "@/lib/safe-redirect";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const next = safeRedirectPath(searchParams.get("next"));
 
-  const failureUrl = `${origin}/?auth_error=1`;
+  // No code: cancelled or denied at the provider. A reading kept for this
+  // sign-in is shown again with the error, not lost.
+  const failureUrl = `${origin}${authFailurePath(next)}`;
 
   if (!code) return NextResponse.redirect(failureUrl);
 
