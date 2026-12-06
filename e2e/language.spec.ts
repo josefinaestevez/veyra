@@ -36,6 +36,7 @@ test.describe("the saved choice", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await switchLanguage(page, "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
     expect((await context.cookies()).find((cookie) => cookie.name === "veyra-language")?.value).toBe("en");
 
     await page.reload();

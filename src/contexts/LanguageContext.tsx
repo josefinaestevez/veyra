@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Language, Translations, translations } from "@/lib/translations";
 import { languageCookie } from "@/lib/language";
 
@@ -24,13 +25,19 @@ export function LanguageProvider({
   initialLanguage: Language;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const [language, setLanguageState] = useState(initialLanguage);
 
-  const setLanguage = useCallback((next: Language) => {
-    document.cookie = languageCookie(next);
-    document.documentElement.lang = next;
-    setLanguageState(next);
-  }, []);
+  const setLanguage = useCallback(
+    (next: Language) => {
+      document.cookie = languageCookie(next);
+      document.documentElement.lang = next;
+      setLanguageState(next);
+      // The page title and description come from the server: render them again.
+      router.refresh();
+    },
+    [router],
+  );
 
   const value = useMemo(() => ({ language, setLanguage, t: translations[language] }), [language, setLanguage]);
 

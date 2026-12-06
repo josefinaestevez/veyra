@@ -13,7 +13,7 @@ export function parseLanguage(value: string | null | undefined): Language | null
 
 /** The language of the first tag of an `Accept-Language` header: Spanish for `es`, `es-AR`..., else English. */
 export function languageFromAcceptLanguage(header: string | null | undefined): Language {
-  const first = header?.split(",")[0]?.trim().slice(0, 2).toLowerCase();
+  const first = header?.split(",")[0]?.split(";")[0]?.trim().split("-")[0]?.toLowerCase();
   return first === "es" ? "es" : "en";
 }
 

@@ -44,3 +44,10 @@ describe("languageCookie", () => {
     expect(languageCookie("es")).toBe("veyra-language=es; path=/; max-age=31536000; samesite=lax");
   });
 });
+
+describe("languageFromAcceptLanguage primary subtag", () => {
+  it("does not treat tags that merely start with es as Spanish", () => {
+    expect(languageFromAcceptLanguage("est")).toBe("en");
+    expect(languageFromAcceptLanguage("es-AR;q=0.9")).toBe("es");
+  });
+});
