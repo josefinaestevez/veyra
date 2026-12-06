@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { JOURNAL_LIST_COLUMNS, journalPageRange, parseOffset } from "@/lib/journal";
 import { parseBody, saveReadingRequestSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -32,7 +33,12 @@ export async function POST(request: Request) {
   return NextResponse.json(data);
 }
 
-export async function GET() {
+/**
+ * One page of the signed-in reader's readings, newest first, as list entries
+ * (the title only, not the long interpretations): `?offset=N` starts at the
+ * Nth reading and the page holds JOURNAL_PAGE_SIZE of them.
+ */
+export async function GET(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -42,15 +48,22 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const offset = parseOffset(new URL(request.url).searchParams.get("offset"));
+  if (offset === null) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
   const { data, error } = await supabase
     .from("readings")
-    .select("id, created_at, intention, drawn_cards, reading")
-    .order("created_at", { ascending: false });
+    .select(JOURNAL_LIST_COLUMNS)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(...journalPageRange(offset));
 
   if (error) {
     console.error("Loading readings failed:", error);
     return NextResponse.json({ error: "Could not load readings" }, { status: 500 });
   }
 
-  return NextResponse.json(data);
+  return NextResponse.json({ entries: data });
 }

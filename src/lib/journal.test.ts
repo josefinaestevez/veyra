@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteOutcome, isReadingId, journalEntryResult, journalListResult } from "./journal";
+import {
+  appendEntries,
+  deleteOutcome,
+  isReadingId,
+  JOURNAL_PAGE_SIZE,
+  journalEntryResult,
+  journalListResult,
+  journalPageRange,
+  parseOffset,
+  type JournalEntry,
+} from "./journal";
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -73,5 +83,40 @@ describe("deleteOutcome", () => {
   it("treats server errors as errors", () => {
     expect(deleteOutcome(500)).toBe("error");
     expect(deleteOutcome(503)).toBe("error");
+  });
+});
+
+describe("journalPageRange", () => {
+  it("covers one page from the offset, inclusive", () => {
+    expect(journalPageRange(0)).toEqual([0, JOURNAL_PAGE_SIZE - 1]);
+    expect(journalPageRange(40)).toEqual([40, 40 + JOURNAL_PAGE_SIZE - 1]);
+  });
+});
+
+describe("parseOffset", () => {
+  it("defaults to the first page and accepts whole numbers", () => {
+    expect(parseOffset(null)).toBe(0);
+    expect(parseOffset("0")).toBe(0);
+    expect(parseOffset("60")).toBe(60);
+  });
+
+  it("rejects anything else", () => {
+    for (const value of ["", "-1", "1.5", "abc", "1e3", "1234567"]) expect(parseOffset(value)).toBeNull();
+  });
+});
+
+describe("appendEntries", () => {
+  const entry = (id: string): JournalEntry => ({ id, created_at: "", intention: null, drawn_cards: [], title: id });
+
+  it("adds the new page after the current entries", () => {
+    expect(appendEntries([entry("a")], [entry("b"), entry("c")]).map(({ id }) => id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("skips entries already listed, so an overlapping page can't repeat them", () => {
+    expect(appendEntries([entry("a"), entry("b")], [entry("b"), entry("c")]).map(({ id }) => id)).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
   });
 });

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { cardVariants, inputVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardKeywords, cardName } from "@/lib/cards";
+import { cardDescriptionText } from "@/lib/cardDescriptions";
 import { Card } from "@/types";
 
 interface Section {
@@ -67,7 +68,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
               (c) =>
                 cardName(c, language).toLowerCase().includes(q) ||
                 cardKeywords(c, language).some((kw) => kw.toLowerCase().includes(q)) ||
-                c.description[language].toLowerCase().includes(q),
+                cardDescriptionText(c, language).toLowerCase().includes(q),
             )
           : cards,
       }))

@@ -39,7 +39,7 @@ export interface Translations {
     loadingSubtext: string;
     errorMessage: string;
     busyMessage: string;
-    /** Shown when a reading or suggestion request gets no answer in time. */
+    /** Shown when a reading request gets no answer in time. */
     timeoutMessage: string;
     tryAgain: string;
   };
@@ -167,6 +167,13 @@ export interface Translations {
     removing: string;
     cancel: string;
     retry: string;
+    /** The button that adds the next page of readings to the journal list. */
+    loadMore: string;
+    loadingMore: string;
+    /** Shown, as an alert, when the next page could not be loaded. */
+    loadMoreError: string;
+    /** "{shown}" and "{total}" are replaced with the readings listed and saved. */
+    showing: string;
     backToJournal: string;
     title: string;
     empty: string;
@@ -187,28 +194,11 @@ export interface Translations {
     title: string;
     ownQuestionLabel: string;
     ownQuestionDesc: string;
-    findOneLabel: string;
-    findOneDesc: string;
     blindLabel: string;
     blindDesc: string;
-    quickLabel: string;
-    quickDesc: string;
     ownQuestionPlaceholder: string;
     ownQuestionSubmit: string;
     back: string;
-    findOnePrompt: string;
-    findOnePlaceholder: string;
-    findOneSubmit: string;
-    pickPrompt: string;
-    suggestingLabel: string;
-    deckFull: string;
-    deckMajor: string;
-    exploreLabel: string;
-    exploreDesc: string;
-    themeGrowth: string;
-    themeRelationships: string;
-    themeWork: string;
-    themeInner: string;
     privacyNote: string;
   };
   /** Friendly, translated auth errors for the sign-in window (see auth-errors.ts). */
@@ -415,6 +405,10 @@ export const translations: Record<Language, Translations> = {
       removing: "Removing…",
       cancel: "Cancel",
       retry: "Try again",
+      loadMore: "Load more",
+      loadingMore: "Loading…",
+      loadMoreError: "We couldn't load more readings. Please try again.",
+      showing: "Showing {shown} of {total}",
       backToJournal: "← Journal",
       title: "Your Journal",
       empty: "No readings saved yet.",
@@ -433,28 +427,11 @@ export const translations: Record<Language, Translations> = {
       title: "How would you like to begin?",
       ownQuestionLabel: "With a question",
       ownQuestionDesc: "Start from something on your mind and explore it through the cards.",
-      findOneLabel: "Help me find one",
-      findOneDesc: "Share a little context and I'll suggest three focused questions.",
       blindLabel: "Open reading",
       blindDesc: "Let the cards speak without a question. A simple, open reflection.",
-      quickLabel: "Quick read",
-      quickDesc: "One card. One message. Right now.",
       ownQuestionPlaceholder: "What question do you want to sit with?",
       ownQuestionSubmit: "Draw My Cards",
       back: "← Back",
-      findOnePrompt: "What's on your mind? A few words is enough.",
-      findOnePlaceholder: "e.g. feeling stuck at work, tension with a friend\u2026",
-      findOneSubmit: "Suggest Questions",
-      pickPrompt: "Which of these feels closest to what you want to explore?",
-      suggestingLabel: "Finding the right questions for you\u2026",
-      deckFull: "Full deck",
-      deckMajor: "Major Arcana only",
-      exploreLabel: "Explore questions",
-      exploreDesc: "Browse curated questions by theme and pick one that resonates.",
-      themeGrowth: "Growth",
-      themeRelationships: "Relationships",
-      themeWork: "Work & Purpose",
-      themeInner: "Inner World",
       privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
     },
     authFeedback: {
@@ -672,6 +649,10 @@ export const translations: Record<Language, Translations> = {
       removing: "Eliminando…",
       cancel: "Cancelar",
       retry: "Intentar de nuevo",
+      loadMore: "Cargar más",
+      loadingMore: "Cargando…",
+      loadMoreError: "No pudimos cargar más lecturas. Por favor, inténtalo de nuevo.",
+      showing: "Mostrando {shown} de {total}",
       backToJournal: "← Diario",
       title: "Tu diario",
       empty: "Todavía no has guardado lecturas.",
@@ -690,28 +671,11 @@ export const translations: Record<Language, Translations> = {
       title: "¿Cómo quieres empezar?",
       ownQuestionLabel: "Con una pregunta",
       ownQuestionDesc: "Parte de algo que tengas en mente y explóralo a través de las cartas.",
-      findOneLabel: "Ayúdame a encontrar una",
-      findOneDesc: "Comparte un poco de contexto y te sugiero tres preguntas enfocadas.",
       blindLabel: "Lectura abierta",
       blindDesc: "Deja que las cartas hablen sin una pregunta previa. Una reflexión simple y abierta.",
-      quickLabel: "Lectura rápida",
-      quickDesc: "Una carta. Un mensaje. Ahora mismo.",
       ownQuestionPlaceholder: "¿Qué pregunta quieres explorar?",
       ownQuestionSubmit: "Sacar mis Cartas",
       back: "← Volver",
-      findOnePrompt: "¿Qué tienes en mente? Unas pocas palabras bastan.",
-      findOnePlaceholder: "ej. me siento estancado en el trabajo, tensión con un amigo\u2026",
-      findOneSubmit: "Sugerir Preguntas",
-      pickPrompt: "¿Cuál de estas sientes más cercana a lo que quieres explorar?",
-      suggestingLabel: "Encontrando las preguntas adecuadas para ti\u2026",
-      deckFull: "Mazo completo",
-      deckMajor: "Solo Arcanos Mayores",
-      exploreLabel: "Explorar preguntas",
-      exploreDesc: "Navega preguntas por tema y elige la que más resuene contigo.",
-      themeGrowth: "Crecimiento",
-      themeRelationships: "Relaciones",
-      themeWork: "Trabajo y Propósito",
-      themeInner: "Mundo Interior",
       privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
     },
     authFeedback: {
@@ -758,6 +722,11 @@ export function authModalLabels(
     case "reset":
       return { title: m.resetTitle, subtitle: m.resetSubtitle, submit: m.sendResetLink };
   }
+}
+
+/** "Showing 20 of 45" / "Mostrando 20 de 45". */
+export function showingLabel(t: Translations, shown: number, total: number): string {
+  return t.journal.showing.replaceAll("{shown}", String(shown)).replaceAll("{total}", String(total));
 }
 
 /** "Single card" or "3-card spread", in the reader's language. */

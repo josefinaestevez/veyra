@@ -17,7 +17,7 @@ export default defineConfig({
         "src/**/*.test.ts", // the tests themselves
         "src/test/**", // test helpers (the Supabase query fake)
         "src/types/**", // type-only declarations, no runtime code
-        "src/constants/**", // card data, Spanish names, curated questions: large constant tables
+        "src/constants/**", // card data, Spanish names: large constant tables
         "src/**/*.d.ts",
       ],
       reporter: ["text", "text-summary", "html", "lcov", "json-summary"],

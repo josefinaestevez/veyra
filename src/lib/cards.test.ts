@@ -19,7 +19,7 @@ describe("spreadFromIds", () => {
 
 describe("drawCards", () => {
   it("draws unique cards from the requested deck", () => {
-    const spread = drawCards(3, "major");
+    const spread = drawCards(3);
     const ids = spread.map(({ card }) => card.id);
 
     expect(new Set(ids).size).toBe(3);

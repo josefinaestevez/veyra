@@ -6,6 +6,7 @@ import { CUPS, MINOR_ARCANA, PENTACLES, SWORDS, WANDS } from "./minorArcana";
 import { EXPANDED_MAJOR, EXPANDED_MINOR } from "./expandedDescriptions";
 import { KEYWORDS_ES, MAJOR_NAMES_ES, RANKS_ES, SUITS_ES } from "./cardNamesEs";
 import { ALL_CARDS, cardKeywords, cardName } from "@/lib/cards";
+import { cardDescription, cardDescriptionText } from "@/lib/cardDescriptions";
 import type { Suit } from "@/types";
 
 const PUBLIC_DIR = join(process.cwd(), "public");
@@ -57,8 +58,8 @@ describe.each(ALL_CARDS.map((card) => [card.id, card] as const))("%s", (id, card
     expect(card.keywords.length, `${id}: keywords`).toBeLessThanOrEqual(5);
     for (const keyword of card.keywords) expectText(keyword, `${id}: keyword`);
     expect(new Set(card.keywords).size, `${id}: repeated keyword`).toBe(card.keywords.length);
-    expectText(card.description.en, `${id}: description.en`);
-    expectText(card.description.es, `${id}: description.es`);
+    expectText(cardDescription(card).en, `${id}: description.en`);
+    expectText(cardDescription(card).es, `${id}: description.es`);
   });
 
   it("has an expanded description in English and Spanish", () => {
@@ -66,7 +67,8 @@ describe.each(ALL_CARDS.map((card) => [card.id, card] as const))("%s", (id, card
     expect(expanded, `${id}: expanded description`).toBeDefined();
     expectText(expanded?.en, `${id}: expanded.en`);
     expectText(expanded?.es, `${id}: expanded.es`);
-    expect(card.description, id).toBe(expanded);
+    expect(cardDescription(card), id).toBe(expanded);
+    expect(cardDescriptionText(card, "es"), id).toBe(expanded?.es);
   });
 
   it("has a Spanish name and Spanish keywords", () => {
@@ -98,6 +100,12 @@ describe("Spanish names", () => {
 
   it("has no keyword translations left blank", () => {
     for (const [keyword, translation] of Object.entries(KEYWORDS_ES)) expectText(translation, keyword);
+  });
+});
+
+describe("card data", () => {
+  it("carries no description: it is looked up in lib/cardDescriptions, not patched in at import", () => {
+    for (const card of ALL_CARDS) expect(Object.keys(card), card.id).not.toContain("description");
   });
 });
 
