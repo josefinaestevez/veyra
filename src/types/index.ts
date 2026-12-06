@@ -57,16 +57,13 @@ export interface ReadingResponse {
 export type ReadingPhase =
   | "idle"
   | "intention" // user choosing their approach
-  | "suggesting" // Gemini call in-flight for question suggestions
   | "drawing"
   | "loading"
   | "result"
   | "error";
 
-/** Why a reading or suggestion request failed: out of quota, no answer in time, or anything else. */
+/** Why a reading request failed: out of quota, no answer in time, or anything else. */
 export type ReadingError = "busy" | "timeout" | "failed";
-
-export type DeckFilter = "full" | "major";
 
 export interface ReadingState {
   phase: ReadingPhase;
@@ -74,8 +71,6 @@ export interface ReadingState {
   reading: ReadingResponse | null;
   error: ReadingError | null;
   intention: string | null;
-  suggestedQuestions: string[];
-  deckFilter: DeckFilter;
   /** The reading was restored after sign-in left the page, with a save pending. */
   resume: ResumedSave | null;
 }
@@ -94,15 +89,6 @@ export interface SaveReadingRequest {
   cardIds: string[];
   intention: string | null;
   reading: ReadingResponse;
-}
-
-export interface SuggestQuestionsRequest {
-  context: string;
-  language: import("@/lib/translations").Language;
-}
-
-export interface SuggestQuestionsResponse {
-  questions: string[];
 }
 
 export interface FeedbackRequest {

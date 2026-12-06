@@ -2,25 +2,20 @@
 
 import { useReducer, useCallback, useEffect, useRef, type Dispatch } from "react";
 import { drawCards } from "@/lib/cards";
-import { BusyError, TimeoutError, fetchReading, fetchSuggestions } from "@/lib/api";
+import { BusyError, TimeoutError, fetchReading } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import type { PendingReading } from "@/lib/pending-reading";
-import { DeckFilter, DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } from "@/types";
+import { DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } from "@/types";
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
 export type Action =
   | { type: "BEGIN_INTENTION" }
   | { type: "SET_INTENTION"; intention: string }
-  | { type: "SUGGEST_START" }
-  | { type: "SUGGEST_SUCCESS"; questions: string[] }
-  | { type: "SUGGEST_ERROR"; error: ReadingError }
-  | { type: "PICK_SUGGESTED"; question: string }
   | { type: "START_DRAW"; cards: DrawnCard[] }
   | { type: "FETCH_START" }
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
   | { type: "FETCH_ERROR"; error: ReadingError }
-  | { type: "SET_DECK_FILTER"; filter: DeckFilter }
   | { type: "RESTORE"; pending: PendingReading; resume: ResumedSave }
   | { type: "RESET" };
 
@@ -32,33 +27,16 @@ export const initialState: ReadingState = {
   reading: null,
   error: null,
   intention: null,
-  suggestedQuestions: [],
-  deckFilter: "major",
   resume: null,
 };
 
 export function readingReducer(state: ReadingState, action: Action): ReadingState {
   switch (action.type) {
     case "BEGIN_INTENTION":
-      return { ...initialState, phase: "intention", deckFilter: state.deckFilter };
-
-    case "SET_DECK_FILTER":
-      return { ...state, deckFilter: action.filter };
+      return { ...initialState, phase: "intention" };
 
     case "SET_INTENTION":
       return { ...state, intention: action.intention };
-
-    case "SUGGEST_START":
-      return { ...state, phase: "suggesting", error: null };
-
-    case "SUGGEST_SUCCESS":
-      return { ...state, phase: "intention", suggestedQuestions: action.questions };
-
-    case "SUGGEST_ERROR":
-      return { ...state, phase: "error", error: action.error };
-
-    case "PICK_SUGGESTED":
-      return { ...state, intention: action.question };
 
     // Preserve intention when moving to drawing
     case "START_DRAW":
@@ -80,7 +58,6 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
         drawnCards: action.pending.drawnCards,
         intention: action.pending.intention,
         reading: action.pending.reading,
-        deckFilter: state.deckFilter,
         resume: action.resume,
       };
 
@@ -108,7 +85,7 @@ export function readingError(err: unknown): ReadingError {
 // ─── Requests ─────────────────────────────────────────────────────────────────
 
 /**
- * How long the reader waits for /api/reading or /api/suggest-questions. The
+ * How long the reader waits for /api/reading. The
  * server gives Gemini at most GEMINI_DEADLINE_MS (18 s, in lib/gemini) across
  * all attempts and then answers with a clean error, so 25 s leaves room for
  * the network and a cold start: normally the server's own answer arrives
@@ -159,23 +136,6 @@ export async function withTimeout<T>(
 // A request aborted through options.signal dispatches nothing after its start
 // action: the reader has already moved on.
 
-/** Asks for suggested questions: SUGGEST_START, then SUGGEST_SUCCESS or SUGGEST_ERROR. */
-export async function loadSuggestions(
-  dispatch: Dispatch<Action>,
-  context: string,
-  language: Language,
-  fetcher: typeof fetchSuggestions = fetchSuggestions,
-  options: RequestOptions = {},
-): Promise<void> {
-  dispatch({ type: "SUGGEST_START" });
-  try {
-    const questions = await withTimeout((signal) => fetcher(context, language, signal), options);
-    if (!options.signal?.aborted) dispatch({ type: "SUGGEST_SUCCESS", questions });
-  } catch (err) {
-    if (!options.signal?.aborted) dispatch({ type: "SUGGEST_ERROR", error: readingError(err) });
-  }
-}
-
 /**
  * Asks for the reading of the drawn cards: FETCH_START, then FETCH_SUCCESS or
  * FETCH_ERROR. Does nothing until cards are drawn.
@@ -202,8 +162,8 @@ export async function loadReading(
 
 /**
  * What retry does after an error. A failed reading keeps its cards and
- * intention, so it asks for the same reading again. A failed suggestion has no
- * cards yet: back to the menu.
+ * intention, so it asks for the same reading again. With no cards drawn
+ * yet, it goes back to the menu.
  */
 export function retryStep(state: Pick<ReadingState, "drawnCards">): "resubmit" | "restart" {
   return state.drawnCards.length > 0 ? "resubmit" : "restart";
@@ -214,11 +174,7 @@ export function retryStep(state: Pick<ReadingState, "drawnCards">): "resubmit" |
 export interface UseReadingReturn extends ReadingState {
   beginIntention: () => void;
   commitIntention: (intention: string) => void;
-  requestSuggestions: (context: string) => Promise<void>;
-  pickSuggestion: (question: string) => void;
   proceedBlind: () => void;
-  proceedQuick: () => void;
-  setDeckFilter: (filter: DeckFilter) => void;
   submitReading: () => Promise<void>;
   /** After an error: asks again for the same cards and intention, if any were drawn. */
   retry: () => void;
@@ -251,41 +207,14 @@ export function useReading(language: Language): UseReadingReturn {
   }, [cancelRequest]);
 
   /** "I have a question" path — store intention then draw cards */
-  const commitIntention = useCallback(
-    (intention: string) => {
-      dispatch({ type: "SET_INTENTION", intention });
-      dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
-    },
-    [state.deckFilter],
-  );
-
-  /** "Help me find one" path — fetch 3 suggested questions from Gemini */
-  const requestSuggestions = useCallback(
-    (context: string) => loadSuggestions(dispatch, context, language, fetchSuggestions, nextRequest()),
-    [language, nextRequest],
-  );
-
-  /** User picks one of the 3 suggested questions, then draw cards */
-  const pickSuggestion = useCallback(
-    (question: string) => {
-      dispatch({ type: "PICK_SUGGESTED", question });
-      dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
-    },
-    [state.deckFilter],
-  );
+  const commitIntention = useCallback((intention: string) => {
+    dispatch({ type: "SET_INTENTION", intention });
+    dispatch({ type: "START_DRAW", cards: drawCards(3) });
+  }, []);
 
   /** "Blind reading" path — draw cards with no intention */
   const proceedBlind = useCallback(() => {
-    dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
-  }, [state.deckFilter]);
-
-  /** "Quick read" path — draw a single card immediately, no intention */
-  const proceedQuick = useCallback(() => {
-    dispatch({ type: "START_DRAW", cards: drawCards(1, state.deckFilter) });
-  }, [state.deckFilter]);
-
-  const setDeckFilter = useCallback((filter: DeckFilter) => {
-    dispatch({ type: "SET_DECK_FILTER", filter });
+    dispatch({ type: "START_DRAW", cards: drawCards(3) });
   }, []);
 
   /** Submit drawn cards + intention to the reading API */
@@ -322,11 +251,7 @@ export function useReading(language: Language): UseReadingReturn {
     ...state,
     beginIntention,
     commitIntention,
-    requestSuggestions,
-    pickSuggestion,
     proceedBlind,
-    proceedQuick,
-    setDeckFilter,
     submitReading,
     retry,
     restore,

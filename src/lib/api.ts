@@ -1,4 +1,4 @@
-import { DrawnCard, ReadingRequest, ReadingResponse, SuggestQuestionsRequest, SuggestQuestionsResponse } from "@/types";
+import { DrawnCard, ReadingRequest, ReadingResponse } from "@/types";
 import { Language } from "@/lib/translations";
 
 /** Error code the Gemini routes send (with a 503) when the model is out of quota. */
@@ -57,20 +57,4 @@ export async function fetchReading(
   if (!response.ok) throw await requestError(response, "Reading");
 
   return response.json() as Promise<ReadingResponse>;
-}
-
-export async function fetchSuggestions(context: string, language: Language, signal?: AbortSignal): Promise<string[]> {
-  const body: SuggestQuestionsRequest = { context, language };
-
-  const response = await fetch("/api/suggest-questions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal,
-  });
-
-  if (!response.ok) throw await requestError(response, "Suggestion");
-
-  const data = (await response.json()) as SuggestQuestionsResponse;
-  return data.questions;
 }

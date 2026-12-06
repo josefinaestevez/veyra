@@ -126,19 +126,6 @@ for (const language of ["en", "es"] as const) {
   });
 }
 
-// Curated questions are hidden on purpose: the code stays, but the intention
-// menu has no "Explore questions" entry (decision on issue #23). Remove the
-// skip if that option comes back.
-test("curated question: pick a question and get a reading", async ({ page, gemini }) => {
-  test.skip(true, "Curated questions are hidden on purpose (issue #23)");
-  await startReading(page, "en");
-  await page.getByRole("button", { name: /Explore questions/ }).click();
-  const question = "What pattern am I ready to finally break?";
-  await page.getByRole("button", { name: question }).click();
-  const request = await revealAndRead(page, gemini, "en");
-  expect(request.intention).toBe(question);
-});
-
 test.describe("Gemini failures", () => {
   test("a server error shows the error state and Start a New Reading goes back to the menu", async ({
     page,

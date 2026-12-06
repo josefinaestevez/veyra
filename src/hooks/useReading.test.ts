@@ -3,7 +3,6 @@ import {
   readingError,
   initialState,
   loadReading,
-  loadSuggestions,
   readingReducer,
   REQUEST_TIMEOUT_MS,
   retryStep,
@@ -59,14 +58,6 @@ describe("readingReducer", () => {
     expect(state).toMatchObject({ phase: "result", drawnCards: cards, intention: "Q?", reading, resume });
   });
 
-  it("keeps the deck choice when restoring", () => {
-    const state = run([
-      { type: "SET_DECK_FILTER", filter: "full" },
-      { type: "RESTORE", pending: { drawnCards: cards, intention: null, reading }, resume },
-    ]);
-    expect(state.deckFilter).toBe("full");
-  });
-
   it("clears the pending save on a new reading", () => {
     const restored = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: null, reading }, resume }]);
 
@@ -76,22 +67,19 @@ describe("readingReducer", () => {
 });
 
 describe("readingReducer transitions", () => {
-  it("starts idle with the major arcana deck", () => {
+  it("starts idle", () => {
     expect(initialState).toEqual({
       phase: "idle",
       drawnCards: [],
       reading: null,
       error: null,
       intention: null,
-      suggestedQuestions: [],
-      deckFilter: "major",
       resume: null,
     });
   });
 
-  it("BEGIN_INTENTION clears the previous reading but keeps the deck choice", () => {
+  it("BEGIN_INTENTION clears the previous reading", () => {
     const previous = run([
-      { type: "SET_DECK_FILTER", filter: "full" },
       { type: "SET_INTENTION", intention: "Old?" },
       { type: "START_DRAW", cards },
       { type: "FETCH_START" },
@@ -101,54 +89,12 @@ describe("readingReducer transitions", () => {
     expect(run([{ type: "BEGIN_INTENTION" }], previous)).toEqual({
       ...initialState,
       phase: "intention",
-      deckFilter: "full",
     });
-  });
-
-  it("SET_DECK_FILTER changes only the deck", () => {
-    const state = run([{ type: "BEGIN_INTENTION" }]);
-    expect(run([{ type: "SET_DECK_FILTER", filter: "full" }], state)).toEqual({ ...state, deckFilter: "full" });
   });
 
   it("SET_INTENTION stores the question without changing phase", () => {
     const state = run([{ type: "BEGIN_INTENTION" }, { type: "SET_INTENTION", intention: "Where to?" }]);
     expect(state).toMatchObject({ phase: "intention", intention: "Where to?" });
-  });
-
-  it("SUGGEST_START moves to suggesting and clears an earlier error", () => {
-    const failed = run([
-      { type: "BEGIN_INTENTION" },
-      { type: "SUGGEST_START" },
-      { type: "SUGGEST_ERROR", error: "failed" },
-    ]);
-    expect(run([{ type: "SUGGEST_START" }], failed)).toMatchObject({ phase: "suggesting", error: null });
-  });
-
-  it("SUGGEST_SUCCESS returns to the intention screen with the questions", () => {
-    const state = run([
-      { type: "BEGIN_INTENTION" },
-      { type: "SUGGEST_START" },
-      { type: "SUGGEST_SUCCESS", questions: ["A?", "B?", "C?"] },
-    ]);
-    expect(state).toMatchObject({ phase: "intention", suggestedQuestions: ["A?", "B?", "C?"], error: null });
-  });
-
-  it("SUGGEST_ERROR moves to error with the message and no cards", () => {
-    const state = run([
-      { type: "BEGIN_INTENTION" },
-      { type: "SUGGEST_START" },
-      { type: "SUGGEST_ERROR", error: "failed" },
-    ]);
-    expect(state).toMatchObject({ phase: "error", error: "failed", drawnCards: [] });
-  });
-
-  it("PICK_SUGGESTED stores the chosen question as the intention", () => {
-    const state = run([
-      { type: "BEGIN_INTENTION" },
-      { type: "SUGGEST_SUCCESS", questions: ["A?", "B?"] },
-      { type: "PICK_SUGGESTED", question: "B?" },
-    ]);
-    expect(state).toMatchObject({ phase: "intention", intention: "B?", suggestedQuestions: ["A?", "B?"] });
   });
 
   it("START_DRAW moves to drawing with the cards and keeps the intention", () => {
@@ -161,7 +107,7 @@ describe("readingReducer transitions", () => {
   });
 
   it("START_DRAW without an intention is a blind reading", () => {
-    const quick = drawCards(1, "major");
+    const quick = drawCards(1);
     const state = run([{ type: "BEGIN_INTENTION" }, { type: "START_DRAW", cards: quick }]);
     expect(state).toMatchObject({ phase: "drawing", drawnCards: quick, intention: null });
   });
@@ -199,9 +145,8 @@ describe("readingReducer transitions", () => {
     expect(state).toEqual({ ...initialState, phase: "result", drawnCards: cards, reading, resume });
   });
 
-  it("RESET returns to the initial state, deck choice included", () => {
+  it("RESET returns to the initial state", () => {
     const state = run([
-      { type: "SET_DECK_FILTER", filter: "full" },
       { type: "START_DRAW", cards },
       { type: "FETCH_START" },
       { type: "FETCH_SUCCESS", reading },
@@ -239,34 +184,6 @@ function recorder() {
   const actions: Action[] = [];
   return { actions, dispatch: (action: Action) => void actions.push(action) };
 }
-
-describe("loadSuggestions", () => {
-  it("dispatches the questions on success", async () => {
-    const { actions, dispatch } = recorder();
-    const fetcher = vi.fn().mockResolvedValue(["A?", "B?", "C?"]);
-
-    await loadSuggestions(dispatch, "work", "es", fetcher);
-
-    expect(fetcher).toHaveBeenCalledWith("work", "es", expect.any(AbortSignal));
-    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_SUCCESS", questions: ["A?", "B?", "C?"] }]);
-  });
-
-  it("dispatches the failed error on any other failure", async () => {
-    const { actions, dispatch } = recorder();
-
-    await loadSuggestions(dispatch, "work", "en", vi.fn().mockRejectedValue(new Error("Suggestion request failed")));
-
-    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "failed" }]);
-  });
-
-  it("dispatches the busy error when the model is out of quota", async () => {
-    const { actions, dispatch } = recorder();
-
-    await loadSuggestions(dispatch, "work", "en", vi.fn().mockRejectedValue(new BusyError()));
-
-    expect(actions.at(-1)).toEqual({ type: "SUGGEST_ERROR", error: "busy" });
-  });
-});
 
 describe("loadReading", () => {
   it("does nothing before cards are drawn", async () => {
@@ -335,12 +252,8 @@ describe("retryStep", () => {
     expect(retryStep(failed)).toBe("resubmit");
   });
 
-  it("goes back to the menu after a failed suggestion", () => {
-    const failed = run([
-      { type: "BEGIN_INTENTION" },
-      { type: "SUGGEST_START" },
-      { type: "SUGGEST_ERROR", error: "failed" },
-    ]);
+  it("goes back to the menu when no cards were drawn", () => {
+    const failed = run([{ type: "BEGIN_INTENTION" }, { type: "FETCH_ERROR", error: "failed" }]);
     expect(retryStep(failed)).toBe("restart");
     expect(run([{ type: "BEGIN_INTENTION" }], failed)).toMatchObject({ phase: "intention", error: null });
   });
@@ -409,17 +322,6 @@ describe("request timeouts", () => {
     expect(state).toMatchObject({ phase: "error", error: "timeout", drawnCards: cards });
     expect(retryStep(state)).toBe("resubmit");
   });
-
-  it("suggestions that never answer end in a timeout error", async () => {
-    vi.useFakeTimers();
-    const { actions, dispatch } = recorder();
-
-    const done = loadSuggestions(dispatch, "work", "en", hangingFetcher(), { timeoutMs: 500 });
-    await vi.advanceTimersByTimeAsync(500);
-    await done;
-
-    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "timeout" }]);
-  });
 });
 
 describe("aborting a request", () => {
@@ -455,17 +357,6 @@ describe("aborting a request", () => {
     await done;
 
     expect(actions).toEqual([{ type: "FETCH_START" }]);
-  });
-
-  it("suggestions aborted by the reader dispatch nothing after SUGGEST_START", async () => {
-    const { actions, dispatch } = recorder();
-    const controller = new AbortController();
-
-    const done = loadSuggestions(dispatch, "work", "en", hangingFetcher(), { signal: controller.signal });
-    controller.abort();
-    await done;
-
-    expect(actions).toEqual([{ type: "SUGGEST_START" }]);
   });
 
   it("an abort does not leave the timeout running", async () => {
