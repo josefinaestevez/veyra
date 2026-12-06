@@ -8,7 +8,6 @@ export interface Card {
   name: string; // Display name
   keywords: string[]; // 3–5 upright keywords (used in LLM prompts)
   imageUrl: string; // Relative path resolved against /public
-  description: { en: string; es: string }; // Reflective meaning — shown in the Learn section
   suit?: Suit; // undefined for Major Arcana
 }
 
