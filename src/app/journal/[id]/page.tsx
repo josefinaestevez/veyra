@@ -98,7 +98,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
             {drawn_cards.map((dc, i) => (
               <Card key={dc.card.id} variant="muted" className="flex flex-col items-center gap-4">
                 <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
-                  <CardImage card={dc.card} className="object-contain" />
+                  <CardImage card={dc.card} sizes="128px" className="object-contain" />
                 </div>
                 <div className="text-center space-y-1">
                   <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">

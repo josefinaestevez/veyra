@@ -110,7 +110,14 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
             }}
           >
             {!imgError ? (
-              <Image src={card.imageUrl} alt={name} fill className="object-contain" onError={() => setImgError(true)} />
+              <Image
+                src={card.imageUrl}
+                alt={name}
+                fill
+                sizes="144px"
+                className="object-contain"
+                onError={() => setImgError(true)}
+              />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-b from-stone-200 to-stone-300">
                 <span className="text-stone-500 text-4xl font-serif select-none">{card.number}</span>

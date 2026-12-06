@@ -9,14 +9,14 @@ import { JournalText, ReadingDate, SavedReadingsCount, SpreadLabel } from "@/com
 import { CardName } from "@/components/cards/CardText";
 import { resolveDrawnCards } from "@/lib/cards";
 import { journalListResult } from "@/lib/journal";
-import { DrawnCard, ReadingResponse } from "@/types";
+import { DrawnCard } from "@/types";
 
 interface SavedReading {
   id: string;
   created_at: string;
   intention: string | null;
   drawn_cards: DrawnCard[];
-  reading: ReadingResponse;
+  title: string;
 }
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ export default async function JournalPage() {
   const result = journalListResult<SavedReading>(
     await supabase
       .from("readings")
-      .select("id, created_at, intention, drawn_cards, reading")
+      .select("id, created_at, intention, drawn_cards, title:reading->>title")
       .order("created_at", { ascending: false }),
   );
 
@@ -116,7 +116,7 @@ export default async function JournalPage() {
                   </div>
 
                   {/* Reading title */}
-                  <p className="font-serif text-arcana-parchment text-xl leading-snug">{entry.reading.title}</p>
+                  <p className="font-serif text-arcana-parchment text-xl leading-snug">{entry.title}</p>
 
                   {/* Intention if present */}
                   {entry.intention && (

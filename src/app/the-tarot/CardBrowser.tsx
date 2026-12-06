@@ -28,7 +28,7 @@ function CardGrid({ cards }: { cards: Card[] }) {
           })}
         >
           <div className="relative h-32 w-20 rounded-lg overflow-hidden">
-            <Image src={card.imageUrl} alt={cardName(card, language)} fill className="object-contain" />
+            <Image src={card.imageUrl} alt={cardName(card, language)} fill sizes="80px" className="object-contain" />
           </div>
           <div className="text-center space-y-0.5">
             <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">{card.number}</p>

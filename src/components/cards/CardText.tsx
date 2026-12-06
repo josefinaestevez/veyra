@@ -15,10 +15,10 @@ export function CardName({ card }: { card: Card }) {
   return <>{cardName(card, language)}</>;
 }
 
-/** The card image, with its name as alt text. */
-export function CardImage({ card, className }: { card: Card; className?: string }) {
+/** The card image, with its name as alt text. `sizes` is the width it is shown at, e.g. "128px". */
+export function CardImage({ card, sizes, className }: { card: Card; sizes: string; className?: string }) {
   const { language } = useLanguage();
-  return <Image src={card.imageUrl} alt={cardName(card, language)} fill className={className} />;
+  return <Image src={card.imageUrl} alt={cardName(card, language)} fill sizes={sizes} className={className} />;
 }
 
 /** One chip per keyword. */
