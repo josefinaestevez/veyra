@@ -6,6 +6,8 @@ Live: https://veyra-one.vercel.app/
 
 You set an intention, draw three cards, and get a reading that uses tarot symbolism as a mirror for how you feel right now. Every reading ends with reflection questions and small actions. Signed-in users can keep their readings in a personal journal.
 
+![Three revealed Major Arcana cards (Strength, Justice, The High Priestess) in the Past, Present and Future positions, with a Get My Reading button](docs/images/veyra-reading.png)
+
 ## Features
 
 - **Intention first.** Start an open reading with no question, or write your own question.
@@ -71,7 +73,7 @@ docs/             Quota handling, Supabase Auth setup, testing details, QA and a
 
    `npm run build` succeeds with none of these set; they are only needed at runtime.
 
-   The app is set up for the Gemini API free tier, which has low limits (roughly 10 requests per minute and a few hundred per day per project). On the free tier Google may use prompts and responses to improve its products, and human reviewers may read them, so the app asks users not to share sensitive personal details in their intentions. Use a paid tier if that is not acceptable.
+   The app is set up for the Gemini API free tier, which has low limits and different data terms; see [docs/ai-quota.md](docs/ai-quota.md#gemini-free-tier).
 
 3. Apply the database migration to your Supabase project:
 
