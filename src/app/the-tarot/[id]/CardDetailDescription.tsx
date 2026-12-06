@@ -1,12 +1,12 @@
 "use client";
 
-import { Card } from "@/types";
+import type { CardDescription } from "@/lib/cardDescriptions";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Translations } from "@/lib/translations";
 
-export function CardDetailDescription({ card }: { card: Card }) {
+export function CardDetailDescription({ description }: { description: CardDescription }) {
   const { language } = useLanguage();
-  return <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{card.description[language]}</p>;
+  return <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{description[language]}</p>;
 }
 
 /** A "The Tarot" section string in the reader's language. */

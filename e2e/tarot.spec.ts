@@ -1,3 +1,4 @@
+import { cardDescription } from "@/lib/cardDescriptions";
 import { cardKeywords, getCard } from "@/lib/cards";
 import { test, expect } from "./fixtures";
 import { switchLanguage } from "./helpers";
@@ -24,7 +25,7 @@ test("browse the tarot, search, and open a card page", async ({ page }) => {
   await page.getByRole("link", { name: /The Magician/ }).click();
   await expect(page).toHaveURL(/\/the-tarot\/the-magician$/);
   await expect(page.getByRole("heading", { level: 1, name: "The Magician" })).toBeVisible();
-  await expect(page.getByText(magician.description.en)).toBeVisible();
+  await expect(page.getByText(cardDescription(magician).en)).toBeVisible();
   for (const keyword of magician.keywords) {
     await expect(page.getByText(keyword, { exact: true })).toBeVisible();
   }
@@ -34,7 +35,7 @@ test("browse the tarot, search, and open a card page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "El Mago" })).toBeVisible();
   await expect(page.getByRole("img", { name: "El Mago" })).toBeVisible();
   await expect(page.getByText("1 — Arcanos Mayores")).toBeVisible();
-  await expect(page.getByText(magician.description.es)).toBeVisible();
+  await expect(page.getByText(cardDescription(magician).es)).toBeVisible();
   await expect(page.getByText("Palabras clave")).toBeVisible();
   for (const keyword of cardKeywords(magician, "es")) {
     await expect(page.getByText(keyword, { exact: true })).toBeVisible();

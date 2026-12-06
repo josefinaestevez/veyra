@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ALL_CARDS } from "@/lib/cards";
+import { cardDescription } from "@/lib/cardDescriptions";
 import { CardImage, CardKeywords, CardName } from "@/components/cards/CardText";
 import { CardDetailDescription, LearnText } from "./CardDetailDescription";
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const card = ALL_CARDS.find((c) => c.id === id);
   if (!card) notFound();
-  const description = card.description.en.slice(0, 160);
+  const description = cardDescription(card).en.slice(0, 160);
   return {
     title: `${card.name} · The Tarot`,
     description,
@@ -67,7 +68,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
           </div>
 
           {/* Language-aware description — client component */}
-          <CardDetailDescription card={card} />
+          <CardDetailDescription description={cardDescription(card)} />
 
           {/* Keywords */}
           <div className="space-y-2">
