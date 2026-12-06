@@ -3,6 +3,8 @@ import { Cormorant_Garamond, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/Providers";
 import { Footer } from "@/components/ui/Footer";
+import { getRequestLanguage } from "@/lib/request-language";
+import { translations } from "@/lib/translations";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -20,50 +22,40 @@ const inter = Inter({
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
-  // Pages set their own title; the template adds the app name, e.g. "The Tarot · Veyra".
-  // Titles stay in English: the language is only known in the browser.
-  title: {
-    default: "Veyra — Tarot for Self-Reflection",
-    template: "%s · Veyra",
-  },
-  description:
-    "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Veyra",
-  },
-  openGraph: {
-    title: "Veyra — Tarot for Self-Reflection",
-    description:
-      "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
-    url: BASE_URL,
-    siteName: "Veyra",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Veyra — Tarot for Self-Reflection",
-    description:
-      "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { siteMeta } = translations[await getRequestLanguage()];
+  return {
+    metadataBase: new URL(BASE_URL),
+    // Pages set their own title; the template adds the app name, e.g. "The Tarot · Veyra".
+    // Page titles are still in English; only the site's default title and description follow the language.
+    title: { default: siteMeta.title, template: "%s · Veyra" },
+    description: siteMeta.description,
+    appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Veyra" },
+    openGraph: {
+      title: siteMeta.title,
+      description: siteMeta.description,
+      url: BASE_URL,
+      siteName: "Veyra",
+      type: "website",
+    },
+    twitter: { card: "summary_large_image", title: siteMeta.title, description: siteMeta.description },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0D0D0F",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const language = await getRequestLanguage();
   return (
-    <html lang="en" className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
+    <html lang={language} className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <Providers>
+        <Providers language={language}>
           {children}
           <Footer />
         </Providers>

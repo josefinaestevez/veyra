@@ -3,6 +3,8 @@ import type { AuthErrorKey } from "./auth-errors";
 export type Language = "en" | "es";
 
 export interface Translations {
+  /** The site's title and description for search results and link previews. */
+  siteMeta: { title: string; description: string };
   feedback: {
     title: string;
     subtitle: string;
@@ -209,6 +211,11 @@ export interface Translations {
 
 export const translations: Record<Language, Translations> = {
   en: {
+    siteMeta: {
+      title: "Veyra — Tarot for Self-Reflection",
+      description:
+        "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
+    },
     feedback: {
       title: "Share your thoughts",
       subtitle: "Found a bug, have an idea, or just want to say something? We'd love to hear it.",
@@ -315,7 +322,7 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Browser storage",
           paragraphs: [
-            "Your language choice is kept in your browser's local storage. While you sign in or confirm your email, a reading you have not yet saved is kept in your browser for up to an hour and removed once saved. When you are signed in, Supabase keeps your session in a cookie so you stay signed in.",
+            "Your language choice is kept in a small cookie (veyra-language, one year) so the page can load in your language. While you sign in or confirm your email, a reading you have not yet saved is kept in your browser for up to an hour and removed once saved. When you are signed in, Supabase keeps your session in a cookie so you stay signed in.",
             "Veyra sets no advertising or tracking cookies.",
           ],
         },
@@ -452,6 +459,11 @@ export const translations: Record<Language, Translations> = {
     },
   },
   es: {
+    siteMeta: {
+      title: "Veyra — Tarot para la autorreflexión",
+      description:
+        "Una tirada de tarot de 3 cartas para explorar tus emociones, patrones y posibilidades actuales. No es adivinación: es autoconocimiento.",
+    },
     feedback: {
       title: "Comparte tu opinión",
       subtitle: "¿Encontraste un error, tienes una idea o simplemente quieres decir algo? Nos encantaría escucharte.",
@@ -559,7 +571,7 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Almacenamiento en el navegador",
           paragraphs: [
-            "Tu idioma se guarda en el almacenamiento local de tu navegador. Mientras inicias sesión o confirmas tu correo, una lectura que aún no has guardado se conserva en tu navegador hasta una hora y se borra al guardarla. Con la sesión iniciada, Supabase guarda tu sesión en una cookie para que sigas conectado.",
+            "Tu idioma se guarda en una cookie pequeña (veyra-language, un año) para que la página cargue en tu idioma. Mientras inicias sesión o confirmas tu correo, una lectura que aún no has guardado se conserva en tu navegador hasta una hora y se borra al guardarla. Con la sesión iniciada, Supabase guarda tu sesión en una cookie para que sigas conectado.",
             "Veyra no usa cookies de publicidad ni de seguimiento.",
           ],
         },
