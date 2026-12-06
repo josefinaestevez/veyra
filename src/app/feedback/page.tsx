@@ -52,10 +52,12 @@ export default function FeedbackPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6 py-16">
       <div className="w-full max-w-lg space-y-8">
-
         {/* Header */}
         <div className="space-y-2">
-          <Link href="/" className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors inline-block mb-4">
+          <Link
+            href="/"
+            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors inline-block mb-4"
+          >
             {t.feedback.backToApp}
           </Link>
           <h1 className="font-serif text-3xl text-arcana-parchment">{t.feedback.title}</h1>
@@ -111,14 +113,12 @@ export default function FeedbackPage() {
           />
 
           {status === "error" && (
-            <p role="alert" className="font-sans text-arcana-danger text-sm">{t.feedback.errorMessage}</p>
+            <p role="alert" className="font-sans text-arcana-danger text-sm">
+              {t.feedback.errorMessage}
+            </p>
           )}
 
-          <Button
-            type="submit"
-            disabled={message.trim().length < 3}
-            isLoading={status === "sending"}
-          >
+          <Button type="submit" disabled={message.trim().length < 3} isLoading={status === "sending"}>
             {status === "sending" ? t.feedback.sending : t.feedback.submit}
           </Button>
         </form>

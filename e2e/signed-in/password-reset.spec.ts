@@ -9,7 +9,8 @@ import { expect, linkInEmailTo, openSignIn, signIn, submitSignIn, test } from ".
  * opened in the same browser (PKCE keeps the code verifier there).
  */
 
-const SENT = "If there's an account for that email, we've sent a link to reset your password. Open it in this browser within an hour.";
+const SENT =
+  "If there's an account for that email, we've sent a link to reset your password. Open it in this browser within an hour.";
 const EXPIRED_TITLE = "This link is invalid or has expired";
 
 /** Opens the sign-in window and switches it to the reset view, with `email` typed first. */
@@ -107,13 +108,17 @@ test("the new password form checks the confirmation, the length and the old pass
   await expect(page.getByRole("heading", { level: 1, name: "Choose a new password" })).toBeVisible();
 
   await choosePassword(page, "a-new-password", "a-different-password");
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText("The passwords don't match. Check that both are the same.");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "The passwords don't match. Check that both are the same.",
+  );
 
   await choosePassword(page, "short");
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Your password needs at least 6 characters.");
 
   await choosePassword(page, account.password);
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText("That's your current password. Please choose a different one.");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "That's your current password. Please choose a different one.",
+  );
 
   await expect(page.getByRole("heading", { level: 1, name: "Choose a new password" })).toBeVisible();
 });

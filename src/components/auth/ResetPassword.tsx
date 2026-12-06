@@ -121,7 +121,9 @@ export function ResetPasswordForm() {
         />
 
         {error && (
-          <p role="alert" className="font-sans text-arcana-danger text-sm">{error}</p>
+          <p role="alert" className="font-sans text-arcana-danger text-sm">
+            {error}
+          </p>
         )}
 
         <Button type="submit" variant="primary" className="w-full" isLoading={loading} disabled={loading}>
@@ -159,7 +161,9 @@ export function ResetLinkExpired({ signedIn }: { signedIn: boolean }) {
 
   return (
     <main className={`${MAIN} text-center`}>
-      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">✦</p>
+      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">
+        ✦
+      </p>
       <h1 className="font-serif text-arcana-parchment text-3xl">{t.resetPassword.expiredTitle}</h1>
       <p className="font-sans text-arcana-muted text-sm">{t.resetPassword.expiredMessage}</p>
       <RequestNewLinkButton />

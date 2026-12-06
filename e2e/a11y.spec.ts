@@ -133,7 +133,9 @@ for (const language of ["en", "es"] as const) {
       // Hold the first answer to check the loading step, then fail it once to
       // check the error step.
       let release!: () => void;
-      const held = new Promise<void>((resolve) => { release = resolve; });
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       await page.route(
         "**/api/reading",
         async (route) => {

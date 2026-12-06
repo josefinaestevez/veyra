@@ -28,21 +28,21 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function JournalEntryPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function JournalEntryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   // Signed out: ask to sign in here; the entry shows once the session exists.
   if (!user) {
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">
+            <JournalText name="title" />
+          </h1>
           <JournalSignIn />
         </main>
       </HeaderLayout>
@@ -57,7 +57,7 @@ export default async function JournalEntryPage({
       .from("readings")
       .select("id, created_at, intention, drawn_cards, reading")
       .eq("id", id)
-      .maybeSingle()
+      .maybeSingle(),
   );
 
   if (result.status === "not_found") notFound();
@@ -80,7 +80,6 @@ export default async function JournalEntryPage({
     <HeaderLayout>
       <main>
         <article className="w-full max-w-4xl mx-auto px-6 py-16 space-y-12">
-
           {/* Back */}
           <JournalBackLink />
 
@@ -90,24 +89,14 @@ export default async function JournalEntryPage({
               <ReadingDate iso={created_at} />
             </p>
             <h1 className="font-serif text-arcana-parchment text-4xl">{reading.title}</h1>
-            {intention && (
-              <p className="font-sans text-arcana-accent text-sm italic">
-                &ldquo;{intention}&rdquo;
-              </p>
-            )}
-            <p className="font-sans text-arcana-accent text-base leading-relaxed">
-              {reading.summary}
-            </p>
+            {intention && <p className="font-sans text-arcana-accent text-sm italic">&ldquo;{intention}&rdquo;</p>}
+            <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
           </header>
 
           {/* Cards */}
           <section className={spreadGrid}>
             {drawn_cards.map((dc, i) => (
-              <Card
-                key={dc.card.id}
-                variant="muted"
-                className="flex flex-col items-center gap-4"
-              >
+              <Card key={dc.card.id} variant="muted" className="flex flex-col items-center gap-4">
                 <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
                   <CardImage card={dc.card} className="object-contain" />
                 </div>
@@ -142,18 +131,24 @@ export default async function JournalEntryPage({
           {/* Reflection + Actions */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
             <div className="space-y-3">
-              <h2 className="font-serif text-arcana-accent text-lg"><JournalText name="reflectTitle" /></h2>
+              <h2 className="font-serif text-arcana-accent text-lg">
+                <JournalText name="reflectTitle" />
+              </h2>
               <ul className="space-y-3">
                 {reading.reflection_questions.map((q, i) => (
                   <li key={i} className="flex gap-3 items-start">
-                    <span aria-hidden="true" className="text-arcana-accent/40 mt-1 shrink-0">✦</span>
+                    <span aria-hidden="true" className="text-arcana-accent/40 mt-1 shrink-0">
+                      ✦
+                    </span>
                     <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{q}</p>
                   </li>
                 ))}
               </ul>
             </div>
             <div className="space-y-3">
-              <h2 className="font-serif text-arcana-accent text-lg"><JournalText name="actionsTitle" /></h2>
+              <h2 className="font-serif text-arcana-accent text-lg">
+                <JournalText name="actionsTitle" />
+              </h2>
               <ol className="space-y-3">
                 {reading.actions.map((action, i) => (
                   <li key={i} className="flex gap-3 items-start">
@@ -167,9 +162,7 @@ export default async function JournalEntryPage({
 
           {/* Closing */}
           <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
-            <p className="font-serif text-arcana-mist text-base italic">
-              &ldquo;{reading.closing}&rdquo;
-            </p>
+            <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
             <DeleteReadingButton id={entry.id} />
           </footer>
         </article>

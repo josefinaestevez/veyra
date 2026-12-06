@@ -24,9 +24,7 @@ export function OwnQuestionInput({ onSubmit, onBack }: OwnQuestionInputProps) {
         rows={4}
         className={inputVariants({ className: "resize-none rounded-xl p-4 leading-relaxed" })}
       />
-      <p className="font-sans text-arcana-muted text-xs text-center">
-        {t.intention.privacyNote}
-      </p>
+      <p className="font-sans text-arcana-muted text-xs text-center">{t.intention.privacyNote}</p>
 
       <div className="flex items-center justify-between">
         <button
@@ -35,10 +33,7 @@ export function OwnQuestionInput({ onSubmit, onBack }: OwnQuestionInputProps) {
         >
           {t.intention.back}
         </button>
-        <Button
-          onClick={() => onSubmit(trimmed)}
-          disabled={trimmed.length < 3}
-        >
+        <Button onClick={() => onSubmit(trimmed)} disabled={trimmed.length < 3}>
           {t.intention.ownQuestionSubmit}
         </Button>
       </div>

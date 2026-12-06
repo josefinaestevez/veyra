@@ -10,12 +10,7 @@ import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
 import { BUSY_ERROR, TIMEOUT_ERROR } from "@/lib/api";
 import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
-import {
-  pendingReadingStores,
-  resumeNonce,
-  resumeReading,
-  withoutResumeParam,
-} from "@/lib/pending-reading";
+import { pendingReadingStores, resumeNonce, resumeReading, withoutResumeParam } from "@/lib/pending-reading";
 
 export default function ReadingPage() {
   const { language, t } = useLanguage();
@@ -60,9 +55,8 @@ export default function ReadingPage() {
       window.history.replaceState(window.history.state, "", withoutResumeParam(window.location.href));
     }
     beginIntention();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
 
   useEffect(() => {
     if (phase === "loading" || phase === "result") {
@@ -99,9 +93,7 @@ export default function ReadingPage() {
       )}
 
       {/* ── Phase: drawing ──────────────────────────────────────────────── */}
-      {phase === "drawing" && (
-        <CardSpread cards={drawnCards} onConfirm={submitReading} />
-      )}
+      {phase === "drawing" && <CardSpread cards={drawnCards} onConfirm={submitReading} />}
 
       {/* ── Phase: loading ──────────────────────────────────────────────── */}
       {phase === "loading" && <ReadingLoader />}
@@ -127,9 +119,13 @@ export default function ReadingPage() {
                 ? t.reading.timeoutMessage
                 : t.reading.errorMessage}
           </p>
-          <Button variant="primary" onClick={retry}>{t.reading.tryAgain}</Button>
+          <Button variant="primary" onClick={retry}>
+            {t.reading.tryAgain}
+          </Button>
           {drawnCards.length > 0 && (
-            <Button variant="ghost" onClick={reset}>{t.readingDisplay.newReading}</Button>
+            <Button variant="ghost" onClick={reset}>
+              {t.readingDisplay.newReading}
+            </Button>
           )}
         </div>
       )}

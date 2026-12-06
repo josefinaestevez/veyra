@@ -10,7 +10,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:auth": "playwright test --config playwright.signed-in.config.ts",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@google/genai": "^1.46.0",
@@ -34,6 +36,7 @@
     "axe-core": "^4.14.1",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "prettier": "^3.10.2",
     "supabase": "^2.100.1",
     "tailwindcss": "^4",
     "typescript": "^5",

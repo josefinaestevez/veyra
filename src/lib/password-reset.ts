@@ -25,7 +25,5 @@ export function newPasswordProblem(password: string, confirmation: string): NewP
 
 /** The message for a problem found by newPasswordProblem, in the reader's language. */
 export function newPasswordProblemText(t: Translations, problem: NewPasswordProblem): string {
-  return problem === "tooShort"
-    ? withCount(t.resetPassword.tooShort, MIN_PASSWORD_LENGTH)
-    : t.resetPassword.mismatch;
+  return problem === "tooShort" ? withCount(t.resetPassword.tooShort, MIN_PASSWORD_LENGTH) : t.resetPassword.mismatch;
 }

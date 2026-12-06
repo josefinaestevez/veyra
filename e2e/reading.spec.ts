@@ -140,7 +140,10 @@ test("curated question: pick a question and get a reading", async ({ page, gemin
 });
 
 test.describe("Gemini failures", () => {
-  test("a server error shows the error state and Start a New Reading goes back to the menu", async ({ page, gemini }) => {
+  test("a server error shows the error state and Start a New Reading goes back to the menu", async ({
+    page,
+    gemini,
+  }) => {
     await gemini.failReading(500, { error: "Could not generate a reading" });
     await startReading(page, "en");
     await askOwnQuestion(page, "en", "What do I need to let go of?");

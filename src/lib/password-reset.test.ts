@@ -29,9 +29,7 @@ describe("newPasswordProblem", () => {
 
   it("explains each problem in the reader's language", () => {
     expect(newPasswordProblemText(translations.en, "tooShort")).toBe("Your password needs at least 6 characters.");
-    expect(newPasswordProblemText(translations.es, "tooShort")).toBe(
-      "Tu contraseña debe tener al menos 6 caracteres.",
-    );
+    expect(newPasswordProblemText(translations.es, "tooShort")).toBe("Tu contraseña debe tener al menos 6 caracteres.");
     expect(newPasswordProblemText(translations.en, "mismatch")).toBe(translations.en.resetPassword.mismatch);
     expect(newPasswordProblemText(translations.es, "mismatch")).toBe(translations.es.resetPassword.mismatch);
   });

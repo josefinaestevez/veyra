@@ -37,6 +37,10 @@ const subscribeNever = () => () => {};
  */
 export function ReadingDate({ iso }: { iso: string }) {
   const { language } = useLanguage();
-  const isClient = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const isClient = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
   return <time dateTime={iso}>{formatReadingDate(iso, language, isClient ? undefined : "UTC")}</time>;
 }

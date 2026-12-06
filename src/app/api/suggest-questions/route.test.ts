@@ -42,9 +42,7 @@ describe("POST /api/suggest-questions", () => {
   });
 
   it("returns 503 busy with Retry-After on a quota error", async () => {
-    rejectWith(
-      Object.assign(new Error('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}'), { status: 429 })
-    );
+    rejectWith(Object.assign(new Error('{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}'), { status: 429 }));
     const response = await POST(request());
     expect(response.status).toBe(503);
     expect(response.headers.get("Retry-After")).toBe("60");

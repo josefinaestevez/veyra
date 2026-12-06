@@ -53,9 +53,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Position label */}
-      <span className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
-        {label}
-      </span>
+      <span className="font-sans text-xs uppercase tracking-widest text-arcana-accent">{label}</span>
 
       {/* Card flip container. Once revealed it is an image that can hold
           focus (moved here from the flip button) but is not a tab stop. */}
@@ -97,7 +95,9 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
             }}
           >
             <div className="absolute inset-3 rounded-lg border border-arcana-accent/30 flex items-center justify-center">
-              <span aria-hidden="true" className="font-serif text-arcana-accent/60 text-3xl select-none">✦</span>
+              <span aria-hidden="true" className="font-serif text-arcana-accent/60 text-3xl select-none">
+                ✦
+              </span>
             </div>
           </div>
 
@@ -110,21 +110,11 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
             }}
           >
             {!imgError ? (
-              <Image
-                src={card.imageUrl}
-                alt={name}
-                fill
-                className="object-contain"
-                onError={() => setImgError(true)}
-              />
+              <Image src={card.imageUrl} alt={name} fill className="object-contain" onError={() => setImgError(true)} />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-b from-stone-200 to-stone-300">
-                <span className="text-stone-500 text-4xl font-serif select-none">
-                  {card.number}
-                </span>
-                <span className="text-stone-600 text-xs font-sans text-center px-2">
-                  {name}
-                </span>
+                <span className="text-stone-500 text-4xl font-serif select-none">{card.number}</span>
+                <span className="text-stone-600 text-xs font-sans text-center px-2">{name}</span>
               </div>
             )}
           </div>
@@ -142,14 +132,16 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: C
           {name}
         </p>
         <div className="flex flex-wrap justify-center gap-1">
-          {cardKeywords(card, language).slice(0, 3).map((kw) => (
-            <span
-              key={kw}
-              className="font-sans text-[10px] uppercase tracking-wide text-arcana-muted border border-arcana-mist/20 rounded px-1.5 py-0.5"
-            >
-              {kw}
-            </span>
-          ))}
+          {cardKeywords(card, language)
+            .slice(0, 3)
+            .map((kw) => (
+              <span
+                key={kw}
+                className="font-sans text-[10px] uppercase tracking-wide text-arcana-muted border border-arcana-mist/20 rounded px-1.5 py-0.5"
+              >
+                {kw}
+              </span>
+            ))}
         </div>
       </div>
     </div>

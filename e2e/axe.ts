@@ -38,7 +38,8 @@ export async function expectNoA11yViolations(page: Page, step: string) {
   );
   await page.addScriptTag({ path: axePath });
   const violations = await page.evaluate(async () => {
-    const axe = (window as unknown as { axe: { run: (context: Document) => Promise<{ violations: AxeViolation[] }> } }).axe;
+    const axe = (window as unknown as { axe: { run: (context: Document) => Promise<{ violations: AxeViolation[] }> } })
+      .axe;
     const results = await axe.run(document);
     return results.violations.map(({ id, impact, help, nodes }) => ({
       id,
@@ -50,9 +51,13 @@ export async function expectNoA11yViolations(page: Page, step: string) {
   const blocking = violations.filter(
     (v) => v.impact === "serious" || v.impact === "critical" || STRUCTURE_RULES.has(v.id),
   );
-  const summary = blocking.map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  const summary = blocking.map(
+    (v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+  );
   if (process.env.AXE_LOG) {
-    console.log(`[axe] ${step}: ${violations.length} violation(s)${violations.map((v) => ` ${v.id}/${v.impact}`).join("")}`);
+    console.log(
+      `[axe] ${step}: ${violations.length} violation(s)${violations.map((v) => ` ${v.id}/${v.impact}`).join("")}`,
+    );
   }
   // Soft, so one run reports every step.
   expect.soft(summary, `axe violations on ${step}`).toEqual([]);

@@ -17,12 +17,9 @@ describe("safeRedirectPath", () => {
     "/.//evil.com",
     "/..//evil.com",
     "/%2e%2e//evil.com",
-  ])(
-    "falls back to / for %j",
-    (next) => {
-      expect(safeRedirectPath(next)).toBe("/");
-    }
-  );
+  ])("falls back to / for %j", (next) => {
+    expect(safeRedirectPath(next)).toBe("/");
+  });
 });
 
 describe("authCallbackUrl", () => {
@@ -57,7 +54,10 @@ describe("authFailurePath", () => {
     },
   );
 
-  it.each(["/", "/journal", "/the-tarot?x=1", "/auth", "/auth/reset-password/x"])("goes home with the error flag from %j", (next) => {
-    expect(authFailurePath(next)).toBe("/?auth_error=1");
-  });
+  it.each(["/", "/journal", "/the-tarot?x=1", "/auth", "/auth/reset-password/x"])(
+    "goes home with the error flag from %j",
+    (next) => {
+      expect(authFailurePath(next)).toBe("/?auth_error=1");
+    },
+  );
 });

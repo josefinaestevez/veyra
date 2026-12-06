@@ -10,10 +10,7 @@ export function isReadingId(id: string): boolean {
 }
 
 /** The outcome of loading journal data, so pages never mistake an error for "nothing saved". */
-export type LoadResult<T> =
-  | { status: "ok"; data: T }
-  | { status: "not_found" }
-  | { status: "error" };
+export type LoadResult<T> = { status: "ok"; data: T } | { status: "not_found" } | { status: "error" };
 
 interface QueryResult<T> {
   data: T | null;

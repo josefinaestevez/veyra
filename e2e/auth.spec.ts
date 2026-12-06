@@ -37,9 +37,7 @@ test("a failed sign-in shows a friendly message, not the provider's", async ({ p
   await dialog.getByLabel("Password").fill("wrong-password");
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
 
-  await expect(dialog.getByRole("alert")).toHaveText(
-    "That email and password don't match. Please try again.",
-  );
+  await expect(dialog.getByRole("alert")).toHaveText("That email and password don't match. Please try again.");
   await expect(dialog.getByText("Invalid login credentials")).toHaveCount(0);
 });
 
@@ -88,9 +86,7 @@ test("sign-up asks the reader to confirm by email, through the auth callback", a
   await dialog.getByLabel("Password").fill("a-long-password");
   await dialog.getByRole("button", { name: "Create account" }).click();
 
-  await expect(dialog.getByRole("status")).toHaveText(
-    "Check your email for a confirmation link.",
-  );
+  await expect(dialog.getByRole("status")).toHaveText("Check your email for a confirmation link.");
   await expect(dialog.getByRole("alert")).toHaveCount(0);
 
   const callback = new URL(redirectTo!);

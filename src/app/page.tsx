@@ -15,9 +15,13 @@ export default function Home() {
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
       {/* Top nav */}
       <div className="absolute top-6 right-6 flex items-center gap-6">
-        <NavLink href="/the-tarot" linkComponent={Link}>{t.learn.title}</NavLink>
+        <NavLink href="/the-tarot" linkComponent={Link}>
+          {t.learn.title}
+        </NavLink>
         {!isLoadingAuth && user && (
-          <NavLink href="/journal" linkComponent={Link}>{t.header.journal}</NavLink>
+          <NavLink href="/journal" linkComponent={Link}>
+            {t.header.journal}
+          </NavLink>
         )}
         {/* One button for both states, so it keeps focus when the sign-in
             window closes after signing in (as in the header). */}
@@ -36,31 +40,23 @@ export default function Home() {
         <AuthErrorNotice />
       </Suspense>
 
-      <div aria-hidden="true" className="mb-8 text-arcana-accent/40 text-5xl font-serif select-none">✦</div>
+      <div aria-hidden="true" className="mb-8 text-arcana-accent/40 text-5xl font-serif select-none">
+        ✦
+      </div>
 
-      <h1 className="font-serif text-6xl sm:text-7xl text-arcana-parchment tracking-wide mb-4">
-        Veyra
-      </h1>
+      <h1 className="font-serif text-6xl sm:text-7xl text-arcana-parchment tracking-wide mb-4">Veyra</h1>
 
-      <p className="font-serif text-arcana-parchment/80 text-xl sm:text-2xl mb-5 max-w-sm italic">
-        {t.home.tagline}
-      </p>
+      <p className="font-serif text-arcana-parchment/80 text-xl sm:text-2xl mb-5 max-w-sm italic">{t.home.tagline}</p>
 
-      <p className="font-sans text-arcana-muted text-sm max-w-sm leading-relaxed mb-10">
-        {t.home.description}
-      </p>
+      <p className="font-sans text-arcana-muted text-sm max-w-sm leading-relaxed mb-10">{t.home.description}</p>
 
       <Link href="/reading" className={buttonVariants({ size: "lg" })}>
         {t.home.cta}
       </Link>
 
-      <p className="mt-10 font-sans text-arcana-muted text-xs max-w-xs">
-        {t.home.footerNote}
-      </p>
+      <p className="mt-10 font-sans text-arcana-muted text-xs max-w-xs">{t.home.footerNote}</p>
 
-      <p className="mt-3 font-sans text-arcana-muted text-xs max-w-xs">
-        {t.home.privacyNote}
-      </p>
+      <p className="mt-3 font-sans text-arcana-muted text-xs max-w-xs">{t.home.privacyNote}</p>
     </main>
   );
 }

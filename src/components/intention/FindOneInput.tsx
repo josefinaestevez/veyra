@@ -29,9 +29,7 @@ export function FindOneInput({
     <div className="w-full max-w-xl mx-auto space-y-6">
       {!showPicker ? (
         <>
-          <p className="font-sans text-arcana-mist text-sm text-center">
-            {t.intention.findOnePrompt}
-          </p>
+          <p className="font-sans text-arcana-mist text-sm text-center">{t.intention.findOnePrompt}</p>
           <textarea
             value={context}
             onChange={(e) => setContext(e.target.value)}
@@ -40,9 +38,7 @@ export function FindOneInput({
             rows={3}
             className={inputVariants({ className: "resize-none rounded-xl p-4 leading-relaxed" })}
           />
-          <p className="font-sans text-arcana-muted text-xs text-center">
-            {t.intention.privacyNote}
-          </p>
+          <p className="font-sans text-arcana-muted text-xs text-center">{t.intention.privacyNote}</p>
           <div className="flex items-center justify-between">
             <button
               onClick={onBack}
@@ -61,9 +57,7 @@ export function FindOneInput({
         </>
       ) : (
         <>
-          <p className="font-sans text-arcana-mist text-sm text-center">
-            {t.intention.pickPrompt}
-          </p>
+          <p className="font-sans text-arcana-mist text-sm text-center">{t.intention.pickPrompt}</p>
           <div className="space-y-3">
             {suggestedQuestions.map((q, i) => (
               <button

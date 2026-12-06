@@ -225,8 +225,7 @@ export const translations: Record<Language, Translations> = {
     },
     home: {
       tagline: "A mirror for the present",
-      description:
-        "Tarot as a tool for self-reflection, clarity, and emotional insight.",
+      description: "Tarot as a tool for self-reflection, clarity, and emotional insight.",
       cta: "Start your reading",
       footerNote:
         "The 22 Major Arcana · 3-card spread · Open reading or your own question · For self-knowledge, not fortune-telling",
@@ -244,8 +243,7 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Reading what's present\u2026",
       loadingSubtext: "This may take a few seconds",
       errorMessage: "Something went wrong while fetching your reading.",
-      busyMessage:
-        "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
+      busyMessage: "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
       timeoutMessage: "Veyra took too long to answer. Please try again.",
       tryAgain: "Try Again",
     },
@@ -432,8 +430,7 @@ export const translations: Record<Language, Translations> = {
     },
     home: {
       tagline: "Un espejo del presente",
-      description:
-        "El tarot como herramienta de autoconocimiento, claridad y reflexión emocional.",
+      description: "El tarot como herramienta de autoconocimiento, claridad y reflexión emocional.",
       cta: "Iniciar lectura",
       footerNote:
         "Los 22 Arcanos Mayores · Tirada de 3 cartas · Lectura abierta o con tu propia pregunta · Para el autoconocimiento, no la adivinación",
@@ -614,7 +611,8 @@ export const translations: Record<Language, Translations> = {
         rateLimit: "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
         signupDisabled: "Ahora no se pueden crear cuentas nuevas. Inténtalo más tarde.",
         samePassword: "Esa es tu contraseña actual. Elige otra distinta.",
-        sessionExpired: "Tu sesión ha caducado. Pide un enlace nuevo para restablecer la contraseña e inténtalo de nuevo.",
+        sessionExpired:
+          "Tu sesión ha caducado. Pide un enlace nuevo para restablecer la contraseña e inténtalo de nuevo.",
         network: "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
         generic: "Algo salió mal. Inténtalo de nuevo.",
       },

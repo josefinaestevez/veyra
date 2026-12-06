@@ -66,9 +66,7 @@ function fitToSpread(reading: ReadingResponse, cardCount: number, ctx: z.Refinem
   }
   return {
     ...reading,
-    position_labels: SPREAD_POSITIONS.slice(0, cardCount).map(
-      (position, i) => reading.position_labels[i] || position,
-    ),
+    position_labels: SPREAD_POSITIONS.slice(0, cardCount).map((position, i) => reading.position_labels[i] || position),
     interpretations: reading.interpretations.slice(0, cardCount),
   };
 }

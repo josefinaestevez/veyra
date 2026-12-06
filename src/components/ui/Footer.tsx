@@ -19,11 +19,7 @@ export function Footer() {
   const desktopPosition = pathname === "/feedback" ? "" : "sm:sticky sm:bottom-0";
 
   return (
-    <SharedFooter
-      className={`mt-auto ${desktopPosition}`}
-      linkComponent={Link}
-      links={FOOTER_LINKS}
-    >
+    <SharedFooter className={`mt-auto ${desktopPosition}`} linkComponent={Link} links={FOOTER_LINKS}>
       <LanguageSwitcher languages={LANGUAGES} value={language} onChange={setLanguage} />
     </SharedFooter>
   );

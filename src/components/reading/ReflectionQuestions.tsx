@@ -11,15 +11,11 @@ export function ReflectionQuestions({ questions }: ReflectionQuestionsProps) {
 
   return (
     <div className="space-y-2">
-      <h2 className="font-serif text-arcana-accent text-lg">
-        {t.readingDisplay.reflectionTitle}
-      </h2>
+      <h2 className="font-serif text-arcana-accent text-lg">{t.readingDisplay.reflectionTitle}</h2>
       <ol className="space-y-3">
         {questions.map((q, i) => (
           <li key={i} className="flex gap-3 items-start">
-            <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">
-              {i + 1}.
-            </span>
+            <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
             <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed border-l border-arcana-accent/30 pl-3">
               {q}
             </p>

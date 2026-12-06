@@ -29,9 +29,7 @@ export function IntentionGate({
   onProceedQuick,
 }: IntentionGateProps) {
   const { t } = useLanguage();
-  const [view, setView] = useState<View>(() =>
-    suggestedQuestions.length > 0 ? "find-one" : "menu"
-  );
+  const [view, setView] = useState<View>(() => (suggestedQuestions.length > 0 ? "find-one" : "menu"));
 
   return (
     <div className="w-full max-w-2xl mx-auto px-4 space-y-6">
@@ -48,12 +46,7 @@ export function IntentionGate({
         />
       )}
 
-      {view === "own-question" && (
-        <OwnQuestionInput
-          onSubmit={onCommitIntention}
-          onBack={() => setView("menu")}
-        />
-      )}
+      {view === "own-question" && <OwnQuestionInput onSubmit={onCommitIntention} onBack={() => setView("menu")} />}
 
       {view === "find-one" && (
         <FindOneInput
@@ -66,12 +59,8 @@ export function IntentionGate({
       )}
 
       {view === "curated" && (
-        <CuratedQuestionsInput
-          onPickQuestion={onCommitIntention}
-          onBack={() => setView("menu")}
-        />
+        <CuratedQuestionsInput onPickQuestion={onCommitIntention} onBack={() => setView("menu")} />
       )}
-
     </div>
   );
 }

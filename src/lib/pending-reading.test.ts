@@ -144,9 +144,33 @@ describe("findPendingReading", () => {
     ["missing expiry", JSON.stringify({ nonce: NONCE, user: "*", save: SAVE })],
     ["a user that is not a string", JSON.stringify({ nonce: NONCE, expiresAt: NOW + 1000, user: 1, save: SAVE })],
     ["missing reading", JSON.stringify({ nonce: NONCE, expiresAt: NOW + 1000, user: "*" })],
-    ["unknown card", JSON.stringify({ nonce: NONCE, expiresAt: NOW + 1000, user: "*", save: { ...SAVE, cardIds: ["not-a-card", "the-fool", "the-magician"] } })],
-    ["duplicate cards", JSON.stringify({ nonce: NONCE, expiresAt: NOW + 1000, user: "*", save: { ...SAVE, cardIds: ["the-fool", "the-fool", "the-magician"] } })],
-    ["missing interpretations", JSON.stringify({ nonce: NONCE, expiresAt: NOW + 1000, user: "*", save: { ...SAVE, reading: { ...SAVE.reading, interpretations: [] } } })],
+    [
+      "unknown card",
+      JSON.stringify({
+        nonce: NONCE,
+        expiresAt: NOW + 1000,
+        user: "*",
+        save: { ...SAVE, cardIds: ["not-a-card", "the-fool", "the-magician"] },
+      }),
+    ],
+    [
+      "duplicate cards",
+      JSON.stringify({
+        nonce: NONCE,
+        expiresAt: NOW + 1000,
+        user: "*",
+        save: { ...SAVE, cardIds: ["the-fool", "the-fool", "the-magician"] },
+      }),
+    ],
+    [
+      "missing interpretations",
+      JSON.stringify({
+        nonce: NONCE,
+        expiresAt: NOW + 1000,
+        user: "*",
+        save: { ...SAVE, reading: { ...SAVE.reading, interpretations: [] } },
+      }),
+    ],
   ])("returns null for %s and removes it", (_label, raw) => {
     const storage = memoryStorage({ [PENDING_READING_KEY]: raw });
     expect(findPendingReading(storage, NOW, NONCE)).toBeNull();
@@ -195,12 +219,16 @@ describe("who may have it saved automatically", () => {
 describe("storing and clearing", () => {
   it("a newer store replaces the previous reading", () => {
     const storage = oauthEntry(SAVE, "old");
-    storePendingReading(storage, { ...SAVE, intention: "Another question?" }, {
-      now: NOW + 1,
-      nonce: NONCE,
-      ttlMs: OAUTH_PENDING_TTL_MS,
-      anyUser: true,
-    });
+    storePendingReading(
+      storage,
+      { ...SAVE, intention: "Another question?" },
+      {
+        now: NOW + 1,
+        nonce: NONCE,
+        ttlMs: OAUTH_PENDING_TTL_MS,
+        anyUser: true,
+      },
+    );
     expect(findPendingReading(storage, NOW + 2, NONCE)?.pending.intention).toBe("Another question?");
     expect(findPendingReading(storage, NOW + 2, "old")).toBeNull();
   });
