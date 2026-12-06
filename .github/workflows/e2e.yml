@@ -1,9 +1,12 @@
 name: E2E
 
+# Pull requests only: a merge to main runs the code the PR already tested,
+# and CI still runs on main. Draft PRs skip it too: marking one ready for review
+# starts the run.
 on:
-  push:
-    branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["**.md", "docs/**"]
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -11,6 +14,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -53,6 +57,7 @@ jobs:
 
   e2e-signed-in:
     name: e2e (signed in, local Supabase)
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
