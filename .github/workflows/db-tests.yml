@@ -4,7 +4,6 @@ name: Database tests
 # and CI still runs on main.
 on:
   pull_request:
-    paths-ignore: ["**.md", "docs/**"]
 
 concurrency:
   group: db-tests-${{ github.ref }}
