@@ -55,6 +55,8 @@ export interface Translations {
     newReading: string;
     saveToJournal: string;
     saveRetry: string;
+    /** Shown, as an alert, when saving a reading to the journal fails. */
+    saveError: string;
     savedToJournal: string;
   };
   expandable: {
@@ -259,6 +261,7 @@ export const translations: Record<Language, Translations> = {
       newReading: "Start a New Reading",
       saveToJournal: "Save to journal",
       saveRetry: "Try again",
+      saveError: "We couldn't save your reading. Please try again.",
       savedToJournal: "✦ Saved to your journal",
     },
     expandable: {
@@ -465,6 +468,7 @@ export const translations: Record<Language, Translations> = {
       newReading: "Comenzar una Nueva Lectura",
       saveToJournal: "Guardar en el diario",
       saveRetry: "Intentar de nuevo",
+      saveError: "No hemos podido guardar tu lectura. Por favor, inténtalo de nuevo.",
       savedToJournal: "✦ Guardada en tu diario",
     },
     expandable: {

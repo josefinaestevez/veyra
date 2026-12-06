@@ -8,7 +8,6 @@ import { CardSpread } from "@/components/cards/CardSpread";
 import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
-import { BUSY_ERROR, TIMEOUT_ERROR } from "@/lib/api";
 import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
 import { pendingReadingStores, resumeNonce, resumeReading, withoutResumeParam } from "@/lib/pending-reading";
 
@@ -64,6 +63,19 @@ export default function ReadingPage() {
     }
   }, [phase]);
 
+  // The loader that had focus is gone when an error replaces it: put focus on
+  // the retry button so keyboard users do not land back at the top of the page.
+  const retryRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (phase === "error") retryRef.current?.focus();
+  }, [phase]);
+
+  const errorMessages = {
+    busy: t.reading.busyMessage,
+    timeout: t.reading.timeoutMessage,
+    failed: t.reading.errorMessage,
+  };
+
   const isCentered = phase !== "result";
   // The intention menu and the result have a visible h1. The other steps have
   // no visible heading, so they get a visually hidden one.
@@ -112,14 +124,10 @@ export default function ReadingPage() {
       {/* ── Phase: error ────────────────────────────────────────────────── */}
       {phase === "error" && (
         <div className="flex flex-col items-center gap-6 text-center max-w-sm">
-          <p className="font-sans text-arcana-mist text-sm">
-            {error === BUSY_ERROR
-              ? t.reading.busyMessage
-              : error === TIMEOUT_ERROR
-                ? t.reading.timeoutMessage
-                : t.reading.errorMessage}
+          <p role="alert" className="font-sans text-arcana-mist text-sm">
+            {errorMessages[error ?? "failed"]}
           </p>
-          <Button variant="primary" onClick={retry}>
+          <Button ref={retryRef} variant="primary" onClick={retry}>
             {t.reading.tryAgain}
           </Button>
           {drawnCards.length > 0 && (

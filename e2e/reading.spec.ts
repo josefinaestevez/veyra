@@ -150,7 +150,9 @@ test.describe("Gemini failures", () => {
     await revealAllCards(page, 3);
     await page.getByRole("button", { name: UI.en.getReading }).click();
 
-    await expect(page.getByText(UI.en.error)).toBeVisible();
+    // The failure is announced, and focus moves to the retry button.
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(UI.en.error);
+    await expect(page.getByRole("button", { name: UI.en.tryAgain })).toBeFocused();
     // The raw server message never reaches the page.
     await expect(page.getByText("Could not generate a reading")).toHaveCount(0);
     expect(gemini.readingRequests).toHaveLength(1);

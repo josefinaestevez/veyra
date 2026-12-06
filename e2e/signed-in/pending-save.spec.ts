@@ -146,6 +146,9 @@ test("a save that failed after returning survives a reload and is saved by Try a
 
   await page.goto("/reading?resume=code-retry");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "We couldn't save your reading. Please try again.",
+  );
   expect(saves.count).toBe(1);
 
   // Still there after a reload, and not sent again on its own.
