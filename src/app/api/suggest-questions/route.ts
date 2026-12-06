@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateJson, quotaErrorResponse } from "@/lib/gemini";
-import {
-  parseBody,
-  suggestQuestionsRequestSchema,
-  suggestQuestionsResponseSchema,
-} from "@/lib/schemas";
+import { parseBody, suggestQuestionsRequestSchema, suggestQuestionsResponseSchema } from "@/lib/schemas";
 import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
 
 const limiter = createRateLimiter({ windowMs: 60_000 });

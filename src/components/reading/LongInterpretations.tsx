@@ -36,16 +36,26 @@ export function LongInterpretations({ drawnCards, interpretations = [], gridClas
       }
     >
       <div className={gridClassName}>
-        {cards.map(({ card, paras }) => paras.length === 0 ? (
-          // Keeps the other cards in their columns, under their own card.
-          <div key={card.id} aria-hidden="true" className="hidden md:block" />
-        ) : (
-          <Card key={card.id} variant="muted" title={cardName(card, language)} headingLevel={2} className="space-y-2 text-center">
-            {paras.map((para, j) => (
-              <p key={j} className="text-arcana-parchment/70">{para}</p>
-            ))}
-          </Card>
-        ))}
+        {cards.map(({ card, paras }) =>
+          paras.length === 0 ? (
+            // Keeps the other cards in their columns, under their own card.
+            <div key={card.id} aria-hidden="true" className="hidden md:block" />
+          ) : (
+            <Card
+              key={card.id}
+              variant="muted"
+              title={cardName(card, language)}
+              headingLevel={2}
+              className="space-y-2 text-center"
+            >
+              {paras.map((para, j) => (
+                <p key={j} className="text-arcana-parchment/70">
+                  {para}
+                </p>
+              ))}
+            </Card>
+          ),
+        )}
       </div>
     </Disclosure>
   );

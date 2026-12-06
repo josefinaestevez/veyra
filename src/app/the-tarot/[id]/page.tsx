@@ -16,11 +16,7 @@ export function generateStaticParams() {
   return ALL_CARDS.map((card) => ({ id: card.id }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const card = ALL_CARDS.find((c) => c.id === id);
   if (!card) notFound();
@@ -33,11 +29,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function CardDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function CardDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const index = ALL_CARDS.findIndex((c) => c.id === id);
   const card = ALL_CARDS[index];
@@ -69,7 +61,9 @@ export default async function CardDetailPage({
             <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
               {card.number} — <LearnText name={sectionLabel} />
             </p>
-            <h1 className="font-serif text-4xl text-arcana-parchment"><CardName card={card} /></h1>
+            <h1 className="font-serif text-4xl text-arcana-parchment">
+              <CardName card={card} />
+            </h1>
           </div>
 
           {/* Language-aware description — client component */}

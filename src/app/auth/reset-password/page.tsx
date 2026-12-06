@@ -23,7 +23,9 @@ export default async function ResetPasswordPage({
 }) {
   const linkFailed = (await searchParams)[AUTH_ERROR_PARAM] === "1";
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   return (
     <HeaderLayout>

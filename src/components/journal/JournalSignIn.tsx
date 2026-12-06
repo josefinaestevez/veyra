@@ -22,7 +22,9 @@ export function JournalSignIn() {
 
   return (
     <div className="text-center py-20 space-y-6">
-      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">✦</p>
+      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">
+        ✦
+      </p>
       <p className="font-sans text-arcana-muted text-sm">{t.journal.signInPrompt}</p>
       <Button variant="primary" onClick={() => openAuthModal()}>
         {t.header.signIn}

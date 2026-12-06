@@ -78,6 +78,6 @@ export default function OgImage() {
         3-card readings · tarot for self-reflection
       </div>
     </div>,
-    { ...size }
+    { ...size },
   );
 }

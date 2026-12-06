@@ -29,7 +29,9 @@ export function JournalNotice({
 
   return (
     <div className="text-center py-20 space-y-6">
-      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">✦</p>
+      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">
+        ✦
+      </p>
       {isPageTitle ? (
         // The alert role sits inside the heading so it doesn't replace it.
         <h1 className="font-sans text-arcana-muted text-sm">

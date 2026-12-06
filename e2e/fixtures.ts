@@ -82,9 +82,7 @@ async function installGeminiFake(page: Page): Promise<GeminiFake> {
     await fulfillJson(route, 200, fakeReading(body));
   });
 
-  await page.route("**/api/suggest-questions", (route) =>
-    fulfillJson(route, 200, { questions: FAKE_SUGGESTIONS }),
-  );
+  await page.route("**/api/suggest-questions", (route) => fulfillJson(route, 200, { questions: FAKE_SUGGESTIONS }));
 
   return {
     readingRequests,

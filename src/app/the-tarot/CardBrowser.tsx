@@ -23,16 +23,15 @@ function CardGrid({ cards }: { cards: Card[] }) {
           href={`/the-tarot/${card.id}`}
           className={cardVariants({
             variant: "muted",
-            className: "group flex flex-col items-center gap-3 p-3 sm:p-3 hover:border-arcana-accent/30 hover:bg-white/[0.04] transition-all",
+            className:
+              "group flex flex-col items-center gap-3 p-3 sm:p-3 hover:border-arcana-accent/30 hover:bg-white/[0.04] transition-all",
           })}
         >
           <div className="relative h-32 w-20 rounded-lg overflow-hidden">
             <Image src={card.imageUrl} alt={cardName(card, language)} fill className="object-contain" />
           </div>
           <div className="text-center space-y-0.5">
-            <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">
-              {card.number}
-            </p>
+            <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">{card.number}</p>
             <p className="font-serif text-arcana-parchment text-xs group-hover:text-arcana-accent transition-colors leading-snug">
               {cardName(card, language)}
             </p>
@@ -68,21 +67,19 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
               (c) =>
                 cardName(c, language).toLowerCase().includes(q) ||
                 cardKeywords(c, language).some((kw) => kw.toLowerCase().includes(q)) ||
-                c.description[language].toLowerCase().includes(q)
+                c.description[language].toLowerCase().includes(q),
             )
           : cards,
       }))
       .filter(({ cards }) => cards.length > 0);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, language]);
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-7xl mx-auto">
       {/* Header */}
       <div className="text-center mb-10 space-y-3">
-        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-          {t.learn.subtitle}
-        </p>
+        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">{t.learn.subtitle}</p>
         <h1 className="font-serif text-5xl text-arcana-parchment">{t.learn.title}</h1>
       </div>
 

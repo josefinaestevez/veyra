@@ -250,10 +250,13 @@ export function useReading(language: Language): UseReadingReturn {
   }, [cancelRequest]);
 
   /** "I have a question" path — store intention then draw cards */
-  const commitIntention = useCallback((intention: string) => {
-    dispatch({ type: "SET_INTENTION", intention });
-    dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
-  }, [state.deckFilter]);
+  const commitIntention = useCallback(
+    (intention: string) => {
+      dispatch({ type: "SET_INTENTION", intention });
+      dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
+    },
+    [state.deckFilter],
+  );
 
   /** "Help me find one" path — fetch 3 suggested questions from Gemini */
   const requestSuggestions = useCallback(
@@ -262,10 +265,13 @@ export function useReading(language: Language): UseReadingReturn {
   );
 
   /** User picks one of the 3 suggested questions, then draw cards */
-  const pickSuggestion = useCallback((question: string) => {
-    dispatch({ type: "PICK_SUGGESTED", question });
-    dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
-  }, [state.deckFilter]);
+  const pickSuggestion = useCallback(
+    (question: string) => {
+      dispatch({ type: "PICK_SUGGESTED", question });
+      dispatch({ type: "START_DRAW", cards: drawCards(3, state.deckFilter) });
+    },
+    [state.deckFilter],
+  );
 
   /** "Blind reading" path — draw cards with no intention */
   const proceedBlind = useCallback(() => {

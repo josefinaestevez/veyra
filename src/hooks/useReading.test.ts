@@ -130,7 +130,11 @@ describe("readingReducer transitions", () => {
   });
 
   it("SUGGEST_ERROR moves to error with the message and no cards", () => {
-    const state = run([{ type: "BEGIN_INTENTION" }, { type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "nope" }]);
+    const state = run([
+      { type: "BEGIN_INTENTION" },
+      { type: "SUGGEST_START" },
+      { type: "SUGGEST_ERROR", error: "nope" },
+    ]);
     expect(state).toMatchObject({ phase: "error", error: "nope", drawnCards: [] });
   });
 
@@ -275,7 +279,12 @@ describe("loadReading", () => {
   it("dispatches the error message on failure", async () => {
     const { actions, dispatch } = recorder();
 
-    await loadReading(dispatch, { drawnCards: cards, intention: null }, "en", vi.fn().mockRejectedValue(new Error("down")));
+    await loadReading(
+      dispatch,
+      { drawnCards: cards, intention: null },
+      "en",
+      vi.fn().mockRejectedValue(new Error("down")),
+    );
 
     expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_ERROR", error: "down" }]);
   });
@@ -283,7 +292,12 @@ describe("loadReading", () => {
   it("dispatches BUSY_ERROR when the model is out of quota", async () => {
     const { actions, dispatch } = recorder();
 
-    await loadReading(dispatch, { drawnCards: cards, intention: null }, "en", vi.fn().mockRejectedValue(new BusyError()));
+    await loadReading(
+      dispatch,
+      { drawnCards: cards, intention: null },
+      "en",
+      vi.fn().mockRejectedValue(new BusyError()),
+    );
 
     expect(actions.at(-1)).toEqual({ type: "FETCH_ERROR", error: BUSY_ERROR });
   });
@@ -339,10 +353,13 @@ describe("request timeouts", () => {
   it("withTimeout aborts the request's signal on timeout", async () => {
     vi.useFakeTimers();
     let seen: AbortSignal | undefined;
-    const result = withTimeout((signal) => {
-      seen = signal;
-      return new Promise(() => {});
-    }, { timeoutMs: 1000 });
+    const result = withTimeout(
+      (signal) => {
+        seen = signal;
+        return new Promise(() => {});
+      },
+      { timeoutMs: 1000 },
+    );
     const settled = expect(result).rejects.toBeInstanceOf(TimeoutError);
     await vi.advanceTimersByTimeAsync(999);
     expect(seen?.aborted).toBe(false);

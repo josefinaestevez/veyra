@@ -33,18 +33,14 @@ describe("authErrorKey", () => {
   });
 
   it("maps a weak password error", () => {
-    expect(authErrorKey(new AuthWeakPasswordError("Password is too weak", 422, ["length"]))).toBe(
-      "weakPassword",
-    );
+    expect(authErrorKey(new AuthWeakPasswordError("Password is too weak", 422, ["length"]))).toBe("weakPassword");
   });
 
   it("uses the code, not the message text", () => {
-    expect(
-      authErrorKey(new AuthApiError("Invalid login credentials", 400, "over_request_rate_limit")),
-    ).toBe("rateLimit");
-    expect(authErrorKey(new AuthApiError("Invalid login credentials", 400, undefined))).toBe(
-      "generic",
+    expect(authErrorKey(new AuthApiError("Invalid login credentials", 400, "over_request_rate_limit"))).toBe(
+      "rateLimit",
     );
+    expect(authErrorKey(new AuthApiError("Invalid login credentials", 400, undefined))).toBe("generic");
   });
 
   it("maps failed requests to the network message", () => {

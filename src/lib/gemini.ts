@@ -86,7 +86,7 @@ export function parseModelJson(raw: string): unknown {
 
 async function callModel(
   options: { prompt: string; systemInstruction: string; temperature: number },
-  timeoutMs: number
+  timeoutMs: number,
 ): Promise<unknown> {
   const retryAfter = takeGlobalBudget();
   if (retryAfter > 0) throw new GeminiBusyError(retryAfter);

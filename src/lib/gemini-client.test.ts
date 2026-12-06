@@ -24,8 +24,8 @@ const call = { prompt: "p", systemInstruction: "s", temperature: 0.5, schema: z.
 
 /** Timeout passed to the nth (0-based) generateContent call. */
 function timeoutOf(n: number): unknown {
-  return (genai.generateContent.mock.calls[n][0] as { config: { httpOptions: { timeout: number } } }).config
-    .httpOptions.timeout;
+  return (genai.generateContent.mock.calls[n][0] as { config: { httpOptions: { timeout: number } } }).config.httpOptions
+    .timeout;
 }
 
 /** Makes the next model call take `ms` of (fake) wall time, then return `text`. */
@@ -63,9 +63,7 @@ describe("generateJson", () => {
 
   it("retries once on malformed or off-schema output", async () => {
     const { generateJson } = await loadGemini();
-    genai.generateContent
-      .mockResolvedValueOnce({ text: "not json" })
-      .mockResolvedValueOnce({ text: '{"ok":"yes"}' });
+    genai.generateContent.mockResolvedValueOnce({ text: "not json" }).mockResolvedValueOnce({ text: '{"ok":"yes"}' });
     await expect(generateJson(call)).rejects.toBeInstanceOf(z.ZodError);
     expect(genai.generateContent).toHaveBeenCalledTimes(2);
 
@@ -100,9 +98,9 @@ describe("generateJson", () => {
 
   const overloaded = Object.assign(
     new Error(
-      '{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}'
+      '{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}',
     ),
-    { status: 503 }
+    { status: 503 },
   );
 
   it("retries a transient error once after a short pause", async () => {
@@ -210,8 +208,7 @@ describe("generateJson", () => {
   });
 
   it("stops calling the model once the daily budget is spent", async () => {
-    const { generateJson, GeminiBusyError, GEMINI_CALLS_PER_MINUTE, GEMINI_CALLS_PER_DAY } =
-      await loadGemini();
+    const { generateJson, GeminiBusyError, GEMINI_CALLS_PER_MINUTE, GEMINI_CALLS_PER_DAY } = await loadGemini();
     for (let i = 0; i < GEMINI_CALLS_PER_DAY; i++) {
       vi.setSystemTime(Math.floor(i / GEMINI_CALLS_PER_MINUTE) * 60_000);
       await generateJson(call);

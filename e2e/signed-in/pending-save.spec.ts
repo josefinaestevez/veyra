@@ -48,11 +48,10 @@ function entry(via: "oauth" | "email", nonce: string, boundTo?: string): string 
 }
 
 async function keep(page: Page, store: "sessionStorage" | "localStorage", value: string) {
-  await page.evaluate(([store, key, value]) => window[store as "localStorage"].setItem(key, value), [
-    store,
-    PENDING_READING_KEY,
-    value,
-  ]);
+  await page.evaluate(
+    ([store, key, value]) => window[store as "localStorage"].setItem(key, value),
+    [store, PENDING_READING_KEY, value],
+  );
 }
 
 async function keptEntries(page: Page) {
@@ -203,10 +202,9 @@ test("a cancelled sign-in comes back to the kept reading with a message, and doe
   // localhost rather than 127.0.0.1, so follow its path on this origin, where
   // the entry was stored.
   const next = encodeURIComponent("/reading?resume=code-cancel");
-  const response = await page.request.get(
-    `/auth/callback?next=${next}&error=access_denied&error_description=denied`,
-    { maxRedirects: 0 },
-  );
+  const response = await page.request.get(`/auth/callback?next=${next}&error=access_denied&error_description=denied`, {
+    maxRedirects: 0,
+  });
   const location = new URL(response.headers().location);
   expect(`${location.pathname}${location.search}`).toBe("/reading?resume=code-cancel&auth_error=1");
   await page.goto(`${location.pathname}${location.search}`);

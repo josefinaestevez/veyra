@@ -12,8 +12,7 @@ import { Button, TextField } from "@josefinaestevez/ui";
 
 type Tab = Exclude<AuthModalView, "reset">;
 
-const FOCUSABLE =
-  'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
 /**
  * The sign-in window. It is mounted only while open, so the form starts fresh
@@ -204,7 +203,9 @@ function AuthDialog() {
       // The panel fills the dialog, so a press on the dialog itself is on the
       // backdrop. Both ends must be there, so dragging a text selection out of
       // a field does not close the window.
-      onPointerDown={(e) => { pressedBackdrop.current = e.target === e.currentTarget; }}
+      onPointerDown={(e) => {
+        pressedBackdrop.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
         if (pressedBackdrop.current && e.target === e.currentTarget) closeAuthModal();
       }}
@@ -217,10 +218,11 @@ function AuthDialog() {
         tabIndex={-1}
         className="relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto bg-arcana-ink border border-arcana-accent/20 rounded-2xl p-8 space-y-6 shadow-2xl outline-none"
       >
-
         {/* Header */}
         <div className="text-center space-y-1">
-          <p aria-hidden className="font-serif text-arcana-accent/60 text-sm">✦</p>
+          <p aria-hidden className="font-serif text-arcana-accent/60 text-sm">
+            ✦
+          </p>
           <h2 id={titleId} className="font-serif text-arcana-parchment text-2xl">
             {labels.title}
           </h2>
@@ -255,9 +257,7 @@ function AuthDialog() {
                   aria-pressed={tab === t}
                   onClick={() => switchView(t)}
                   className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
-                    tab === t
-                      ? "bg-arcana-accent/10 text-arcana-accent"
-                      : "text-arcana-muted hover:text-arcana-mist"
+                    tab === t ? "bg-arcana-accent/10 text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist"
                   }`}
                 >
                   {t === "signup" ? text.authModal.signUpTab : text.authModal.signInTab}
@@ -306,18 +306,17 @@ function AuthDialog() {
           )}
 
           {error && (
-            <p role="alert" className="font-sans text-arcana-danger text-xs">{error}</p>
+            <p role="alert" className="font-sans text-arcana-danger text-xs">
+              {error}
+            </p>
           )}
           {message && (
-            <p role="status" className="font-sans text-arcana-accent text-xs">{message}</p>
+            <p role="status" className="font-sans text-arcana-accent text-xs">
+              {message}
+            </p>
           )}
 
-          <Button
-            type="submit"
-            variant="primary"
-            className="w-full"
-            disabled={loading}
-          >
+          <Button type="submit" variant="primary" className="w-full" disabled={loading}>
             {loading ? "…" : labels.submit}
           </Button>
         </form>
@@ -350,10 +349,22 @@ function AuthDialog() {
 function GoogleIcon() {
   return (
     <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <path d="M15.68 8.18c0-.57-.05-1.11-.14-1.64H8v3.1h4.31a3.68 3.68 0 0 1-1.6 2.42v2h2.59c1.52-1.4 2.4-3.46 2.4-5.88Z" fill="#4285F4"/>
-      <path d="M8 16c2.16 0 3.97-.72 5.3-1.94l-2.59-2a4.8 4.8 0 0 1-7.15-2.52H.94v2.07A8 8 0 0 0 8 16Z" fill="#34A853"/>
-      <path d="M3.56 9.54A4.82 4.82 0 0 1 3.3 8c0-.54.09-1.06.26-1.54V4.39H.94A8 8 0 0 0 0 8c0 1.29.31 2.51.94 3.61l2.62-2.07Z" fill="#FBBC05"/>
-      <path d="M8 3.18c1.22 0 2.3.42 3.16 1.24l2.37-2.37A8 8 0 0 0 .94 4.39L3.56 6.46A4.77 4.77 0 0 1 8 3.18Z" fill="#EA4335"/>
+      <path
+        d="M15.68 8.18c0-.57-.05-1.11-.14-1.64H8v3.1h4.31a3.68 3.68 0 0 1-1.6 2.42v2h2.59c1.52-1.4 2.4-3.46 2.4-5.88Z"
+        fill="#4285F4"
+      />
+      <path
+        d="M8 16c2.16 0 3.97-.72 5.3-1.94l-2.59-2a4.8 4.8 0 0 1-7.15-2.52H.94v2.07A8 8 0 0 0 8 16Z"
+        fill="#34A853"
+      />
+      <path
+        d="M3.56 9.54A4.82 4.82 0 0 1 3.3 8c0-.54.09-1.06.26-1.54V4.39H.94A8 8 0 0 0 0 8c0 1.29.31 2.51.94 3.61l2.62-2.07Z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M8 3.18c1.22 0 2.3.42 3.16 1.24l2.37-2.37A8 8 0 0 0 .94 4.39L3.56 6.46A4.77 4.77 0 0 1 8 3.18Z"
+        fill="#EA4335"
+      />
     </svg>
   );
 }

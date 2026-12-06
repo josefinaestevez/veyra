@@ -59,20 +59,15 @@ Field guidance:
 
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
-function buildUserPrompt(
-  cards: DrawnCard[],
-  language: Language,
-  intention: string | null
-): string {
+function buildUserPrompt(cards: DrawnCard[], language: Language, intention: string | null): string {
   const langInstruction =
     language === "es"
       ? "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted).\n\n"
       : "";
 
-  const intentionBlock =
-    intention
-      ? `The user is approaching this reading with a specific intention:\n${JSON.stringify(intention)}\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
-      : "";
+  const intentionBlock = intention
+    ? `The user is approaching this reading with a specific intention:\n${JSON.stringify(intention)}\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
+    : "";
 
   const spreadNote =
     cards.length === 1
@@ -80,10 +75,7 @@ function buildUserPrompt(
       : "This is a 3-card spread reading. Respond with exactly 3 position_labels and 3 interpretations.";
 
   const cardLines = cards
-    .map(
-      ({ card, position }) =>
-        `- ${position.toUpperCase()}: ${card.name} (keywords: ${card.keywords.join(", ")})`
-    )
+    .map(({ card, position }) => `- ${position.toUpperCase()}: ${card.name} (keywords: ${card.keywords.join(", ")})`)
     .join("\n");
 
   return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the card(s) drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;

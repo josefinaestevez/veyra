@@ -33,8 +33,20 @@ export const MAJOR_NAMES_ES: Record<string, string> = {
 
 /** Minor Arcana ranks, by card number (1 = Ace … 14 = King). */
 export const RANKS_ES = [
-  "As", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete",
-  "Ocho", "Nueve", "Diez", "Sota", "Caballero", "Reina", "Rey",
+  "As",
+  "Dos",
+  "Tres",
+  "Cuatro",
+  "Cinco",
+  "Seis",
+  "Siete",
+  "Ocho",
+  "Nueve",
+  "Diez",
+  "Sota",
+  "Caballero",
+  "Reina",
+  "Rey",
 ] as const;
 
 export const SUITS_ES: Record<Suit, string> = {

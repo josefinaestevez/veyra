@@ -24,7 +24,10 @@ export function Header() {
       fixed
       brand={
         <>
-          <span aria-hidden="true" className="select-none text-lg text-arcana-accent/60 transition-colors group-hover:text-arcana-accent">
+          <span
+            aria-hidden="true"
+            className="select-none text-lg text-arcana-accent/60 transition-colors group-hover:text-arcana-accent"
+          >
             ✦
           </span>
           Veyra
@@ -33,15 +36,17 @@ export function Header() {
       brandLabel={t.header.homeLabel}
       linkComponent={Link}
       items={items}
-      actions={!isLoadingAuth && (
-        <button
-          type="button"
-          onClick={user ? signOut : () => openAuthModal()}
-          className="shrink-0 rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-muted transition-colors hover:text-arcana-mist focus-ring"
-        >
-          {user ? t.header.signOut : t.header.signIn}
-        </button>
-      )}
+      actions={
+        !isLoadingAuth && (
+          <button
+            type="button"
+            onClick={user ? signOut : () => openAuthModal()}
+            className="shrink-0 rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-muted transition-colors hover:text-arcana-mist focus-ring"
+          >
+            {user ? t.header.signOut : t.header.signIn}
+          </button>
+        )
+      }
     />
   );
 }

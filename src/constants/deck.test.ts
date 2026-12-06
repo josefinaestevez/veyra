@@ -41,7 +41,10 @@ describe("deck", () => {
 
   it("numbers each suit 1 to 14, with the right suit", () => {
     for (const [suit, cards] of Object.entries(SUITS)) {
-      expect(cards.map((card) => card.number), suit).toEqual([...Array(14).keys()].map((i) => i + 1));
+      expect(
+        cards.map((card) => card.number),
+        suit,
+      ).toEqual([...Array(14).keys()].map((i) => i + 1));
       for (const card of cards) expect(card.suit, card.id).toBe(suit);
     }
   });

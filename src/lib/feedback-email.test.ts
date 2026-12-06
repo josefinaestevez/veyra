@@ -22,12 +22,9 @@ describe("isSafeReplyTo", () => {
     expect(isSafeReplyTo(email)).toBe(true);
   });
 
-  it.each(["me@localhost", "josé@example.com", "a@b.com <evil@x.com>", "not an email"])(
-    "rejects %s",
-    (email) => {
-      expect(isSafeReplyTo(email)).toBe(false);
-    },
-  );
+  it.each(["me@localhost", "josé@example.com", "a@b.com <evil@x.com>", "not an email"])("rejects %s", (email) => {
+    expect(isSafeReplyTo(email)).toBe(false);
+  });
 });
 
 describe("sendFeedbackEmail", () => {
@@ -64,9 +61,9 @@ describe("sendFeedbackEmail", () => {
   it("throws when the send fails without a replyTo to drop", async () => {
     const emails = stubEmails(validationError);
 
-    await expect(
-      sendFeedbackEmail(emails, "team@example.com", { type: "general", message: "Hi" }),
-    ).rejects.toThrow("Invalid `reply_to` field.");
+    await expect(sendFeedbackEmail(emails, "team@example.com", { type: "general", message: "Hi" })).rejects.toThrow(
+      "Invalid `reply_to` field.",
+    );
     expect(emails.send).toHaveBeenCalledTimes(1);
   });
 });

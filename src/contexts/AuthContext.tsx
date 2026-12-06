@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -52,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const timer = setTimeout(callback, 150);
         return () => clearTimeout(timer);
       },
-    })
+    }),
   );
   const [authReturn] = useState(() => ({
     prepareReturn: modal.prepareReturn,
@@ -69,14 +62,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => {})
       .finally(() => setIsLoadingAuth(false));
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setUser(session?.user ?? null);
-        // A kept reading must never be saved for whoever signs in next.
-        if (event === "SIGNED_OUT") forgetPendingReadings();
-        modal.handleAuthStateChange(session?.user?.id ?? null);
-      }
-    );
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      // A kept reading must never be saved for whoever signs in next.
+      if (event === "SIGNED_OUT") forgetPendingReadings();
+      modal.handleAuthStateChange(session?.user?.id ?? null);
+    });
 
     return () => {
       subscription.unsubscribe();
@@ -89,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthModalView(options?.view ?? "signup");
       return modal.open(onSuccess, options);
     },
-    [modal]
+    [modal],
   );
 
   const closeAuthModal = useCallback(() => modal.close(), [modal]);

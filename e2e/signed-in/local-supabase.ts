@@ -62,9 +62,7 @@ export function localSupabase(): LocalSupabase {
     throw new Error("Could not read the local Supabase URL and keys from `npx supabase status -o env`.");
   }
   if (!mailUrl) {
-    throw new Error(
-      "The local Supabase has no mail catcher. Start it without `-x mailpit` (see the README).",
-    );
+    throw new Error("The local Supabase has no mail catcher. Start it without `-x mailpit` (see the README).");
   }
   assertLocal(url, "Supabase");
   assertLocal(mailUrl, "the mail catcher");

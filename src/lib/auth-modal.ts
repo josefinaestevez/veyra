@@ -67,10 +67,7 @@ interface Request {
   keepForReturn: AuthModalOpenOptions["keepForReturn"] | null;
 }
 
-export function createAuthModalController({
-  setOpen,
-  schedule,
-}: AuthModalControllerOptions): AuthModalController {
+export function createAuthModalController({ setOpen, schedule }: AuthModalControllerOptions): AuthModalController {
   let isOpen = false;
   let request: Request | null = null;
   let kept: KeptForReturn | null = null;

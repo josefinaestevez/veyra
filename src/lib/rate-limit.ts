@@ -61,7 +61,7 @@ export function rateLimit(request: Request, limiter: RateLimiter, limit: number)
 
   return NextResponse.json(
     { error: "Too many requests" },
-    { status: 429, headers: { "Retry-After": String(retryAfter) } }
+    { status: 429, headers: { "Retry-After": String(retryAfter) } },
   );
 }
 

@@ -54,11 +54,14 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
   const focusSavedRef = useRef(false);
   const spreadGrid = `grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`;
 
-  const saveRequest = useCallback((): SaveReadingRequest => ({
-    cardIds: drawnCards.map(({ card }) => card.id),
-    intention,
-    reading,
-  }), [intention, drawnCards, reading]);
+  const saveRequest = useCallback(
+    (): SaveReadingRequest => ({
+      cardIds: drawnCards.map(({ card }) => card.id),
+      intention,
+      reading,
+    }),
+    [intention, drawnCards, reading],
+  );
 
   // Codes of the copies of this reading kept for a sign-in that left the page
   // (the restored one included). Forgotten once saved or on a new reading.
@@ -204,7 +207,6 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
 
   return (
     <article className="w-full max-w-6xl mx-auto px-4 py-10 space-y-14">
-
       {/* Title + summary */}
       <header className="text-center space-y-4 max-w-2xl mx-auto">
         <p className="font-sans text-arcana-muted text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
@@ -215,11 +217,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
       {/* Card interpretations — 1 column centered for single card, 3-column grid for full spread */}
       <section className={spreadGrid}>
         {drawnCards.map((drawnCard, i) => (
-          <Card
-            key={drawnCard.card.id}
-            variant="muted"
-            className="flex flex-col items-center gap-4"
-          >
+          <Card key={drawnCard.card.id} variant="muted" className="flex flex-col items-center gap-4">
             <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
               <Image
                 src={drawnCard.card.imageUrl}
@@ -233,9 +231,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
               <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
                 {reading.position_labels[i] ?? drawnCard.position}
               </p>
-              <p className="font-serif text-arcana-parchment text-lg font-bold">
-                {cardName(drawnCard.card, language)}
-              </p>
+              <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(drawnCard.card, language)}</p>
             </div>
 
             {interpretations[i] && (
@@ -273,17 +269,11 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
 
       {/* Closing */}
       <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
-        <p className="font-serif text-arcana-mist text-base italic">
-          &ldquo;{reading.closing}&rdquo;
-        </p>
+        <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
 
         <div className="flex flex-col items-center gap-3">
           {saveState !== "saved" && (
-            <Button
-              variant="primary"
-              onClick={handleSave}
-              isLoading={saveState === "saving"}
-            >
+            <Button variant="primary" onClick={handleSave} isLoading={saveState === "saving"}>
               {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}
             </Button>
           )}
@@ -292,7 +282,9 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
               {t.readingDisplay.savedToJournal}
             </p>
           )}
-          <Button variant="ghost" onClick={handleReset}>{t.readingDisplay.newReading}</Button>
+          <Button variant="ghost" onClick={handleReset}>
+            {t.readingDisplay.newReading}
+          </Button>
         </div>
       </footer>
     </article>

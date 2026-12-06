@@ -31,13 +31,19 @@ test("the journal and a journal entry pass the axe checks", async ({ page, accou
   await expectNoA11yViolations(page, "journal entry not found");
 });
 
-test("after signing in from the home page, focus stays on the button that opened the window", async ({ page, account }) => {
+test("after signing in from the home page, focus stays on the button that opened the window", async ({
+  page,
+  account,
+}) => {
   await page.goto("/");
   await signIn(page, account);
   await expect(page.getByRole("button", { name: "Sign out" })).toBeFocused();
 });
 
-test("after signing in from the header, focus stays on the button that opened the window", async ({ page, account }) => {
+test("after signing in from the header, focus stays on the button that opened the window", async ({
+  page,
+  account,
+}) => {
   await page.goto("/the-tarot");
   await signIn(page, account);
   await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toBeFocused();

@@ -35,9 +35,7 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
         <p className="font-sans text-arcana-muted text-sm">{t.intention.introLine2}</p>
       </div>
 
-      <h1 className="font-serif text-3xl text-arcana-parchment text-center">
-        {t.intention.title}
-      </h1>
+      <h1 className="font-serif text-3xl text-arcana-parchment text-center">{t.intention.title}</h1>
 
       <div className="grid grid-cols-1 gap-3">
         {OPTIONS.map(({ key, icon, labelKey, descKey }) => (
@@ -45,19 +43,21 @@ export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, on
             key={key}
             onClick={handlers[key]}
             className={cardVariants({
-              className: "group flex items-start gap-5 text-left hover:border-arcana-accent/40 hover:bg-white/[0.05] transition-all",
+              className:
+                "group flex items-start gap-5 text-left hover:border-arcana-accent/40 hover:bg-white/[0.05] transition-all",
             })}
           >
-            <span aria-hidden="true" className="font-serif text-arcana-accent/50 text-2xl mt-0.5 group-hover:text-arcana-accent transition-colors select-none">
+            <span
+              aria-hidden="true"
+              className="font-serif text-arcana-accent/50 text-2xl mt-0.5 group-hover:text-arcana-accent transition-colors select-none"
+            >
               {icon}
             </span>
             <div className="space-y-1">
               <p className="font-serif text-arcana-parchment text-lg group-hover:text-arcana-accent transition-colors">
                 {t.intention[labelKey]}
               </p>
-              <p className="font-sans text-arcana-muted text-sm leading-relaxed">
-                {t.intention[descKey]}
-              </p>
+              <p className="font-sans text-arcana-muted text-sm leading-relaxed">{t.intention[descKey]}</p>
             </div>
           </button>
         ))}

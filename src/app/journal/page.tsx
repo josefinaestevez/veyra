@@ -27,14 +27,18 @@ export const metadata: Metadata = {
 
 export default async function JournalPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   // Signed out: ask to sign in here rather than sending the visitor away.
   if (!user) {
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">
+            <JournalText name="title" />
+          </h1>
           <JournalSignIn />
         </main>
       </HeaderLayout>
@@ -45,14 +49,16 @@ export default async function JournalPage() {
     await supabase
       .from("readings")
       .select("id, created_at, intention, drawn_cards, reading")
-      .order("created_at", { ascending: false })
+      .order("created_at", { ascending: false }),
   );
 
   if (result.status !== "ok") {
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">
+            <JournalText name="title" />
+          </h1>
           <JournalNotice kind="loadError" />
         </main>
       </HeaderLayout>
@@ -65,7 +71,9 @@ export default async function JournalPage() {
     <HeaderLayout>
       <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
         <header className="space-y-2">
-          <h1 className="font-serif text-arcana-parchment text-4xl"><JournalText name="title" /></h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">
+            <JournalText name="title" />
+          </h1>
           <p className="font-sans text-arcana-muted text-sm">
             <SavedReadingsCount count={entries.length} />
           </p>
@@ -73,7 +81,9 @@ export default async function JournalPage() {
 
         {entries.length === 0 ? (
           <div className="text-center py-20 space-y-4">
-            <p aria-hidden="true" className="font-serif text-arcana-mist/40 text-2xl">✦</p>
+            <p aria-hidden="true" className="font-serif text-arcana-mist/40 text-2xl">
+              ✦
+            </p>
             <p className="font-sans text-arcana-muted text-sm">
               <JournalText name="emptyHint" />
             </p>
@@ -106,9 +116,7 @@ export default async function JournalPage() {
                   </div>
 
                   {/* Reading title */}
-                  <p className="font-serif text-arcana-parchment text-xl leading-snug">
-                    {entry.reading.title}
-                  </p>
+                  <p className="font-serif text-arcana-parchment text-xl leading-snug">{entry.reading.title}</p>
 
                   {/* Intention if present */}
                   {entry.intention && (
