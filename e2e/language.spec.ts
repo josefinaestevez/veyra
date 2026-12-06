@@ -43,4 +43,12 @@ test.describe("the saved choice", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
   });
+
+  test("carries over a choice saved in localStorage before the cookie existed", async ({ page, context }) => {
+    await page.addInitScript(() => localStorage.setItem("veyra-language", "en"));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
+    expect((await context.cookies()).find((cookie) => cookie.name === "veyra-language")?.value).toBe("en");
+  });
 });

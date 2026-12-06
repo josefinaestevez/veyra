@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Language, Translations, translations } from "@/lib/translations";
-import { languageCookie } from "@/lib/language";
+import { LANGUAGE_COOKIE, languageCookie, parseLanguage } from "@/lib/language";
 
 interface LanguageContextValue {
   language: Language;
@@ -38,6 +38,19 @@ export function LanguageProvider({
     },
     [router],
   );
+
+  // Before the cookie, the choice lived in localStorage: carry it over once.
+  useEffect(() => {
+    try {
+      const old = parseLanguage(localStorage.getItem(LANGUAGE_COOKIE));
+      localStorage.removeItem(LANGUAGE_COOKIE);
+      const hasCookie = document.cookie.split("; ").some((part) => part.startsWith(`${LANGUAGE_COOKIE}=`));
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (old && !hasCookie) setLanguage(old);
+    } catch {
+      // Storage unavailable: nothing to carry over.
+    }
+  }, [setLanguage]);
 
   const value = useMemo(() => ({ language, setLanguage, t: translations[language] }), [language, setLanguage]);
 
