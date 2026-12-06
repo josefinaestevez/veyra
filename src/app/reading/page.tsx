@@ -64,10 +64,13 @@ export default function ReadingPage() {
   }, [phase]);
 
   // The loader that had focus is gone when an error replaces it: put focus on
-  // the retry button so keyboard users do not land back at the top of the page.
+  // the retry button (unless the reader has moved focus elsewhere) so keyboard
+  // users do not land back at the top of the page.
   const retryRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (phase === "error") retryRef.current?.focus();
+    if (phase !== "error") return;
+    const active = document.activeElement;
+    if (active === null || active === document.body) retryRef.current?.focus();
   }, [phase]);
 
   const errorMessages = {
