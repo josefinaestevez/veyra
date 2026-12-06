@@ -63,13 +63,16 @@ export type ReadingPhase =
   | "result"
   | "error";
 
+/** Why a reading or suggestion request failed: out of quota, no answer in time, or anything else. */
+export type ReadingError = "busy" | "timeout" | "failed";
+
 export type DeckFilter = "full" | "major";
 
 export interface ReadingState {
   phase: ReadingPhase;
   drawnCards: DrawnCard[];
   reading: ReadingResponse | null;
-  error: string | null;
+  error: ReadingError | null;
   intention: string | null;
   suggestedQuestions: string[];
   deckFilter: DeckFilter;

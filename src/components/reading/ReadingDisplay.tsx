@@ -273,6 +273,11 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
         <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
 
         <div className="flex flex-col items-center gap-3">
+          {saveState === "error" && (
+            <p role="alert" className="font-sans text-arcana-mist text-sm">
+              {t.readingDisplay.saveError}
+            </p>
+          )}
           {saveState !== "saved" && (
             <Button variant="primary" onClick={handleSave} isLoading={saveState === "saving"}>
               {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}

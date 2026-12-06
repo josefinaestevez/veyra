@@ -2,10 +2,10 @@
 
 import { useReducer, useCallback, useEffect, useRef, type Dispatch } from "react";
 import { drawCards } from "@/lib/cards";
-import { BUSY_ERROR, BusyError, TIMEOUT_ERROR, TimeoutError, fetchReading, fetchSuggestions } from "@/lib/api";
+import { BusyError, TimeoutError, fetchReading, fetchSuggestions } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import type { PendingReading } from "@/lib/pending-reading";
-import { DeckFilter, DrawnCard, ReadingResponse, ReadingState, ResumedSave } from "@/types";
+import { DeckFilter, DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } from "@/types";
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
@@ -14,12 +14,12 @@ export type Action =
   | { type: "SET_INTENTION"; intention: string }
   | { type: "SUGGEST_START" }
   | { type: "SUGGEST_SUCCESS"; questions: string[] }
-  | { type: "SUGGEST_ERROR"; error: string }
+  | { type: "SUGGEST_ERROR"; error: ReadingError }
   | { type: "PICK_SUGGESTED"; question: string }
   | { type: "START_DRAW"; cards: DrawnCard[] }
   | { type: "FETCH_START" }
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
-  | { type: "FETCH_ERROR"; error: string }
+  | { type: "FETCH_ERROR"; error: ReadingError }
   | { type: "SET_DECK_FILTER"; filter: DeckFilter }
   | { type: "RESTORE"; pending: PendingReading; resume: ResumedSave }
   | { type: "RESET" };
@@ -95,13 +95,14 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
 }
 
 /**
- * BUSY_ERROR for quota errors and TIMEOUT_ERROR for requests that got no
- * answer, so the page can show a specific message instead of the generic one.
+ * What went wrong, as the page needs to know it: "busy" for quota errors and
+ * "timeout" for requests that got no answer, so the page can show a specific
+ * message instead of the generic one.
  */
-export function errorMessage(err: unknown): string {
-  if (err instanceof BusyError) return BUSY_ERROR;
-  if (err instanceof TimeoutError) return TIMEOUT_ERROR;
-  return err instanceof Error ? err.message : "Something went wrong";
+export function readingError(err: unknown): ReadingError {
+  if (err instanceof BusyError) return "busy";
+  if (err instanceof TimeoutError) return "timeout";
+  return "failed";
 }
 
 // ─── Requests ─────────────────────────────────────────────────────────────────
@@ -171,7 +172,7 @@ export async function loadSuggestions(
     const questions = await withTimeout((signal) => fetcher(context, language, signal), options);
     if (!options.signal?.aborted) dispatch({ type: "SUGGEST_SUCCESS", questions });
   } catch (err) {
-    if (!options.signal?.aborted) dispatch({ type: "SUGGEST_ERROR", error: errorMessage(err) });
+    if (!options.signal?.aborted) dispatch({ type: "SUGGEST_ERROR", error: readingError(err) });
   }
 }
 
@@ -195,7 +196,7 @@ export async function loadReading(
     );
     if (!options.signal?.aborted) dispatch({ type: "FETCH_SUCCESS", reading });
   } catch (err) {
-    if (!options.signal?.aborted) dispatch({ type: "FETCH_ERROR", error: errorMessage(err) });
+    if (!options.signal?.aborted) dispatch({ type: "FETCH_ERROR", error: readingError(err) });
   }
 }
 

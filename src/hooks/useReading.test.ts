@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  errorMessage,
+  readingError,
   initialState,
   loadReading,
   loadSuggestions,
@@ -10,7 +10,7 @@ import {
   withTimeout,
   type Action,
 } from "./useReading";
-import { BUSY_ERROR, BusyError, TIMEOUT_ERROR, TimeoutError } from "@/lib/api";
+import { BusyError, TimeoutError } from "@/lib/api";
 import { GEMINI_DEADLINE_MS } from "@/lib/gemini";
 import { drawCards, spreadFromIds } from "@/lib/cards";
 import { ReadingResponse, ReadingState } from "@/types";
@@ -38,7 +38,7 @@ describe("readingReducer", () => {
       { type: "SET_INTENTION", intention: "What now?" },
       { type: "START_DRAW", cards },
       { type: "FETCH_START" },
-      { type: "FETCH_ERROR", error: "boom" },
+      { type: "FETCH_ERROR", error: "failed" },
     ]);
 
     expect(state.phase).toBe("error");
@@ -116,7 +116,11 @@ describe("readingReducer transitions", () => {
   });
 
   it("SUGGEST_START moves to suggesting and clears an earlier error", () => {
-    const failed = run([{ type: "BEGIN_INTENTION" }, { type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "x" }]);
+    const failed = run([
+      { type: "BEGIN_INTENTION" },
+      { type: "SUGGEST_START" },
+      { type: "SUGGEST_ERROR", error: "failed" },
+    ]);
     expect(run([{ type: "SUGGEST_START" }], failed)).toMatchObject({ phase: "suggesting", error: null });
   });
 
@@ -133,9 +137,9 @@ describe("readingReducer transitions", () => {
     const state = run([
       { type: "BEGIN_INTENTION" },
       { type: "SUGGEST_START" },
-      { type: "SUGGEST_ERROR", error: "nope" },
+      { type: "SUGGEST_ERROR", error: "failed" },
     ]);
-    expect(state).toMatchObject({ phase: "error", error: "nope", drawnCards: [] });
+    expect(state).toMatchObject({ phase: "error", error: "failed", drawnCards: [] });
   });
 
   it("PICK_SUGGESTED stores the chosen question as the intention", () => {
@@ -163,7 +167,11 @@ describe("readingReducer transitions", () => {
   });
 
   it("FETCH_START moves to loading and clears an earlier error", () => {
-    const failed = run([{ type: "START_DRAW", cards }, { type: "FETCH_START" }, { type: "FETCH_ERROR", error: "x" }]);
+    const failed = run([
+      { type: "START_DRAW", cards },
+      { type: "FETCH_START" },
+      { type: "FETCH_ERROR", error: "failed" },
+    ]);
     expect(run([{ type: "FETCH_START" }], failed)).toMatchObject({ phase: "loading", error: null });
   });
 
@@ -173,12 +181,20 @@ describe("readingReducer transitions", () => {
   });
 
   it("FETCH_ERROR moves to error with the message", () => {
-    const state = run([{ type: "START_DRAW", cards }, { type: "FETCH_START" }, { type: "FETCH_ERROR", error: "boom" }]);
-    expect(state).toMatchObject({ phase: "error", error: "boom", reading: null });
+    const state = run([
+      { type: "START_DRAW", cards },
+      { type: "FETCH_START" },
+      { type: "FETCH_ERROR", error: "failed" },
+    ]);
+    expect(state).toMatchObject({ phase: "error", error: "failed", reading: null });
   });
 
   it("RESTORE replaces any state in progress", () => {
-    const busy = run([{ type: "START_DRAW", cards }, { type: "FETCH_START" }, { type: "FETCH_ERROR", error: "x" }]);
+    const busy = run([
+      { type: "START_DRAW", cards },
+      { type: "FETCH_START" },
+      { type: "FETCH_ERROR", error: "failed" },
+    ]);
     const state = run([{ type: "RESTORE", pending: { drawnCards: cards, intention: null, reading }, resume }], busy);
     expect(state).toEqual({ ...initialState, phase: "result", drawnCards: cards, reading, resume });
   });
@@ -202,22 +218,19 @@ describe("readingReducer transitions", () => {
   });
 });
 
-describe("errorMessage", () => {
-  it("maps a quota error to BUSY_ERROR", () => {
-    expect(errorMessage(new BusyError())).toBe(BUSY_ERROR);
+describe("readingError", () => {
+  it("maps a quota error to busy", () => {
+    expect(readingError(new BusyError())).toBe("busy");
   });
 
-  it("keeps the message of any other error", () => {
-    expect(errorMessage(new Error("Reading request failed (500): oops"))).toBe("Reading request failed (500): oops");
+  it("maps a timeout to timeout", () => {
+    expect(readingError(new TimeoutError())).toBe("timeout");
   });
 
-  it("maps a timeout to TIMEOUT_ERROR", () => {
-    expect(errorMessage(new TimeoutError())).toBe(TIMEOUT_ERROR);
-  });
-
-  it("falls back to a generic message for non-errors", () => {
-    expect(errorMessage("string thrown")).toBe("Something went wrong");
-    expect(errorMessage(undefined)).toBe("Something went wrong");
+  it("maps any other error, or a non-error, to failed", () => {
+    expect(readingError(new Error("Reading request failed (500): oops"))).toBe("failed");
+    expect(readingError("string thrown")).toBe("failed");
+    expect(readingError(undefined)).toBe("failed");
   });
 });
 
@@ -238,20 +251,20 @@ describe("loadSuggestions", () => {
     expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_SUCCESS", questions: ["A?", "B?", "C?"] }]);
   });
 
-  it("dispatches the error message on failure", async () => {
+  it("dispatches the failed error on any other failure", async () => {
     const { actions, dispatch } = recorder();
 
     await loadSuggestions(dispatch, "work", "en", vi.fn().mockRejectedValue(new Error("Suggestion request failed")));
 
-    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "Suggestion request failed" }]);
+    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "failed" }]);
   });
 
-  it("dispatches BUSY_ERROR when the model is out of quota", async () => {
+  it("dispatches the busy error when the model is out of quota", async () => {
     const { actions, dispatch } = recorder();
 
     await loadSuggestions(dispatch, "work", "en", vi.fn().mockRejectedValue(new BusyError()));
 
-    expect(actions.at(-1)).toEqual({ type: "SUGGEST_ERROR", error: BUSY_ERROR });
+    expect(actions.at(-1)).toEqual({ type: "SUGGEST_ERROR", error: "busy" });
   });
 });
 
@@ -276,7 +289,7 @@ describe("loadReading", () => {
     expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_SUCCESS", reading }]);
   });
 
-  it("dispatches the error message on failure", async () => {
+  it("dispatches the failed error on any other failure", async () => {
     const { actions, dispatch } = recorder();
 
     await loadReading(
@@ -286,10 +299,10 @@ describe("loadReading", () => {
       vi.fn().mockRejectedValue(new Error("down")),
     );
 
-    expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_ERROR", error: "down" }]);
+    expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_ERROR", error: "failed" }]);
   });
 
-  it("dispatches BUSY_ERROR when the model is out of quota", async () => {
+  it("dispatches the busy error when the model is out of quota", async () => {
     const { actions, dispatch } = recorder();
 
     await loadReading(
@@ -299,7 +312,7 @@ describe("loadReading", () => {
       vi.fn().mockRejectedValue(new BusyError()),
     );
 
-    expect(actions.at(-1)).toEqual({ type: "FETCH_ERROR", error: BUSY_ERROR });
+    expect(actions.at(-1)).toEqual({ type: "FETCH_ERROR", error: "busy" });
   });
 
   it("ends in the result phase when driven through the reducer", async () => {
@@ -314,12 +327,20 @@ describe("loadReading", () => {
 
 describe("retryStep", () => {
   it("asks for the same reading again after a failed reading", () => {
-    const failed = run([{ type: "START_DRAW", cards }, { type: "FETCH_START" }, { type: "FETCH_ERROR", error: "x" }]);
+    const failed = run([
+      { type: "START_DRAW", cards },
+      { type: "FETCH_START" },
+      { type: "FETCH_ERROR", error: "failed" },
+    ]);
     expect(retryStep(failed)).toBe("resubmit");
   });
 
   it("goes back to the menu after a failed suggestion", () => {
-    const failed = run([{ type: "BEGIN_INTENTION" }, { type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "x" }]);
+    const failed = run([
+      { type: "BEGIN_INTENTION" },
+      { type: "SUGGEST_START" },
+      { type: "SUGGEST_ERROR", error: "failed" },
+    ]);
     expect(retryStep(failed)).toBe("restart");
     expect(run([{ type: "BEGIN_INTENTION" }], failed)).toMatchObject({ phase: "intention", error: null });
   });
@@ -385,7 +406,7 @@ describe("request timeouts", () => {
     await vi.advanceTimersByTimeAsync(1);
     await done;
 
-    expect(state).toMatchObject({ phase: "error", error: TIMEOUT_ERROR, drawnCards: cards });
+    expect(state).toMatchObject({ phase: "error", error: "timeout", drawnCards: cards });
     expect(retryStep(state)).toBe("resubmit");
   });
 
@@ -397,7 +418,7 @@ describe("request timeouts", () => {
     await vi.advanceTimersByTimeAsync(500);
     await done;
 
-    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: TIMEOUT_ERROR }]);
+    expect(actions).toEqual([{ type: "SUGGEST_START" }, { type: "SUGGEST_ERROR", error: "timeout" }]);
   });
 });
 
