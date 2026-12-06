@@ -12,7 +12,8 @@
     "test:e2e:auth": "playwright test --config playwright.signed-in.config.ts",
     "test:coverage": "vitest run --coverage",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^1.46.0",

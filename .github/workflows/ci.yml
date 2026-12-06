@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
       # The Vitest suite (`npm test`) with v8 coverage. Fails when coverage
       # drops below the thresholds in vitest.config.mts (#20).
       - run: npm run test:coverage

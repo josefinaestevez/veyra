@@ -95,7 +95,7 @@ docs/             Quota handling, Supabase Auth setup, testing details, QA and a
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 npm test              # Vitest unit tests, including the API route tests (Supabase is faked)
 npm run test:coverage # the same with coverage thresholds, as CI runs it
 npm run test:e2e      # Playwright guest flows, with axe accessibility checks
