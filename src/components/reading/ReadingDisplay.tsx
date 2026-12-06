@@ -223,6 +223,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
                 src={drawnCard.card.imageUrl}
                 alt={cardName(drawnCard.card, language)}
                 fill
+                sizes="128px"
                 className="object-contain"
               />
             </div>

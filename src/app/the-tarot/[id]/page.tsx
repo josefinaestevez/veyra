@@ -52,7 +52,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
       <div className="flex flex-col sm:flex-row gap-10 items-start">
         {/* Card image */}
         <div className="relative h-72 w-48 rounded-xl overflow-hidden shrink-0 border border-arcana-accent/10 mx-auto sm:mx-0">
-          <CardImage card={card} className="object-contain" />
+          <CardImage card={card} sizes="192px" className="object-contain" />
         </div>
 
         {/* Card info */}
