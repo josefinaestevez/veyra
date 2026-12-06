@@ -2,7 +2,7 @@ import { MAJOR_ARCANA, SPREAD_POSITIONS } from "@/constants/majorArcana";
 import { MINOR_ARCANA } from "@/constants/minorArcana";
 import { KEYWORDS_ES, MAJOR_NAMES_ES, RANKS_ES, SUITS_ES } from "@/constants/cardNamesEs";
 import type { Language } from "@/lib/translations";
-import { Card, DeckFilter, DrawnCard } from "@/types";
+import { Card, DrawnCard } from "@/types";
 
 export const ALL_CARDS: Card[] = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
@@ -67,10 +67,9 @@ function shuffle<T>(array: T[]): T[] {
 }
 
 /**
- * Draw `n` unique cards from the deck and bind each to a spread position.
+ * Draw `n` unique cards from the major arcana and bind each to a spread position.
  * Supports 1–3 cards (constrained by SPREAD_POSITIONS length).
  */
-export function drawCards(n: 1 | 2 | 3 = 3, filter: DeckFilter = "full"): DrawnCard[] {
-  const deck = filter === "major" ? MAJOR_ARCANA : ALL_CARDS;
-  return toSpread(shuffle(deck).slice(0, n));
+export function drawCards(n: 1 | 2 | 3 = 3): DrawnCard[] {
+  return toSpread(shuffle(MAJOR_ARCANA).slice(0, n));
 }

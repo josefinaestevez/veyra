@@ -1,10 +1,10 @@
 import { test as base, expect, type Page, type Route } from "@playwright/test";
 
 /**
- * Gemini is only called server-side, from /api/reading and
- * /api/suggest-questions, so the tests fake it by intercepting those routes in
- * the browser. Every test gets working fakes by default, so no test can reach
- * the real routes (and the real model) by accident.
+ * Gemini is only called server-side, from /api/reading, so the tests fake it
+ * by intercepting that route in the browser. Every test gets a working fake by
+ * default, so no test can reach the real route (and the real model) by
+ * accident.
  */
 
 type Language = "en" | "es";
@@ -53,12 +53,6 @@ export function fakeReading({ cardIds, language }: ReadingRequestBody) {
   };
 }
 
-export const FAKE_SUGGESTIONS = [
-  "What is asking for my attention?",
-  "What am I ready to let go of?",
-  "Where do I feel most like myself?",
-];
-
 export interface GeminiFake {
   /** Bodies the page sent to /api/reading, in order. */
   readingRequests: ReadingRequestBody[];
@@ -81,8 +75,6 @@ async function installGeminiFake(page: Page): Promise<GeminiFake> {
     readingRequests.push(body);
     await fulfillJson(route, 200, fakeReading(body));
   });
-
-  await page.route("**/api/suggest-questions", (route) => fulfillJson(route, 200, { questions: FAKE_SUGGESTIONS }));
 
   return {
     readingRequests,

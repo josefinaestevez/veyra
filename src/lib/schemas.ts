@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SPREAD_POSITIONS } from "@/constants/majorArcana";
 import { spreadFromIds } from "@/lib/cards";
-import { FeedbackRequest, ReadingResponse, SuggestQuestionsResponse } from "@/types";
+import { FeedbackRequest, ReadingResponse } from "@/types";
 
 export const MAX_INPUT_LENGTH = 500;
 
@@ -85,15 +85,6 @@ export const saveReadingRequestSchema = z
     ...rest,
     reading: fitToSpread(reading, rest.cardIds.length, ctx),
   }));
-
-export const suggestQuestionsRequestSchema = z.object({
-  context: z.string().trim().min(1).max(MAX_INPUT_LENGTH),
-  language,
-});
-
-export const suggestQuestionsResponseSchema: z.ZodType<SuggestQuestionsResponse> = z.object({
-  questions: z.array(text).min(1).max(5),
-});
 
 export const feedbackRequestSchema: z.ZodType<FeedbackRequest> = z.object({
   type: z.enum(["bug", "idea", "general"]),

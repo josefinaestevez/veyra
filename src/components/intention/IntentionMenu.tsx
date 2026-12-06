@@ -3,10 +3,7 @@ import { cardVariants } from "@josefinaestevez/ui";
 
 interface IntentionMenuProps {
   onOwnQuestion: () => void;
-  onFindOne: () => void;
-  onExplore: () => void;
   onBlind: () => void;
-  onQuick: () => void;
 }
 
 const OPTIONS = [
@@ -24,9 +21,9 @@ const OPTIONS = [
   },
 ];
 
-export function IntentionMenu({ onOwnQuestion, onFindOne, onExplore, onBlind, onQuick }: IntentionMenuProps) {
+export function IntentionMenu({ onOwnQuestion, onBlind }: IntentionMenuProps) {
   const { t } = useLanguage();
-  const handlers = { own: onOwnQuestion, find: onFindOne, explore: onExplore, blind: onBlind, quick: onQuick };
+  const handlers = { own: onOwnQuestion, blind: onBlind };
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-4">

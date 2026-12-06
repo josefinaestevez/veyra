@@ -19,14 +19,10 @@ export default function ReadingPage() {
     reading,
     intention,
     error,
-    suggestedQuestions,
     resume,
     beginIntention,
     commitIntention,
-    requestSuggestions,
-    pickSuggestion,
     proceedBlind,
-    proceedQuick,
     submitReading,
     retry,
     restore,
@@ -94,17 +90,9 @@ export default function ReadingPage() {
         <AuthErrorNotice />
       </Suspense>
 
-      {/* ── Phase: idle + intention + suggesting ────────────────────────── */}
-      {(phase === "idle" || phase === "intention" || phase === "suggesting") && (
-        <IntentionGate
-          suggestedQuestions={suggestedQuestions}
-          isSuggesting={phase === "suggesting"}
-          onCommitIntention={commitIntention}
-          onRequestSuggestions={requestSuggestions}
-          onPickSuggestion={pickSuggestion}
-          onProceedBlind={proceedBlind}
-          onProceedQuick={proceedQuick}
-        />
+      {/* ── Phase: idle + intention ───────────────────────────────────── */}
+      {(phase === "idle" || phase === "intention") && (
+        <IntentionGate onCommitIntention={commitIntention} onProceedBlind={proceedBlind} />
       )}
 
       {/* ── Phase: drawing ──────────────────────────────────────────────── */}
