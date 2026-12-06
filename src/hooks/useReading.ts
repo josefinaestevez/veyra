@@ -106,7 +106,7 @@ export interface RequestOptions {
  */
 export async function withTimeout<T>(
   run: (signal: AbortSignal) => Promise<T>,
-  { signal, timeoutMs = REQUEST_TIMEOUT_MS }: RequestOptions = {},
+  { signal, timeoutMs = REQUEST_TIMEOUT_MS }: RequestOptions = {}
 ): Promise<T> {
   const controller = new AbortController();
   const abortFromCaller = () => controller.abort(signal?.reason);
@@ -145,14 +145,14 @@ export async function loadReading(
   state: Pick<ReadingState, "drawnCards" | "intention">,
   language: Language,
   fetcher: typeof fetchReading = fetchReading,
-  options: RequestOptions = {},
+  options: RequestOptions = {}
 ): Promise<void> {
   if (state.drawnCards.length === 0) return;
   dispatch({ type: "FETCH_START" });
   try {
     const reading = await withTimeout(
       (signal) => fetcher(state.drawnCards, language, state.intention, signal),
-      options,
+      options
     );
     if (!options.signal?.aborted) dispatch({ type: "FETCH_SUCCESS", reading });
   } catch (err) {
@@ -225,9 +225,9 @@ export function useReading(language: Language): UseReadingReturn {
         { drawnCards: state.drawnCards, intention: state.intention },
         language,
         fetchReading,
-        nextRequest(),
+        nextRequest()
       ),
-    [state.drawnCards, state.intention, language, nextRequest],
+    [state.drawnCards, state.intention, language, nextRequest]
   );
 
   const retry = useCallback(() => {

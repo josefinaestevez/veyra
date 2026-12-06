@@ -213,7 +213,7 @@ describe("loadReading", () => {
       dispatch,
       { drawnCards: cards, intention: null },
       "en",
-      vi.fn().mockRejectedValue(new Error("down")),
+      vi.fn().mockRejectedValue(new Error("down"))
     );
 
     expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_ERROR", error: "failed" }]);
@@ -226,7 +226,7 @@ describe("loadReading", () => {
       dispatch,
       { drawnCards: cards, intention: null },
       "en",
-      vi.fn().mockRejectedValue(new BusyError()),
+      vi.fn().mockRejectedValue(new BusyError())
     );
 
     expect(actions.at(-1)).toEqual({ type: "FETCH_ERROR", error: "busy" });
@@ -292,7 +292,7 @@ describe("request timeouts", () => {
         seen = signal;
         return new Promise(() => {});
       },
-      { timeoutMs: 1000 },
+      { timeoutMs: 1000 }
     );
     const settled = expect(result).rejects.toBeInstanceOf(TimeoutError);
     await vi.advanceTimersByTimeAsync(999);

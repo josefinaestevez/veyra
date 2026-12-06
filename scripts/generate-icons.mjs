@@ -80,7 +80,7 @@ async function write(path, data) {
 await write("src/app/icon.svg", rounded);
 await write(
   "src/app/favicon.ico",
-  ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(rounded, size) })))),
+  ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(rounded, size) }))))
 );
 await write("src/app/apple-icon.png", await png(fullBleed, 180));
 for (const size of [192, 512]) {

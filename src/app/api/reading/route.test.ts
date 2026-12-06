@@ -39,9 +39,9 @@ function request() {
 
 const quotaError = Object.assign(
   new Error(
-    '{"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED","details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"21s"}]}}',
+    '{"error":{"code":429,"message":"Quota exceeded","status":"RESOURCE_EXHAUSTED","details":[{"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"21s"}]}}'
   ),
-  { status: 429 },
+  { status: 429 }
 );
 
 describe("POST /api/reading", () => {
@@ -77,7 +77,7 @@ describe("POST /api/reading", () => {
     rejectWith(
       Object.assign(new Error('{"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}'), {
         status: 503,
-      }),
+      })
     );
     const response = await POST(request());
     expect(response.status).toBe(503);

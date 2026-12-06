@@ -33,8 +33,8 @@ export async function expectNoA11yViolations(page: Page, step: string) {
       document
         .getAnimations()
         .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
+        .map((a) => a.finished.catch(() => undefined))
+    )
   );
   await page.addScriptTag({ path: axePath });
   const violations = await page.evaluate(async () => {
@@ -49,14 +49,14 @@ export async function expectNoA11yViolations(page: Page, step: string) {
     }));
   });
   const blocking = violations.filter(
-    (v) => v.impact === "serious" || v.impact === "critical" || STRUCTURE_RULES.has(v.id),
+    (v) => v.impact === "serious" || v.impact === "critical" || STRUCTURE_RULES.has(v.id)
   );
   const summary = blocking.map(
-    (v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+    (v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`
   );
   if (process.env.AXE_LOG) {
     console.log(
-      `[axe] ${step}: ${violations.length} violation(s)${violations.map((v) => ` ${v.id}/${v.impact}`).join("")}`,
+      `[axe] ${step}: ${violations.length} violation(s)${violations.map((v) => ` ${v.id}/${v.impact}`).join("")}`
     );
   }
   // Soft, so one run reports every step.

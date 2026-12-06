@@ -37,5 +37,5 @@ console.log(
     ...rows.map(([name, m]) => `| ${name} | ${METRICS.map((metric) => cell(m[metric])).join(" | ")} |`),
     "",
     "Thresholds are in `vitest.config.mts`. The HTML and lcov report is in the `coverage-report` artifact.",
-  ].join("\n"),
+  ].join("\n")
 );

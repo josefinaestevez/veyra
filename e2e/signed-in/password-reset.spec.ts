@@ -90,7 +90,7 @@ test("an invalid or expired link lands on the expired state, which asks for a ne
 
   // What Supabase sends back for a link that expired or was already used.
   await page.goto(
-    `/auth/callback?next=${encodeURIComponent("/auth/reset-password")}&error=access_denied&error_code=otp_expired`,
+    `/auth/callback?next=${encodeURIComponent("/auth/reset-password")}&error=access_denied&error_code=otp_expired`
   );
   await expect(page).toHaveURL(/\/auth\/reset-password\?auth_error=1(#.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: EXPIRED_TITLE })).toBeVisible();
@@ -109,7 +109,7 @@ test("the new password form checks the confirmation, the length and the old pass
 
   await choosePassword(page, "a-new-password", "a-different-password");
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "The passwords don't match. Check that both are the same.",
+    "The passwords don't match. Check that both are the same."
   );
 
   await choosePassword(page, "short");
@@ -117,7 +117,7 @@ test("the new password form checks the confirmation, the length and the old pass
 
   await choosePassword(page, account.password);
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "That's your current password. Please choose a different one.",
+    "That's your current password. Please choose a different one."
   );
 
   await expect(page.getByRole("heading", { level: 1, name: "Choose a new password" })).toBeVisible();

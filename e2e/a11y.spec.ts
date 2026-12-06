@@ -68,7 +68,7 @@ for (const language of ["en", "es"] as const) {
       await expectNoA11yViolations(page, "feedback");
 
       await page.route("**/api/feedback", (route) =>
-        route.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
+        route.fulfill({ status: 200, contentType: "application/json", body: "{}" })
       );
       await page.getByPlaceholder(ui.feedbackMessage).fill("A message for the accessibility check.");
       await page.getByRole("button", { name: ui.send }).click();
@@ -148,7 +148,7 @@ for (const language of ["en", "es"] as const) {
           await held;
           await route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"x"}' });
         },
-        { times: 1 },
+        { times: 1 }
       );
       await page.getByRole("button", { name: ui.getReading }).click();
       await expect(page.getByRole("button", { name: ui.getReading })).toHaveCount(0);

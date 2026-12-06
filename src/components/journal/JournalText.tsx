@@ -40,7 +40,7 @@ export function ReadingDate({ iso }: { iso: string }) {
   const isClient = useSyncExternalStore(
     subscribeNever,
     () => true,
-    () => false,
+    () => false
   );
   return <time dateTime={iso}>{formatReadingDate(iso, language, isClient ? undefined : "UTC")}</time>;
 }

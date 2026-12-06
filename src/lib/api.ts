@@ -39,7 +39,7 @@ export async function fetchReading(
   cards: DrawnCard[],
   language: Language,
   intention: string | null,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ReadingResponse> {
   const body: ReadingRequest = {
     cardIds: cards.map(({ card }) => card.id),

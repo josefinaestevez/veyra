@@ -26,7 +26,7 @@ test("the journal and a journal entry pass the axe checks", async ({ page, accou
 
   await page.goto("/journal/00000000-0000-4000-8000-000000000000");
   await expect(
-    page.getByRole("heading", { level: 1, name: "This reading isn't in your journal. It may have been removed." }),
+    page.getByRole("heading", { level: 1, name: "This reading isn't in your journal. It may have been removed." })
   ).toBeVisible();
   await expectNoA11yViolations(page, "journal entry not found");
 });

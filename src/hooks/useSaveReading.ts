@@ -55,7 +55,7 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
       intention,
       reading,
     }),
-    [intention, drawnCards, reading],
+    [intention, drawnCards, reading]
   );
 
   // Codes of the copies of this reading kept for a sign-in that left the page

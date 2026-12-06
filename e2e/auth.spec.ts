@@ -16,7 +16,7 @@ async function failAuth(page: Page, path: string, status: number, code: string, 
       contentType: "application/json",
       headers: { "x-supabase-api-version": "2024-01-01" },
       body: JSON.stringify({ code, error_code: code, msg }),
-    }),
+    })
   );
 }
 
@@ -53,7 +53,7 @@ test("auth errors follow the UI language", async ({ page }) => {
   await dialog.getByLabel("Contraseña").press("Enter");
 
   await expect(dialog.getByRole("alert")).toHaveText(
-    "Enviamos demasiados correos a esta dirección. Espera unos minutos e inténtalo de nuevo.",
+    "Enviamos demasiados correos a esta dirección. Espera unos minutos e inténtalo de nuevo."
   );
 });
 

@@ -723,7 +723,7 @@ export function savedReadingsLabel(t: Translations, count: number): string {
 /** The sign-in window's title, subtitle and submit button for what it shows. */
 export function authModalLabels(
   t: Translations,
-  view: "signup" | "signin" | "reset",
+  view: "signup" | "signin" | "reset"
 ): { title: string; subtitle: string; submit: string } {
   const m = t.authModal;
   switch (view) {

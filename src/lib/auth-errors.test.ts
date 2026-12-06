@@ -38,7 +38,7 @@ describe("authErrorKey", () => {
 
   it("uses the code, not the message text", () => {
     expect(authErrorKey(new AuthApiError("Invalid login credentials", 400, "over_request_rate_limit"))).toBe(
-      "rateLimit",
+      "rateLimit"
     );
     expect(authErrorKey(new AuthApiError("Invalid login credentials", 400, undefined))).toBe("generic");
   });

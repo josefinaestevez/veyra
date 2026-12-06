@@ -36,7 +36,7 @@ export function LanguageProvider({
       // The page title and description come from the server: render them again.
       router.refresh();
     },
-    [router],
+    [router]
   );
 
   // Before the cookie, the choice lived in localStorage: carry it over once.

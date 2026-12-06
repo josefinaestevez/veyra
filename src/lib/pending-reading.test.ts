@@ -227,7 +227,7 @@ describe("storing and clearing", () => {
         nonce: NONCE,
         ttlMs: OAUTH_PENDING_TTL_MS,
         anyUser: true,
-      },
+      }
     );
     expect(findPendingReading(storage, NOW + 2, NONCE)?.pending.intention).toBe("Another question?");
     expect(findPendingReading(storage, NOW + 2, "old")).toBeNull();
@@ -250,7 +250,7 @@ describe("storing and clearing", () => {
   it("ignores storage that throws (blocked or full)", () => {
     const storage = throwingStorage();
     expect(
-      storePendingReading(storage, SAVE, { now: NOW, nonce: NONCE, ttlMs: OAUTH_PENDING_TTL_MS, anyUser: true }),
+      storePendingReading(storage, SAVE, { now: NOW, nonce: NONCE, ttlMs: OAUTH_PENDING_TTL_MS, anyUser: true })
     ).toBe(false);
     expect(findPendingReading(storage, NOW, NONCE)).toBeNull();
     expect(bindPendingReading(storage, NONCE, USER)).toBe(false);

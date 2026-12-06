@@ -18,7 +18,7 @@ function props(overrides: Partial<ErrorContentProps> = {}): ErrorContentProps {
 /** Finds the first element in a rendered tree whose props match. */
 function findElement(
   node: ReactNode,
-  match: (el: ReactElement<Record<string, unknown>>) => boolean,
+  match: (el: ReactElement<Record<string, unknown>>) => boolean
 ): ReactElement<Record<string, unknown>> | null {
   if (Array.isArray(node)) {
     for (const child of node) {

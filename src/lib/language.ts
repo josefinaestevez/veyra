@@ -20,7 +20,7 @@ export function languageFromAcceptLanguage(header: string | null | undefined): L
 /** The saved choice if there is one, otherwise what the browser asks for. */
 export function resolveLanguage(
   cookie: string | null | undefined,
-  acceptLanguage: string | null | undefined,
+  acceptLanguage: string | null | undefined
 ): Language {
   return parseLanguage(cookie) ?? languageFromAcceptLanguage(acceptLanguage);
 }

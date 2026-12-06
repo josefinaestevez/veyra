@@ -57,7 +57,7 @@ test("signing up with an email that has an account says so", async ({ page, admi
   await dialog.getByRole("button", { name: "Create account" }).click();
 
   await expect(dialog.getByRole("alert")).toHaveText(
-    "There's already an account with this email. Try signing in instead.",
+    "There's already an account with this email. Try signing in instead."
   );
 
   // The existing account is left as it was: no sign-in, and its password still works.

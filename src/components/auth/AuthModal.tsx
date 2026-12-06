@@ -97,7 +97,7 @@ function AuthDialog() {
           authReturn.settleSignUp(
             !result || result.error
               ? null
-              : { userId: result.data.user?.id ?? null, signedIn: Boolean(result.data.session) },
+              : { userId: result.data.user?.id ?? null, signedIn: Boolean(result.data.session) }
           );
         }
         const { data, error } = result;

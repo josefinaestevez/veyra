@@ -50,14 +50,14 @@ function entry(via: "oauth" | "email", nonce: string, boundTo?: string): string 
 async function keep(page: Page, store: "sessionStorage" | "localStorage", value: string) {
   await page.evaluate(
     ([store, key, value]) => window[store as "localStorage"].setItem(key, value),
-    [store, PENDING_READING_KEY, value],
+    [store, PENDING_READING_KEY, value]
   );
 }
 
 async function keptEntries(page: Page) {
   return page.evaluate(
     (key) => [sessionStorage.getItem(key), localStorage.getItem(key)].filter((v) => v !== null),
-    PENDING_READING_KEY,
+    PENDING_READING_KEY
   );
 }
 
@@ -147,7 +147,7 @@ test("a save that failed after returning survives a reload and is saved by Try a
   await page.goto("/reading?resume=code-retry");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "We couldn't save your reading. Please try again.",
+    "We couldn't save your reading. Please try again."
   );
   expect(saves.count).toBe(1);
 
