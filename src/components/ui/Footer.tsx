@@ -10,16 +10,18 @@ const LANGUAGES = [
   { code: "es", label: "ES", name: "Español" },
 ] as const;
 
-const FOOTER_LINKS = [{ href: "/feedback", label: "Feedback" }];
-
 export function Footer() {
   const pathname = usePathname();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   // Keep the footer from covering Feedback's submit button when it receives focus.
+  const links = [
+    { href: "/feedback", label: "Feedback" },
+    { href: "/privacy", label: t.privacy.footerLink },
+  ];
   const desktopPosition = pathname === "/feedback" ? "" : "sm:sticky sm:bottom-0";
 
   return (
-    <SharedFooter className={`mt-auto ${desktopPosition}`} linkComponent={Link} links={FOOTER_LINKS}>
+    <SharedFooter className={`mt-auto ${desktopPosition}`} linkComponent={Link} links={links}>
       <LanguageSwitcher languages={LANGUAGES} value={language} onChange={setLanguage} />
     </SharedFooter>
   );

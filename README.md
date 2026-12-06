@@ -68,7 +68,6 @@ docs/             Quota handling, Supabase Auth setup, testing details, QA and a
    | `RESEND_API_KEY` | no | Feedback email; the form returns 503 without it |
    | `FEEDBACK_TO_EMAIL` | no | Where feedback is sent |
    | `NEXT_PUBLIC_URL` | no | Base URL for metadata, sitemap and robots, e.g. `http://localhost:3000` |
-   | `NEXT_PUBLIC_GA_ID` | no | Google Analytics |
 
    `npm run build` succeeds with none of these set; they are only needed at runtime.
 
