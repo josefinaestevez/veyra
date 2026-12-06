@@ -1,35 +1,14 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
 import Image from "next/image";
-import { DrawnCard, ReadingResponse, ResumedSave, SaveReadingRequest } from "@/types";
+import { DrawnCard, ReadingResponse, ResumedSave } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { LongInterpretations } from "./LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
 import { Button, Card } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardName } from "@/lib/cards";
-import { useAuth } from "@/contexts/AuthContext";
-import {
-  EMAIL_PENDING_TTL_MS,
-  OAUTH_PENDING_TTL_MS,
-  autoSaveDecision,
-  bindPendingReading,
-  browserLocalStorage,
-  browserSessionStorage,
-  clearPendingReading,
-  createNonce,
-  forgetPendingReadings,
-  lastSavedPendingReading,
-  markPendingReadingAttempted,
-  markPendingReadingSaved,
-  SAVED_READING_KEY,
-  savedElsewhere,
-  pendingReadingStores,
-  resumePath,
-  storePendingReading,
-  withoutResumeParam,
-} from "@/lib/pending-reading";
+import { useSaveReading } from "@/hooks/useSaveReading";
 
 interface ReadingDisplayProps {
   reading: ReadingResponse;
@@ -40,169 +19,15 @@ interface ReadingDisplayProps {
   onReset: () => void;
 }
 
-type SaveState = "idle" | "saving" | "saved" | "error";
-
 export function ReadingDisplay({ reading, drawnCards, intention, resume = null, onReset }: ReadingDisplayProps) {
   const { t, language } = useLanguage();
-  const { user, isLoadingAuth, openAuthModal } = useAuth();
   const { interpretations } = reading;
-  const [saveState, setSaveState] = useState<SaveState>("idle");
-  const savedRef = useRef<HTMLParagraphElement>(null);
-  // Set when the reader pressed Save to journal (directly or through the
-  // sign-in window), so the saved message can take focus from the removed
-  // button. Not set for the automatic save after Google sign-in.
-  const focusSavedRef = useRef(false);
+  const { saveState, savedRef, save, abandon } = useSaveReading({ reading, drawnCards, intention, resume });
   const spreadGrid = `grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`;
 
-  const saveRequest = useCallback(
-    (): SaveReadingRequest => ({
-      cardIds: drawnCards.map(({ card }) => card.id),
-      intention,
-      reading,
-    }),
-    [intention, drawnCards, reading],
-  );
-
-  // Codes of the copies of this reading kept for a sign-in that left the page
-  // (the restored one included). Forgotten once saved or on a new reading.
-  const keptNonces = useRef<Set<string>>(new Set(resume ? [resume.nonce] : []));
-  const forgetKept = useCallback(() => {
-    forgetPendingReadings(keptNonces.current);
-    keptNonces.current.clear();
-    const href = withoutResumeParam(window.location.href);
-    if (href !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-      window.history.replaceState(window.history.state, "", href);
-    }
-  }, []);
-
-  // Cancels the "save after sign-in" requested from this reading, if any.
-  const cancelPendingSave = useRef<(() => void) | null>(null);
-
-  const saving = useRef(false);
-  const saveReading = useCallback(async () => {
-    if (saving.current) return;
-    saving.current = true;
-    setSaveState("saving");
-    const body = saveRequest();
-    try {
-      const res = await fetch("/api/readings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) throw new Error();
-      setSaveState("saved");
-      // Tell another tab showing this kept reading (the one that asked for an
-      // email sign-up) that it is saved, so it doesn't offer a second save.
-      const local = browserLocalStorage();
-      if (local) for (const nonce of keptNonces.current) markPendingReadingSaved(local, nonce);
-      forgetKept();
-    } catch {
-      // A kept copy stays, so a reload still shows this reading.
-      setSaveState("error");
-    } finally {
-      saving.current = false;
-    }
-  }, [saveRequest, forgetKept]);
-
-  // Back from a sign-in that left the page: the page restored this reading, so
-  // finish the save the reader asked for, at most once, and only for the
-  // account it is meant for. Otherwise it is only shown, and Save to journal
-  // works as usual.
-  const decision = autoSaveDecision(resume, { isLoading: isLoadingAuth, userId: user?.id ?? null });
-  const resumeHandled = useRef(false);
-  useEffect(() => {
-    if (decision === "wait" || resumeHandled.current) return;
-    resumeHandled.current = true;
-    if (decision !== "save" || !resume) return;
-    // Marked before the request, so a reload or another tab never saves it again.
-    for (const storage of pendingReadingStores()) markPendingReadingAttempted(storage, resume.nonce);
-    // Starts a request in response to the auth state settling (an external
-    // system), which is what effects are for.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void saveReading();
-  }, [decision, resume, saveReading]);
-
-  // Saved in another tab (the email confirmation link's): show it as saved
-  // here too. The `storage` event covers an open tab; the visibility check
-  // covers a tab the browser had suspended.
-  useEffect(() => {
-    const markSaved = (key: string | null, value: string | null) => {
-      if (!savedElsewhere(key, value, keptNonces.current)) return;
-      cancelPendingSave.current?.();
-      focusSavedRef.current = false;
-      keptNonces.current.clear();
-      setSaveState("saved");
-    };
-    const onStorage = (e: StorageEvent) => markSaved(e.key, e.newValue);
-    const onVisible = () => {
-      const local = browserLocalStorage();
-      if (document.visibilityState === "visible" && local) {
-        markSaved(SAVED_READING_KEY, lastSavedPendingReading(local));
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      window.removeEventListener("storage", onStorage);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, []);
-
-  // The pending "save after sign-in" belongs to this reading: drop it when the
-  // reading goes away (new reading, leaving the page).
-  useEffect(() => () => cancelPendingSave.current?.(), []);
-
   function handleReset() {
-    cancelPendingSave.current?.();
-    forgetKept();
+    abandon();
     onReset();
-  }
-
-  // Save to journal is replaced by the saved message: move focus there instead
-  // of letting it drop to the page, unless the reader has moved on meanwhile.
-  useEffect(() => {
-    if (saveState !== "saved" || !focusSavedRef.current) return;
-    focusSavedRef.current = false;
-    const active = document.activeElement;
-    if (active === null || active === document.body) savedRef.current?.focus();
-  }, [saveState]);
-
-  function handleSave() {
-    focusSavedRef.current = true;
-    if (user) {
-      void saveReading();
-      return;
-    }
-    cancelPendingSave.current?.();
-    cancelPendingSave.current = openAuthModal(saveReading, {
-      // Sign-in that leaves the page (Google, or the email confirmation link,
-      // which opens in a new tab): keep the reading to save it on return, and
-      // come back through a URL carrying the one-time code that unlocks it.
-      keepForReturn: (via) => {
-        const storage = via === "oauth" ? browserSessionStorage() : browserLocalStorage();
-        const nonce = createNonce();
-        const stored =
-          storage &&
-          storePendingReading(storage, saveRequest(), {
-            now: Date.now(),
-            nonce,
-            ttlMs: via === "oauth" ? OAUTH_PENDING_TTL_MS : EMAIL_PENDING_TTL_MS,
-            // Google: whoever comes back signed in. Email: only the new account, once known.
-            anyUser: via === "oauth",
-          });
-        if (!storage || !stored) return;
-        keptNonces.current.add(nonce);
-        return {
-          returnTo: resumePath(window.location.pathname, nonce),
-          bindTo: (userId) => bindPendingReading(storage, nonce, userId),
-          discard: () => {
-            clearPendingReading(storage, nonce);
-            keptNonces.current.delete(nonce);
-          },
-        };
-      },
-    });
   }
 
   return (
@@ -279,7 +104,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
             </p>
           )}
           {saveState !== "saved" && (
-            <Button variant="primary" onClick={handleSave} isLoading={saveState === "saving"}>
+            <Button variant="primary" onClick={save} isLoading={saveState === "saving"}>
               {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}
             </Button>
           )}
