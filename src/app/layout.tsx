@@ -67,7 +67,7 @@ export default function RootLayout({
           {children}
           <Footer />
         </Providers>
-        <Analytics />
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

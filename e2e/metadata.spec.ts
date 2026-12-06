@@ -42,8 +42,7 @@ test("every page has a description", async ({ page }) => {
 test("the favicon, apple touch icon, manifest and manifest icons load", async ({ page, request }) => {
   const notFound: string[] = [];
   page.on("response", (response) => {
-    // Vercel Web Analytics' script only exists on Vercel; the local server answers 404.
-    if (response.status() === 404 && !new URL(response.url()).pathname.startsWith("/_vercel/")) {
+    if (response.status() === 404) {
       notFound.push(response.url());
     }
   });

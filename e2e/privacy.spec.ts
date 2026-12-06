@@ -44,7 +44,7 @@ test("pages are served with the basic security headers", async ({ request }) => 
     const headers = (await request.get(path)).headers();
     expect(headers["x-content-type-options"], path).toBe("nosniff");
     expect(headers["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
-    expect(headers["permissions-policy"], path).toBe("camera=(), microphone=(), geolocation=(), interest-cohort=()");
+    expect(headers["permissions-policy"], path).toBe("camera=(), microphone=(), geolocation=()");
     expect(headers["x-frame-options"], path).toBe("DENY");
   }
 });
