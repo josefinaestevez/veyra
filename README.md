@@ -102,7 +102,7 @@ npm run test:e2e:auth # Playwright signed-in flows, against a local Supabase (ne
 npm run build
 ```
 
-GitHub Actions runs lint, type-check, coverage, build, the database tests and both Playwright suites on every push to `main` and on pull requests (`.github/workflows/`). No secrets are needed. Coverage thresholds, the pgTAP database tests and the e2e setup are described in [docs/testing.md](docs/testing.md).
+GitHub Actions runs lint, type-check, coverage, build, the database tests and both Playwright suites on Node 22, on every push to `main` and on pull requests (`.github/workflows/`). No secrets are needed. Coverage thresholds, the pgTAP database tests and the e2e setup are described in [docs/testing.md](docs/testing.md).
 
 ## Card images
 
