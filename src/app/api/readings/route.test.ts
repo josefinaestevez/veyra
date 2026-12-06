@@ -124,7 +124,10 @@ describe("GET /api/readings", () => {
     expect(await response.json()).toEqual({ entries: rows });
     expect(calls("from")[0].args).toEqual(["readings"]);
     expect(calls("select")[0].args).toEqual([JOURNAL_LIST_COLUMNS]);
-    expect(calls("order")[0].args).toEqual(["created_at", { ascending: false }]);
+    expect(calls("order").map((call) => call.args)).toEqual([
+      ["created_at", { ascending: false }],
+      ["id", { ascending: false }],
+    ]);
     expect(calls("range")[0].args).toEqual([0, JOURNAL_PAGE_SIZE - 1]);
   });
 

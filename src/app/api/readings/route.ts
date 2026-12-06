@@ -57,6 +57,7 @@ export async function GET(request: Request) {
     .from("readings")
     .select(JOURNAL_LIST_COLUMNS)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(...journalPageRange(offset));
 
   if (error) {

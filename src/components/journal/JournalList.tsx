@@ -52,6 +52,8 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
   }
 
   const hasMore = !reachedEnd && entries.length < total;
+  // At the end of the list the count is what was found, even if readings were removed elsewhere since the page loaded.
+  const shownTotal = reachedEnd ? entries.length : total;
 
   return (
     <>
@@ -106,7 +108,7 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
         <div className="flex flex-col items-center gap-3">
           {/* The polite status announces each page as it is added. */}
           <p role="status" className="font-sans text-arcana-muted text-xs">
-            {showingLabel(t, Math.min(entries.length, total), total)}
+            {showingLabel(t, Math.min(entries.length, shownTotal), shownTotal)}
           </p>
           {failed && (
             <p role="alert" className="font-sans text-arcana-danger text-xs">

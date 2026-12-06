@@ -39,6 +39,7 @@ export default async function JournalPage() {
     .from("readings")
     .select(JOURNAL_LIST_COLUMNS, { count: "exact" })
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .range(...journalPageRange(0));
   const result = journalListResult<JournalEntry>({ data, error });
 
@@ -86,7 +87,7 @@ export default async function JournalPage() {
             </Link>
           </div>
         ) : (
-          <JournalList initialEntries={entries} total={total} />
+          <JournalList key={`${total}:${entries[0]?.id}`} initialEntries={entries} total={total} />
         )}
       </main>
     </HeaderLayout>
