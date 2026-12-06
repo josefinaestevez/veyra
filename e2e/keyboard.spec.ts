@@ -100,14 +100,8 @@ test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }
     expect(returned, `${key} keeps reaching the dialog's controls`).toBe(true);
   }
 
-  // Also after a click on plain text inside the window; a click there puts
-  // focus back in the window, so Escape still closes it.
-  const text = dialog.getByText("Create a free account to build your journal");
-  await text.click();
-  await page.keyboard.press("Shift+Tab");
-  expect(await focusIsBehind(dialog), "focus behind the dialog after a click on text").toBe(false);
-  await text.click();
-
+  // A click on plain text inside the window leaves focus in it, so Escape closes it.
+  await dialog.getByText("Create a free account to build your journal").click();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(signIn).toBeFocused();

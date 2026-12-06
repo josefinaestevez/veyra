@@ -159,7 +159,7 @@ function AuthDialog() {
       closeLabel={text.authModal.close}
       className="max-w-sm text-center"
     >
-      <div className="space-y-6">
+      <div className="space-y-6 text-left">
         {/* Google and the tabs; the reset view only asks for the email */}
         {!isReset && (
           <>
