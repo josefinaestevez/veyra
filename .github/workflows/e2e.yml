@@ -1,9 +1,10 @@
 name: E2E
 
+# Pull requests only: a merge to main runs the code the PR already tested,
+# and CI still runs on main. This saves about 7 billed minutes per merge.
 on:
-  push:
-    branches: [main]
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
 
 concurrency:
   group: e2e-${{ github.ref }}
