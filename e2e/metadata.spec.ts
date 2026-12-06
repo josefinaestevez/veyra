@@ -8,6 +8,7 @@ const TITLES: [path: string, title: string][] = [
   ["/the-tarot/the-fool", "The Fool · The Tarot · Veyra"],
   ["/the-tarot/the-magician", "The Magician · The Tarot · Veyra"],
   ["/feedback", "Feedback · Veyra"],
+  ["/privacy", "Privacy · Veyra"],
   // Signed out, the journal pages show a sign-in prompt under their own titles.
   ["/journal", "Journal · Veyra"],
   ["/journal/00000000-0000-4000-8000-000000000000", "Journal Entry · Veyra"],
@@ -41,7 +42,9 @@ test("every page has a description", async ({ page }) => {
 test("the favicon, apple touch icon, manifest and manifest icons load", async ({ page, request }) => {
   const notFound: string[] = [];
   page.on("response", (response) => {
-    if (response.status() === 404) notFound.push(response.url());
+    if (response.status() === 404) {
+      notFound.push(response.url());
+    }
   });
   await page.goto("/");
 

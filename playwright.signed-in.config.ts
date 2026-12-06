@@ -23,7 +23,6 @@ const appEnv = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase.anonKey,
   GEMINI_API_KEY: "e2e-fake-key",
   RESEND_API_KEY: "",
-  NEXT_PUBLIC_GA_ID: "",
   NEXT_PUBLIC_URL: baseURL,
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -244,6 +245,19 @@ function AuthDialog() {
           <Button type="submit" variant="primary" className="w-full" disabled={loading}>
             {loading ? "…" : labels.submit}
           </Button>
+          {tab === "signup" && !isReset && (
+            <p className="font-sans text-arcana-muted text-xs text-center">
+              {text.privacy.signUpNote}{" "}
+              <Link
+                href="/privacy"
+                onClick={closeAuthModal}
+                className="underline underline-offset-2 hover:text-arcana-mist"
+              >
+                {text.privacy.signUpNoteLink}
+              </Link>
+              .
+            </p>
+          )}
         </form>
 
         {isReset && (

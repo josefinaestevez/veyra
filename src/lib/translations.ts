@@ -81,6 +81,16 @@ export interface Translations {
     /** Accessible name of a face-down card, after its position, e.g. "Past: …". */
     faceDown: string;
   };
+  privacy: {
+    footerLink: string;
+    /** The line under the sign-up form that links to the privacy page. */
+    signUpNote: string;
+    signUpNoteLink: string;
+    title: string;
+    intro: string;
+    backToApp: string;
+    sections: { heading: string; paragraphs: string[] }[];
+  };
   authModal: {
     close: string;
     signUpTitle: string;
@@ -272,6 +282,56 @@ export const translations: Record<Language, Translations> = {
     },
     cardReveal: {
       faceDown: "face-down card, press to reveal",
+    },
+    privacy: {
+      footerLink: "Privacy",
+      signUpNote: "How we handle your data is explained in our",
+      signUpNoteLink: "privacy note",
+      title: "Privacy",
+      intro:
+        "Veyra is a tarot app for self-reflection. This page explains in plain words what it collects, where it goes and what it does not do.",
+      backToApp: "Back to Veyra",
+      sections: [
+        {
+          heading: "Your intention and the reading",
+          paragraphs: [
+            "To create a reading, the intention you type (or pick) and the cards drawn are sent to Google Gemini, which writes the interpretation. On the free tier we use, Google may use prompts and responses to improve its products, and human reviewers may read them. Please do not enter sensitive personal details.",
+            "If you are not signed in, your reading is not stored by Veyra. It disappears when you leave the page.",
+          ],
+        },
+        {
+          heading: "Your account and your journal",
+          paragraphs: [
+            "If you create an account, we keep your email and password (or your Google sign-in) with Supabase, which handles authentication. We never see your password in plain text.",
+            "If you save a reading, its intention text, cards and interpretation are stored in Supabase and tied to your account. Access rules in the database let only you read them. You can delete any reading from your journal at any time.",
+          ],
+        },
+        {
+          heading: "Feedback",
+          paragraphs: [
+            "If you send feedback, your message and the email you chose to add (it is optional) are emailed to us through Resend. They are not stored in Veyra's database.",
+          ],
+        },
+        {
+          heading: "Browser storage",
+          paragraphs: [
+            "Your language choice is kept in your browser's local storage. While you sign in or confirm your email, a reading you have not yet saved is kept in your browser for up to an hour and removed once saved. When you are signed in, Supabase keeps your session in a cookie so you stay signed in.",
+            "Veyra sets no advertising or tracking cookies.",
+          ],
+        },
+        {
+          heading: "Analytics",
+          paragraphs: [
+            "Veyra uses Vercel Web Analytics to count visits and pages. It is cookieless and does not follow you across sites or build a profile of you.",
+          ],
+        },
+        {
+          heading: "Where data lives",
+          paragraphs: [
+            "The app is hosted on Vercel and its data is in Supabase. The code of Veyra is public; user data is not.",
+          ],
+        },
+      ],
     },
     authModal: {
       close: "Close",
@@ -466,6 +526,56 @@ export const translations: Record<Language, Translations> = {
     },
     cardReveal: {
       faceDown: "carta boca abajo, pulsa para revelarla",
+    },
+    privacy: {
+      footerLink: "Privacidad",
+      signUpNote: "Cómo tratamos tus datos se explica en nuestra",
+      signUpNoteLink: "nota de privacidad",
+      title: "Privacidad",
+      intro:
+        "Veyra es una aplicación de tarot para la autorreflexión. Esta página explica con palabras sencillas qué datos recoge, adónde van y qué no hace.",
+      backToApp: "Volver a Veyra",
+      sections: [
+        {
+          heading: "Tu intención y la lectura",
+          paragraphs: [
+            "Para crear una lectura, la intención que escribes (o eliges) y las cartas sacadas se envían a Google Gemini, que redacta la interpretación. En el plan gratuito que usamos, Google puede utilizar las consultas y respuestas para mejorar sus productos, y personas revisoras pueden leerlas. Por favor, no escribas datos personales sensibles.",
+            "Si no has iniciado sesión, Veyra no guarda tu lectura. Desaparece al salir de la página.",
+          ],
+        },
+        {
+          heading: "Tu cuenta y tu diario",
+          paragraphs: [
+            "Si creas una cuenta, guardamos tu correo y tu contraseña (o tu acceso con Google) en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
+            "Si guardas una lectura, el texto de la intención, las cartas y la interpretación se almacenan en Supabase, asociados a tu cuenta. Las reglas de acceso de la base de datos permiten que solo tú puedas leerlas. Puedes borrar cualquier lectura de tu diario cuando quieras.",
+          ],
+        },
+        {
+          heading: "Comentarios",
+          paragraphs: [
+            "Si nos envías comentarios, tu mensaje y el correo que decidas añadir (es opcional) nos llegan por email a través de Resend. No se guardan en la base de datos de Veyra.",
+          ],
+        },
+        {
+          heading: "Almacenamiento en el navegador",
+          paragraphs: [
+            "Tu idioma se guarda en el almacenamiento local de tu navegador. Mientras inicias sesión o confirmas tu correo, una lectura que aún no has guardado se conserva en tu navegador hasta una hora y se borra al guardarla. Con la sesión iniciada, Supabase guarda tu sesión en una cookie para que sigas conectado.",
+            "Veyra no usa cookies de publicidad ni de seguimiento.",
+          ],
+        },
+        {
+          heading: "Analítica",
+          paragraphs: [
+            "Veyra usa Vercel Web Analytics para contar visitas y páginas. No usa cookies y no te sigue entre sitios web ni crea un perfil tuyo.",
+          ],
+        },
+        {
+          heading: "Dónde están los datos",
+          paragraphs: [
+            "La aplicación está alojada en Vercel y sus datos están en Supabase. El código de Veyra es público; los datos de las personas usuarias no.",
+          ],
+        },
+      ],
     },
     authModal: {
       close: "Cerrar",

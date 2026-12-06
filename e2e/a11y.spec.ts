@@ -14,6 +14,7 @@ const UI = {
     tryAgain: "Try Again",
     reflectDeeper: "Reflect deeper",
     resultTitle: "The Quiet Threshold",
+    privacyTitle: "Privacy",
     feedbackMessage: "What's on your mind?",
     send: "Send",
     signIn: "Sign in",
@@ -32,6 +33,7 @@ const UI = {
     tryAgain: "Intentar de nuevo",
     reflectDeeper: "Reflexionar más profundo",
     resultTitle: "El Umbral Tranquilo",
+    privacyTitle: "Privacidad",
     feedbackMessage: "¿Qué tienes en mente?",
     send: "Enviar",
     signIn: "Iniciar sesión",
@@ -48,7 +50,7 @@ for (const language of ["en", "es"] as const) {
     test.use({ locale: language === "es" ? "es-ES" : "en-US" });
     const ui = UI[language];
 
-    test("home, card library, card page, feedback and 404", async ({ page }) => {
+    test("home, card library, card page, feedback, privacy and 404", async ({ page }) => {
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1, name: "Veyra" })).toBeVisible();
       await expectNoA11yViolations(page, "home");
@@ -72,6 +74,10 @@ for (const language of ["en", "es"] as const) {
       await page.getByRole("button", { name: ui.send }).click();
       await expect(page.getByPlaceholder(ui.feedbackMessage)).toHaveCount(0);
       await expectNoA11yViolations(page, "feedback sent");
+
+      await page.goto("/privacy");
+      await expect(page.getByRole("heading", { level: 1, name: ui.privacyTitle })).toBeVisible();
+      await expectNoA11yViolations(page, "privacy");
 
       await page.goto("/no-such-page");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
