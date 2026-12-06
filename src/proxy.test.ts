@@ -10,8 +10,14 @@ describe("proxy matcher", () => {
     (url) => expect(runs(url)).toBe(true),
   );
 
-  it.each(["/", "/the-tarot", "/the-tarot/the-fool", "/privacy", "/feedback", "/api/reading", "/api/feedback", "/_next/static/a.js"])(
-    "skips %s, which never reads the session",
-    (url) => expect(runs(url)).toBe(false),
-  );
+  it.each([
+    "/",
+    "/the-tarot",
+    "/the-tarot/the-fool",
+    "/privacy",
+    "/feedback",
+    "/api/reading",
+    "/api/feedback",
+    "/_next/static/a.js",
+  ])("skips %s, which never reads the session", (url) => expect(runs(url)).toBe(false));
 });
