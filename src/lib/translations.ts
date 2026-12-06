@@ -157,6 +157,13 @@ export interface Translations {
     removing: string;
     cancel: string;
     retry: string;
+    /** The button that adds the next page of readings to the journal list. */
+    loadMore: string;
+    loadingMore: string;
+    /** Shown, as an alert, when the next page could not be loaded. */
+    loadMoreError: string;
+    /** "{shown}" and "{total}" are replaced with the readings listed and saved. */
+    showing: string;
     backToJournal: string;
     title: string;
     empty: string;
@@ -338,6 +345,10 @@ export const translations: Record<Language, Translations> = {
       removing: "Removing…",
       cancel: "Cancel",
       retry: "Try again",
+      loadMore: "Load more",
+      loadingMore: "Loading…",
+      loadMoreError: "We couldn't load more readings. Please try again.",
+      showing: "Showing {shown} of {total}",
       backToJournal: "← Journal",
       title: "Your Journal",
       empty: "No readings saved yet.",
@@ -528,6 +539,10 @@ export const translations: Record<Language, Translations> = {
       removing: "Eliminando…",
       cancel: "Cancelar",
       retry: "Intentar de nuevo",
+      loadMore: "Cargar más",
+      loadingMore: "Cargando…",
+      loadMoreError: "No pudimos cargar más lecturas. Por favor, inténtalo de nuevo.",
+      showing: "Mostrando {shown} de {total}",
       backToJournal: "← Diario",
       title: "Tu diario",
       empty: "Todavía no has guardado lecturas.",
@@ -597,6 +612,11 @@ export function authModalLabels(
     case "reset":
       return { title: m.resetTitle, subtitle: m.resetSubtitle, submit: m.sendResetLink };
   }
+}
+
+/** "Showing 20 of 45" / "Mostrando 20 de 45". */
+export function showingLabel(t: Translations, shown: number, total: number): string {
+  return t.journal.showing.replaceAll("{shown}", String(shown)).replaceAll("{total}", String(total));
 }
 
 /** "Single card" or "3-card spread", in the reader's language. */
