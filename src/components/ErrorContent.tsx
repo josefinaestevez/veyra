@@ -13,7 +13,7 @@ export interface ErrorContentProps {
 }
 
 /**
- * The body of an error page, laid out like NotFoundContent: heading, short
+ * The body of an error page, laid out like the shared NotFound: heading, short
  * message, a retry button and a link home. Presentational only; the caller
  * provides the `main` landmark.
  */

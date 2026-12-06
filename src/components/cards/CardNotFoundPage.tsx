@@ -1,6 +1,7 @@
 "use client";
 
-import { NotFoundContent } from "@/components/NotFoundContent";
+import Link from "next/link";
+import { NotFound } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 /** Body of the unknown-card page (src/app/the-tarot/[id]/not-found.tsx). The tarot layout already adds the header. */
@@ -9,11 +10,12 @@ export function CardNotFoundPage() {
 
   return (
     <main className="max-w-2xl mx-auto px-6 py-16">
-      <NotFoundContent
+      <NotFound
         title={t.learn.notFound}
         message={t.notFound.message}
         homeLabel={t.learn.back}
         homeHref="/the-tarot"
+        linkComponent={Link}
       />
     </main>
   );
