@@ -13,7 +13,7 @@ const { en, es } = translations;
 /** Every key path in a translations object, e.g. "journal.title". */
 function keyPaths(value: object, prefix = ""): string[] {
   return Object.entries(value).flatMap(([key, child]) =>
-    typeof child === "object" && child !== null ? keyPaths(child, `${prefix}${key}.`) : [`${prefix}${key}`],
+    typeof child === "object" && child !== null ? keyPaths(child, `${prefix}${key}.`) : [`${prefix}${key}`]
   );
 }
 

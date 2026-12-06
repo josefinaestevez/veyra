@@ -86,7 +86,7 @@ async function installGeminiFake(page: Page): Promise<GeminiFake> {
           readingRequests.push(route.request().postDataJSON() as ReadingRequestBody);
           await fulfillJson(route, status, body);
         },
-        { times: options?.times },
+        { times: options?.times }
       );
     },
   };

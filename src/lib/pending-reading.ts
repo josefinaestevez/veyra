@@ -128,7 +128,7 @@ function isExpired(entry: StoredPendingReading, now: number): boolean {
 export function storePendingReading(
   storage: PendingReadingStorage,
   save: SaveReadingRequest,
-  { now, nonce, ttlMs, anyUser }: { now: number; nonce: string; ttlMs: number; anyUser: boolean },
+  { now, nonce, ttlMs, anyUser }: { now: number; nonce: string; ttlMs: number; anyUser: boolean }
 ): boolean {
   const entry: StoredPendingReading = {
     nonce,
@@ -148,7 +148,7 @@ export function storePendingReading(
 function updateEntry(
   storage: PendingReadingStorage,
   nonce: string,
-  change: (entry: StoredPendingReading) => StoredPendingReading,
+  change: (entry: StoredPendingReading) => StoredPendingReading
 ): boolean {
   try {
     const entry = readEntry(storage.getItem(PENDING_READING_KEY));
@@ -183,7 +183,7 @@ export function markPendingReadingAttempted(storage: PendingReadingStorage, nonc
 export function findPendingReading(
   storage: PendingReadingStorage,
   now: number,
-  nonce: string | null,
+  nonce: string | null
 ): FoundPendingReading | null {
   let raw: string | null;
   try {
@@ -233,7 +233,7 @@ export function clearPendingReading(storage: PendingReadingStorage, nonce?: stri
 export function resumeReading(
   stores: PendingReadingStorage[],
   search: string,
-  now: number,
+  now: number
 ): { pending: PendingReading; resume: ResumedSave } | null {
   const params = new URLSearchParams(search);
   const nonce = params.get(RESUME_PARAM);
@@ -261,7 +261,7 @@ export type AutoSaveDecision = "wait" | "save" | "skip";
  */
 export function autoSaveDecision(
   resume: ResumedSave | null,
-  auth: { isLoading: boolean; userId: string | null },
+  auth: { isLoading: boolean; userId: string | null }
 ): AutoSaveDecision {
   if (!resume?.autoSave) return "skip";
   if (auth.isLoading) return "wait";

@@ -39,7 +39,7 @@ export const test = base.extend<{ admin: SupabaseClient; account: Account }>({
     await provide(
       createClient(url, serviceRoleKey, {
         auth: { persistSession: false, autoRefreshToken: false },
-      }),
+      })
     );
   },
   account: async ({ admin }, provide) => {
@@ -94,7 +94,7 @@ export async function readingsOf(admin: SupabaseClient, userId: string) {
 export async function insertReading(
   admin: SupabaseClient,
   userId: string,
-  { title, cardIds, intention = null }: { title: string; cardIds: string[]; intention?: string | null },
+  { title, cardIds, intention = null }: { title: string; cardIds: string[]; intention?: string | null }
 ) {
   const { data, error } = await admin
     .from("readings")
@@ -141,7 +141,7 @@ export async function linkInEmailTo(to: string, subject: RegExp): Promise<string
         id = messages.find((message) => subject.test(message.Subject))?.ID;
         return id;
       },
-      { message: `email to ${to}`, timeout: 15_000 },
+      { message: `email to ${to}`, timeout: 15_000 }
     )
     .toBeTruthy();
   const message = (await (await fetch(`${mailUrl}/api/v1/message/${id}`)).json()) as { HTML: string };

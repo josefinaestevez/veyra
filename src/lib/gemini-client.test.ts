@@ -98,9 +98,9 @@ describe("generateJson", () => {
 
   const overloaded = Object.assign(
     new Error(
-      '{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}',
+      '{"error":{"code":503,"message":"This model is currently experiencing high demand.","status":"UNAVAILABLE"}}'
     ),
-    { status: 503 },
+    { status: 503 }
   );
 
   it("retries a transient error once after a short pause", async () => {

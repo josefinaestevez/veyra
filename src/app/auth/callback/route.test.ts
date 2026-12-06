@@ -76,7 +76,7 @@ describe("GET /auth/callback", () => {
 
   it("sends a password reset link without a code to the reset page, with the error flag", async () => {
     const response = await callback(
-      `?next=${encodeURIComponent("/auth/reset-password")}&error=access_denied&error_code=otp_expired`,
+      `?next=${encodeURIComponent("/auth/reset-password")}&error=access_denied&error_code=otp_expired`
     );
     expect(response.headers.get("location")).toBe(`${ORIGIN}/auth/reset-password?auth_error=1`);
     expect(supabase.codes).toEqual([]);

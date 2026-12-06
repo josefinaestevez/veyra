@@ -53,11 +53,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
   if (!isReadingId(id)) notFound();
 
   const result = journalEntryResult<SavedReading>(
-    await supabase
-      .from("readings")
-      .select("id, created_at, intention, drawn_cards, reading")
-      .eq("id", id)
-      .maybeSingle(),
+    await supabase.from("readings").select("id, created_at, intention, drawn_cards, reading").eq("id", id).maybeSingle()
   );
 
   if (result.status === "not_found") notFound();

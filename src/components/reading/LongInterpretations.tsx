@@ -54,7 +54,7 @@ export function LongInterpretations({ drawnCards, interpretations = [], gridClas
                 </p>
               ))}
             </Card>
-          ),
+          )
         )}
       </div>
     </Disclosure>

@@ -68,7 +68,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
               (c) =>
                 cardName(c, language).toLowerCase().includes(q) ||
                 cardKeywords(c, language).some((kw) => kw.toLowerCase().includes(q)) ||
-                cardDescriptionText(c, language).toLowerCase().includes(q),
+                cardDescriptionText(c, language).toLowerCase().includes(q)
             )
           : cards,
       }))

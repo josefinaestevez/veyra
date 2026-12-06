@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const timer = setTimeout(callback, 150);
         return () => clearTimeout(timer);
       },
-    }),
+    })
   );
   const [authReturn] = useState(() => ({
     prepareReturn: modal.prepareReturn,
@@ -82,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthModalView(options?.view ?? "signup");
       return modal.open(onSuccess, options);
     },
-    [modal],
+    [modal]
   );
 
   const closeAuthModal = useCallback(() => modal.close(), [modal]);

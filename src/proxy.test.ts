@@ -7,7 +7,7 @@ const runs = (url: string) => unstable_doesMiddlewareMatch({ config, url });
 describe("proxy matcher", () => {
   it.each(["/journal", "/journal/abc", "/auth/reset-password", "/auth/callback", "/api/readings", "/api/readings/abc"])(
     "refreshes the session on %s",
-    (url) => expect(runs(url)).toBe(true),
+    (url) => expect(runs(url)).toBe(true)
   );
 
   it.each([

@@ -45,11 +45,11 @@ export function localSupabase(): LocalSupabase {
     } catch (error) {
       throw new Error(
         "The signed-in e2e suite needs a local Supabase. Start it with `npx supabase start` (needs Docker).",
-        { cause: error },
+        { cause: error }
       );
     }
     const status = Object.fromEntries(
-      [...output.matchAll(/^([A-Z_]+)="?([^"\n]*)"?$/gm)].map(([, key, value]) => [key, value]),
+      [...output.matchAll(/^([A-Z_]+)="?([^"\n]*)"?$/gm)].map(([, key, value]) => [key, value])
     );
     url = status.API_URL;
     anonKey = status.ANON_KEY;
