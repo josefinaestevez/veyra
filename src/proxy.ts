@@ -27,6 +27,11 @@ export async function proxy(request: NextRequest) {
   return supabaseResponse;
 }
 
+// Only the routes that read the session on the server need the refresh: the
+// journal pages, the auth pages (reset-password) and /api/readings. The auth
+// callback sets its own cookies when it exchanges the code. Public pages and
+// /api/reading, /api/feedback never read the session, so they skip the Supabase
+// round trip (#89). The browser client refreshes its own session either way.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/journal/:path*", "/auth/:path*", "/api/readings/:path*"],
 };
