@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { authModalLabels, savedReadingsLabel, spreadLabel, translations, withCount } from "./translations";
+import {
+  authModalLabels,
+  savedReadingsLabel,
+  showingLabel,
+  spreadLabel,
+  translations,
+  withCount,
+} from "./translations";
 
 const { en, es } = translations;
 
@@ -105,5 +112,12 @@ describe("spreadLabel", () => {
     expect(spreadLabel(es, 1)).toBe("Carta única");
     expect(spreadLabel(en, 3)).toBe("3-card spread");
     expect(spreadLabel(es, 3)).toBe("Tirada de 3 cartas");
+  });
+});
+
+describe("showingLabel", () => {
+  it("fills in both numbers in each language", () => {
+    expect(showingLabel(en, 20, 45)).toBe("Showing 20 of 45");
+    expect(showingLabel(es, 20, 45)).toBe("Mostrando 20 de 45");
   });
 });

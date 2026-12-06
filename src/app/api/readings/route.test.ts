@@ -6,6 +6,7 @@ vi.mock("@/lib/supabase/server", async () => {
   return { createClient: async () => fakeSupabase.client };
 });
 
+import { JOURNAL_LIST_COLUMNS, JOURNAL_PAGE_SIZE } from "@/lib/journal";
 import { GET, POST } from "./route";
 
 const USER = { id: "11111111-1111-4111-8111-111111111111" };
@@ -101,31 +102,53 @@ describe("POST /api/readings", () => {
   });
 });
 
+function get(query = "") {
+  return GET(new Request(`http://localhost/api/readings${query}`));
+}
+
 describe("GET /api/readings", () => {
   it("returns 401 when signed out, without touching the database", async () => {
-    const response = await GET();
+    const response = await get();
     expect(response.status).toBe(401);
     expect(fakeSupabase.calls).toEqual([]);
   });
 
-  it("returns the readings newest first", async () => {
+  it("returns the first page of entries, newest first, without the long texts", async () => {
     fakeSupabase.user = USER;
     const rows = [{ id: "r1" }, { id: "r2" }];
     fakeSupabase.result = { data: rows, error: null };
 
-    const response = await GET();
+    const response = await get();
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual(rows);
+    expect(await response.json()).toEqual({ entries: rows });
     expect(calls("from")[0].args).toEqual(["readings"]);
+    expect(calls("select")[0].args).toEqual([JOURNAL_LIST_COLUMNS]);
     expect(calls("order")[0].args).toEqual(["created_at", { ascending: false }]);
+    expect(calls("range")[0].args).toEqual([0, JOURNAL_PAGE_SIZE - 1]);
+  });
+
+  it("starts the page at the requested offset", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: [], error: null };
+
+    await get("?offset=40");
+
+    expect(calls("range")[0].args).toEqual([40, 40 + JOURNAL_PAGE_SIZE - 1]);
+  });
+
+  it.each(["-1", "abc", "1.5", "9999999"])("returns 400 for the offset %s", async (offset) => {
+    fakeSupabase.user = USER;
+    const response = await get(`?offset=${offset}`);
+    expect(response.status).toBe(400);
+    expect(calls("select")).toEqual([]);
   });
 
   it("returns 500 on a database error, without leaking it", async () => {
     fakeSupabase.user = USER;
     fakeSupabase.result = { data: null, error: { message: "secret db detail" } };
 
-    const response = await GET();
+    const response = await get();
 
     expect(response.status).toBe(500);
     expect(JSON.stringify(await response.json())).not.toContain("secret");

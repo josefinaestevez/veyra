@@ -145,3 +145,68 @@ test("a signed-out visitor to a journal entry signs in from the page and then se
   await expect(page).toHaveURL(new RegExp(`/journal/${id}$`));
   await expect(page.getByRole("heading", { level: 1, name: "Behind The Sign-In" })).toBeVisible();
 });
+
+test("the journal lists one page of readings and loads the rest on request, with a retry after a failure", async ({
+  page,
+  admin,
+  account,
+}) => {
+  // Two pages' worth, inserted one after another so their order is fixed.
+  const total = 23;
+  const pageSize = 20;
+  for (let n = 1; n <= total; n++) {
+    await insertReading(admin, account.id, { title: `Reading ${String(n).padStart(2, "0")}`, cardIds: ["the-fool"] });
+  }
+
+  await page.goto("/");
+  await signIn(page, account);
+  await page.goto("/journal");
+
+  // The count is the real total, but only the first page is listed, newest first.
+  const main = page.getByRole("main");
+  await expect(page.getByText(`${total} readings saved`)).toBeVisible();
+  const entries = main.getByRole("listitem");
+  await expect(entries).toHaveCount(pageSize);
+  await expect(entries.first()).toContainText("Reading 23");
+  await expect(entries.last()).toContainText("Reading 04");
+  await expect(main.getByText("Reading 03")).toHaveCount(0);
+  await expect(main.getByRole("status")).toHaveText(`Showing ${pageSize} of ${total}`);
+
+  // A failed request says so and keeps what is listed; the button retries.
+  let failNext = true;
+  await page.route("**/api/readings?offset=*", async (route) => {
+    if (failNext) {
+      failNext = false;
+      await route.fulfill({ status: 500, json: { error: "Could not load readings" } });
+    } else {
+      await route.continue();
+    }
+  });
+  await main.getByRole("button", { name: "Load more" }).click();
+  await expect(main.getByRole("alert")).toHaveText("We couldn't load more readings. Please try again.");
+  await expect(entries).toHaveCount(pageSize);
+
+  await main.getByRole("button", { name: "Try again" }).click();
+  await expect(entries).toHaveCount(total);
+  await expect(entries.last()).toContainText("Reading 01");
+  await expect(main.getByRole("alert")).toHaveCount(0);
+  await expect(main.getByRole("status")).toHaveText(`Showing ${total} of ${total}`);
+  await expect(main.getByRole("button", { name: /Load more|Try again/ })).toHaveCount(0);
+
+  // Focus moves to the first reading that was added, and no reading is repeated.
+  await expect(entries.nth(pageSize).getByRole("link")).toBeFocused();
+  await expect(main.getByText("Reading 04")).toHaveCount(1);
+});
+
+test("a journal that fits on one page has no load more button", async ({ page, admin, account }) => {
+  await insertReading(admin, account.id, { title: "Only Reading", cardIds: ["the-fool"] });
+
+  await page.goto("/");
+  await signIn(page, account);
+  await page.goto("/journal");
+
+  await expect(page.getByText("1 reading saved")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(0);
+  await expect(page.getByText(/^Showing /)).toHaveCount(0);
+});

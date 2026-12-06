@@ -1,4 +1,40 @@
 import { z } from "zod";
+import type { DrawnCard } from "@/types";
+
+/** How many readings the journal shows at first and each time "Load more" is pressed. */
+export const JOURNAL_PAGE_SIZE = 20;
+
+/**
+ * The columns of the journal list: the title alone is pulled out of the
+ * `reading` JSON, so the long interpretations never leave the database.
+ */
+export const JOURNAL_LIST_COLUMNS = "id, created_at, intention, drawn_cards, title:reading->>title";
+
+/** One row of the journal list. */
+export interface JournalEntry {
+  id: string;
+  created_at: string;
+  intention: string | null;
+  drawn_cards: DrawnCard[];
+  title: string;
+}
+
+/** The inclusive `range()` bounds of the page of readings starting at `offset`. */
+export function journalPageRange(offset: number): [from: number, to: number] {
+  return [offset, offset + JOURNAL_PAGE_SIZE - 1];
+}
+
+/** A page offset from a query string value: a non-negative integer, else null. */
+export function parseOffset(value: string | null): number | null {
+  if (value === null) return 0;
+  return /^\d{1,6}$/.test(value) ? Number(value) : null;
+}
+
+/** `current` followed by the `incoming` entries it doesn't have yet (a page can overlap after changes elsewhere). */
+export function appendEntries(current: JournalEntry[], incoming: JournalEntry[]): JournalEntry[] {
+  const seen = new Set(current.map(({ id }) => id));
+  return [...current, ...incoming.filter(({ id }) => !seen.has(id))];
+}
 
 // z.guid() rather than z.uuid(): ids only need the canonical 8-4-4-4-12 hex
 // form, not RFC 9562 version and variant bits (Postgres doesn't check them).
