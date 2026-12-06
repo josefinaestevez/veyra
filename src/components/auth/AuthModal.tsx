@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useId, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -8,11 +8,9 @@ import { authCallbackUrl, RESET_PASSWORD_PATH } from "@/lib/safe-redirect";
 import { authErrorKey } from "@/lib/auth-errors";
 import type { AuthModalView } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
-import { Button, TextField } from "@josefinaestevez/ui";
+import { Button, Dialog, TextField } from "@josefinaestevez/ui";
 
 type Tab = Exclude<AuthModalView, "reset">;
-
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
 /**
  * The sign-in window. It is mounted only while open, so the form starts fresh
@@ -24,19 +22,14 @@ export function AuthModal() {
 }
 
 /**
- * A native modal <dialog>: showModal() gives it the dialog role, makes the
- * rest of the page inert and moves focus inside. On top of that it keeps Tab
- * inside the window, closes on Escape, and returns focus to the element that
- * opened it.
+ * The shared `Dialog` (a native modal <dialog>) does the window: it makes the
+ * rest of the page inert, closes on Escape, the close button or a click on the
+ * backdrop, and returns focus to the element that opened it.
  */
 function AuthDialog() {
   const { closeAuthModal, authReturn, authModalView } = useAuth();
   const { t: text } = useLanguage();
-  const titleId = useId();
-  const descriptionId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
-  const pressedBackdrop = useRef(false);
   const focusEmailAfterSwitch = useRef(false);
 
   const [view, setView] = useState<AuthModalView>(authModalView);
@@ -49,24 +42,6 @@ function AuthDialog() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    // The guards keep this safe when Strict Mode runs the effect twice.
-    if (!openerRef.current && document.activeElement instanceof HTMLElement) {
-      openerRef.current = document.activeElement;
-    }
-    if (!dialog.open) dialog.showModal();
-    return () => {
-      // Runs on a real unmount (dialog removed from the page) and on Strict
-      // Mode's simulated one (dialog still there). Only the first moves focus.
-      queueMicrotask(() => {
-        const opener = openerRef.current;
-        if (!dialog.isConnected && opener?.isConnected) opener.focus();
-      });
-    };
-  }, []);
 
   // Switching to or from the reset view removes the control that had focus
   // ("Forgot password?" or "Back to sign in"): move it to the email field,
@@ -82,26 +57,6 @@ function AuthDialog() {
     setView(next);
     setError(null);
     setMessage(null);
-  }
-
-  function handleKeyDown(e: React.KeyboardEvent<HTMLDialogElement>) {
-    if (e.key !== "Tab") return;
-    const focusable = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE));
-    if (focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    // Focus on the panel, the dialog or a control that was just disabled.
-    if (!focusable.includes(active as HTMLElement)) {
-      e.preventDefault();
-      (e.shiftKey ? last : first).focus();
-    } else if (e.shiftKey && active === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && active === last) {
-      e.preventDefault();
-      first.focus();
-    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -186,62 +141,32 @@ function AuthDialog() {
   }
 
   return (
-    <dialog
+    <Dialog
       ref={dialogRef}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      // Escape: close through the app state right away instead of letting the
-      // browser close the dialog first, so the two never disagree (a quick
-      // reopen would otherwise be lost to the later "close" event).
-      onCancel={(e) => {
-        e.preventDefault();
-        closeAuthModal();
+      open
+      onOpenChange={(open) => {
+        if (!open) closeAuthModal();
       }}
-      // Fallback for when the browser closes it without a cancel event.
-      onClose={closeAuthModal}
-      onKeyDown={handleKeyDown}
-      // The panel fills the dialog, so a press on the dialog itself is on the
-      // backdrop. Both ends must be there, so dragging a text selection out of
-      // a field does not close the window.
-      onPointerDown={(e) => {
-        pressedBackdrop.current = e.target === e.currentTarget;
-      }}
-      onClick={(e) => {
-        if (pressedBackdrop.current && e.target === e.currentTarget) closeAuthModal();
-      }}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm overflow-visible border-0 bg-transparent p-0 text-inherit backdrop:bg-arcana-ink/80 backdrop:backdrop-blur-sm"
-    >
-      {/* tabIndex -1 keeps focus in the dialog (and the Tab trap working) after
-          a click on plain text. The panel, not the dialog, scrolls on short
-          screens, so its scrollbar never counts as a backdrop click. */}
-      <div
-        tabIndex={-1}
-        className="relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto bg-arcana-ink border border-arcana-accent/20 rounded-2xl p-8 space-y-6 shadow-2xl outline-none"
-      >
-        {/* Header */}
-        <div className="text-center space-y-1">
-          <p aria-hidden className="font-serif text-arcana-accent/60 text-sm">
+      title={
+        <>
+          <span aria-hidden className="block text-sm text-arcana-accent/60">
             ✦
-          </p>
-          <h2 id={titleId} className="font-serif text-arcana-parchment text-2xl">
-            {labels.title}
-          </h2>
-          <p id={descriptionId} className="font-sans text-arcana-muted text-xs">
-            {labels.subtitle}
-          </p>
-        </div>
-
+          </span>
+          {labels.title}
+        </>
+      }
+      description={labels.subtitle}
+      closeLabel={text.authModal.close}
+      className="max-w-sm text-center"
+    >
+      <div className="space-y-6">
         {/* Google and the tabs; the reset view only asks for the email */}
         {!isReset && (
           <>
-            <button
-              type="button"
-              onClick={handleGoogle}
-              className="w-full flex items-center justify-center gap-3 border border-arcana-accent/20 rounded-xl py-2.5 font-sans text-sm text-arcana-mist hover:border-arcana-accent/40 hover:text-arcana-parchment transition-all"
-            >
+            <Button type="button" variant="ghost" onClick={handleGoogle} className="w-full gap-3 rounded-xl py-2.5">
               <GoogleIcon />
               {text.authModal.continueWithGoogle}
-            </button>
+            </Button>
 
             <div className="flex items-center gap-3">
               <div className="flex-1 border-t border-arcana-accent/10" />
@@ -332,17 +257,8 @@ function AuthDialog() {
             </button>
           </div>
         )}
-
-        <button
-          type="button"
-          onClick={closeAuthModal}
-          aria-label={text.authModal.close}
-          className="absolute top-4 right-4 font-sans text-arcana-muted hover:text-arcana-mist text-lg leading-none transition-colors"
-        >
-          <span aria-hidden>×</span>
-        </button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }
 

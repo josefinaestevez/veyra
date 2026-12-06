@@ -17,6 +17,14 @@ function focusIsInside(container: Locator) {
   return container.evaluate((el) => el.contains(document.activeElement));
 }
 
+/** Whether focus is on an element of the page outside `container` (not on the document itself). */
+function focusIsBehind(container: Locator) {
+  return container.evaluate((el) => {
+    const active = document.activeElement;
+    return active !== null && active !== document.body && !el.contains(active);
+  });
+}
+
 test("a full reading can be done with the keyboard only", async ({ page, gemini }) => {
   await page.goto("/");
   await tabTo(page, page.getByRole("link", { name: "Start your reading" }));
@@ -78,20 +86,27 @@ test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }
   expect(await dialog.evaluate((el) => (el as HTMLDialogElement).matches(":modal"))).toBe(true);
   await expect.poll(() => focusIsInside(dialog)).toBe(true);
 
-  // Tab and Shift+Tab cycle inside the dialog (it has 7 focusable controls).
-  for (let i = 0; i < 10; i++) {
-    await page.keyboard.press("Tab");
-    expect(await focusIsInside(dialog), `focus after Tab ${i + 1}`).toBe(true);
-  }
-  for (let i = 0; i < 10; i++) {
-    await page.keyboard.press("Shift+Tab");
-    expect(await focusIsInside(dialog), `focus after Shift+Tab ${i + 1}`).toBe(true);
+  // A native modal dialog does not wrap Tab: after its last control focus goes
+  // to the browser's own UI (document.body here) and then comes back in. What
+  // matters is that it never lands on the page behind, which is inert, and that
+  // it returns inside the window (it has 7 focusable controls).
+  for (const key of ["Tab", "Shift+Tab"]) {
+    let returned = false;
+    for (let i = 0; i < 10; i++) {
+      await page.keyboard.press(key);
+      expect(await focusIsBehind(dialog), `focus behind the dialog after ${key} ${i + 1}`).toBe(false);
+      returned ||= await focusIsInside(dialog);
+    }
+    expect(returned, `${key} keeps reaching the dialog's controls`).toBe(true);
   }
 
-  // Also after a click on plain text inside the window.
-  await dialog.getByText("Create a free account to build your journal").click();
+  // Also after a click on plain text inside the window; a click there puts
+  // focus back in the window, so Escape still closes it.
+  const text = dialog.getByText("Create a free account to build your journal");
+  await text.click();
   await page.keyboard.press("Shift+Tab");
-  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  expect(await focusIsBehind(dialog), "focus behind the dialog after a click on text").toBe(false);
+  await text.click();
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
