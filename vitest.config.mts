@@ -7,6 +7,10 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Node 25+ has its own localStorage and sessionStorage (undefined without
+    // --localstorage-file), which hide jsdom's in the hook tests. Turned off so
+    // jsdom's are used; the flag also exists on older Node.
+    execArgv: ["--no-experimental-webstorage"],
     // Used by `npm run test:coverage` (#20). `npm test` stays coverage-free.
     coverage: {
       provider: "v8",
