@@ -5,7 +5,7 @@
  * in production (a TLS proxy in front can make the request look like http);
  * elsewhere only over https, so `next dev` on http://localhost still signs in.
  * A production build served over plain http only keeps its session on
- * `localhost`, where browsers accept `Secure` cookies (see docs/supabase-auth.md).
+ * `localhost` in Chrome and Firefox, which accept `Secure` cookies there (see docs/supabase-auth.md).
  * `@josefinaestevez/auth` does the same once Veyra adopts it (#7).
  */
 export function sessionCookieOptions(protocol: string): { secure: boolean } {
