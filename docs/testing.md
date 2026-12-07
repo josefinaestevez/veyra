@@ -15,7 +15,7 @@ npm run test:coverage   # the Vitest suite with v8 coverage; HTML report in cove
 | All of `src` | 50% | 50% | 44% | 48% |
 | `src/lib` | 91% | 91% | 86% | 92% |
 
-The React pages and components are covered by the Playwright tests rather than by Vitest, which is why the overall numbers are much lower than `src/lib`. Hooks with logic of their own are the exception: their tests run in jsdom (`// @vitest-environment jsdom` at the top of the file) with `renderHook` from Testing Library, as `src/hooks/useSaveReading.test.ts` does. Raise the thresholds when coverage goes up. In CI, the `check` job writes a coverage table to the job summary and uploads the HTML and lcov report as the `coverage-report` artifact.
+The React pages and components are covered by the Playwright tests rather than by Vitest, which is why the overall numbers are much lower than `src/lib`. Hooks are the exception. A hook tested through React runs in jsdom (`// @vitest-environment jsdom` at the top of the file) with `renderHook` from Testing Library, as `src/hooks/useSaveReading.test.ts` does; logic pulled out of a hook into plain functions is tested in the default node environment, as `src/hooks/useReading.test.ts` does. Raise the thresholds when coverage goes up. In CI, the `check` job writes a coverage table to the job summary and uploads the HTML and lcov report as the `coverage-report` artifact.
 
 ## Database tests
 

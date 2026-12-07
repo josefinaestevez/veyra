@@ -114,7 +114,7 @@ describe("useSaveReading, signed in", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await act(async () => respond());
-    expect(result.current.saveState).toBe("saved");
+    await waitFor(() => expect(result.current.saveState).toBe("saved"));
   });
 
   it("reports an error response, and can try again", async () => {

@@ -22,10 +22,11 @@ export default defineConfig({
       ],
       reporter: ["text", "text-summary", "html", "lcov", "json-summary"],
       reportsDirectory: "coverage",
-      // A little below the numbers measured when this was added, so a real
-      // drop fails CI but a small refactor does not. Raise them as tests grow.
-      // The React pages and components are tested end to end with Playwright,
-      // not here, which is why the global numbers are much lower than src/lib.
+      // A little below the last measured numbers, so a real drop fails CI but a
+      // small refactor does not. Raise them as tests grow. The React pages and
+      // components are tested end to end with Playwright, not here (only hooks
+      // with logic of their own run here, in jsdom), which is why the global
+      // numbers are much lower than src/lib.
       thresholds: {
         statements: 50,
         branches: 50,
