@@ -37,6 +37,8 @@ select is(
   'CREATE INDEX readings_user_created_idx ON public.readings USING btree (user_id, created_at DESC, id DESC)',
   'readings has the journal index on (user_id, created_at desc, id desc)'
 );
+-- Compares the text Postgres prints for each policy on purpose: it pins the
+-- exact rule. A Postgres upgrade that prints it differently needs this updated.
 select is(
   (select string_agg(format('%s %s %s using=%s check=%s', policyname, cmd, roles, qual, with_check), E'\n' order by policyname)
      from pg_policies where schemaname = 'public' and tablename = 'readings'),
