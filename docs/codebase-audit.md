@@ -4,22 +4,22 @@ Date: 2026-12-06. Scope: the whole repository, `main` at `1900932`. Analysis onl
 
 ## Triage (2026-12-07, `main` at `7fcd16c`, #125)
 
-| ID  | Status                                                                                                                                                 |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| V1  | Fixed: README is 126 lines with a screenshot. Reviewed again in #128 (`/readme`).                                                                      |
-| V2  | Fixed: every `fill` image has `sizes`.                                                                                                                 |
-| V3  | Fixed: descriptions live in `lib/cardDescriptions.ts`, outside `lib/cards`; no import-time patching.                                                   |
-| V4  | Fixed: the journal selects only the title (`JOURNAL_LIST_COLUMNS`) and pages by 20.                                                                    |
-| V5  | Mostly fixed: save logic extracted to `hooks/useSaveReading.ts`. Kept: its unit tests, #139.                                                           |
-| V6  | Fixed: quick read, suggestions, curated questions and the deck filter are removed.                                                                     |
-| V7  | Mostly fixed: `<html lang>` and first paint use the server-read language; titles stay English by choice. Kept: client translation wrappers, #138.      |
-| V8  | Fixed: both failures are `role="alert"`.                                                                                                               |
-| V9  | Mostly fixed: `AuthModal` uses the ui package's `Dialog`. Kept: the sign-up / sign-in tablist, #137.                                                   |
-| V10 | Fixed: Prettier with `format:check` in CI.                                                                                                             |
-| V11 | Fixed: `ReadingError` union instead of strings.                                                                                                        |
-| V12 | Mostly fixed (#87): security headers, a privacy page, cookieless Vercel Web Analytics disclosed there. Kept: Content-Security-Policy, #135.            |
-| V13 | Fixed: the unused SVGs are gone.                                                                                                                       |
-| V14 | Mostly fixed: the `proxy.ts` matcher covers only journal, auth and the readings API. Its `!` env assertions go with the move to the auth package (#7). |
+| ID  | Status                                                                                                                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | Fixed: README is 126 lines with a screenshot. Next review: #128 (`/readme`).                                                                                              |
+| V2  | Fixed: every `fill` image has `sizes`.                                                                                                                                    |
+| V3  | Fixed: descriptions live in `lib/cardDescriptions.ts`, outside `lib/cards`; no import-time patching.                                                                      |
+| V4  | Fixed: the journal selects only the title (`JOURNAL_LIST_COLUMNS`) and pages by 20.                                                                                       |
+| V5  | Mostly fixed: save logic extracted to `hooks/useSaveReading.ts`. Kept: its unit tests, #139.                                                                              |
+| V6  | Mostly fixed: quick read, suggestions, curated questions and the deck filter are gone from the UI. Kept: the 1- and 2-card API paths, #140.                               |
+| V7  | Mostly fixed: `<html lang>` and first paint use the server-read language; titles stay English by choice. Kept: client translation wrappers, #138.                         |
+| V8  | Fixed: both failures are `role="alert"`.                                                                                                                                  |
+| V9  | Mostly fixed: `AuthModal` uses the ui package's `Dialog`, so it is now only the form; splitting the form logic out is dropped. Kept: the sign-up / sign-in tablist, #137. |
+| V10 | Fixed: Prettier with `format:check` in CI.                                                                                                                                |
+| V11 | Fixed: `ReadingError` union instead of strings.                                                                                                                           |
+| V12 | Mostly fixed (#87): security headers, a privacy page, cookieless Vercel Web Analytics disclosed there. Kept: Content-Security-Policy, #135.                               |
+| V13 | Fixed: the unused SVGs are gone.                                                                                                                                          |
+| V14 | Mostly fixed: the `proxy.ts` matcher covers only journal, auth and the readings API. Kept: the `!` env assertions, #141.                                                  |
 
 The next audit (#126) will replace this report.
 
