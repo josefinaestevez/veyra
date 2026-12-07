@@ -27,7 +27,7 @@ npx supabase test db    # run the pgTAP tests
 npx supabase stop       # when you're done
 ```
 
-After changing a migration, run `npx supabase db reset` before `test db` so the local database picks it up. The `Database tests` workflow (`.github/workflows/db-tests.yml`) runs the same commands on every push to `main` and on pull requests.
+After changing a migration, run `npx supabase db reset` before `test db` so the local database picks it up. The `Database tests` workflow (`.github/workflows/db-tests.yml`) runs the same commands on pull requests.
 
 ## End-to-end tests
 
@@ -57,4 +57,4 @@ npx supabase stop       # when you're done
 
 A plain `npx supabase start` works too; the `-x` list only skips services the app doesn't use. Don't skip `mailpit`: it is the local mail catcher, and the password reset test reads the reset email from its API. `playwright.signed-in.config.ts` reads the local URL, anon key, service role key and Mailpit URL from `npx supabase status -o env` (or from `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_SUPABASE_SERVICE_ROLE_KEY` and `E2E_SUPABASE_MAIL_URL`) and refuses any URL that isn't `127.0.0.1` or `localhost`. The browser opens the app on `localhost`, not `127.0.0.1`, because `next start` sends the auth callback's redirect to `localhost` and the session cookie has to be for that host; `supabase/config.toml` allows `http://localhost:*/auth/callback**` as a redirect URL for that reason. The local stack sends reset emails at most once a second per address (`max_frequency`), and its hourly email limit only applies with a custom SMTP server, so the test can run again right away. Each test creates its own user with the local admin API (email confirmation is off in `supabase/config.toml`) and deletes it afterwards, along with its readings. Gemini is faked as in the guest suite. Both suites build into `.next`, so don't run them at the same time.
 
-The `e2e (signed in, local Supabase)` job in `.github/workflows/e2e.yml` runs the same steps on every push to `main` and on pull requests.
+The `e2e (signed in, local Supabase)` job in `.github/workflows/e2e.yml` runs the same steps on pull requests.
