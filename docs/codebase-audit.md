@@ -31,7 +31,7 @@ Checked and not a finding: the faded text colours (`text-arcana-accent/40`–`/6
 
 ### V1. Readings bypass validation
 
-**Problem.** `POST /api/readings` validates the body with `saveReadingRequestSchema` (three cards, bounded text) before inserting. But the browser has a Supabase client with the reader's session, and the RLS policy `insert own` only checks `auth.uid() = user_id`, so a signed-in user can insert any row straight through PostgREST: `reading` and `drawn_cards` are unconstrained `jsonb`, `intention` is unbounded `text`. The journal then reads rows back as `SavedReading` without parsing them (`journal/[id]/page.tsx:56`), so a malformed row breaks that reader's journal page. Neither path limits how many readings a user can save: the API route has no rate limit.
+**Problem.** `POST /api/readings` validates the body with `saveReadingRequestSchema` (1–3 known cards, bounded text) before inserting. But the browser has a Supabase client with the reader's session, and the RLS policy `insert own` only checks `auth.uid() = user_id`, so a signed-in user can insert any row straight through PostgREST: `reading` and `drawn_cards` are unconstrained `jsonb`, `intention` is unbounded `text`. The journal then reads rows back as `SavedReading` without parsing them (`journal/[id]/page.tsx:56`), so a malformed row breaks that reader's journal page. Neither path limits how many readings a user can save: the API route has no rate limit.
 
 **Why it matters.** RLS keeps it to the user's own rows, so this isn't exploitable against others. But one account can fill the database with large rows, and "the API validates it" is not true of the data. It is the first question about a Supabase app: what stops a client from writing directly?
 
@@ -39,17 +39,25 @@ Checked and not a finding: the faded text colours (`text-arcana-accent/40`–`/6
 
 ```sql
 alter table public.readings
-  add constraint drawn_cards_is_spread check (jsonb_typeof(drawn_cards) = 'array' and jsonb_array_length(drawn_cards) between 1 and 3),
-  add constraint reading_is_object check (jsonb_typeof(reading) = 'object' and pg_column_size(reading) < :max_bytes),
+  add constraint drawn_cards_is_spread check (
+    case when jsonb_typeof(drawn_cards) = 'array'
+      then jsonb_array_length(drawn_cards) between 1 and 3 and pg_column_size(drawn_cards) < :max_cards_bytes
+      else false end),
+  add constraint reading_is_object check (
+    case when jsonb_typeof(reading) = 'object' then pg_column_size(reading) < :max_reading_bytes else false end),
   add constraint intention_length check (char_length(intention) <= 500); -- MAX_INPUT_LENGTH
 ```
 
-- **Spread size.** `spread` in `src/lib/schemas.ts` accepts 1 to 3 cards, and the journal already holds 1- and 2-card readings, so the check allows 1–3. Once #140 makes every new reading 3 cards, either keep 1–3 or tighten it to 3 with `not valid`, so old rows stay and new ones must have 3.
-- **Reading size.** The cap has to fit what the schema lets through. Today that is about 156,000 characters (`MAX_TEXT_LENGTH` 4000 on 3 text fields, 3 two-field interpretations and three lists of up to 10), up to four bytes each, so a 64 KiB cap would reject readings the API accepts. Either tighten the zod limits first and derive `:max_bytes` from them (with a test that builds the largest valid reading and inserts it), or set the cap from today's limits.
-- **Existing rows.** Check them before adding the constraints (a constraint fails on rows that break it); `not valid` plus a later `validate constraint` avoids that.
-- **Fixtures.** `supabase/tests/readings_rls.test.sql` inserts `'[]'` and `'{}'`, and `e2e/signed-in/fixtures.ts` seeds 1-card readings; update them in the same PR, or the pgTAP and signed-in suites fail.
+`case` rather than `and`, because Postgres doesn't promise to evaluate `and` left to right: `jsonb_array_length` on an object would raise an error instead of failing the check.
 
-Add pgTAP tests that oversized and malformed inserts fail. Parse rows with the existing schema on read, so a bad row shows the entry error instead of crashing. Rate-limit `POST /api/readings` per user (the existing limiter, keyed by `user.id`). Direct inserts can only be capped in the database: a trigger, or revoke `insert` from `authenticated` and save through a `security definer` function.
+- **Spread size.** `spread` in `src/lib/schemas.ts` accepts 1 to 3 cards, and the journal already holds 1- and 2-card readings, so the check allows 1–3. Once #140 makes every new reading 3 cards, keep 1–3, or tighten it to 3 with `not valid` and never validate it, so old rows stay and new ones must have 3.
+- **Card size.** The API stores each card as a `DrawnCard` (`{ card, position }`, with the deck's card data), so `drawn_cards` needs its own byte cap, or one huge element passes the length check. Derive `:max_cards_bytes` from the largest card in `src/lib/cards.ts` times 3, with headroom.
+- **Reading size.** The cap has to fit what the schema lets through. After `fitToSpread`, a reading holds at most 32 strings of 4000 UTF-16 code units (3 text fields, 3 two-field interpretations, 3 position labels, two lists of 10), about 128,000 code units, and each code unit takes at most 3 bytes in UTF-8, so about 384 KB plus the JSON keys. Either tighten the zod limits first and derive `:max_reading_bytes` from them, or set it from today's limits; either way, add a pgTAP test that inserts the largest valid reading.
+- **Existing rows.** Check them before adding the constraints. `not valid` only skips existing rows when the constraint is added; a later `validate constraint` still fails on any row that breaks it, so fix or delete those rows first, or leave the constraint unvalidated.
+- **Fixtures.** `supabase/tests/readings_rls.test.sql` inserts `'[]'` and `'{}'`, which the checks reject; update it in the same PR. The 1-card readings that `e2e/signed-in/fixtures.ts` seeds pass a 1–3 check and only need to change if it is tightened to 3.
+- **Reading back.** No schema parses a stored row today: `saveReadingRequestSchema` takes `cardIds`, and `readingShape` isn't exported. Add a row schema (export `readingShape`, add one for `DrawnCard`) and parse rows with it, so a bad row shows the entry error instead of crashing.
+
+Add pgTAP tests that oversized and malformed inserts fail with a check violation. Rate-limit `POST /api/readings` per user (the existing limiter, keyed by `user.id`). Direct inserts can only be capped in the database: a trigger, or revoke `insert` from `authenticated` and save through a `security definer` function.
 
 ### V2. Journal query without an index
 
@@ -68,7 +76,7 @@ The pgTAP RLS tests cover the policies; rerun them. Nothing breaks at today's si
 
 **Problem.** `lib/supabase/server.ts`, `client.ts` and the proxy create Supabase clients without `cookieOptions`, and `@supabase/ssr` doesn't set `Secure` by default. On `*.vercel.app`, HSTS preloading forces HTTPS, so the cookies never travel in clear there; on a custom domain without HSTS, one plain-http request would send them. `@josefinaestevez/auth` defaults to `Secure`, but its release is on hold (#7).
 
-**Fix.** Until #7, make the cookies `Secure` in production and, outside it, whenever the browser used https (`X-Forwarded-Proto` on the server and in the proxy, `window.location` in the browser), with tests. A production build served over plain http then keeps its session only on `localhost`, where browsers accept `Secure` cookies; document that, since the signed-in end-to-end tests run `next start` on `http://localhost`. Adopting the auth package removes this code.
+**Fix.** Until #7, make the cookies `Secure` in production and, outside it, whenever the browser used https (`X-Forwarded-Proto` on the server and in the proxy, `window.location` in the browser), with tests. A production build served over plain http then keeps its session only on `localhost` in Chrome and Firefox, which accept `Secure` cookies there; document that, since the signed-in end-to-end tests run `next start` on `http://localhost`. Adopting the auth package removes this code.
 
 ### V4. Dependabot cooldown
 
