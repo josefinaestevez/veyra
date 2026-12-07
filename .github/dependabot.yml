@@ -7,6 +7,11 @@ updates:
       interval: monthly
     commit-message:
       prefix: "chore"
+    # Wait a week before proposing a new version, so a malicious release is likely
+    # pulled first. Security updates are exempt. A run skips versions released in the
+    # previous 7 days; with the monthly schedule they come in the next month's run.
+    cooldown:
+      default-days: 7
 
   # npm: one grouped PR per month for minor and patch updates. Major versions
   # (Next.js, React, TypeScript) arrive as their own PRs, to review one by one.
@@ -16,6 +21,11 @@ updates:
       interval: monthly
     commit-message:
       prefix: "chore"
+    # Wait a week before proposing a new version, so a malicious release is likely
+    # pulled first. Security updates are exempt. A run skips versions released in the
+    # previous 7 days; with the monthly schedule they come in the next month's run.
+    cooldown:
+      default-days: 7
     # @types/node follows the Node major in .nvmrc and engines; bump them together.
     ignore:
       - dependency-name: "@types/node"
