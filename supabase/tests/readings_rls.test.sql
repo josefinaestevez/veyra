@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(24);
 
 -- Fixtures, created as the postgres superuser (bypasses RLS).
 insert into auth.users (id, email, aud, role)
@@ -28,6 +28,16 @@ select is_empty(
   $$ select policyname from pg_policies
      where schemaname = 'public' and tablename = 'readings' and cmd in ('UPDATE', 'ALL') $$,
   'readings has no update or catch-all policy'
+);
+
+-- The journal's query (user_id, newest first) has an index, and every policy
+-- is for signed-in users and reads auth.uid() once per query (#143).
+select has_index('public', 'readings', 'readings_user_created_idx', 'readings has the journal index');
+select is_empty(
+  $$ select policyname from pg_policies
+     where schemaname = 'public' and tablename = 'readings'
+       and (roles <> '{authenticated}' or coalesce(qual, with_check) not like '%SELECT auth.uid()%') $$,
+  'readings policies are for authenticated and use (select auth.uid())'
 );
 
 -- Signed-out visitor (anon role, no JWT subject).
