@@ -1,14 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
+import { requireSupabaseConfig } from "./config";
 import { requestProtocol, sessionCookieOptions } from "./cookie-options";
 
 export async function createClient() {
+  const { url, key } = requireSupabaseConfig();
   const cookieStore = await cookies();
   const protocol = requestProtocol(await headers(), "http:");
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    key,
     {
       cookieOptions: sessionCookieOptions(protocol),
       cookies: {
