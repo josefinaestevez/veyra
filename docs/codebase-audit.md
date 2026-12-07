@@ -2,6 +2,27 @@
 
 Date: 2026-12-06. Scope: the whole repository, `main` at `1900932`. Analysis only; nothing was changed except this report.
 
+## Triage (2026-12-07, `main` at `7fcd16c`, #125)
+
+| ID  | Status                                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------- |
+| V1  | Fixed: README is 126 lines with a screenshot. Reviewed again in #128 (`/readme`).                         |
+| V2  | Fixed: every `fill` image has `sizes`.                                                                    |
+| V3  | Fixed: descriptions live in `lib/cardDescriptions.ts`, outside `lib/cards`; no import-time patching.      |
+| V4  | Fixed: the journal selects only the title (`JOURNAL_LIST_COLUMNS`) and pages by 20.                       |
+| V5  | Fixed: save logic extracted to `hooks/useSaveReading.ts`; `ReadingDisplay` is 123 lines.                  |
+| V6  | Fixed: quick read, suggestions, curated questions and the deck filter are removed.                        |
+| V7  | Fixed: the root layout reads the language on the server (`getRequestLanguage`); page titles stay English, a documented choice (`layout.tsx`). |
+| V8  | Fixed: both failures are `role="alert"`.                                                                  |
+| V9  | Fixed: `AuthModal` uses the ui package's `Dialog`; the tab pattern is left to the next audit (#126).      |
+| V10 | Fixed: Prettier with `format:check` in CI.                                                                |
+| V11 | Fixed: `ReadingError` union instead of strings.                                                           |
+| V12 | Mostly fixed (#87): security headers, a privacy page, no analytics. Kept: Content-Security-Policy, #135. |
+| V13 | Fixed: the unused SVGs are gone.                                                                          |
+| V14 | Fixed: the `proxy.ts` matcher covers only journal, auth and the readings API.                             |
+
+The 2026-12-07 audit (#126) replaces this report.
+
 ## 1. Snapshot
 
 **Stack:** Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind 4, Supabase (auth, Postgres, RLS), Gemini via `@google/genai`, Resend, zod, Vitest, Playwright and axe-core, deployed on Vercel. The shared `@josefinaestevez/ui` package supplies the palette and base components.
