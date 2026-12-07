@@ -1,11 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
-import { sessionCookieOptions } from "./cookie-options";
+import { requestProtocol, sessionCookieOptions } from "./cookie-options";
 
 export async function createClient() {
   const cookieStore = await cookies();
-  // The protocol the browser used, as the proxy in front reports it (Vercel sets it).
-  const protocol = `${(await headers()).get("x-forwarded-proto")?.split(",")[0].trim() ?? "http"}:`;
+  const protocol = requestProtocol(await headers(), "http:");
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

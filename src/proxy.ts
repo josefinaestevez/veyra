@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { sessionCookieOptions } from "@/lib/supabase/cookie-options";
+import { requestProtocol, sessionCookieOptions } from "@/lib/supabase/cookie-options";
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
-      cookieOptions: sessionCookieOptions(request.nextUrl.protocol),
+      cookieOptions: sessionCookieOptions(requestProtocol(request.headers, request.nextUrl.protocol)),
       cookies: {
         getAll() {
           return request.cookies.getAll();
