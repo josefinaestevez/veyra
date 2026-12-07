@@ -32,12 +32,19 @@ select is_empty(
 
 -- The journal's query (user_id, newest first) has an index, and every policy
 -- is for signed-in users and reads auth.uid() once per query (#143).
-select has_index('public', 'readings', 'readings_user_created_idx', 'readings has the journal index');
-select is_empty(
-  $$ select policyname from pg_policies
-     where schemaname = 'public' and tablename = 'readings'
-       and (roles <> '{authenticated}' or coalesce(qual, with_check) not like '%SELECT auth.uid()%') $$,
-  'readings policies are for authenticated and use (select auth.uid())'
+select is(
+  (select indexdef from pg_indexes where schemaname = 'public' and indexname = 'readings_user_created_idx'),
+  'CREATE INDEX readings_user_created_idx ON public.readings USING btree (user_id, created_at DESC, id DESC)',
+  'readings has the journal index on (user_id, created_at desc, id desc)'
+);
+select is(
+  (select string_agg(format('%s %s %s using=%s check=%s', policyname, cmd, roles, qual, with_check), E'\n' order by policyname)
+     from pg_policies where schemaname = 'public' and tablename = 'readings'),
+  concat_ws(E'\n',
+    'delete own DELETE {authenticated} using=(( SELECT auth.uid() AS uid) = user_id) check=',
+    'insert own INSERT {authenticated} using= check=(( SELECT auth.uid() AS uid) = user_id)',
+    'select own SELECT {authenticated} using=(( SELECT auth.uid() AS uid) = user_id) check='),
+  'readings policies are exactly the three own-row policies for authenticated'
 );
 
 -- Signed-out visitor (anon role, no JWT subject).
@@ -52,8 +59,9 @@ select throws_ok(
   null,
   'anon cannot insert a reading'
 );
--- No WHERE or RETURNING, so only the delete policy applies (a WHERE clause
--- would also apply the select policy and hide a too-broad delete policy).
+-- No policy applies to anon (they are all `to authenticated`), so an
+-- unfiltered delete runs and removes nothing. User C's delete below covers the
+-- delete policy itself.
 select lives_ok($$ delete from public.readings $$, 'anon can run an unfiltered delete');
 reset role;
 select is((select count(*)::int from public.readings), 3, 'anon''s unfiltered delete removed nothing');

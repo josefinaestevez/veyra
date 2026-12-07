@@ -1,18 +1,14 @@
 -- The journal lists a reader's readings newest first (order by created_at desc,
 -- id desc, paged with range), filtered by RLS on user_id. Postgres doesn't index
 -- a foreign key, so without this each page scans the whole table (#143).
+-- Not `concurrently`: the table is small, so the brief write lock is fine.
 create index readings_user_created_idx on public.readings (user_id, created_at desc, id desc);
 
 -- (select auth.uid()) runs once per query instead of once per row, as Supabase
--- recommends; `to authenticated` skips the policies entirely for signed-out
--- requests, which can never match a user_id.
-drop policy "insert own" on public.readings;
-drop policy "select own" on public.readings;
-drop policy "delete own" on public.readings;
-
-create policy "insert own" on public.readings for insert to authenticated
+-- recommends; `to authenticated` skips the pol-- alter, not drop and create, so the table is never without its policies.
+alter policy "insert own" on public.readings to authenticated
   with check ((select auth.uid()) = user_id);
-create policy "select own" on public.readings for select to authenticated
+alter policy "select own" on public.readings to authenticated
   using ((select auth.uid()) = user_id);
-create policy "delete own" on public.readings for delete to authenticated
+alter policy "delete own" on public.readings to authenticated
   using ((select auth.uid()) = user_id);
