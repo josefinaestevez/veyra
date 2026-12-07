@@ -1,24 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { getSupabaseConfig } from "@/lib/supabase/config";
+import { requireSupabaseConfig } from "@/lib/supabase/config";
 import { requestProtocol, sessionCookieOptions } from "@/lib/supabase/cookie-options";
 
-let warnedMissingConfig = false;
-
 export async function proxy(request: NextRequest) {
+  // The Supabase settings are required: every route this proxy matches reads the
+  // session, so without them it fails here with an error naming the variables.
+  const supabaseConfig = requireSupabaseConfig();
   let supabaseResponse = NextResponse.next({ request });
-
-  // Without Supabase settings (a preview without the variables) there is no
-  // session to refresh: pass the request through and warn once, instead of
-  // failing every matched route.
-  const supabaseConfig = getSupabaseConfig();
-  if (!supabaseConfig) {
-    if (!warnedMissingConfig) {
-      warnedMissingConfig = true;
-      console.warn("Supabase is not configured: skipping the session refresh (see .env.example).");
-    }
-    return supabaseResponse;
-  }
 
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.key, {
     cookieOptions: sessionCookieOptions(requestProtocol(request.headers, request.nextUrl.protocol)),

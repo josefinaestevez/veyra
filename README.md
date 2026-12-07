@@ -73,7 +73,7 @@ Use Node 26, the version in `.nvmrc` (`nvm use` picks it up).
    | `FEEDBACK_TO_EMAIL` | no | Where feedback is sent |
    | `NEXT_PUBLIC_URL` | no | Base URL for metadata, sitemap and robots, e.g. `http://localhost:3000` |
 
-   `npm run build` succeeds with none of these set; they are only needed at runtime.
+   `npm run build` succeeds with none of these set; they are only needed at runtime. Without the two Supabase variables (or with a blank one), the app fails on first use with an error that names them.
 
    The app is set up for the Gemini API free tier, which has low limits and different data terms; see [docs/ai-quota.md](docs/ai-quota.md#gemini-free-tier).
 

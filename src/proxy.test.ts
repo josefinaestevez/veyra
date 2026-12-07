@@ -24,22 +24,13 @@ describe("proxy matcher", () => {
 });
 
 describe("proxy without Supabase settings", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.restoreAllMocks();
-  });
+  afterEach(() => vi.unstubAllEnvs());
 
-  it("passes the request through and warns once instead of failing", async () => {
+  it("fails with an error that names the missing variables", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    const first = await proxy(new NextRequest("https://veyra.test/journal"));
-    const second = await proxy(new NextRequest("https://veyra.test/journal/abc"));
-
-    expect(first.status).toBe(200);
-    expect(first.headers.get("x-middleware-next")).toBe("1");
-    expect(second.headers.get("x-middleware-next")).toBe("1");
-    expect(warn).toHaveBeenCalledTimes(1);
+    await expect(proxy(new NextRequest("https://veyra.test/journal"))).rejects.toThrow(
+      /NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY/
+    );
   });
 });
