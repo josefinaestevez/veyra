@@ -39,12 +39,17 @@ Checked and not a finding: the faded text colours (`text-arcana-accent/40`–`/6
 
 ```sql
 alter table public.readings
-  add constraint drawn_cards_is_spread check (jsonb_typeof(drawn_cards) = 'array' and jsonb_array_length(drawn_cards) = 3),
-  add constraint reading_is_object check (jsonb_typeof(reading) = 'object' and pg_column_size(reading) < 65536),
+  add constraint drawn_cards_is_spread check (jsonb_typeof(drawn_cards) = 'array' and jsonb_array_length(drawn_cards) between 1 and 3),
+  add constraint reading_is_object check (jsonb_typeof(reading) = 'object' and pg_column_size(reading) < :max_bytes),
   add constraint intention_length check (char_length(intention) <= 500); -- MAX_INPUT_LENGTH
 ```
 
-Do it after #140, so the spread is always 3, and check existing rows first (a constraint fails on rows that break it; `not valid` plus a later `validate constraint` avoids that). Add pgTAP tests that oversized and malformed inserts fail. Parse rows with the existing schema on read, so a bad row shows the entry error instead of crashing. Rate-limit `POST /api/readings` per user (the existing limiter, keyed by `user.id`). Direct inserts can only be capped in the database: a trigger, or revoke `insert` from `authenticated` and save through a `security definer` function.
+- **Spread size.** `spread` in `src/lib/schemas.ts` accepts 1 to 3 cards, and the journal already holds 1- and 2-card readings, so the check allows 1–3. Once #140 makes every new reading 3 cards, either keep 1–3 or tighten it to 3 with `not valid`, so old rows stay and new ones must have 3.
+- **Reading size.** The cap has to fit what the schema lets through. Today that is about 156,000 characters (`MAX_TEXT_LENGTH` 4000 on 3 text fields, 3 two-field interpretations and three lists of up to 10), up to four bytes each, so a 64 KiB cap would reject readings the API accepts. Either tighten the zod limits first and derive `:max_bytes` from them (with a test that builds the largest valid reading and inserts it), or set the cap from today's limits.
+- **Existing rows.** Check them before adding the constraints (a constraint fails on rows that break it); `not valid` plus a later `validate constraint` avoids that.
+- **Fixtures.** `supabase/tests/readings_rls.test.sql` inserts `'[]'` and `'{}'`, and `e2e/signed-in/fixtures.ts` seeds 1-card readings; update them in the same PR, or the pgTAP and signed-in suites fail.
+
+Add pgTAP tests that oversized and malformed inserts fail. Parse rows with the existing schema on read, so a bad row shows the entry error instead of crashing. Rate-limit `POST /api/readings` per user (the existing limiter, keyed by `user.id`). Direct inserts can only be capped in the database: a trigger, or revoke `insert` from `authenticated` and save through a `security definer` function.
 
 ### V2. Journal query without an index
 
@@ -63,7 +68,7 @@ The pgTAP RLS tests cover the policies; rerun them. Nothing breaks at today's si
 
 **Problem.** `lib/supabase/server.ts`, `client.ts` and the proxy create Supabase clients without `cookieOptions`, and `@supabase/ssr` doesn't set `Secure` by default. On `*.vercel.app`, HSTS preloading forces HTTPS, so the cookies never travel in clear there; on a custom domain without HSTS, one plain-http request would send them. `@josefinaestevez/auth` defaults to `Secure`, but its release is on hold (#7).
 
-**Fix.** Until #7, pass `cookieOptions: { secure: process.env.NODE_ENV === "production" }` to the server client and the proxy, and `secure: location.protocol === "https:"` to the browser client, with a test for the server client. Adopting the auth package removes this code.
+**Fix.** Until #7, make the cookies `Secure` in production and, outside it, whenever the browser used https (`X-Forwarded-Proto` on the server and in the proxy, `window.location` in the browser), with tests. A production build served over plain http then keeps its session only on `localhost`, where browsers accept `Secure` cookies; document that, since the signed-in end-to-end tests run `next start` on `http://localhost`. Adopting the auth package removes this code.
 
 ### V4. Dependabot cooldown
 
@@ -71,7 +76,7 @@ The pgTAP RLS tests cover the policies; rerun them. Nothing breaks at today's si
 
 ## 4. Quick wins
 
-1. V4 (three lines) · 2. V3 · 3. V2 (one migration)
+1. V4 (four lines) · 2. V3 · 3. V2 (one migration)
 
 ## 5. Security summary
 
@@ -97,5 +102,5 @@ The pgTAP RLS tests cover the policies; rerun them. Nothing breaks at today's si
 | Batch                     | Findings | Notes                                                                     |
 | ------------------------- | -------- | ------------------------------------------------------------------------- |
 | 1. Quick hardening        | V3, V4   | one PR                                                                    |
-| 2. Database               | V2, V1   | migrations with pgTAP tests; V1 after #140, so the spread is always 3     |
+| 2. Database               | V2, V1   | migrations with pgTAP tests; V1 with or after #140 (spread check)         |
 | Then, from earlier issues | —        | #135 (CSP), #140, #137, #138, #139; #141 and #7 wait for the auth release |
