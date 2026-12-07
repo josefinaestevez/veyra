@@ -27,10 +27,10 @@ export default defineConfig({
       // The React pages and components are tested end to end with Playwright,
       // not here, which is why the global numbers are much lower than src/lib.
       thresholds: {
-        statements: 43,
-        branches: 45,
-        functions: 34,
-        lines: 41,
+        statements: 50,
+        branches: 50,
+        functions: 44,
+        lines: 48,
         "src/lib/**": {
           statements: 91,
           branches: 91,

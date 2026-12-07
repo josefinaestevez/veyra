@@ -8,11 +8,11 @@ Summary and commands are in the [README](../README.md#tests-and-ci); this page h
 npm run test:coverage   # the Vitest suite with v8 coverage; HTML report in coverage/index.html
 ```
 
-`vitest.config.mts` measures every file under `src`, so untested files count as 0% instead of being left out. It leaves out the tests and their helpers (`src/test/`), the type-only `src/types/`, and `src/constants/`, which holds the card data and other large constant tables. The run fails below these thresholds, set a little under the numbers measured when coverage was added:
+`vitest.config.mts` measures every file under `src`, so untested files count as 0% instead of being left out. It leaves out the tests and their helpers (`src/test/`), the type-only `src/types/`, and `src/constants/`, which holds the card data and other large constant tables. The run fails below these thresholds, set a little under the last measured numbers:
 
 | Scope | Statements | Branches | Functions | Lines |
 | --- | --- | --- | --- | --- |
-| All of `src` | 43% | 45% | 34% | 41% |
+| All of `src` | 50% | 50% | 44% | 48% |
 | `src/lib` | 91% | 91% | 86% | 92% |
 
 The React pages and components are covered by the Playwright tests rather than by Vitest, which is why the overall numbers are much lower than `src/lib`. Hooks with logic of their own are the exception: their tests run in jsdom (`// @vitest-environment jsdom` at the top of the file) with `renderHook` from Testing Library, as `src/hooks/useSaveReading.test.ts` does. Raise the thresholds when coverage goes up. In CI, the `check` job writes a coverage table to the job summary and uploads the HTML and lcov report as the `coverage-report` artifact.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthModalOpenOptions } from "@/lib/auth-modal";
 import { spreadFromIds } from "@/lib/cards";
@@ -63,6 +63,10 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Vitest runs without globals, so Testing Library doesn't unmount on its own:
+  // a hook left mounted would keep its storage listeners for the next test.
+  cleanup();
+  document.body.replaceChildren();
   vi.unstubAllGlobals();
   sessionStorage.clear();
   localStorage.clear();
@@ -99,7 +103,6 @@ describe("useSaveReading, signed in", () => {
     act(() => result.current.save());
 
     await waitFor(() => expect(document.activeElement).toBe(message));
-    message.remove();
   });
 
   it("sends one request when Save is pressed again while saving", async () => {
@@ -126,13 +129,16 @@ describe("useSaveReading, signed in", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("reports a network failure as an error", async () => {
+  it("reports a network failure as an error, and can try again", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("offline"));
     const { result } = render();
 
     act(() => result.current.save());
-
     await waitFor(() => expect(result.current.saveState).toBe("error"));
+
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saveState).toBe("saved"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -224,7 +230,7 @@ describe("useSaveReading, back from a sign-in that left the page", () => {
     window.history.replaceState(null, "", "/reading?resume=n1#top");
   });
 
-  it("waits for auth, then saves once, marks it attempted and cleans up", async () => {
+  it("waits for auth, then saves once and cleans up", async () => {
     auth.isLoadingAuth = true;
     const { result, rerender } = render(resume);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -256,17 +262,20 @@ describe("useSaveReading, back from a sign-in that left the page", () => {
 
     await waitFor(() => expect(result.current.saveState).toBe("saved"));
     expect(document.activeElement).not.toBe(message);
-    message.remove();
   });
 
   it("marks the save attempted before the request, so a reload doesn't save it again", () => {
     auth.user = { id: "u1" };
-    deferredFetch();
+    let attemptedAtRequest: boolean | undefined;
+    fetchMock.mockImplementationOnce(() => {
+      attemptedAtRequest = findPendingReading(sessionStorage, Date.now(), "n1")?.canAutoSave === false;
+      return new Promise<Response>(() => {});
+    });
 
     render(resume);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(findPendingReading(sessionStorage, Date.now(), "n1")?.canAutoSave).toBe(false);
+    expect(attemptedAtRequest).toBe(true);
   });
 
   it("keeps the copy when the save fails, so a reload still shows the reading", async () => {
