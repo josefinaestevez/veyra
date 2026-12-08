@@ -14,10 +14,6 @@ const SUIT_LABELS = {
   pentacles: "suitPentacles",
 } as const;
 
-export function generateStaticParams() {
-  return ALL_CARDS.map((card) => ({ id: card.id }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const card = ALL_CARDS.find((c) => c.id === id);
@@ -25,15 +21,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const language = await getRequestLanguage();
   const name = cardName(card, language);
   const description = cardDescription(card)[language].slice(0, 160);
-  const shareTitle = language === "es" ? `${name} — Carta del tarot` : `${name} — Tarot Card`;
+  const { learn } = translations[language];
+  const shareTitle = `${name} — ${learn.cardTitle}`;
   return {
-    title: `${name} · ${translations[language].learn.title}`,
+    title: `${name} · ${learn.title}`,
     description,
     openGraph: { title: shareTitle, description },
     twitter: { title: shareTitle, description },
   };
 }
 
+// Rendered on each request, in the reader's language (no static params).
 export default async function CardDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const index = ALL_CARDS.findIndex((c) => c.id === id);

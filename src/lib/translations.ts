@@ -147,6 +147,10 @@ export interface Translations {
   learn: {
     title: string;
     subtitle: string;
+    /** The tarot pages' meta description. */
+    metaDescription: string;
+    /** After a card's name in its share title: "The Fool — Tarot Card". */
+    cardTitle: string;
     majorArcana: string;
     suitWands: string;
     suitCups: string;
@@ -392,6 +396,9 @@ export const translations: Record<Language, Translations> = {
     learn: {
       title: "The Tarot",
       subtitle: "Seventy-eight cards. Seventy-eight mirrors.",
+      metaDescription:
+        "Browse all 78 tarot cards — Major Arcana and Minor Arcana. Explore meanings, keywords, and symbolism for every card.",
+      cardTitle: "Tarot Card",
       majorArcana: "Major Arcana",
       suitWands: "Wands",
       suitCups: "Cups",
@@ -642,6 +649,9 @@ export const translations: Record<Language, Translations> = {
     learn: {
       title: "El Tarot",
       subtitle: "Setenta y ocho cartas. Setenta y ocho espejos.",
+      metaDescription:
+        "Explora las 78 cartas del tarot: Arcanos Mayores y Menores. Significados, palabras clave y simbolismo de cada carta.",
+      cardTitle: "Carta del tarot",
       majorArcana: "Arcanos Mayores",
       suitWands: "Bastos",
       suitCups: "Copas",

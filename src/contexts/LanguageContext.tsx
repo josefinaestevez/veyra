@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useOptimistic, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Language, Translations, translations } from "@/lib/translations";
 import { LANGUAGE_COOKIE, languageCookie, parseLanguage } from "@/lib/language";
 
@@ -36,6 +36,7 @@ export function LanguageProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [, startTransition] = useTransition();
   const [selectedLanguage, setSelectedLanguage] = useOptimistic(initialLanguage);
 
@@ -61,16 +62,27 @@ export function LanguageProvider({
     }
   }, [setLanguage]);
 
-  // Switched in another tab: this one's layout keeps the old language across
-  // navigations, so render it again when the reader comes back to it.
+  // The root layout, and so `initialLanguage`, is not rendered again on a
+  // client navigation, but the page is, from the cookie. When the two differ
+  // (switched in another tab or window, or a refresh after a switch failed),
+  // render everything again so the page is in one language. Checked after each
+  // navigation and when the window comes back into view or focus.
   useEffect(() => {
-    const onVisible = () => {
-      const saved = document.visibilityState === "visible" ? savedLanguage() : null;
+    const sync = () => {
+      const saved = savedLanguage();
       if (saved && saved !== initialLanguage) startTransition(() => router.refresh());
     };
+    sync();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") sync();
+    };
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [initialLanguage, router]);
+    window.addEventListener("focus", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", sync);
+    };
+  }, [initialLanguage, pathname, router]);
 
   const value = useMemo(
     () => ({ language: initialLanguage, selectedLanguage, setLanguage, t: translations[initialLanguage] }),
