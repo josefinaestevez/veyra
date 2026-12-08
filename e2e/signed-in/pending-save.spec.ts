@@ -89,7 +89,7 @@ test("save while signed out, then sign in with email and password: saved once, f
 
   await page.getByRole("button", { name: "Save to journal" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign In", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
   await dialog.getByLabel("Password").fill(account.password);
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();

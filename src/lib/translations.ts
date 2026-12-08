@@ -102,6 +102,8 @@ export interface Translations {
     continueWithGoogle: string;
     or: string;
     signUpTab: string;
+    /** Accessible name of the Sign Up / Sign In tab list. */
+    tabsLabel: string;
     signInTab: string;
     email: string;
     password: string;
@@ -349,6 +351,7 @@ export const translations: Record<Language, Translations> = {
       continueWithGoogle: "Continue with Google",
       or: "or",
       signUpTab: "Sign Up",
+      tabsLabel: "Account",
       signInTab: "Sign In",
       email: "Email",
       password: "Password",
@@ -598,6 +601,7 @@ export const translations: Record<Language, Translations> = {
       continueWithGoogle: "Continuar con Google",
       or: "o",
       signUpTab: "Crear cuenta",
+      tabsLabel: "Cuenta",
       signInTab: "Iniciar sesión",
       email: "Correo electrónico",
       password: "Contraseña",

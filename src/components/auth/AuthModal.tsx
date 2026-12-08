@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useId, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,6 +12,7 @@ import { authModalLabels } from "@/lib/translations";
 import { Button, Dialog, TextField } from "@josefinaestevez/ui";
 
 type Tab = Exclude<AuthModalView, "reset">;
+const TABS: Tab[] = ["signup", "signin"];
 
 /**
  * The sign-in window. It is mounted only while open, so the form starts fresh
@@ -32,6 +33,9 @@ function AuthDialog() {
   const { t: text } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const focusEmailAfterSwitch = useRef(false);
+  const tabIds = useId();
+  const tabId = (t: Tab) => `${tabIds}-${t}`;
+  const panelId = `${tabIds}-panel`;
 
   const [view, setView] = useState<AuthModalView>(authModalView);
   // The tabs' state; the reset view is reached from (and returns to) sign-in.
@@ -58,6 +62,26 @@ function AuthDialog() {
     setView(next);
     setError(null);
     setMessage(null);
+  }
+
+  // Tab pattern: the arrow keys (and Home/End) move between the two tabs and
+  // select the one they land on, as the whole form below changes with it.
+  function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, focused: Tab) {
+    // Leave modified keys (Alt+ArrowLeft is Back) to the browser.
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    // From the focused tab, which a pointer or screen reader may have moved off the selected one.
+    const index = TABS.indexOf(focused);
+    const next = {
+      ArrowRight: TABS[(index + 1) % TABS.length],
+      ArrowLeft: TABS[(index - 1 + TABS.length) % TABS.length],
+      Home: TABS[0],
+      End: TABS[TABS.length - 1],
+    }[e.key];
+    if (!next) return;
+    e.preventDefault();
+    // Selecting the tab that is already selected changes nothing: keep any message showing.
+    if (next !== tab) switchView(next);
+    document.getElementById(tabId(next))?.focus();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -175,13 +199,22 @@ function AuthDialog() {
               <div className="flex-1 border-t border-arcana-accent/10" />
             </div>
 
-            <div className="flex border border-arcana-accent/20 rounded-xl overflow-hidden">
-              {(["signup", "signin"] as Tab[]).map((t) => (
+            <div
+              role="tablist"
+              aria-label={text.authModal.tabsLabel}
+              className="flex border border-arcana-accent/20 rounded-xl overflow-hidden"
+            >
+              {TABS.map((t) => (
                 <button
                   key={t}
+                  id={tabId(t)}
                   type="button"
-                  aria-pressed={tab === t}
+                  role="tab"
+                  aria-selected={tab === t}
+                  aria-controls={tab === t ? panelId : undefined}
+                  tabIndex={tab === t ? 0 : -1}
                   onClick={() => switchView(t)}
+                  onKeyDown={(e) => handleTabKeyDown(e, t)}
                   className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
                     tab === t ? "bg-arcana-accent/10 text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist"
                   }`}
@@ -194,7 +227,12 @@ function AuthDialog() {
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3">
+        {/* The selected tab's panel; the reset view has no tabs, so no panel role. */}
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-3"
+          {...(isReset ? {} : { id: panelId, role: "tabpanel", "aria-labelledby": tabId(tab) })}
+        >
           <TextField
             type="email"
             label={text.authModal.email}
