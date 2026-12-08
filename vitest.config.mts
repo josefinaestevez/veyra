@@ -7,6 +7,10 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Node 25+ has its own localStorage and sessionStorage (undefined without
+    // --localstorage-file), which hide jsdom's in the hook tests. Turned off so
+    // jsdom's are used; the flag also exists on older Node.
+    execArgv: ["--no-experimental-webstorage"],
     // Used by `npm run test:coverage` (#20). `npm test` stays coverage-free.
     coverage: {
       provider: "v8",
@@ -22,15 +26,16 @@ export default defineConfig({
       ],
       reporter: ["text", "text-summary", "html", "lcov", "json-summary"],
       reportsDirectory: "coverage",
-      // A little below the numbers measured when this was added, so a real
-      // drop fails CI but a small refactor does not. Raise them as tests grow.
-      // The React pages and components are tested end to end with Playwright,
-      // not here, which is why the global numbers are much lower than src/lib.
+      // A little below the last measured numbers, so a real drop fails CI but a
+      // small refactor does not. Raise them as tests grow. The React pages and
+      // components are tested end to end with Playwright, not here (only hooks
+      // with logic of their own run here, in jsdom), which is why the global
+      // numbers are much lower than src/lib.
       thresholds: {
-        statements: 43,
-        branches: 45,
-        functions: 34,
-        lines: 41,
+        statements: 50,
+        branches: 50,
+        functions: 44,
+        lines: 48,
         "src/lib/**": {
           statements: 91,
           branches: 91,
