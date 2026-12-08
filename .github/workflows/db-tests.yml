@@ -28,7 +28,7 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # Keep in step with the `supabase` devDependency in package-lock.json.
-          version: 2.100.1
+          version: 3.4.0
       # Starts only Postgres and applies supabase/migrations; no other services
       # are needed for the RLS tests. Uses the local default keys, no secrets.
       - run: supabase db start

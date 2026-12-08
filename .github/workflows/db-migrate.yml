@@ -48,7 +48,7 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # Keep in step with db-tests.yml and the `supabase` devDependency.
-          version: 2.100.1
+          version: 3.4.0
       # The session pooler's connection string: IPv4, which GitHub's runners
       # need (the direct database host is IPv6 only), and no access token. The
       # secret reaches only the steps that talk to the database.
@@ -63,11 +63,11 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       - name: List what will run
-        run: supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+        run: supabase db push --remote="$SUPABASE_DB_URL" --dry-run
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       - name: Apply
         if: github.event_name == 'push' || inputs.apply
-        run: supabase db push --db-url "$SUPABASE_DB_URL" --yes
+        run: supabase db push --remote="$SUPABASE_DB_URL" --yes
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
