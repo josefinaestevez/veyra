@@ -40,7 +40,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
         <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
       </header>
 
-      {/* Card interpretations — 1 column centered for single card, 3-column grid for full spread */}
+      {/* Card interpretations: one column on small screens, three from md up */}
       <section className={SPREAD_GRID}>
         {drawnCards.map((drawnCard, i) => (
           <Card key={drawnCard.card.id} variant="muted" className="flex flex-col items-center gap-4">

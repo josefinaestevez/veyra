@@ -49,7 +49,7 @@ You must respond with valid JSON only, matching this exact structure:
 Field guidance:
 - "title": a short evocative title for the reading
 - "summary": 1-2 sentences summarizing the overall energy of the full spread
-- "position_labels": one short label (2-4 words) per card — choose labels that genuinely reflect the energy or role of each card in this specific reading. For a single card, one evocative label (e.g. "The Message", "The Mirror", "The Invitation"). For a 3-card spread, choose labels that form a narrative arc — do NOT default to "Past / Present / Future" unless they truly fit. Examples: "The Root / The Tension / The Invitation"; "What Was / What Pulls / What Opens".
+- "position_labels": one short label (2-4 words) per card — choose labels that genuinely reflect the energy or role of each card in this specific reading. Choose labels that form a narrative arc — do NOT default to "Past / Present / Future" unless they truly fit. Examples: "The Root / The Tension / The Invitation"; "What Was / What Pulls / What Opens".
 - "interpretations": one object per card, in the same order as position_labels
   - "short": 1 sentence capturing the card's core message — shown by default
   - "long": a full paragraph with deeper reflection — revealed when the user asks for more
