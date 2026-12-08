@@ -78,11 +78,13 @@ Use Node 26, the version in `.nvmrc` (`nvm use` picks it up).
 
    The app is set up for the Gemini API free tier, which has low limits and different data terms; see [docs/ai-quota.md](docs/ai-quota.md#gemini-free-tier).
 
-3. Apply the database migration to your Supabase project:
+3. Apply the database migrations to your own Supabase project, once, when you set it up:
 
    ```bash
    npx supabase db push
    ```
+
+   After that, the production database is only migrated by `db-migrate.yml` from `main` (see Tests and CI), never from a local branch.
 
 4. Configure Supabase Auth: Site URL, redirect URLs and the email templates. The steps are in [docs/supabase-auth.md](docs/supabase-auth.md).
 
@@ -108,7 +110,13 @@ npm run build
 
 GitHub Actions runs on Node 26 (from `.nvmrc`): lint, type-check, coverage and build on every push to `main` and on pull requests; the database tests and both Playwright suites on pull requests (`.github/workflows/`). None of these need secrets.
 
-New migrations reach the hosted database on their own: `db-migrate.yml` runs `supabase db push` when a change to `supabase/migrations/` merges to `main` (or by hand from the Actions tab). Vercel deploys the code at the same time, so a migration has to work with the old code too: add columns, tables or constraints the old code tolerates first, and remove things in a later PR. It reads three secrets from the `production` environment (**Settings → Environments → production**): `SUPABASE_ACCESS_TOKEN` (a personal access token from supabase.com/dashboard/account/tokens), `SUPABASE_PROJECT_ID` (the project ref, from the dashboard URL) and `SUPABASE_DB_PASSWORD` (**Project Settings → Database**). Coverage thresholds, the pgTAP database tests and the e2e setup are described in [docs/testing.md](docs/testing.md).
+New migrations reach the hosted database on their own: `db-migrate.yml` runs `supabase db push` when a change to `supabase/migrations/` merges to `main`. Run by hand from the Actions tab, it only lists what would run unless you tick **Apply**. Vercel deploys the code at the same time, in either order, so:
+
+- A migration goes in its own PR, merged (and applied) before the PR with code that needs it.
+- It must also work with the code already live: add columns, tables or constraints the old code tolerates first, and remove things in a later PR.
+- A migration already on `main` is never edited; add a new one. New migrations are dated after the latest one on `main` (rename yours if another merged first). The database tests check both on every PR (`scripts/check-migrations.sh`).
+
+It reads three secrets from the `production` environment (**Settings → Environments → production**; limit its deployment branches to `main`): `SUPABASE_ACCESS_TOKEN` (a personal access token from supabase.com/dashboard/account/tokens), `SUPABASE_PROJECT_ID` (the project ref, from the dashboard URL) and `SUPABASE_DB_PASSWORD` (**Project Settings → Database**). Coverage thresholds, the pgTAP database tests and the e2e setup are described in [docs/testing.md](docs/testing.md).
 
 ## Card images
 
