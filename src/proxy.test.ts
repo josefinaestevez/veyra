@@ -31,6 +31,8 @@ describe("proxy matcher", () => {
     const prefetch = { "next-router-prefetch": "1" };
     expect(runs("/the-tarot", prefetch)).toBe(false);
     expect(runs("/journal", prefetch)).toBe(true);
+    // A browser prefetch or prerender is a document the reader may see.
+    expect(runs("/the-tarot", { purpose: "prefetch" })).toBe(true);
   });
 });
 

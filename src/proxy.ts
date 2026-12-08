@@ -79,15 +79,13 @@ export const config = {
     "/journal/:path*",
     "/auth/:path*",
     "/api/readings/:path*",
-    // Every page, for the CSP. Not static files (they run no scripts) or link
-    // prefetches (not documents).
+    // Every page, for the CSP. Not static files (they run no scripts) or
+    // next/link prefetches (RSC payloads, not documents). Browser prefetches and
+    // prerenders (`Purpose: prefetch`) are documents, so they get it.
     {
       source:
         "/((?!api/|_next/static|_next/image|favicon.ico|images/|.*\\.(?:png|jpg|jpeg|svg|ico|webp|txt|xml|webmanifest)$).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
+      missing: [{ type: "header", key: "next-router-prefetch" }],
     },
   ],
 };

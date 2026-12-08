@@ -97,25 +97,26 @@ export const test = base.extend<{ gemini: GeminiFake; pageErrors: Error[]; cspVi
   // errors and on anything the Content-Security-Policy blocks.
   gemini: [async ({ page }, use) => use(await installGeminiFake(page)), { auto: true }],
   pageErrors: [
-    async ({ page }, use) => {
+    async ({ context }, use) => {
+      // Every page in the context, including tabs a test opens itself.
       const errors: Error[] = [];
-      page.on("pageerror", (error) => errors.push(error));
+      context.on("weberror", (webError) => errors.push(webError.error()));
       await use(errors);
       expect(errors, "uncaught errors in the page").toEqual([]);
     },
     { auto: true },
   ],
   cspViolations: [
-    async ({ page }, use) => {
+    async ({ context }, use) => {
       const violations: string[] = [];
-      await page.addInitScript(() => {
+      await context.addInitScript(() => {
         document.addEventListener("securitypolicyviolation", (e) =>
           console.error(
             `CSP violation: ${e.violatedDirective} blocked ${e.blockedURI || "inline"} at ${e.sourceFile}:${e.lineNumber}:${e.columnNumber} sample=${e.sample}`
           )
         );
       });
-      page.on("console", (message) => {
+      context.on("console", (message) => {
         if (message.type() === "error" && /CSP violation|Content Security Policy/.test(message.text())) {
           violations.push(message.text());
         }
