@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
-import { resolveDrawnCards } from "@/lib/cards";
+import { cardName, resolveDrawnCards } from "@/lib/cards";
+import { getRequestLanguage } from "@/lib/request-language";
+import { translations } from "@/lib/translations";
 import { isReadingId, journalEntryResult } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
 import { JournalSignIn } from "@/components/journal/JournalSignIn";
-import { JournalText, ReadingDate } from "@/components/journal/JournalText";
-import { CardImage, CardName } from "@/components/cards/CardText";
+import { ReadingDate } from "@/components/journal/ReadingDate";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
 import { DrawnCard, ReadingResponse } from "@/types";
@@ -36,6 +38,8 @@ const OLD_SPREAD_GRIDS: Record<number, string> = {
 
 export default async function JournalEntryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const language = await getRequestLanguage();
+  const text = translations[language].journal;
   const supabase = await createClient();
   const {
     data: { user },
@@ -46,9 +50,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl">
-            <JournalText name="title" />
-          </h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">{text.title}</h1>
           <JournalSignIn />
         </main>
       </HeaderLayout>
@@ -101,15 +103,19 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
             {drawn_cards.map((dc, i) => (
               <Card key={dc.card.id} variant="muted" className="flex flex-col items-center gap-4">
                 <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
-                  <CardImage card={dc.card} sizes="128px" className="object-contain" />
+                  <Image
+                    src={dc.card.imageUrl}
+                    alt={cardName(dc.card, language)}
+                    fill
+                    sizes="128px"
+                    className="object-contain"
+                  />
                 </div>
                 <div className="text-center space-y-1">
                   <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
                     {reading.position_labels[i] ?? dc.position}
                   </p>
-                  <p className="font-serif text-arcana-parchment text-lg font-bold">
-                    <CardName card={dc.card} />
-                  </p>
+                  <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(dc.card, language)}</p>
                 </div>
                 {reading.interpretations?.[i] && (
                   <div className="space-y-2 text-center">
@@ -134,9 +140,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
           {/* Reflection + Actions */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
             <div className="space-y-3">
-              <h2 className="font-serif text-arcana-accent text-lg">
-                <JournalText name="reflectTitle" />
-              </h2>
+              <h2 className="font-serif text-arcana-accent text-lg">{text.reflectTitle}</h2>
               <ul className="space-y-3">
                 {reading.reflection_questions.map((q, i) => (
                   <li key={i} className="flex gap-3 items-start">
@@ -149,9 +153,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
               </ul>
             </div>
             <div className="space-y-3">
-              <h2 className="font-serif text-arcana-accent text-lg">
-                <JournalText name="actionsTitle" />
-              </h2>
+              <h2 className="font-serif text-arcana-accent text-lg">{text.actionsTitle}</h2>
               <ol className="space-y-3">
                 {reading.actions.map((action, i) => (
                   <li key={i} className="flex gap-3 items-start">

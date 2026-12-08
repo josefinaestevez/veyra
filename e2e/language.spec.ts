@@ -1,5 +1,9 @@
 import { test, expect } from "./fixtures";
 import { switchLanguage } from "./helpers";
+import { cardKeywords, cardName, getCard } from "@/lib/cards";
+import { cardDescription } from "@/lib/cardDescriptions";
+
+const fool = getCard("the-fool")!;
 
 const SPANISH_TITLE = "Veyra — Tarot para la autorreflexión";
 
@@ -11,6 +15,13 @@ test.describe("a Spanish browser, before any script runs", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page).toHaveTitle(SPANISH_TITLE);
     await expect(page.getByRole("link", { name: "Iniciar lectura" }).first()).toBeVisible();
+  });
+
+  test("card pages are translated on the server", async ({ page }) => {
+    await page.goto("/the-tarot/the-fool");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
+    await expect(page.getByText(cardDescription(fool).es)).toBeVisible();
+    await expect(page.getByText(cardKeywords(fool, "es")[0], { exact: true })).toBeVisible();
   });
 });
 
@@ -42,6 +53,15 @@ test.describe("the saved choice", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
+  });
+
+  test("a card page follows a language switch", async ({ page }) => {
+    await page.goto("/the-tarot/the-fool");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
+    await switchLanguage(page, "en");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "en"));
+    await expect(page.getByText(cardDescription(fool).en)).toBeVisible();
+    await expect(page.getByRole("img", { name: cardName(fool, "en") })).toBeVisible();
   });
 
   test("carries over a choice saved in localStorage before the cookie existed", async ({ page, context }) => {
