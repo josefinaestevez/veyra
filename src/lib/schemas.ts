@@ -7,12 +7,13 @@ export const MAX_INPUT_LENGTH = 500;
 
 const language = z.enum(["en", "es"]).catch("en");
 
+// Cleaned before trimming, so the spaces next to a removed character go too.
 const intention = z
   .string()
-  .trim()
-  .max(MAX_INPUT_LENGTH)
+  .transform((value) => savableText(value).trim())
+  .pipe(z.string().max(MAX_INPUT_LENGTH))
   .nullish()
-  .transform((value) => (value ? savableText(value) : null) || null);
+  .transform((value) => value || null);
 
 /** Every reading is a full spread: one card per position (past, present, future). */
 const SPREAD_SIZE = SPREAD_POSITIONS.length;
@@ -59,12 +60,12 @@ export const MAX_LIST_LENGTH = 5;
 // Lone surrogates (Postgres rejects them in JSON) and control characters other
 // than tab and line breaks (it rejects NUL; JSON would write the rest as 6-byte
 // \uXXXX escapes, past the 3 bytes a code unit takes otherwise).
-const UNSAVABLE =
-  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+// Pairs are matched first and kept; no lookbehind, which Safari before 16.4 lacks.
+const UNSAVABLE = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]|[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 /** `value` without characters the database can't store or would store large. */
 export function savableText(value: string): string {
-  return value.replace(UNSAVABLE, "");
+  return value.replace(UNSAVABLE, (match) => (match.length === 2 ? match : ""));
 }
 
 /** Cuts `value` to `max` UTF-16 code units without splitting a character, after `savableText`. */

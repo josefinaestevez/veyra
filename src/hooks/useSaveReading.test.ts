@@ -141,7 +141,7 @@ describe("useSaveReading, signed in", () => {
   });
 
   it("reports a full journal", async () => {
-    fetchMock.mockResolvedValueOnce(Response.json({ error: "journal_full" }, { status: 507 }));
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "journal_full" }, { status: 409 }));
     const { result } = render();
 
     act(() => result.current.save());

@@ -114,13 +114,13 @@ describe("POST /api/readings", () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it("returns 507 when the reader's journal is full", async () => {
+  it("returns 409 when the reader's journal is full", async () => {
     fakeSupabase.user = USER;
-    fakeSupabase.result = { data: null, error: { code: "PT507", message: "The journal is full" } };
+    fakeSupabase.result = { data: null, error: { code: "PT409", message: "The journal is full" } };
 
     const response = await POST(post(validBody));
 
-    expect(response.status).toBe(507);
+    expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ error: "journal_full" });
     expect(console.error).not.toHaveBeenCalled();
   });

@@ -30,8 +30,8 @@ export async function POST(request: Request) {
   if (error?.code === "PT429") {
     return NextResponse.json({ error: SAVE_LIMIT_ERROR }, { status: 429 });
   }
-  if (error?.code === "PT507") {
-    return NextResponse.json({ error: JOURNAL_FULL_ERROR }, { status: 507 });
+  if (error?.code === "PT409") {
+    return NextResponse.json({ error: JOURNAL_FULL_ERROR }, { status: 409 });
   }
   if (error) {
     console.error("Saving reading failed:", error);

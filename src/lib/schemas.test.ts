@@ -136,6 +136,11 @@ describe("readingResponseSchema", () => {
     expect(truncateText("a\u0000b\u0001c\u007F", 10)).toBe("abc");
     expect(truncateText("line\nnext\ttab\r", 20)).toBe("line\nnext\ttab\r");
     expect(saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: "a\u0000b", reading }).intention).toBe("ab");
+    expect(
+      saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: "\u0007 \u0007", reading }).intention
+    ).toBeNull();
+    expect(saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: "hi \u0000", reading }).intention).toBe("hi");
+    expect(truncateText("🌙ok", 10)).toBe("🌙ok");
   });
 
   it("keeps the largest reading under the database's 64 KB limit (#142)", () => {
