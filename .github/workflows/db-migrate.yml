@@ -1,0 +1,69 @@
+name: Database migrations
+
+# Applies new files in supabase/migrations to the hosted project after they
+# merge to main (#153). Vercel deploys the code at the same time, in either
+# order, so a migration ships in its own PR, merged before the code that uses
+# it, and must also work with the code already live (see the README).
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply the migrations (otherwise only list what would run)"
+        type: boolean
+        default: false
+
+# One applying run at a time, never cancelled halfway. Dry runs get their own
+# group, so one never replaces a queued run that applies.
+concurrency:
+  group: db-migrate-${{ github.event_name == 'push' || inputs.apply }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Apply migrations
+    # Only what is on main reaches production, also when run by hand.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The secrets live in this environment; limit its deployment branches to main.
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The PR's check ran against main as it was then; another migration may
+      # have merged since. Check again against main before this push.
+      - name: Check migration order
+        if: github.event_name == 'push'
+        run: scripts/check-migrations.sh "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          # Keep in step with db-tests.yml and the `supabase` devDependency.
+          version: 2.100.1
+      # The secrets reach only the steps that talk to Supabase.
+      - name: Link the project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      - name: List what will run
+        run: supabase db push --dry-run
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      - name: Apply
+        if: github.event_name == 'push' || inputs.apply
+        run: supabase db push --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
