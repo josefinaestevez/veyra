@@ -27,16 +27,21 @@ interface AuthContextValue {
    * Open the auth modal. Optional callback fires after successful sign-in
    * without leaving the page, unless cancelled with the returned function;
    * `keepForReturn` runs before sign-in continues outside the page, and
-   * `view` picks what the window shows first.
+   * `view` picks what the window shows first (sign-up when there is an action
+   * to finish, else sign-in).
    */
   openAuthModal: (onSuccess?: () => void, options?: AuthModalOpenOptions) => () => void;
   closeAuthModal: () => void;
   /** What the window shows when it opens (see AuthModalOpenOptions.view). */
   authModalView: AuthModalView;
+  /** The window was opened to finish an action, which is saving a reading. */
+  authModalSaves: boolean;
   /** The sign-in window's side of the controller (see lib/auth-modal). */
   authReturn: Pick<AuthModalController, "prepareReturn" | "settleSignUp" | "abandonReturn">;
   isAuthModalOpen: boolean;
   signOut: () => Promise<void>;
+  /** The server no longer accepts the session: show the reader as signed out. */
+  expireSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -53,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isConfigured = useSyncExternalStore(subscribeNever, hasSupabaseConfig, () => true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<AuthModalView>("signup");
+  const [authModalSaves, setAuthModalSaves] = useState(false);
   const [modal] = useState(() =>
     createAuthModalController({
       setOpen: setIsAuthModalOpen,
@@ -103,7 +109,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const openAuthModal = useCallback(
     (onSuccess?: () => void, options?: AuthModalOpenOptions) => {
-      setAuthModalView(options?.view ?? "signup");
+      // With nothing to finish after it, the window is a plain sign-in.
+      setAuthModalView(options?.view ?? (onSuccess ? "signup" : "signin"));
+      setAuthModalSaves(Boolean(onSuccess));
       return modal.open(onSuccess, options);
     },
     [modal]
@@ -117,6 +125,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await createClient().auth.signOut();
   }, []);
 
+  const expireSession = useCallback(async () => {
+    if (!hasSupabaseConfig()) return;
+    await createClient().auth.signOut({ scope: "local" });
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -125,9 +138,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         openAuthModal,
         closeAuthModal,
         authModalView,
+        authModalSaves,
         authReturn,
         isAuthModalOpen,
         signOut,
+        expireSession,
       }}
     >
       {children}

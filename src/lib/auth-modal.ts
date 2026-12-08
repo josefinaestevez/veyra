@@ -39,7 +39,7 @@ export type AuthModalView = "signup" | "signin" | "reset";
 export interface AuthModalOpenOptions {
   /** Called right before sign-in continues outside this page. */
   keepForReturn?: (via: AuthReturnVia) => KeptForReturn | void;
-  /** What the window shows first (sign-up by default). Only the window reads it. */
+  /** What the window shows first (see AuthContext for the default). Only the window reads it. */
   view?: AuthModalView;
 }
 

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { translations } from "@/lib/translations";
+import { getRequestLanguage } from "@/lib/request-language";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description: "What Veyra collects, where it goes and what it does not do with your data.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pageMeta } = translations[await getRequestLanguage()];
+  return { ...pageMeta.privacy };
+}
 
 export default function PrivacyLayout({ children }: { children: React.ReactNode }) {
   return <HeaderLayout>{children}</HeaderLayout>;

@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { translations } from "@/lib/translations";
+import { getRequestLanguage } from "@/lib/request-language";
 import { CardNotFoundPage } from "@/components/cards/CardNotFoundPage";
 
-export const metadata: Metadata = { title: "Card Not Found" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { pageMeta } = translations[await getRequestLanguage()];
+  return { ...pageMeta.cardNotFound };
+}
 
 /** Unknown card id. */
 export default function CardNotFound() {

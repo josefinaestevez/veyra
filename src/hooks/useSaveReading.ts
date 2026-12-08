@@ -3,6 +3,8 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { DrawnCard, ReadingResponse, ResumedSave, SaveReadingRequest } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useLeaveWarning } from "@/hooks/useLeaveWarning";
 import { JOURNAL_FULL_ERROR, SAVE_LIMIT_ERROR } from "@/lib/journal";
 import {
   EMAIL_PENDING_TTL_MS,
@@ -56,9 +58,12 @@ interface UseSaveReadingOptions {
  * message. `abandon` drops all of that when the reading goes away.
  */
 export function useSaveReading({ reading, drawnCards, intention, resume }: UseSaveReadingOptions) {
-  const { user, isLoadingAuth, openAuthModal } = useAuth();
+  const { user, isLoadingAuth, openAuthModal, expireSession } = useAuth();
+  // Set below, where the sign-in window is opened; a save can need it again.
+  const signInAgain = useRef(() => {});
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const savedRef = useRef<HTMLParagraphElement>(null);
+  const { t } = useLanguage();
   // Set when the reader pressed Save to journal (directly or through the
   // sign-in window), so the saved message can take focus from the removed
   // button. Not set for the automatic save after Google sign-in.
@@ -99,6 +104,13 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      if (res.status === 401) {
+        // The session is gone, so trying again can't work: ask to sign in, then save.
+        await expireSession().catch(() => {});
+        setSaveState("idle");
+        signInAgain.current();
+        return;
+      }
       if (!res.ok) {
         const refused = await refusal(res);
         if (refused) {
@@ -119,7 +131,7 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
     } finally {
       saving.current = false;
     }
-  }, [saveRequest, forgetKept]);
+  }, [saveRequest, forgetKept, expireSession]);
 
   // Back from a sign-in that left the page: the page restored this reading, so
   // finish the save the reader asked for, at most once, and only for the
@@ -184,8 +196,14 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
       void saveReading();
       return;
     }
+    signInToSave();
+  }
+
+  /** Opens the sign-in window; the reading is saved once the reader is in. */
+  function signInToSave(view?: "signin") {
     cancelPendingSave.current?.();
     cancelPendingSave.current = openAuthModal(saveReading, {
+      view,
       // Sign-in that leaves the page (Google, or the email confirmation link,
       // which opens in a new tab): keep the reading to save it on return, and
       // come back through a URL carrying the one-time code that unlocks it.
@@ -214,6 +232,14 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
       },
     });
   }
+
+  useEffect(() => {
+    signInAgain.current = () => signInToSave("signin");
+  });
+
+  // An unsaved reading lives only in this page, unless a copy was kept.
+  const isUnsaved = useCallback(() => keptNonces.current.size === 0, []);
+  useLeaveWarning(saveState !== "saved", isUnsaved, t.readingDisplay.leaveWarning);
 
   /** Drops the pending save and any kept copy of this reading: a new reading starts, or the reader leaves. */
   function abandon() {

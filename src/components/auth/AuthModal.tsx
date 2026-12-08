@@ -29,7 +29,7 @@ export function AuthModal() {
  * backdrop, and returns focus to the element that opened it.
  */
 function AuthDialog() {
-  const { closeAuthModal, authReturn, authModalView } = useAuth();
+  const { closeAuthModal, authReturn, authModalView, authModalSaves } = useAuth();
   const { t: text } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const focusEmailAfterSwitch = useRef(false);
@@ -41,7 +41,7 @@ function AuthDialog() {
   // The tabs' state; the reset view is reached from (and returns to) sign-in.
   const tab: Tab = view === "reset" ? "signin" : view;
   const isReset = view === "reset";
-  const labels = authModalLabels(text, view);
+  const labels = authModalLabels(text, view, authModalSaves);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);

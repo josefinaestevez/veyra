@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures";
+import { switchLanguage } from "./helpers";
 
-/** Page titles, in English whatever the browser language (it is only known client-side). */
+/** Page titles in English. */
 const TITLES: [path: string, title: string][] = [
   ["/", "Veyra — Tarot for Self-Reflection"],
   ["/reading", "Your Reading · Veyra"],
@@ -25,6 +26,25 @@ test("each page has its own title", async ({ page }) => {
     await expect(page.locator("title"), `${path} has one <title>`).toHaveCount(1);
   }
   expect(new Set(TITLES.map(([, title]) => title)).size).toBe(TITLES.length);
+});
+
+test("page titles follow the chosen language", async ({ page }) => {
+  await page.goto("/");
+  await switchLanguage(page, "es");
+  for (const [path, title] of [
+    ["/reading", "Tu lectura · Veyra"],
+    ["/journal", "Diario · Veyra"],
+    ["/privacy", "Privacidad · Veyra"],
+    ["/no-such-page", "Página no encontrada · Veyra"],
+    ["/the-tarot/no-such-card", "Carta no encontrada · Veyra"],
+  ]) {
+    await page.goto(path);
+    await expect(page, path).toHaveTitle(title);
+  }
+});
+
+test("the server doesn't name its framework", async ({ request }) => {
+  expect((await request.get("/")).headers()["x-powered-by"]).toBeUndefined();
 });
 
 test("the password reset page is not indexed", async ({ page }) => {

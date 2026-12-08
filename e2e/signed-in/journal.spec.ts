@@ -236,3 +236,37 @@ test("a malformed reading is listed without breaking the journal, and can be rem
   await expect(page).toHaveURL(/\/journal$/);
   await expect(page.getByText("No readings saved yet.")).toBeVisible();
 });
+
+test("a long unbroken question wraps inside the entry", async ({ page, admin, account }) => {
+  const intention = `https://example.com/${"averylongpathsegment".repeat(10)}`;
+  const id = await insertReading(admin, account.id, { title: "Long Link", cardIds: ["the-fool"], intention });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await signIn(page, account);
+  await page.goto(`/journal/${id}`);
+  await expect(page.getByText(`“${intention}”`)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test("saving after the session is gone asks to sign in again, then saves", async ({
+  page,
+  context,
+  admin,
+  account,
+}) => {
+  await page.goto("/");
+  await signIn(page, account);
+  await page.getByRole("link", { name: "Start your reading" }).click();
+  await page.getByRole("button", { name: /Open reading/ }).click();
+  await revealAllCards(page, 3);
+  await page.getByRole("button", { name: "Get My Reading" }).click();
+  await context.clearCookies();
+  await page.getByRole("button", { name: "Save to journal" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Welcome back" });
+  await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
+  await dialog.getByLabel("Password").fill(account.password);
+  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("✦ Saved to your journal")).toBeVisible();
+  expect(await readingsOf(admin, account.id)).toHaveLength(1);
+});

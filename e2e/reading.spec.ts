@@ -256,3 +256,22 @@ test.describe("Google sign-in from Save to journal", () => {
     expect(await page.evaluate(() => sessionStorage.getItem("veyra:pending-reading"))).toBeNull();
   });
 });
+
+test("leaving an unsaved reading by a link asks first", async ({ page }) => {
+  await page.goto("/reading");
+  await page.getByRole("button", { name: /Open reading/ }).click();
+  await revealAllCards(page, 3);
+  await page.getByRole("button", { name: "Get My Reading" }).click();
+  const title = page.getByRole("heading", { level: 1, name: FAKE_READING.en.title });
+  await expect(title).toBeVisible();
+  const tarot = page.getByRole("banner").getByRole("link", { name: "The Tarot" });
+
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await tarot.click();
+  await expect(title).toBeVisible();
+  await expect(page).toHaveURL(/\/reading$/);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await tarot.click();
+  await expect(page).toHaveURL(/\/the-tarot$/);
+});
