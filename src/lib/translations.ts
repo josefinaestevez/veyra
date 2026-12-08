@@ -59,6 +59,12 @@ export interface Translations {
     saveRetry: string;
     /** Shown, as an alert, when saving a reading to the journal fails. */
     saveError: string;
+    /** Shown, as an alert, when the reader has saved too many readings this hour. */
+    saveLimited: string;
+    /** Shown, as an alert, when the reader's journal holds as many readings as it can. */
+    journalFull: string;
+    /** The link to the journal shown with `journalFull`. */
+    openJournal: string;
     savedToJournal: string;
   };
   expandable: {
@@ -275,6 +281,9 @@ export const translations: Record<Language, Translations> = {
       saveToJournal: "Save to journal",
       saveRetry: "Try again",
       saveError: "We couldn't save your reading. Please try again.",
+      saveLimited: "You've saved a lot of readings this hour. Please try again later.",
+      journalFull: "Your journal is full. Delete some readings to save new ones.",
+      openJournal: "Open your journal",
       savedToJournal: "✦ Saved to your journal",
     },
     expandable: {
@@ -528,6 +537,9 @@ export const translations: Record<Language, Translations> = {
       saveToJournal: "Guardar en el diario",
       saveRetry: "Intentar de nuevo",
       saveError: "No hemos podido guardar tu lectura. Por favor, inténtalo de nuevo.",
+      saveLimited: "Has guardado muchas lecturas en esta hora. Por favor, inténtalo más tarde.",
+      journalFull: "Tu diario está lleno. Borra algunas lecturas para guardar otras nuevas.",
+      openJournal: "Abrir tu diario",
       savedToJournal: "✦ Guardada en tu diario",
     },
     expandable: {
