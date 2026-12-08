@@ -5,12 +5,15 @@
 -- before #140 stay. `case`, because Postgres may evaluate `and` in any order,
 -- and jsonb_array_length on a non-array raises instead of failing the check.
 alter table public.readings
-  -- 1 to 3 cards (the app saves 3). Each card is stored with the deck's data;
-  -- the three largest come to 777 bytes, so 4 KB leaves room for more text.
+  -- 1 to 3 cards (the app saves 3), each with the card's id and its position,
+  -- which the journal reads. Each is stored with the deck's data; the three
+  -- largest come to 777 bytes, so 4 KB leaves room for more text.
   add constraint readings_drawn_cards_shape check (
     case when jsonb_typeof(drawn_cards) = 'array'
       then jsonb_array_length(drawn_cards) between 1 and 3
         and octet_length(drawn_cards::text) <= 4096
+        and not jsonb_path_exists(drawn_cards,
+          '$[*] ? (!(exists(@.card.id ? (@.type() == "string")) && exists(@.position ? (@.type() == "string"))))')
       else false end
   ) not valid,
   -- The app's largest reading is about 47 KB as UTF-8 (READING_TEXT_LIMITS
@@ -24,7 +27,8 @@ alter table public.readings
   add constraint readings_intention_length check (char_length(intention) <= 500) not valid;
 
 -- Saves by signed-in readers (direct inserts included) are limited to 30 an
--- hour and 1,000 kept readings each, so one account can't fill the database.
+-- hour and 1,000 kept readings each, about 68 MB per account at most. That
+-- bounds what one account can store; many accounts are a sign-up question.
 -- The hourly count comes from a log the reader can't see or delete from, so
 -- deleting readings doesn't free up saves, and a per-reader lock makes
 -- parallel saves wait their turn instead of all counting the same rows.
@@ -38,12 +42,18 @@ create index reading_saves_user_saved_idx on private.reading_saves (user_id, sav
 alter table private.reading_saves enable row level security;
 
 -- Runs as its owner, to use the log; private isn't exposed by the Supabase API.
-create function private.record_reading_save(reader uuid) returns void
+-- Always counts against the signed-in reader, whoever calls it.
+create function private.record_reading_save() returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  reader uuid := (select auth.uid());
 begin
+  if reader is null then
+    raise exception 'Saving a reading needs a signed-in reader' using errcode = '42501';
+  end if;
   perform pg_advisory_xact_lock(hashtextextended('reading_saves:' || reader::text, 0));
   delete from private.reading_saves where user_id = reader and saved_at <= now() - interval '1 hour';
   if (select count(*) from private.reading_saves where user_id = reader) >= 30 then
@@ -56,9 +66,9 @@ begin
 end;
 $$;
 
-revoke all on function private.record_reading_save(uuid) from public;
+revoke all on function private.record_reading_save() from public;
 grant usage on schema private to authenticated;
-grant execute on function private.record_reading_save(uuid) to authenticated;
+grant execute on function private.record_reading_save() to authenticated;
 
 -- For signed-in readers only: the database sets the save time, so it can't be
 -- backdated, and the limits above apply. PT429 and PT507 make the Supabase API
@@ -71,9 +81,9 @@ as $$
 begin
   if current_user = 'authenticated' then
     new.created_at := now();
-    -- The reader, not new.user_id: an insert for someone else fails row-level
-    -- security anyway, and must not count against them.
-    perform private.record_reading_save((select auth.uid()));
+    -- Counts against the reader, not new.user_id: an insert for someone else
+    -- fails row-level security anyway, and must not count against them.
+    perform private.record_reading_save();
   end if;
   return new;
 end;
