@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { createGlobalCap } from "@/lib/rate-limit";
 
 const MODEL = "gemini-3.5-flash-lite";

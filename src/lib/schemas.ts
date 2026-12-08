@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { SPREAD_POSITIONS } from "@/constants/majorArcana";
 import { spreadFromIds } from "@/lib/cards";
 import { FeedbackRequest, ReadingResponse } from "@/types";

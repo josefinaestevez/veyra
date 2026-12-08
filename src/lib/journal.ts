@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { DrawnCard } from "@/types";
 
 /** How many readings the journal shows at first and each time "Load more" is pressed. */
