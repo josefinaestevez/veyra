@@ -22,12 +22,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const card = ALL_CARDS.find((c) => c.id === id);
   if (!card) notFound();
-  const description = cardDescription(card).en.slice(0, 160);
+  const language = await getRequestLanguage();
+  const name = cardName(card, language);
+  const description = cardDescription(card)[language].slice(0, 160);
+  const shareTitle = language === "es" ? `${name} — Carta del tarot` : `${name} — Tarot Card`;
   return {
-    title: `${card.name} · The Tarot`,
+    title: `${name} · ${translations[language].learn.title}`,
     description,
-    openGraph: { title: `${card.name} — Tarot Card`, description },
-    twitter: { title: `${card.name} — Tarot Card`, description },
+    openGraph: { title: shareTitle, description },
+    twitter: { title: shareTitle, description },
   };
 }
 

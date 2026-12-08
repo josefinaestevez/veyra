@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, cardVariants } from "@josefinaestevez/ui";
 import { ReadingDate } from "@/components/journal/ReadingDate";
-import { cardName } from "@/lib/cards";
-import { spreadLabel } from "@/lib/translations";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { resolveDrawnCards } from "@/lib/cards";
+import { cardName, resolveDrawnCards } from "@/lib/cards";
 import { appendEntries, JOURNAL_PAGE_SIZE, type JournalEntry } from "@/lib/journal";
-import { showingLabel } from "@/lib/translations";
+import { showingLabel, spreadLabel } from "@/lib/translations";
 
 /**
  * The journal's list of readings, newest first. The server renders the first

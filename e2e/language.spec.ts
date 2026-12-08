@@ -58,10 +58,25 @@ test.describe("the saved choice", () => {
   test("a card page follows a language switch", async ({ page }) => {
     await page.goto("/the-tarot/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
+    await expect(page).toHaveTitle(new RegExp(`^${cardName(fool, "es")} · El Tarot`));
     await switchLanguage(page, "en");
+    // Server-rendered text and client components switch together.
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "en"));
     await expect(page.getByText(cardDescription(fool).en)).toBeVisible();
     await expect(page.getByRole("img", { name: cardName(fool, "en") })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page).toHaveTitle(new RegExp(`^${cardName(fool, "en")} · The Tarot`));
+  });
+
+  test("a tab catches up with a language chosen in another tab", async ({ page, context, baseURL }) => {
+    await page.goto("/the-tarot/the-fool");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
+
+    await context.addCookies([{ name: "veyra-language", value: "en", url: baseURL! }]);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "en"));
+    await expect(page.getByRole("banner").getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   });
 
   test("carries over a choice saved in localStorage before the cookie existed", async ({ page, context }) => {
