@@ -25,6 +25,10 @@ export async function POST(request: Request) {
     .select("id")
     .single();
 
+  // The database allows a reader 30 saves an hour (#142).
+  if (error?.code === "PT429") {
+    return NextResponse.json({ error: "Too many saves" }, { status: 429 });
+  }
   if (error) {
     console.error("Saving reading failed:", error);
     return NextResponse.json({ error: "Could not save reading" }, { status: 500 });

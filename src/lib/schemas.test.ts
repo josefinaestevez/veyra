@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_INPUT_LENGTH,
+  MAX_LIST_LENGTH,
+  READING_TEXT_LIMITS,
+  truncateText,
   feedbackRequestSchema,
   readingRequestSchema,
   readingResponseSchema,
@@ -118,8 +121,36 @@ describe("readingResponseSchema", () => {
       actions: Array.from({ length: 12 }, (_, i) => `a${i}`),
     });
 
-    expect(result.summary).toHaveLength(4000);
-    expect(result.actions).toHaveLength(10);
+    expect(result.summary).toHaveLength(READING_TEXT_LIMITS.summary);
+    expect(result.actions).toHaveLength(MAX_LIST_LENGTH);
+  });
+
+  it("never cuts a character in half, and replaces lone surrogates", () => {
+    const emoji = "🌙"; // two UTF-16 code units
+    expect(truncateText("x".repeat(199) + emoji, 200)).toBe("x".repeat(199));
+    expect(truncateText("ab" + emoji, 4)).toBe("ab" + emoji);
+    expect(truncateText("a\uD83Db", 10)).toBe("a\uFFFDb");
+  });
+
+  it("keeps the largest reading under the database's 64 KB limit (#142)", () => {
+    // 3 bytes per code unit is the most UTF-8 needs (4 bytes for 2 units).
+    const full = (max: number) => "€".repeat(max);
+    const list = (max: number) => Array.from({ length: MAX_LIST_LENGTH }, () => full(max));
+    const l = READING_TEXT_LIMITS;
+    const largest = saveReadingRequestSchema.parse({
+      cardIds: SPREAD,
+      intention: null,
+      reading: {
+        title: full(l.title),
+        summary: full(l.summary),
+        position_labels: list(l.label),
+        interpretations: Array.from({ length: 3 }, () => ({ short: full(l.short), long: full(l.long) })),
+        reflection_questions: list(l.item),
+        actions: list(l.item),
+        closing: full(l.closing),
+      },
+    }).reading;
+    expect(new TextEncoder().encode(JSON.stringify(largest)).length).toBeLessThan(64 * 1024);
   });
 
   it("saves full spreads only, with an interpretation for each card", () => {

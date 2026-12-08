@@ -24,7 +24,8 @@ import {
   withoutResumeParam,
 } from "@/lib/pending-reading";
 
-export type SaveState = "idle" | "saving" | "saved" | "error";
+/** `limited`: the reader has saved as many readings as an hour allows. */
+export type SaveState = "idle" | "saving" | "saved" | "error" | "limited";
 
 interface UseSaveReadingOptions {
   reading: ReadingResponse;
@@ -85,6 +86,10 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+      if (res.status === 429) {
+        setSaveState("limited");
+        return;
+      }
       if (!res.ok) throw new Error();
       setSaveState("saved");
       // Tell another tab showing this kept reading (the one that asked for an

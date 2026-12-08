@@ -12,7 +12,7 @@ const intention = z
   .trim()
   .max(MAX_INPUT_LENGTH)
   .nullish()
-  .transform((value) => value || null);
+  .transform((value) => value?.toWellFormed() || null);
 
 /** Every reading is a full spread: one card per position (past, present, future). */
 const SPREAD_SIZE = SPREAD_POSITIONS.length;
@@ -39,22 +39,48 @@ export const readingRequestSchema = z.object({
 // Model output is shaped leniently: overlong text is truncated, overlong
 // lists are trimmed and missing lists default to empty, so a slightly-off
 // response still renders instead of failing the whole reading.
-const MAX_TEXT_LENGTH = 4000;
-const MAX_LIST_LENGTH = 10;
-const text = z.string().transform((value) => value.slice(0, MAX_TEXT_LENGTH));
-const textList = z
-  .array(text)
-  .default([])
-  .transform((list) => list.slice(0, MAX_LIST_LENGTH));
+//
+// The limits are well above what the prompt asks for (a sentence, a
+// paragraph, three items), and they bound a saved reading: at most 15,500
+// UTF-16 code units, about 47 KB as UTF-8. The database rejects readings over
+// 64 KB (#142), so keep the sum under that if a limit grows.
+export const READING_TEXT_LIMITS = {
+  title: 200,
+  summary: 1000,
+  label: 100,
+  short: 500,
+  long: 3000,
+  item: 300,
+  closing: 500,
+} as const;
+export const MAX_LIST_LENGTH = 5;
 
+/**
+ * Cuts `value` to `max` UTF-16 code units without splitting a character, and
+ * replaces any lone surrogate: Postgres rejects them in JSON.
+ */
+export function truncateText(value: string, max: number): string {
+  let cut = value.slice(0, max);
+  if (cut.length > 0 && cut.length < value.length && /[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
+  return cut.toWellFormed();
+}
+
+const text = (max: number) => z.string().transform((value) => truncateText(value, max));
+const textList = (max: number) =>
+  z
+    .array(text(max))
+    .default([])
+    .transform((list) => list.slice(0, MAX_LIST_LENGTH));
+
+const limits = READING_TEXT_LIMITS;
 const readingShape = z.object({
-  title: text,
-  summary: text,
-  position_labels: textList,
-  interpretations: z.array(z.object({ short: text, long: text })),
-  reflection_questions: textList,
-  actions: textList,
-  closing: text,
+  title: text(limits.title),
+  summary: text(limits.summary),
+  position_labels: textList(limits.label),
+  interpretations: z.array(z.object({ short: text(limits.short), long: text(limits.long) })),
+  reflection_questions: textList(limits.item),
+  actions: textList(limits.item),
+  closing: text(limits.closing),
 });
 
 /**

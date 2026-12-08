@@ -102,6 +102,16 @@ describe("POST /api/readings", () => {
     expect(response.status).toBe(500);
     expect(JSON.stringify(await response.json())).not.toContain("secret");
   });
+
+  it("returns 429 when the database's hourly save limit is reached", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: null, error: { code: "PT429", message: "Too many readings saved in the last hour" } };
+
+    const response = await POST(post(validBody));
+
+    expect(response.status).toBe(429);
+    expect(console.error).not.toHaveBeenCalled();
+  });
 });
 
 function get(query = "") {

@@ -99,14 +99,16 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
         <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
 
         <div className="flex flex-col items-center gap-3">
-          {saveState === "error" && (
+          {(saveState === "error" || saveState === "limited") && (
             <p role="alert" className="font-sans text-arcana-mist text-sm">
-              {t.readingDisplay.saveError}
+              {saveState === "limited" ? t.readingDisplay.saveLimited : t.readingDisplay.saveError}
             </p>
           )}
           {saveState !== "saved" && (
             <Button variant="primary" onClick={save} isLoading={saveState === "saving"}>
-              {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}
+              {saveState === "error" || saveState === "limited"
+                ? t.readingDisplay.saveRetry
+                : t.readingDisplay.saveToJournal}
             </Button>
           )}
           {saveState === "saved" && (
