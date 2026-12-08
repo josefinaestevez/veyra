@@ -81,6 +81,7 @@ Use Node 26, the version in `.nvmrc` (`nvm use` picks it up).
 3. Apply the database migrations to your own Supabase project, once, when you set it up:
 
    ```bash
+   npx supabase link --project-ref <your-project-ref>   # asks for the database password
    npx supabase db push
    ```
 
@@ -116,7 +117,7 @@ New migrations reach the hosted database on their own: `db-migrate.yml` runs `su
 - It must also work with the code already live: add columns, tables or constraints the old code tolerates first, and remove things in a later PR.
 - A migration already on `main` is never edited; add a new one. New migrations are dated after the latest one on `main` (rename yours if another merged first). The database tests check both on every PR (`scripts/check-migrations.sh`), and `db-migrate.yml` checks again against the previous `main` before applying, in case another migration merged in between; update a migration PR's branch before merging it.
 
-It reads one secret from the `production` environment (**Settings → Environments → production**; limit its deployment branches to `main`): `SUPABASE_DB_URL`, the **Session pooler** connection string from the project's **Connect** dialog, with the database password filled in (URL-encode any special characters in it). The session pooler is used because GitHub's runners have no IPv6, which the direct database host needs.
+It reads one secret from the `production` environment (**Settings → Environments → production**; limit its deployment branches to `main`): `SUPABASE_DB_URL`, the **Session pooler** connection string (port 5432, not the transaction pooler on 6543) from the project's **Connect** dialog, with the database password filled in (URL-encode any special characters in it). The session pooler is used because GitHub's runners have no IPv6, which the direct database host needs.
 
 ## Card images
 

@@ -53,11 +53,17 @@ jobs:
       # need (the direct database host is IPv6 only), and no access token. The
       # secret reaches only the steps that talk to the database.
       - name: List what will run
-        run: supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::SUPABASE_DB_URL is not set in the production environment"; exit 1; }
+          case "$SUPABASE_DB_URL" in *:6543/*) echo "::error::SUPABASE_DB_URL is the transaction pooler (port 6543); use the session pooler (5432)"; exit 1;; esac
+          supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       - name: Apply
         if: github.event_name == 'push' || inputs.apply
-        run: supabase db push --db-url "$SUPABASE_DB_URL" --yes
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::SUPABASE_DB_URL is not set in the production environment"; exit 1; }
+          case "$SUPABASE_DB_URL" in *:6543/*) echo "::error::SUPABASE_DB_URL is the transaction pooler (port 6543); use the session pooler (5432)"; exit 1;; esac
+          supabase db push --db-url "$SUPABASE_DB_URL" --yes
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
