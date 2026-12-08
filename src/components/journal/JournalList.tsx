@@ -3,12 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Button, cardVariants } from "@josefinaestevez/ui";
-import { CardName } from "@/components/cards/CardText";
-import { ReadingDate, SpreadLabel } from "@/components/journal/JournalText";
+import { ReadingDate } from "@/components/journal/ReadingDate";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { resolveDrawnCards } from "@/lib/cards";
+import { cardName, resolveDrawnCards } from "@/lib/cards";
 import { appendEntries, JOURNAL_PAGE_SIZE, type JournalEntry } from "@/lib/journal";
-import { showingLabel } from "@/lib/translations";
+import { showingLabel, spreadLabel } from "@/lib/translations";
 
 /**
  * The journal's list of readings, newest first. The server renders the first
@@ -16,7 +15,7 @@ import { showingLabel } from "@/lib/translations";
  * never loads every reading at once. `total` is how many the reader has saved.
  */
 export function JournalList({ initialEntries, total }: { initialEntries: JournalEntry[]; total: number }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [entries, setEntries] = useState(initialEntries);
   // A short page means the end, even if `total` is stale (readings removed elsewhere).
   const [reachedEnd, setReachedEnd] = useState(initialEntries.length < JOURNAL_PAGE_SIZE);
@@ -74,7 +73,7 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
                   <ReadingDate iso={entry.created_at} />
                 </p>
                 <span className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-                  <SpreadLabel count={entry.drawn_cards.length} />
+                  {spreadLabel(t, entry.drawn_cards.length)}
                 </span>
               </div>
 
@@ -95,7 +94,7 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
                     key={dc.card.id}
                     className="font-sans text-xs text-arcana-accent border border-arcana-accent/15 rounded-full px-2.5 py-0.5"
                   >
-                    <CardName card={dc.card} />
+                    {cardName(dc.card, language)}
                   </span>
                 ))}
               </div>

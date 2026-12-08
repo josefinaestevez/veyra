@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(BASE_URL),
     // Pages set their own title; the template adds the app name, e.g. "The Tarot · Veyra".
-    // Page titles are still in English; only the site's default title and description follow the language.
+    // The default title and description, and the tarot pages' titles, follow the language; other page titles are English.
     title: { default: siteMeta.title, template: "%s · Veyra" },
     description: siteMeta.description,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Veyra" },

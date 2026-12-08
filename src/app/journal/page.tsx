@@ -5,7 +5,8 @@ import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { JournalNotice } from "@/components/journal/JournalNotice";
 import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { JournalList } from "@/components/journal/JournalList";
-import { JournalText, SavedReadingsCount } from "@/components/journal/JournalText";
+import { getRequestLanguage } from "@/lib/request-language";
+import { savedReadingsLabel, translations } from "@/lib/translations";
 import { JOURNAL_LIST_COLUMNS, journalListResult, journalPageRange, type JournalEntry } from "@/lib/journal";
 
 export const metadata: Metadata = {
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function JournalPage() {
+  const t = translations[await getRequestLanguage()];
+  const text = t.journal;
   const supabase = await createClient();
   const {
     data: { user },
@@ -25,9 +28,7 @@ export default async function JournalPage() {
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl">
-            <JournalText name="title" />
-          </h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">{text.title}</h1>
           <JournalSignIn />
         </main>
       </HeaderLayout>
@@ -47,9 +48,7 @@ export default async function JournalPage() {
     return (
       <HeaderLayout>
         <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl">
-            <JournalText name="title" />
-          </h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">{text.title}</h1>
           <JournalNotice kind="loadError" />
         </main>
       </HeaderLayout>
@@ -63,11 +62,9 @@ export default async function JournalPage() {
     <HeaderLayout>
       <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
         <header className="space-y-2">
-          <h1 className="font-serif text-arcana-parchment text-4xl">
-            <JournalText name="title" />
-          </h1>
+          <h1 className="font-serif text-arcana-parchment text-4xl">{text.title}</h1>
           <p className="font-sans text-arcana-muted text-sm">
-            <SavedReadingsCount count={total} />
+            {total === 0 ? text.empty : savedReadingsLabel(t, total)}
           </p>
         </header>
 
@@ -76,14 +73,12 @@ export default async function JournalPage() {
             <p aria-hidden="true" className="font-serif text-arcana-mist/40 text-2xl">
               ✦
             </p>
-            <p className="font-sans text-arcana-muted text-sm">
-              <JournalText name="emptyHint" />
-            </p>
+            <p className="font-sans text-arcana-muted text-sm">{text.emptyHint}</p>
             <Link
               href="/reading"
               className="inline-block font-sans text-xs uppercase tracking-widest text-arcana-accent hover:text-arcana-parchment transition-colors mt-2"
             >
-              <JournalText name="startReading" />
+              {text.startReading}
             </Link>
           </div>
         ) : (
