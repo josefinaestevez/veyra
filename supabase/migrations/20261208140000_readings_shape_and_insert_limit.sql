@@ -13,21 +13,57 @@ alter table public.readings
         and octet_length(drawn_cards::text) <= 4096
       else false end
   ) not valid,
-  -- The app's largest reading is 32 strings of 4,000 UTF-16 code units
-  -- (src/lib/schemas.ts): about 384 KB as UTF-8, 768 KB if every character
-  -- were a control character JSON escapes as \uXXXX. 1 MiB covers both.
+  -- The app's largest reading is about 47 KB as UTF-8 (READING_TEXT_LIMITS
+  -- in src/lib/schemas.ts, #165); 64 KB leaves room for the JSON keys.
   add constraint readings_reading_shape check (
     case when jsonb_typeof(reading) = 'object'
-      then octet_length(reading::text) <= 1048576
+      then octet_length(reading::text) <= 65536
       else false end
   ) not valid,
   -- MAX_INPUT_LENGTH in src/lib/schemas.ts.
   add constraint readings_intention_length check (char_length(intention) <= 500) not valid;
 
--- For signed-in readers (direct inserts included): the database sets the
--- save time, so it can't be backdated, and at most 30 readings an hour are
--- saved. PT429 makes the Supabase API answer 429. The service role and the
--- postgres role (migrations, tests, e2e fixtures) are not limited.
+-- Saves by signed-in readers (direct inserts included) are limited to 30 an
+-- hour and 1,000 kept readings each, so one account can't fill the database.
+-- The hourly count comes from a log the reader can't see or delete from, so
+-- deleting readings doesn't free up saves, and a per-reader lock makes
+-- parallel saves wait their turn instead of all counting the same rows.
+create schema if not exists private;
+
+create table private.reading_saves (
+  user_id  uuid        not null references auth.users (id) on delete cascade,
+  saved_at timestamptz not null default now()
+);
+create index reading_saves_user_saved_idx on private.reading_saves (user_id, saved_at);
+alter table private.reading_saves enable row level security;
+
+-- Runs as its owner, to use the log; private isn't exposed by the Supabase API.
+create function private.record_reading_save(reader uuid) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('reading_saves:' || reader::text, 0));
+  delete from private.reading_saves where user_id = reader and saved_at <= now() - interval '1 hour';
+  if (select count(*) from private.reading_saves where user_id = reader) >= 30 then
+    raise exception 'Too many readings saved in the last hour' using errcode = 'PT429';
+  end if;
+  if (select count(*) from public.readings where user_id = reader) >= 1000 then
+    raise exception 'The journal is full' using errcode = 'PT507';
+  end if;
+  insert into private.reading_saves (user_id) values (reader);
+end;
+$$;
+
+revoke all on function private.record_reading_save(uuid) from public;
+grant usage on schema private to authenticated;
+grant execute on function private.record_reading_save(uuid) to authenticated;
+
+-- For signed-in readers only: the database sets the save time, so it can't be
+-- backdated, and the limits above apply. PT429 and PT507 make the Supabase API
+-- answer 429 and 507. The service role and postgres (migrations, tests, e2e
+-- fixtures) are not limited.
 create function public.readings_before_insert() returns trigger
 language plpgsql
 set search_path = ''
@@ -35,13 +71,9 @@ as $$
 begin
   if current_user = 'authenticated' then
     new.created_at := now();
-    if (
-      select count(*) from public.readings
-      where user_id = new.user_id and created_at > now() - interval '1 hour'
-    ) >= 30 then
-      raise exception 'Too many readings saved in the last hour'
-        using errcode = 'PT429';
-    end if;
+    -- The reader, not new.user_id: an insert for someone else fails row-level
+    -- security anyway, and must not count against them.
+    perform private.record_reading_save((select auth.uid()));
   end if;
   return new;
 end;

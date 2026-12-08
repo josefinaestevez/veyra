@@ -4,25 +4,29 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(26);
 
 insert into auth.users (id, email, aud, role)
 values
   ('44444444-4444-4444-4444-444444444444', 'd@example.com', 'authenticated', 'authenticated'),
-  ('55555555-5555-5555-5555-555555555555', 'e@example.com', 'authenticated', 'authenticated');
+  ('55555555-5555-5555-5555-555555555555', 'e@example.com', 'authenticated', 'authenticated'),
+  ('66666666-6666-6666-6666-666666666666', 'f@example.com', 'authenticated', 'authenticated');
 
--- The app's largest reading: 32 strings of 4,000 code units. `big(c)` builds
--- it from one character, '€' (3 bytes in UTF-8) or a control character that
--- JSON escapes to 6 bytes.
-create function pg_temp.big(c text) returns jsonb language sql as $$
+-- F already keeps 1,000 readings (saved by the server, which isn't limited).
+insert into public.readings (user_id, drawn_cards, reading)
+select '66666666-6666-6666-6666-666666666666', '[{}]', '{}' from generate_series(1, 1000);
+
+-- The app's largest reading (READING_TEXT_LIMITS in src/lib/schemas.ts), every
+-- character '€', 3 bytes in UTF-8, the most a UTF-16 code unit takes.
+create function pg_temp.largest() returns jsonb language sql as $$
   select jsonb_build_object(
-    'title', repeat(c, 4000), 'summary', repeat(c, 4000), 'closing', repeat(c, 4000),
-    'position_labels', (select jsonb_agg(repeat(c, 4000)) from generate_series(1, 3)),
-    'interpretations', (select jsonb_agg(jsonb_build_object('short', repeat(c, 4000), 'long', repeat(c, 4000))) from generate_series(1, 3)),
-    'reflection_questions', (select jsonb_agg(repeat(c, 4000)) from generate_series(1, 10)),
-    'actions', (select jsonb_agg(repeat(c, 4000)) from generate_series(1, 10)))
+    'title', repeat('€', 200), 'summary', repeat('€', 1000), 'closing', repeat('€', 500),
+    'position_labels', (select jsonb_agg(repeat('€', 100)) from generate_series(1, 5)),
+    'interpretations', (select jsonb_agg(jsonb_build_object('short', repeat('€', 500), 'long', repeat('€', 3000))) from generate_series(1, 3)),
+    'reflection_questions', (select jsonb_agg(repeat('€', 300)) from generate_series(1, 5)),
+    'actions', (select jsonb_agg(repeat('€', 300)) from generate_series(1, 5)))
 $$;
-grant execute on function pg_temp.big(text) to authenticated;
+grant execute on function pg_temp.largest() to authenticated;
 
 select is(
   (select string_agg(conname || ' ' || convalidated, ', ' order by conname)
@@ -54,16 +58,12 @@ select throws_ok(
 select throws_ok($$ select pg_temp.save('[{}]', '[]') $$, '23514', null, 'a reading that is a list is rejected');
 select throws_ok($$ select pg_temp.save('[{}]', '"text"') $$, '23514', null, 'a reading that is a string is rejected');
 select lives_ok(
-  $$ select pg_temp.save('[{}]', pg_temp.big('€')::text) $$,
+  $$ select pg_temp.save('[{}]', pg_temp.largest()::text) $$,
   'the largest reading the app accepts is saved'
 );
-select lives_ok(
-  $$ select pg_temp.save('[{}]', pg_temp.big(chr(1))::text) $$,
-  'the largest reading is saved even if every character is escaped'
-);
 select throws_ok(
-  $$ select pg_temp.save('[{}]', jsonb_build_object('title', repeat('x', 1048576))::text) $$,
-  '23514', null, 'a reading over 1 MiB is rejected'
+  $$ select pg_temp.save('[{}]', jsonb_build_object('title', repeat('x', 65536))::text) $$,
+  '23514', null, 'a reading over 64 KB is rejected'
 );
 select lives_ok($$ select pg_temp.save('[{}]', '{}', repeat('é', 500)) $$, 'a 500-character intention is saved');
 select throws_ok($$ select pg_temp.save('[{}]', '{}', repeat('x', 501)) $$, '23514', null, 'a 501-character intention is rejected');
@@ -80,19 +80,37 @@ select is(
   'but the database replaces it with the time of the save'
 );
 
--- At most 30 readings an hour. D has saved 7 above; save up to 30.
+-- At most 30 saves an hour. Fill D's hour up to 30 (rejected inserts above
+-- rolled back, so they didn't count).
 select lives_ok(
   $$ select pg_temp.save('[{}]', '{}') from generate_series(1, 30 - (select count(*)::int from public.readings)) $$,
   'a reader can save 30 readings in an hour'
 );
 select is((select count(*)::int from public.readings), 30, 'D has 30 readings');
 select throws_ok($$ select pg_temp.save('[{}]', '{}') $$, 'PT429', 'Too many readings saved in the last hour', 'the 31st in an hour is rejected with PT429 (HTTP 429)');
+select lives_ok($$ delete from public.readings $$, 'D deletes their readings');
+select throws_ok($$ select pg_temp.save('[{}]', '{}') $$, 'PT429', null, 'deleting readings does not free up saves');
+select throws_ok($$ select * from private.reading_saves $$, '42501', null, 'a reader cannot read the save log');
+
+-- A reader saving for someone else fails row-level security, and the attempt
+-- doesn't count against either of them.
+select throws_ok(
+  $$ insert into public.readings (user_id, drawn_cards, reading) values ('55555555-5555-5555-5555-555555555555', '[{}]', '{}') $$,
+  'PT429', null, 'D, at the limit, cannot save as E either'
+);
 
 -- Another reader is not affected.
 select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
 select lives_ok(
   $$ insert into public.readings (user_id, drawn_cards, reading) values ('55555555-5555-5555-5555-555555555555', '[{}]', '{}') $$,
   'the limit is per reader'
+);
+
+-- At most 1,000 kept readings.
+select set_config('request.jwt.claims', '{"sub":"66666666-6666-6666-6666-666666666666","role":"authenticated"}', true);
+select throws_ok(
+  $$ insert into public.readings (user_id, drawn_cards, reading) values ('66666666-6666-6666-6666-666666666666', '[{}]', '{}') $$,
+  'PT507', 'The journal is full', 'a reader with 1,000 readings is rejected with PT507 (HTTP 507)'
 );
 
 -- The server roles are not limited (migrations, tests, e2e fixtures).
