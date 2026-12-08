@@ -14,10 +14,12 @@ const intention = z
   .nullish()
   .transform((value) => value || null);
 
+/** Every reading is a full spread: one card per position (past, present, future). */
+const SPREAD_SIZE = SPREAD_POSITIONS.length;
+
 const spread = z
   .array(z.string())
-  .min(1)
-  .max(SPREAD_POSITIONS.length)
+  .length(SPREAD_SIZE)
   .refine((ids) => new Set(ids).size === ids.length, "Duplicate card ids")
   .transform((ids, ctx) => {
     const cards = spreadFromIds(ids);
@@ -56,24 +58,22 @@ const readingShape = z.object({
 });
 
 /**
- * Fits per-card fields to the spread size, filling missing labels with the
- * spread position; fails only if cards are missing an interpretation.
+ * Fits per-card fields to the spread, filling missing labels with the spread
+ * position; fails only if cards are missing an interpretation.
  */
-function fitToSpread(reading: ReadingResponse, cardCount: number, ctx: z.RefinementCtx): ReadingResponse {
-  if (reading.interpretations.length < cardCount) {
+function fitToSpread(reading: ReadingResponse, ctx: z.RefinementCtx): ReadingResponse {
+  if (reading.interpretations.length < SPREAD_SIZE) {
     ctx.addIssue({ code: "custom", message: "Missing card interpretations" });
     return z.NEVER;
   }
   return {
     ...reading,
-    position_labels: SPREAD_POSITIONS.slice(0, cardCount).map((position, i) => reading.position_labels[i] || position),
-    interpretations: reading.interpretations.slice(0, cardCount),
+    position_labels: SPREAD_POSITIONS.map((position, i) => reading.position_labels[i] || position),
+    interpretations: reading.interpretations.slice(0, SPREAD_SIZE),
   };
 }
 
-export function readingResponseSchema(cardCount: number): z.ZodType<ReadingResponse> {
-  return readingShape.transform((reading, ctx) => fitToSpread(reading, cardCount, ctx));
-}
+export const readingResponseSchema: z.ZodType<ReadingResponse> = readingShape.transform(fitToSpread);
 
 export const saveReadingRequestSchema = z
   .object({
@@ -83,7 +83,7 @@ export const saveReadingRequestSchema = z
   })
   .transform(({ reading, ...rest }, ctx) => ({
     ...rest,
-    reading: fitToSpread(reading, rest.cardIds.length, ctx),
+    reading: fitToSpread(reading, ctx),
   }));
 
 export const feedbackRequestSchema: z.ZodType<FeedbackRequest> = z.object({

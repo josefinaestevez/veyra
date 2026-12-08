@@ -69,16 +69,13 @@ function buildUserPrompt(cards: DrawnCard[], language: Language, intention: stri
     ? `The user is approaching this reading with a specific intention:\n${JSON.stringify(intention)}\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
     : "";
 
-  const spreadNote =
-    cards.length === 1
-      ? "This is a single-card quick reading. Respond with exactly 1 position_label and 1 interpretation."
-      : "This is a 3-card spread reading. Respond with exactly 3 position_labels and 3 interpretations.";
+  const spreadNote = "This is a 3-card spread reading. Respond with exactly 3 position_labels and 3 interpretations.";
 
   const cardLines = cards
     .map(({ card, position }) => `- ${position.toUpperCase()}: ${card.name} (keywords: ${card.keywords.join(", ")})`)
     .join("\n");
 
-  return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the card(s) drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
+  return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -96,7 +93,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       prompt: buildUserPrompt(cards, language, intention),
       systemInstruction: SYSTEM_PROMPT,
       temperature: 0.9,
-      schema: readingResponseSchema(cards.length),
+      schema: readingResponseSchema,
     });
     return NextResponse.json(reading);
   } catch (err) {

@@ -209,12 +209,12 @@ export function useReading(language: Language): UseReadingReturn {
   /** "I have a question" path — store intention then draw cards */
   const commitIntention = useCallback((intention: string) => {
     dispatch({ type: "SET_INTENTION", intention });
-    dispatch({ type: "START_DRAW", cards: drawCards(3) });
+    dispatch({ type: "START_DRAW", cards: drawCards() });
   }, []);
 
   /** "Blind reading" path — draw cards with no intention */
   const proceedBlind = useCallback(() => {
-    dispatch({ type: "START_DRAW", cards: drawCards(3) });
+    dispatch({ type: "START_DRAW", cards: drawCards() });
   }, []);
 
   /** Submit drawn cards + intention to the reading API */
