@@ -66,10 +66,11 @@ function AuthDialog() {
 
   // Tab pattern: the arrow keys (and Home/End) move between the two tabs and
   // select the one they land on, as the whole form below changes with it.
-  function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
+  function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, focused: Tab) {
     // Leave modified keys (Alt+ArrowLeft is Back) to the browser.
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const index = TABS.indexOf(tab);
+    // From the focused tab, which a pointer or screen reader may have moved off the selected one.
+    const index = TABS.indexOf(focused);
     const next = {
       ArrowRight: TABS[(index + 1) % TABS.length],
       ArrowLeft: TABS[(index - 1 + TABS.length) % TABS.length],
@@ -78,9 +79,8 @@ function AuthDialog() {
     }[e.key];
     if (!next) return;
     e.preventDefault();
-    // Already selected (Home on the first tab): keep any message showing.
-    if (next === tab) return;
-    switchView(next);
+    // Selecting the tab that is already selected changes nothing: keep any message showing.
+    if (next !== tab) switchView(next);
     document.getElementById(tabId(next))?.focus();
   }
 
@@ -211,10 +211,10 @@ function AuthDialog() {
                   type="button"
                   role="tab"
                   aria-selected={tab === t}
-                  aria-controls={panelId}
+                  aria-controls={tab === t ? panelId : undefined}
                   tabIndex={tab === t ? 0 : -1}
                   onClick={() => switchView(t)}
-                  onKeyDown={handleTabKeyDown}
+                  onKeyDown={(e) => handleTabKeyDown(e, t)}
                   className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
                     tab === t ? "bg-arcana-accent/10 text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist"
                   }`}
