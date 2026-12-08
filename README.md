@@ -74,7 +74,7 @@ Use Node 26, the version in `.nvmrc` (`nvm use` picks it up).
    | `FEEDBACK_TO_EMAIL` | no | Where feedback is sent |
    | `NEXT_PUBLIC_URL` | no | Base URL for metadata, sitemap and robots, e.g. `http://localhost:3000` |
 
-   `npm run build` succeeds with none of these set. The `NEXT_PUBLIC_*` values are written into the browser bundle at build time, so set them before building; the others are read at runtime. Without the two Supabase variables (or with a blank one), the app fails on first use, and the server logs or browser console show an error that names them.
+   `npm run build` succeeds with none of these set. The `NEXT_PUBLIC_*` values are written into the browser bundle at build time, so set them before building; the others are read at runtime. Without the two Supabase variables (or with a blank one), readings and the tarot pages still work, signed out. Signing in, saving and the journal and password-reset pages fail (sign-in and password-reset links return to the home page with a sign-in error), and the server logs or browser console show an error that names the variables.
 
    The app is set up for the Gemini API free tier, which has low limits and different data terms; see [docs/ai-quota.md](docs/ai-quota.md#gemini-free-tier).
 

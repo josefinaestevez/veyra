@@ -1,8 +1,17 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import {
   createAuthModalController,
   type AuthModalController,
@@ -32,9 +41,16 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const subscribeNever = () => () => {};
+const hasSupabaseConfig = () => getSupabaseConfig() !== null;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Whether the browser has the Supabase settings. The server and the first
+  // browser render assume it does (loading), so they always match; without
+  // them the browser then shows signed out, with nothing to wait for.
+  const isConfigured = useSyncExternalStore(subscribeNever, hasSupabaseConfig, () => true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<AuthModalView>("signup");
   const [modal] = useState(() =>
@@ -54,6 +70,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }));
 
   useEffect(() => {
+    // Without the Supabase settings the site runs signed out: readings and the
+    // tarot pages work, and signing in shows a generic error (#152).
+    if (!hasSupabaseConfig()) {
+      console.error(
+        "Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Running signed out."
+      );
+      return () => modal.dispose();
+    }
     const supabase = createClient();
     supabase.auth
       .getUser()
@@ -89,6 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     forgetPendingReadings();
+    if (!hasSupabaseConfig()) return;
     await createClient().auth.signOut();
   }, []);
 
@@ -96,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
-        isLoadingAuth,
+        isLoadingAuth: isConfigured && isLoadingAuth,
         openAuthModal,
         closeAuthModal,
         authModalView,

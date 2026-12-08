@@ -3,17 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const supabase = vi.hoisted(() => ({
   codes: [] as string[],
   error: null as { message: string } | null,
+  missingConfig: false,
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({
-    auth: {
-      exchangeCodeForSession: async (code: string) => {
-        supabase.codes.push(code);
-        return { data: {}, error: supabase.error };
+  createClient: async () => {
+    return {
+      auth: {
+        exchangeCodeForSession: async (code: string) => {
+          supabase.codes.push(code);
+          return { data: {}, error: supabase.error };
+        },
       },
-    },
-  }),
+    };
+  },
+}));
+
+vi.mock("@/lib/supabase/config", () => ({
+  getSupabaseConfig: () => (supabase.missingConfig ? null : { url: "https://supabase.test", key: "anon" }),
 }));
 
 import { GET } from "./route";
@@ -28,6 +35,24 @@ describe("GET /auth/callback", () => {
   beforeEach(() => {
     supabase.codes = [];
     supabase.error = null;
+    supabase.missingConfig = false;
+  });
+
+  it("redirects to the auth error page when Supabase is not configured", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    supabase.missingConfig = true;
+    const response = await callback("?code=abc&next=/journal");
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining("NEXT_PUBLIC_SUPABASE_URL"));
+    expect(supabase.codes).toEqual([]);
+  });
+
+  it("sends a reset link home when Supabase is not configured, since the reset page needs it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    supabase.missingConfig = true;
+    const response = await callback("?code=abc&next=/auth/reset-password");
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
   });
 
   afterEach(() => {
