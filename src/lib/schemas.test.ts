@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_INPUT_LENGTH,
+  MAX_LIST_LENGTH,
+  READING_TEXT_LIMITS,
+  truncateText,
   feedbackRequestSchema,
   readingRequestSchema,
   readingResponseSchema,
@@ -118,8 +121,50 @@ describe("readingResponseSchema", () => {
       actions: Array.from({ length: 12 }, (_, i) => `a${i}`),
     });
 
-    expect(result.summary).toHaveLength(4000);
-    expect(result.actions).toHaveLength(10);
+    expect(result.summary).toHaveLength(READING_TEXT_LIMITS.summary);
+    expect(result.actions).toHaveLength(MAX_LIST_LENGTH);
+  });
+
+  it("never cuts a character in half, and replaces lone surrogates", () => {
+    const emoji = "🌙"; // two UTF-16 code units
+    expect(truncateText("x".repeat(199) + emoji, 200)).toBe("x".repeat(199));
+    expect(truncateText("ab" + emoji, 4)).toBe("ab" + emoji);
+    expect(truncateText("a\uD83Db\uDC00c", 10)).toBe("abc");
+  });
+
+  it("drops characters the database rejects or would store large", () => {
+    expect(truncateText("a\u0000b\u0001c\u007F", 10)).toBe("abc");
+    expect(truncateText("line\nnext\ttab\r", 20)).toBe("line\nnext\ttab\r");
+    expect(saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: "a\u0000b", reading }).intention).toBe("ab");
+    expect(
+      saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: "\u0007 \u0007", reading }).intention
+    ).toBeNull();
+    expect(saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: "hi \u0000", reading }).intention).toBe("hi");
+    expect(truncateText("🌙ok", 10)).toBe("🌙ok");
+  });
+
+  it("keeps the largest reading under the database's 64 KB limit (#142)", () => {
+    // 3 bytes per code unit is the most once control characters are dropped
+    // (4 bytes for 2 units; '"' and '\\' escape to 2). Measured like the
+    // database, which adds a space after each ':' and ','.
+    const full = (max: number) => "€".repeat(max);
+    const list = (max: number) => Array.from({ length: MAX_LIST_LENGTH }, () => full(max));
+    const l = READING_TEXT_LIMITS;
+    const largest = saveReadingRequestSchema.parse({
+      cardIds: SPREAD,
+      intention: null,
+      reading: {
+        title: full(l.title),
+        summary: full(l.summary),
+        position_labels: list(l.label),
+        interpretations: Array.from({ length: 3 }, () => ({ short: full(l.short), long: full(l.long) })),
+        reflection_questions: list(l.item),
+        actions: list(l.item),
+        closing: full(l.closing),
+      },
+    }).reading;
+    const asJsonb = JSON.stringify(largest).replace(/[:,]/g, "$& ");
+    expect(new TextEncoder().encode(asJsonb).length).toBeLessThan(64 * 1024);
   });
 
   it("saves full spreads only, with an interpretation for each card", () => {

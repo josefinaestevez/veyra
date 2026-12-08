@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { JOURNAL_LIST_COLUMNS, journalPageRange, parseOffset } from "@/lib/journal";
+import { JOURNAL_FULL_ERROR, SAVE_LIMIT_ERROR } from "@/lib/journal";
 import { parseBody, saveReadingRequestSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -25,6 +26,13 @@ export async function POST(request: Request) {
     .select("id")
     .single();
 
+  // The database's limits (#164): 30 saves an hour, 1,000 kept readings.
+  if (error?.code === "PT429") {
+    return NextResponse.json({ error: SAVE_LIMIT_ERROR }, { status: 429 });
+  }
+  if (error?.code === "PT409") {
+    return NextResponse.json({ error: JOURNAL_FULL_ERROR }, { status: 409 });
+  }
   if (error) {
     console.error("Saving reading failed:", error);
     return NextResponse.json({ error: "Could not save reading" }, { status: 500 });

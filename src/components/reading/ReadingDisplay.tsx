@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { DrawnCard, ReadingResponse, ResumedSave } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { LongInterpretations } from "./LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
-import { Button, Card } from "@josefinaestevez/ui";
+import { Button, Card, buttonVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardName } from "@/lib/cards";
 import { useSaveReading } from "@/hooks/useSaveReading";
@@ -99,12 +100,22 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
         <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
 
         <div className="flex flex-col items-center gap-3">
-          {saveState === "error" && (
+          {(saveState === "error" || saveState === "limited" || saveState === "full") && (
             <p role="alert" className="font-sans text-arcana-mist text-sm">
-              {t.readingDisplay.saveError}
+              {saveState === "limited"
+                ? t.readingDisplay.saveLimited
+                : saveState === "full"
+                  ? t.readingDisplay.journalFull
+                  : t.readingDisplay.saveError}
             </p>
           )}
-          {saveState !== "saved" && (
+          {/* A full journal won't take this reading until some are deleted there. */}
+          {saveState === "full" && (
+            <Link href="/journal" className={buttonVariants({ variant: "primary" })}>
+              {t.readingDisplay.openJournal}
+            </Link>
+          )}
+          {saveState !== "saved" && saveState !== "full" && (
             <Button variant="primary" onClick={save} isLoading={saveState === "saving"}>
               {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}
             </Button>

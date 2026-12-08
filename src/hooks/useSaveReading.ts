@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { DrawnCard, ReadingResponse, ResumedSave, SaveReadingRequest } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
+import { JOURNAL_FULL_ERROR, SAVE_LIMIT_ERROR } from "@/lib/journal";
 import {
   EMAIL_PENDING_TTL_MS,
   OAUTH_PENDING_TTL_MS,
@@ -24,7 +25,20 @@ import {
   withoutResumeParam,
 } from "@/lib/pending-reading";
 
-export type SaveState = "idle" | "saving" | "saved" | "error";
+/**
+ * `limited`: the reader has saved as many readings as an hour allows;
+ * `full`: their journal holds as many as it can.
+ */
+export type SaveState = "idle" | "saving" | "saved" | "error" | "limited" | "full";
+
+/** Which limit refused a save, from the route's error (not any 429 on the way). */
+async function refusal(res: Response): Promise<"limited" | "full" | null> {
+  const body: unknown = await res.json().catch(() => null);
+  const error = body && typeof body === "object" && "error" in body ? body.error : null;
+  if (error === SAVE_LIMIT_ERROR) return "limited";
+  if (error === JOURNAL_FULL_ERROR) return "full";
+  return null;
+}
 
 interface UseSaveReadingOptions {
   reading: ReadingResponse;
@@ -85,7 +99,14 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const refused = await refusal(res);
+        if (refused) {
+          setSaveState(refused);
+          return;
+        }
+        throw new Error();
+      }
       setSaveState("saved");
       // Tell another tab showing this kept reading (the one that asked for an
       // email sign-up) that it is saved, so it doesn't offer a second save.
