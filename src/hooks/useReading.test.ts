@@ -107,9 +107,9 @@ describe("readingReducer transitions", () => {
   });
 
   it("START_DRAW without an intention is a blind reading", () => {
-    const quick = drawCards(1);
-    const state = run([{ type: "BEGIN_INTENTION" }, { type: "START_DRAW", cards: quick }]);
-    expect(state).toMatchObject({ phase: "drawing", drawnCards: quick, intention: null });
+    const drawn = drawCards();
+    const state = run([{ type: "BEGIN_INTENTION" }, { type: "START_DRAW", cards: drawn }]);
+    expect(state).toMatchObject({ phase: "drawing", drawnCards: drawn, intention: null });
   });
 
   it("FETCH_START moves to loading and clears an earlier error", () => {

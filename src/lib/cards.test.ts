@@ -18,11 +18,12 @@ describe("spreadFromIds", () => {
 });
 
 describe("drawCards", () => {
-  it("draws unique cards from the requested deck", () => {
-    const spread = drawCards(3);
+  it("draws one unique major arcana card per position", () => {
+    const spread = drawCards();
     const ids = spread.map(({ card }) => card.id);
 
     expect(new Set(ids).size).toBe(3);
+    expect(spread.map(({ position }) => position)).toEqual(["past", "present", "future"]);
     expect(spread.every(({ card }) => card.suit === undefined)).toBe(true);
   });
 

@@ -19,11 +19,12 @@ interface ReadingDisplayProps {
   onReset: () => void;
 }
 
+const SPREAD_GRID = "grid gap-8 grid-cols-1 md:grid-cols-3";
+
 export function ReadingDisplay({ reading, drawnCards, intention, resume = null, onReset }: ReadingDisplayProps) {
   const { t, language } = useLanguage();
   const { interpretations } = reading;
   const { saveState, savedRef, save, abandon } = useSaveReading({ reading, drawnCards, intention, resume });
-  const spreadGrid = `grid gap-8 ${drawnCards.length === 1 ? "max-w-sm mx-auto" : "grid-cols-1 md:grid-cols-3"}`;
 
   function handleReset() {
     abandon();
@@ -39,8 +40,8 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
         <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
       </header>
 
-      {/* Card interpretations — 1 column centered for single card, 3-column grid for full spread */}
-      <section className={spreadGrid}>
+      {/* Card interpretations: one column on small screens, three from md up */}
+      <section className={SPREAD_GRID}>
         {drawnCards.map((drawnCard, i) => (
           <Card key={drawnCard.card.id} variant="muted" className="flex flex-col items-center gap-4">
             <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
@@ -74,7 +75,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
       </section>
 
       {/* Single expand toggle for all interpretations */}
-      <LongInterpretations drawnCards={drawnCards} interpretations={interpretations} gridClassName={spreadGrid} />
+      <LongInterpretations drawnCards={drawnCards} interpretations={interpretations} gridClassName={SPREAD_GRID} />
 
       {/* Reflection + Actions */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">

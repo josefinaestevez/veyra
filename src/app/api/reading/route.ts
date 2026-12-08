@@ -49,7 +49,7 @@ You must respond with valid JSON only, matching this exact structure:
 Field guidance:
 - "title": a short evocative title for the reading
 - "summary": 1-2 sentences summarizing the overall energy of the full spread
-- "position_labels": one short label (2-4 words) per card — choose labels that genuinely reflect the energy or role of each card in this specific reading. For a single card, one evocative label (e.g. "The Message", "The Mirror", "The Invitation"). For a 3-card spread, choose labels that form a narrative arc — do NOT default to "Past / Present / Future" unless they truly fit. Examples: "The Root / The Tension / The Invitation"; "What Was / What Pulls / What Opens".
+- "position_labels": one short label (2-4 words) per card — choose labels that genuinely reflect the energy or role of each card in this specific reading. Choose labels that form a narrative arc — do NOT default to "Past / Present / Future" unless they truly fit. Examples: "The Root / The Tension / The Invitation"; "What Was / What Pulls / What Opens".
 - "interpretations": one object per card, in the same order as position_labels
   - "short": 1 sentence capturing the card's core message — shown by default
   - "long": a full paragraph with deeper reflection — revealed when the user asks for more
@@ -69,16 +69,13 @@ function buildUserPrompt(cards: DrawnCard[], language: Language, intention: stri
     ? `The user is approaching this reading with a specific intention:\n${JSON.stringify(intention)}\n\nPlease weave this intention into your interpretation where relevant. If the cards speak to something different, let both coexist honestly.\n\n`
     : "";
 
-  const spreadNote =
-    cards.length === 1
-      ? "This is a single-card quick reading. Respond with exactly 1 position_label and 1 interpretation."
-      : "This is a 3-card spread reading. Respond with exactly 3 position_labels and 3 interpretations.";
+  const spreadNote = "This is a 3-card spread reading. Respond with exactly 3 position_labels and 3 interpretations.";
 
   const cardLines = cards
     .map(({ card, position }) => `- ${position.toUpperCase()}: ${card.name} (keywords: ${card.keywords.join(", ")})`)
     .join("\n");
 
-  return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the card(s) drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
+  return `${langInstruction}${intentionBlock}${spreadNote}\n\nHere are the cards drawn for this reading:\n\n${cardLines}\n\nPlease provide the reading.`;
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -96,7 +93,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       prompt: buildUserPrompt(cards, language, intention),
       systemInstruction: SYSTEM_PROMPT,
       temperature: 0.9,
-      schema: readingResponseSchema(cards.length),
+      schema: readingResponseSchema,
     });
     return NextResponse.json(reading);
   } catch (err) {

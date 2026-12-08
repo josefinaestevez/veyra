@@ -66,10 +66,7 @@ function shuffle<T>(array: T[]): T[] {
   return result;
 }
 
-/**
- * Draw `n` unique cards from the major arcana and bind each to a spread position.
- * Supports 1–3 cards (constrained by SPREAD_POSITIONS length).
- */
-export function drawCards(n: 1 | 2 | 3 = 3): DrawnCard[] {
-  return toSpread(shuffle(MAJOR_ARCANA).slice(0, n));
+/** Draws a spread: one unique major arcana card for each position. */
+export function drawCards(): DrawnCard[] {
+  return toSpread(shuffle(MAJOR_ARCANA).slice(0, SPREAD_POSITIONS.length));
 }

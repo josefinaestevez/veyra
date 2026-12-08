@@ -14,8 +14,8 @@ const USER = { id: "11111111-1111-4111-8111-111111111111" };
 const reading = {
   title: "t",
   summary: "s",
-  position_labels: ["Past"],
-  interpretations: [{ short: "a", long: "b" }],
+  position_labels: ["Past", "Present", "Future"],
+  interpretations: [0, 1, 2].map((i) => ({ short: `a${i}`, long: `b${i}` })),
   reflection_questions: ["q?"],
   actions: ["a"],
   closing: "c",
@@ -43,7 +43,8 @@ afterEach(() => {
 });
 
 describe("POST /api/readings", () => {
-  const validBody = { cardIds: ["the-fool"], intention: "  What now?  ", reading };
+  const cardIds = ["the-fool", "the-magician", "the-high-priestess"];
+  const validBody = { cardIds, intention: "  What now?  ", reading };
 
   it("returns 401 when signed out, without touching the database", async () => {
     const response = await POST(post(validBody));
@@ -53,10 +54,11 @@ describe("POST /api/readings", () => {
 
   it.each([
     ["malformed JSON", "{not json"],
-    ["a missing reading", { cardIds: ["the-fool"], intention: null }],
-    ["an unknown card id", { cardIds: ["not-a-card"], intention: null, reading }],
-    ["duplicate card ids", { cardIds: ["the-fool", "the-fool"], intention: null, reading }],
-    ["an intention that is too long", { cardIds: ["the-fool"], intention: "x".repeat(501), reading }],
+    ["a missing reading", { cardIds, intention: null }],
+    ["a single card", { cardIds: ["the-fool"], intention: null, reading }],
+    ["an unknown card id", { cardIds: ["the-fool", "the-magician", "not-a-card"], intention: null, reading }],
+    ["duplicate card ids", { cardIds: ["the-fool", "the-fool", "the-magician"], intention: null, reading }],
+    ["an intention that is too long", { cardIds, intention: "x".repeat(501), reading }],
   ])("returns 400 for %s", async (_label, body) => {
     fakeSupabase.user = USER;
     const response = await POST(post(body));
@@ -77,9 +79,9 @@ describe("POST /api/readings", () => {
     expect(insert.args[0]).toMatchObject({
       user_id: USER.id,
       intention: "What now?",
-      reading: { title: "t", interpretations: [{ short: "a", long: "b" }] },
+      reading: { title: "t", interpretations: reading.interpretations },
     });
-    expect((insert.args[0] as { drawn_cards: unknown[] }).drawn_cards).toHaveLength(1);
+    expect((insert.args[0] as { drawn_cards: unknown[] }).drawn_cards).toHaveLength(3);
   });
 
   it("ignores a user_id in the body and saves as the signed-in user", async () => {

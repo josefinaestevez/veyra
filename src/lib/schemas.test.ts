@@ -7,33 +7,41 @@ import {
   saveReadingRequestSchema,
 } from "./schemas";
 
+const SPREAD = ["the-fool", "the-magician", "the-high-priestess"];
+
 describe("readingRequestSchema", () => {
   it("accepts card ids and rebuilds the spread", () => {
     const result = readingRequestSchema.parse({
-      cardIds: ["the-fool"],
+      cardIds: SPREAD,
       language: "es",
       intention: "  What am I avoiding?  ",
     });
 
-    expect(result.cardIds[0].card.name).toBe("The Fool");
+    expect(result.cardIds.map(({ card, position }) => [card.name, position])).toEqual([
+      ["The Fool", "past"],
+      ["The Magician", "present"],
+      ["The High Priestess", "future"],
+    ]);
     expect(result.language).toBe("es");
     expect(result.intention).toBe("What am I avoiding?");
   });
 
   it("normalises missing or blank intention to null and unknown language to en", () => {
-    const result = readingRequestSchema.parse({ cardIds: ["the-fool"], language: "fr", intention: "   " });
+    const result = readingRequestSchema.parse({ cardIds: SPREAD, language: "fr", intention: "   " });
 
     expect(result.intention).toBeNull();
     expect(result.language).toBe("en");
   });
 
   it.each([
-    ["unknown card id", { cardIds: ["not-a-card"] }],
-    ["duplicate ids", { cardIds: ["the-fool", "the-fool"] }],
+    ["unknown card id", { cardIds: ["the-fool", "the-magician", "not-a-card"] }],
+    ["duplicate ids", { cardIds: ["the-fool", "the-fool", "the-magician"] }],
     ["no cards", { cardIds: [] }],
+    ["one card", { cardIds: ["the-fool"] }],
+    ["two cards", { cardIds: ["the-fool", "the-magician"] }],
     ["too many cards", { cardIds: ["the-fool", "the-magician", "the-empress", "the-emperor"] }],
     ["client-supplied card objects", { cards: [{ card: { name: "x", keywords: [] }, position: "past" }] }],
-    ["overlong intention", { cardIds: ["the-fool"], intention: "a".repeat(MAX_INPUT_LENGTH + 1) }],
+    ["overlong intention", { cardIds: SPREAD, intention: "a".repeat(MAX_INPUT_LENGTH + 1) }],
   ])("rejects %s", (_, body) => {
     expect(readingRequestSchema.safeParse(body).success).toBe(false);
   });
@@ -74,32 +82,37 @@ describe("readingResponseSchema", () => {
     delete rest.position_labels;
     delete rest.reflection_questions;
     delete rest.actions;
-    const result = readingResponseSchema(3).parse(rest);
+    const result = readingResponseSchema.parse(rest);
 
     expect(result.position_labels).toEqual(["past", "present", "future"]);
     expect(result.reflection_questions).toEqual([]);
     expect(result.actions).toEqual([]);
   });
 
-  it("slices extra interpretations and labels to the card count", () => {
-    const result = readingResponseSchema(1).parse(reading);
+  it("slices extra interpretations and labels to the spread", () => {
+    const extra = { short: "extra", long: "extra" };
+    const result = readingResponseSchema.parse({
+      ...reading,
+      position_labels: ["a", "b", "c", "d"],
+      interpretations: [...reading.interpretations, extra],
+    });
 
-    expect(result.interpretations).toEqual([interpretation]);
-    expect(result.position_labels).toEqual(["a"]);
+    expect(result.interpretations).toEqual([interpretation, interpretation, interpretation]);
+    expect(result.position_labels).toEqual(["a", "b", "c"]);
   });
 
   it("fills missing or blank position labels from the spread positions", () => {
-    const result = readingResponseSchema(3).parse({ ...reading, position_labels: ["a", ""] });
+    const result = readingResponseSchema.parse({ ...reading, position_labels: ["a", ""] });
 
     expect(result.position_labels).toEqual(["a", "present", "future"]);
   });
 
   it("rejects fewer interpretations than cards", () => {
-    expect(readingResponseSchema(3).safeParse({ ...reading, interpretations: [interpretation] }).success).toBe(false);
+    expect(readingResponseSchema.safeParse({ ...reading, interpretations: [interpretation] }).success).toBe(false);
   });
 
   it("truncates overlong text and lists instead of rejecting", () => {
-    const result = readingResponseSchema(3).parse({
+    const result = readingResponseSchema.parse({
       ...reading,
       summary: "x".repeat(5000),
       actions: Array.from({ length: 12 }, (_, i) => `a${i}`),
@@ -109,11 +122,12 @@ describe("readingResponseSchema", () => {
     expect(result.actions).toHaveLength(10);
   });
 
-  it("fits saved readings to the saved spread", () => {
-    const result = saveReadingRequestSchema.parse({ cardIds: ["the-fool"], intention: null, reading });
-    expect(result.reading.interpretations).toHaveLength(1);
+  it("saves full spreads only, with an interpretation for each card", () => {
+    const result = saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: null, reading });
+    expect(result.reading.interpretations).toHaveLength(3);
 
-    const short = { cardIds: ["the-fool", "the-magician"], reading: { ...reading, interpretations: [interpretation] } };
-    expect(saveReadingRequestSchema.safeParse(short).success).toBe(false);
+    const missing = { cardIds: SPREAD, reading: { ...reading, interpretations: [interpretation] } };
+    expect(saveReadingRequestSchema.safeParse(missing).success).toBe(false);
+    expect(saveReadingRequestSchema.safeParse({ cardIds: ["the-fool"], intention: null, reading }).success).toBe(false);
   });
 });
