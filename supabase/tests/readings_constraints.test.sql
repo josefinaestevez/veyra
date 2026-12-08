@@ -1,0 +1,107 @@
+-- The shape checks and the insert limit on public.readings (#142).
+-- Run with `npx supabase test db` against a local Supabase (see README).
+begin;
+
+create extension if not exists pgtap with schema extensions;
+
+select plan(22);
+
+insert into auth.users (id, email, aud, role)
+values
+  ('44444444-4444-4444-4444-444444444444', 'd@example.com', 'authenticated', 'authenticated'),
+  ('55555555-5555-5555-5555-555555555555', 'e@example.com', 'authenticated', 'authenticated');
+
+-- The app's largest reading: 32 strings of 4,000 code units. `big(c)` builds
+-- it from one character, '€' (3 bytes in UTF-8) or a control character that
+-- JSON escapes to 6 bytes.
+create function pg_temp.big(c text) returns jsonb language sql as $$
+  select jsonb_build_object(
+    'title', repeat(c, 4000), 'summary', repeat(c, 4000), 'closing', repeat(c, 4000),
+    'position_labels', (select jsonb_agg(repeat(c, 4000)) from generate_series(1, 3)),
+    'interpretations', (select jsonb_agg(jsonb_build_object('short', repeat(c, 4000), 'long', repeat(c, 4000))) from generate_series(1, 3)),
+    'reflection_questions', (select jsonb_agg(repeat(c, 4000)) from generate_series(1, 10)),
+    'actions', (select jsonb_agg(repeat(c, 4000)) from generate_series(1, 10)))
+$$;
+grant execute on function pg_temp.big(text) to authenticated;
+
+select is(
+  (select string_agg(conname || ' ' || convalidated, ', ' order by conname)
+     from pg_constraint where conrelid = 'public.readings'::regclass and contype = 'c'),
+  'readings_drawn_cards_shape false, readings_intention_length false, readings_reading_shape false',
+  'readings has the three shape checks, for new rows only'
+);
+
+-- Reader D, as the Supabase API would run their insert.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+
+create function pg_temp.save(cards text, reading text, intention text default null) returns void
+language sql as $$
+  insert into public.readings (user_id, intention, drawn_cards, reading)
+  values ('44444444-4444-4444-4444-444444444444', intention, cards::jsonb, reading::jsonb)
+$$;
+
+select lives_ok($$ select pg_temp.save('[{},{},{}]', '{}') $$, 'a 3-card reading is saved');
+select lives_ok($$ select pg_temp.save('[{}]', '{}') $$, 'a 1-card reading is saved, like the ones from before #140');
+select throws_ok($$ select pg_temp.save('[]', '{}') $$, '23514', null, 'a reading without cards is rejected');
+select throws_ok($$ select pg_temp.save('[{},{},{},{}]', '{}') $$, '23514', null, 'a reading with 4 cards is rejected');
+select throws_ok($$ select pg_temp.save('{}', '{}') $$, '23514', null, 'cards that are not a list are rejected');
+select throws_ok($$ select pg_temp.save('"card"', '{}') $$, '23514', null, 'cards that are a string are rejected');
+select throws_ok(
+  $$ select pg_temp.save(jsonb_build_array(repeat('x', 5000))::text, '{}') $$,
+  '23514', null, 'one oversized card is rejected'
+);
+select throws_ok($$ select pg_temp.save('[{}]', '[]') $$, '23514', null, 'a reading that is a list is rejected');
+select throws_ok($$ select pg_temp.save('[{}]', '"text"') $$, '23514', null, 'a reading that is a string is rejected');
+select lives_ok(
+  $$ select pg_temp.save('[{}]', pg_temp.big('€')::text) $$,
+  'the largest reading the app accepts is saved'
+);
+select lives_ok(
+  $$ select pg_temp.save('[{}]', pg_temp.big(chr(1))::text) $$,
+  'the largest reading is saved even if every character is escaped'
+);
+select throws_ok(
+  $$ select pg_temp.save('[{}]', jsonb_build_object('title', repeat('x', 1048576))::text) $$,
+  '23514', null, 'a reading over 1 MiB is rejected'
+);
+select lives_ok($$ select pg_temp.save('[{}]', '{}', repeat('é', 500)) $$, 'a 500-character intention is saved');
+select throws_ok($$ select pg_temp.save('[{}]', '{}', repeat('x', 501)) $$, '23514', null, 'a 501-character intention is rejected');
+
+-- The save time is the database's.
+select lives_ok(
+  $$ insert into public.readings (id, user_id, drawn_cards, reading, created_at)
+     values ('dddddddd-0000-0000-0000-000000000001', '44444444-4444-4444-4444-444444444444', '[{}]', '{}', '2000-01-01') $$,
+  'a reader can send a save time'
+);
+select is(
+  (select created_at from public.readings where id = 'dddddddd-0000-0000-0000-000000000001'),
+  now(),
+  'but the database replaces it with the time of the save'
+);
+
+-- At most 30 readings an hour. D has saved 7 above; save up to 30.
+select lives_ok(
+  $$ select pg_temp.save('[{}]', '{}') from generate_series(1, 30 - (select count(*)::int from public.readings)) $$,
+  'a reader can save 30 readings in an hour'
+);
+select is((select count(*)::int from public.readings), 30, 'D has 30 readings');
+select throws_ok($$ select pg_temp.save('[{}]', '{}') $$, 'PT429', 'Too many readings saved in the last hour', 'the 31st in an hour is rejected with PT429 (HTTP 429)');
+
+-- Another reader is not affected.
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+select lives_ok(
+  $$ insert into public.readings (user_id, drawn_cards, reading) values ('55555555-5555-5555-5555-555555555555', '[{}]', '{}') $$,
+  'the limit is per reader'
+);
+
+-- The server roles are not limited (migrations, tests, e2e fixtures).
+reset role;
+select lives_ok(
+  $$ insert into public.readings (user_id, drawn_cards, reading)
+     select '44444444-4444-4444-4444-444444444444', '[{}]', '{}' from generate_series(1, 5) $$,
+  'the postgres role is not limited'
+);
+
+select * from finish();
+rollback;

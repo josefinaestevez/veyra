@@ -23,7 +23,7 @@ You set an intention, draw three cards, and get a reading that uses tarot symbol
 
 - **A reducer for the reading flow.** `src/hooks/useReading.ts` models the flow as phases (intention, drawing, loading, result, error). The async steps live outside the hook, so each branch is tested with a plain `dispatch`, and every request can be aborted or times out.
 - **Quota handling is explicit.** One retry, a shared deadline and an instance-wide call cap keep the app inside the Gemini free tier; running out shows a calm "try again in a minute" message instead of an error. Details in [docs/ai-quota.md](docs/ai-quota.md).
-- **Privacy in the database.** Row-level security on `readings`, tested with pgTAP against a local Postgres.
+- **Privacy and limits in the database.** Row-level security on `readings`, plus checks on what a reading can hold and a limit of 30 saves an hour per reader, since a signed-in reader can write through the Supabase API directly, past the app's validation. Tested with pgTAP against a local Postgres.
 - **A strict Content-Security-Policy.** Supabase keeps the session in cookies that JavaScript can read, so `src/proxy.ts` gives every page a policy with a fresh nonce: only Next.js's own scripts run, and the browser only talks to the app and Supabase. Every end-to-end test fails if the policy blocks anything.
 - **Validate at the edges.** zod schemas on every request, and a lenient schema for model output so a slightly-off answer still renders.
 - **Tested end to end.** Vitest for the logic, Playwright for the guest and signed-in flows (the latter against a local Supabase), and axe-core on every step of the reading. See [docs/testing.md](docs/testing.md).
@@ -48,7 +48,7 @@ src/
   contexts/       Auth and language providers
   lib/            Supabase clients, Gemini client, validation, rate limiting, API helpers, translations
 supabase/
-  migrations/     Database schema (readings table + RLS policies)
+  migrations/     Database schema (readings table, RLS policies, shape checks, save limit)
 scripts/          One-off asset scripts
 docs/             Quota handling, Supabase Auth setup, testing details, QA and audit reports
 ```

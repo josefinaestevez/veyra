@@ -15,9 +15,9 @@ values
 
 insert into public.readings (id, user_id, intention, drawn_cards, reading)
 values
-  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'A question', '[]', '{}'),
-  ('bbbbbbbb-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'B question', '[]', '{}'),
-  ('cccccccc-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'C question', '[]', '{}');
+  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'A question', '[{}]', '{}'),
+  ('bbbbbbbb-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'B question', '[{}]', '{}'),
+  ('cccccccc-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'C question', '[{}]', '{}');
 
 -- Schema guards: RLS stays on and no update policy exists.
 select ok(
@@ -56,7 +56,7 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select is_empty($$ select id from public.readings $$, 'anon sees no readings');
 select throws_ok(
   $$ insert into public.readings (user_id, drawn_cards, reading)
-     values ('11111111-1111-1111-1111-111111111111', '[]', '{}') $$,
+     values ('11111111-1111-1111-1111-111111111111', '[{}]', '{}') $$,
   '42501',
   null,
   'anon cannot insert a reading'
@@ -88,12 +88,12 @@ select is_empty(
 );
 select lives_ok(
   $$ insert into public.readings (id, user_id, drawn_cards, reading)
-     values ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', '[]', '{}') $$,
+     values ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', '[{}]', '{}') $$,
   'A can insert a reading for themselves'
 );
 select throws_ok(
   $$ insert into public.readings (user_id, drawn_cards, reading)
-     values ('22222222-2222-2222-2222-222222222222', '[]', '{}') $$,
+     values ('22222222-2222-2222-2222-222222222222', '[{}]', '{}') $$,
   '42501',
   null,
   'A cannot insert a reading as B'
