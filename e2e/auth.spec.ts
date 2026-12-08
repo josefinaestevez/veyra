@@ -32,13 +32,37 @@ test("a failed sign-in shows a friendly message, not the provider's", async ({ p
   await page.goto("/");
 
   const dialog = await openSignIn(page);
-  await dialog.getByRole("button", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign In", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill("reader@example.com");
   await dialog.getByLabel("Password").fill("wrong-password");
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
 
   await expect(dialog.getByRole("alert")).toHaveText("That email and password don't match. Please try again.");
   await expect(dialog.getByText("Invalid login credentials")).toHaveCount(0);
+});
+
+test("the sign-up and sign-in switch is a tab list that works with the keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const signUp = dialog.getByRole("tab", { name: "Sign Up", exact: true });
+  const signIn = dialog.getByRole("tab", { name: "Sign In", exact: true });
+
+  await expect(signUp).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.getByRole("tabpanel", { name: "Sign Up" })).toBeVisible();
+
+  await signUp.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(signIn).toBeFocused();
+  await expect(signIn).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.getByRole("tabpanel", { name: "Sign In" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Forgot password?" })).toBeVisible();
+
+  // Only the selected tab is in the Tab order; Home goes back to the first.
+  await expect(signUp).toHaveAttribute("tabindex", "-1");
+  await page.keyboard.press("Home");
+  await expect(signUp).toBeFocused();
+  await expect(signUp).toHaveAttribute("aria-selected", "true");
 });
 
 test("auth errors follow the UI language", async ({ page }) => {
@@ -49,8 +73,7 @@ test("auth errors follow the UI language", async ({ page }) => {
   const dialog = await openSignIn(page, "Iniciar sesión");
   await dialog.getByRole("textbox", { name: "Correo electrónico" }).fill("reader@example.com");
   await dialog.getByLabel("Contraseña").fill("a-long-password");
-  // The sign-up tab and the submit button are both "Crear cuenta": submit with Enter.
-  await dialog.getByLabel("Contraseña").press("Enter");
+  await dialog.getByRole("button", { name: "Crear cuenta", exact: true }).click();
 
   await expect(dialog.getByRole("alert")).toHaveText(
     "Enviamos demasiados correos a esta dirección. Espera unos minutos e inténtalo de nuevo."

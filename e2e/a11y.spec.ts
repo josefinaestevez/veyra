@@ -99,8 +99,7 @@ for (const language of ["en", "es"] as const) {
       await page.goto("/the-tarot");
       await page.getByRole("banner").getByRole("button", { name: ui.signIn, exact: true }).click();
       const dialog = page.getByRole("dialog");
-      // The tab, not the submit button with the same Spanish label.
-      await dialog.getByRole("button", { name: ui.signInTab, exact: true, pressed: false }).click();
+      await dialog.getByRole("tab", { name: ui.signInTab, exact: true }).click();
       await dialog.getByRole("button", { name: ui.forgotPassword }).click();
       await expect(dialog.getByRole("heading", { name: ui.resetTitle })).toBeVisible();
       await expect(dialog.getByRole("textbox")).toBeFocused();
