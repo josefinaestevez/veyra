@@ -29,11 +29,11 @@ import { GeminiBusyError } from "@/lib/gemini";
 import { POST } from "./route";
 
 let ip = 0;
-function request() {
+function request(cardIds = ["the-fool", "the-magician", "the-high-priestess"]) {
   return new Request("http://localhost/api/reading", {
     method: "POST",
     headers: { "content-type": "application/json", "x-real-ip": `10.0.0.${++ip}` },
-    body: JSON.stringify({ cardIds: ["the-fool"], language: "en", intention: null }),
+    body: JSON.stringify({ cardIds, language: "en", intention: null }),
   });
 }
 
@@ -89,8 +89,8 @@ describe("POST /api/reading", () => {
     resolveWith({
       title: "t",
       summary: "s",
-      position_labels: ["The Message"],
-      interpretations: [{ short: "a", long: "b" }],
+      position_labels: ["Past", "Present", "Future"],
+      interpretations: [0, 1, 2].map((i) => ({ short: `a${i}`, long: `b${i}` })),
       reflection_questions: ["q?"],
       actions: ["a"],
       closing: "c",
@@ -98,6 +98,12 @@ describe("POST /api/reading", () => {
     const response = await POST(request());
     expect(response.status).toBe(200);
     expect((await response.json()).title).toBe("t");
+  });
+
+  it.each([[["the-fool"]], [["the-fool", "the-magician"]]])("returns 400 for a short spread (%j)", async (cardIds) => {
+    resolveWith({});
+    const response = await POST(request(cardIds));
+    expect(response.status).toBe(400);
   });
 
   it("returns a generic 500 for other failures, such as a timeout", async () => {

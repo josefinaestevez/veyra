@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * Basic security headers on every response (#87). There is no Content-Security-Policy yet:
- * it needs care with the inline scripts Next.js adds, and may follow as Report-Only.
+ * Basic security headers on every response (#87). The Content-Security-Policy is set per
+ * request in src/proxy.ts, since it carries a fresh nonce for the scripts Next.js adds (#135).
  */
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -12,6 +12,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

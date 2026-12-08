@@ -58,7 +58,7 @@ test("signing in from Save to journal moves focus to the saved message", async (
 
   await page.getByRole("button", { name: "Save to journal" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign In", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
   await dialog.getByLabel("Password").fill(account.password);
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();

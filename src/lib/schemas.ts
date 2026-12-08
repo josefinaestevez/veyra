@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { SPREAD_POSITIONS } from "@/constants/majorArcana";
 import { spreadFromIds } from "@/lib/cards";
 import { FeedbackRequest, ReadingResponse } from "@/types";
@@ -7,17 +7,20 @@ export const MAX_INPUT_LENGTH = 500;
 
 const language = z.enum(["en", "es"]).catch("en");
 
+// Cleaned before trimming, so the spaces next to a removed character go too.
 const intention = z
   .string()
-  .trim()
-  .max(MAX_INPUT_LENGTH)
+  .transform((value) => savableText(value).trim())
+  .pipe(z.string().max(MAX_INPUT_LENGTH))
   .nullish()
   .transform((value) => value || null);
 
+/** Every reading is a full spread: one card per position (past, present, future). */
+const SPREAD_SIZE = SPREAD_POSITIONS.length;
+
 const spread = z
   .array(z.string())
-  .min(1)
-  .max(SPREAD_POSITIONS.length)
+  .length(SPREAD_SIZE)
   .refine((ids) => new Set(ids).size === ids.length, "Duplicate card ids")
   .transform((ids, ctx) => {
     const cards = spreadFromIds(ids);
@@ -37,43 +40,76 @@ export const readingRequestSchema = z.object({
 // Model output is shaped leniently: overlong text is truncated, overlong
 // lists are trimmed and missing lists default to empty, so a slightly-off
 // response still renders instead of failing the whole reading.
-const MAX_TEXT_LENGTH = 4000;
-const MAX_LIST_LENGTH = 10;
-const text = z.string().transform((value) => value.slice(0, MAX_TEXT_LENGTH));
-const textList = z
-  .array(text)
-  .default([])
-  .transform((list) => list.slice(0, MAX_LIST_LENGTH));
+//
+// The limits are well above what the prompt asks for (a sentence, a
+// paragraph, three items), and they bound a saved reading: at most 15,500
+// UTF-16 code units, at most 3 bytes each once `savableText` has run, so about
+// 47 KB. The database rejects readings over 64 KB (#164), so keep the sum
+// under that if a limit grows.
+export const READING_TEXT_LIMITS = {
+  title: 200,
+  summary: 1000,
+  label: 100,
+  short: 500,
+  long: 3000,
+  item: 300,
+  closing: 500,
+} as const;
+export const MAX_LIST_LENGTH = 5;
 
+// Lone surrogates (Postgres rejects them in JSON) and control characters other
+// than tab and line breaks (it rejects NUL; JSON would write the rest as 6-byte
+// \uXXXX escapes, past the 3 bytes a code unit takes otherwise).
+// Pairs are matched first and kept; no lookbehind, which Safari before 16.4 lacks.
+const UNSAVABLE = /[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]|[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+/** `value` without characters the database can't store or would store large. */
+export function savableText(value: string): string {
+  return value.replace(UNSAVABLE, (match) => (match.length === 2 ? match : ""));
+}
+
+/** Cuts `value` to `max` UTF-16 code units without splitting a character, after `savableText`. */
+export function truncateText(value: string, max: number): string {
+  let cut = savableText(value).slice(0, max);
+  if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
+  return cut;
+}
+
+const text = (max: number) => z.string().transform((value) => truncateText(value, max));
+const textList = (max: number) =>
+  z
+    .array(text(max))
+    .default([])
+    .transform((list) => list.slice(0, MAX_LIST_LENGTH));
+
+const limits = READING_TEXT_LIMITS;
 const readingShape = z.object({
-  title: text,
-  summary: text,
-  position_labels: textList,
-  interpretations: z.array(z.object({ short: text, long: text })),
-  reflection_questions: textList,
-  actions: textList,
-  closing: text,
+  title: text(limits.title),
+  summary: text(limits.summary),
+  position_labels: textList(limits.label),
+  interpretations: z.array(z.object({ short: text(limits.short), long: text(limits.long) })),
+  reflection_questions: textList(limits.item),
+  actions: textList(limits.item),
+  closing: text(limits.closing),
 });
 
 /**
- * Fits per-card fields to the spread size, filling missing labels with the
- * spread position; fails only if cards are missing an interpretation.
+ * Fits per-card fields to the spread, filling missing labels with the spread
+ * position; fails only if cards are missing an interpretation.
  */
-function fitToSpread(reading: ReadingResponse, cardCount: number, ctx: z.RefinementCtx): ReadingResponse {
-  if (reading.interpretations.length < cardCount) {
+function fitToSpread(reading: ReadingResponse, ctx: z.RefinementCtx): ReadingResponse {
+  if (reading.interpretations.length < SPREAD_SIZE) {
     ctx.addIssue({ code: "custom", message: "Missing card interpretations" });
     return z.NEVER;
   }
   return {
     ...reading,
-    position_labels: SPREAD_POSITIONS.slice(0, cardCount).map((position, i) => reading.position_labels[i] || position),
-    interpretations: reading.interpretations.slice(0, cardCount),
+    position_labels: SPREAD_POSITIONS.map((position, i) => reading.position_labels[i] || position),
+    interpretations: reading.interpretations.slice(0, SPREAD_SIZE),
   };
 }
 
-export function readingResponseSchema(cardCount: number): z.ZodType<ReadingResponse> {
-  return readingShape.transform((reading, ctx) => fitToSpread(reading, cardCount, ctx));
-}
+export const readingResponseSchema: z.ZodType<ReadingResponse> = readingShape.transform(fitToSpread);
 
 export const saveReadingRequestSchema = z
   .object({
@@ -83,7 +119,7 @@ export const saveReadingRequestSchema = z
   })
   .transform(({ reading, ...rest }, ctx) => ({
     ...rest,
-    reading: fitToSpread(reading, rest.cardIds.length, ctx),
+    reading: fitToSpread(reading, ctx),
   }));
 
 export const feedbackRequestSchema: z.ZodType<FeedbackRequest> = z.object({

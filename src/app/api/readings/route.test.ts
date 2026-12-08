@@ -9,13 +9,14 @@ vi.mock("@/lib/supabase/server", async () => {
 import { JOURNAL_LIST_COLUMNS, JOURNAL_PAGE_SIZE } from "@/lib/journal";
 import { GET, POST } from "./route";
 
-const USER = { id: "11111111-1111-4111-8111-111111111111" };
+// A new account per test, so the save limiter's window never carries over.
+let USER: { id: string };
 
 const reading = {
   title: "t",
   summary: "s",
-  position_labels: ["Past"],
-  interpretations: [{ short: "a", long: "b" }],
+  position_labels: ["Past", "Present", "Future"],
+  interpretations: [0, 1, 2].map((i) => ({ short: `a${i}`, long: `b${i}` })),
   reflection_questions: ["q?"],
   actions: ["a"],
   closing: "c",
@@ -34,6 +35,7 @@ function calls(method: string) {
 }
 
 beforeEach(() => {
+  USER = { id: crypto.randomUUID() };
   resetFakeSupabase();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -43,7 +45,8 @@ afterEach(() => {
 });
 
 describe("POST /api/readings", () => {
-  const validBody = { cardIds: ["the-fool"], intention: "  What now?  ", reading };
+  const cardIds = ["the-fool", "the-magician", "the-high-priestess"];
+  const validBody = { cardIds, intention: "  What now?  ", reading };
 
   it("returns 401 when signed out, without touching the database", async () => {
     const response = await POST(post(validBody));
@@ -53,10 +56,11 @@ describe("POST /api/readings", () => {
 
   it.each([
     ["malformed JSON", "{not json"],
-    ["a missing reading", { cardIds: ["the-fool"], intention: null }],
-    ["an unknown card id", { cardIds: ["not-a-card"], intention: null, reading }],
-    ["duplicate card ids", { cardIds: ["the-fool", "the-fool"], intention: null, reading }],
-    ["an intention that is too long", { cardIds: ["the-fool"], intention: "x".repeat(501), reading }],
+    ["a missing reading", { cardIds, intention: null }],
+    ["a single card", { cardIds: ["the-fool"], intention: null, reading }],
+    ["an unknown card id", { cardIds: ["the-fool", "the-magician", "not-a-card"], intention: null, reading }],
+    ["duplicate card ids", { cardIds: ["the-fool", "the-fool", "the-magician"], intention: null, reading }],
+    ["an intention that is too long", { cardIds, intention: "x".repeat(501), reading }],
   ])("returns 400 for %s", async (_label, body) => {
     fakeSupabase.user = USER;
     const response = await POST(post(body));
@@ -77,9 +81,9 @@ describe("POST /api/readings", () => {
     expect(insert.args[0]).toMatchObject({
       user_id: USER.id,
       intention: "What now?",
-      reading: { title: "t", interpretations: [{ short: "a", long: "b" }] },
+      reading: { title: "t", interpretations: reading.interpretations },
     });
-    expect((insert.args[0] as { drawn_cards: unknown[] }).drawn_cards).toHaveLength(1);
+    expect((insert.args[0] as { drawn_cards: unknown[] }).drawn_cards).toHaveLength(3);
   });
 
   it("ignores a user_id in the body and saves as the signed-in user", async () => {
@@ -100,6 +104,42 @@ describe("POST /api/readings", () => {
     expect(response.status).toBe(500);
     expect(JSON.stringify(await response.json())).not.toContain("secret");
   });
+
+  it("returns 429 when the database's hourly save limit is reached", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: null, error: { code: "PT429", message: "Too many readings saved in the last hour" } };
+
+    const response = await POST(post(validBody));
+
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: "save_limit" });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  it("returns 409 when the reader's journal is full", async () => {
+    fakeSupabase.user = USER;
+    fakeSupabase.result = { data: null, error: { code: "PT409", message: "The journal is full" } };
+
+    const response = await POST(post(validBody));
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "journal_full" });
+    expect(console.error).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/readings rate limit", () => {
+  it("returns 429 after 10 saves in a minute, per account", async () => {
+    fakeSupabase.user = USER;
+    for (let i = 0; i < 10; i++) expect((await POST(post("{bad"))).status).toBe(400);
+
+    const response = await POST(post("{bad"));
+    expect(response.status).toBe(429);
+    expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
+
+    fakeSupabase.user = { id: crypto.randomUUID() };
+    expect((await POST(post("{bad"))).status).toBe(400);
+  });
 });
 
 function get(query = "") {
@@ -115,7 +155,13 @@ describe("GET /api/readings", () => {
 
   it("returns the first page of entries, newest first, without the long texts", async () => {
     fakeSupabase.user = USER;
-    const rows = [{ id: "r1" }, { id: "r2" }];
+    const rows = ["r1", "r2"].map((id) => ({
+      id,
+      created_at: "2026-12-01",
+      intention: null,
+      drawn_cards: [],
+      title: "t",
+    }));
     fakeSupabase.result = { data: rows, error: null };
 
     const response = await get();

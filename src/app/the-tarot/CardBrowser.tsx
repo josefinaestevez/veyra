@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { cardVariants, inputVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cardKeywords, cardName } from "@/lib/cards";
+import { cardKeywords, cardName, searchText } from "@/lib/cards";
 import { cardDescriptionText } from "@/lib/cardDescriptions";
 import { Card } from "@/types";
 
@@ -55,7 +55,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
     pentacles: t.learn.suitPentacles,
   };
 
-  const q = query.toLowerCase().trim();
+  const q = searchText(query).trim();
   const isSearching = q.length > 0;
 
   const filteredSections = useMemo(() => {
@@ -66,9 +66,9 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
         cards: isSearching
           ? cards.filter(
               (c) =>
-                cardName(c, language).toLowerCase().includes(q) ||
-                cardKeywords(c, language).some((kw) => kw.toLowerCase().includes(q)) ||
-                cardDescriptionText(c, language).toLowerCase().includes(q)
+                searchText(cardName(c, language)).includes(q) ||
+                cardKeywords(c, language).some((kw) => searchText(kw).includes(q)) ||
+                searchText(cardDescriptionText(c, language)).includes(q)
             )
           : cards,
       }))

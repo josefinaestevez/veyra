@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { JOURNAL_LIST_COLUMNS, journalPageRange, parseOffset } from "@/lib/journal";
+import {
+  JOURNAL_FULL_ERROR,
+  JOURNAL_LIST_COLUMNS,
+  SAVE_LIMIT_ERROR,
+  journalPageRange,
+  parseJournalEntries,
+  parseOffset,
+} from "@/lib/journal";
+import { createRateLimiter } from "@/lib/rate-limit";
 import { parseBody, saveReadingRequestSchema } from "@/lib/schemas";
+
+// Bursts only; the database holds the real limit (30 an hour).
+const saveLimiter = createRateLimiter({ windowMs: 60_000 });
+const SAVES_PER_MINUTE = 10;
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -11,6 +23,16 @@ export async function POST(request: Request) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Keyed by account, and before parsing, so malformed requests count too. The
+  // error is not SAVE_LIMIT_ERROR: a minute's wait is enough, so "Try again" fits.
+  const retryAfter = saveLimiter(user.id, SAVES_PER_MINUTE);
+  if (retryAfter > 0) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } }
+    );
   }
 
   const parsed = await parseBody(request, saveReadingRequestSchema);
@@ -25,6 +47,13 @@ export async function POST(request: Request) {
     .select("id")
     .single();
 
+  // The database's limits (#164): 30 saves an hour, 1,000 kept readings.
+  if (error?.code === "PT429") {
+    return NextResponse.json({ error: SAVE_LIMIT_ERROR }, { status: 429 });
+  }
+  if (error?.code === "PT409") {
+    return NextResponse.json({ error: JOURNAL_FULL_ERROR }, { status: 409 });
+  }
   if (error) {
     console.error("Saving reading failed:", error);
     return NextResponse.json({ error: "Could not save reading" }, { status: 500 });
@@ -65,5 +94,5 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Could not load readings" }, { status: 500 });
   }
 
-  return NextResponse.json({ entries: data });
+  return NextResponse.json({ entries: parseJournalEntries(data ?? []) });
 }

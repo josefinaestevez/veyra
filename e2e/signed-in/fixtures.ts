@@ -59,7 +59,7 @@ export async function openSignIn(page: Page) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign In", exact: true }).click();
   return dialog;
 }
 

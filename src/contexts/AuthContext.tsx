@@ -1,8 +1,17 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import {
   createAuthModalController,
   type AuthModalController,
@@ -18,25 +27,38 @@ interface AuthContextValue {
    * Open the auth modal. Optional callback fires after successful sign-in
    * without leaving the page, unless cancelled with the returned function;
    * `keepForReturn` runs before sign-in continues outside the page, and
-   * `view` picks what the window shows first.
+   * `view` picks what the window shows first (sign-up when there is an action
+   * to finish, else sign-in).
    */
   openAuthModal: (onSuccess?: () => void, options?: AuthModalOpenOptions) => () => void;
   closeAuthModal: () => void;
   /** What the window shows when it opens (see AuthModalOpenOptions.view). */
   authModalView: AuthModalView;
+  /** The window was opened to finish an action, which is saving a reading. */
+  authModalSaves: boolean;
   /** The sign-in window's side of the controller (see lib/auth-modal). */
   authReturn: Pick<AuthModalController, "prepareReturn" | "settleSignUp" | "abandonReturn">;
   isAuthModalOpen: boolean;
   signOut: () => Promise<void>;
+  /** The server no longer accepts the session: show the reader as signed out. */
+  expireSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+const subscribeNever = () => () => {};
+const hasSupabaseConfig = () => getSupabaseConfig() !== null;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Whether the browser has the Supabase settings. The server and the first
+  // browser render assume it does (loading), so they always match; without
+  // them the browser then shows signed out, with nothing to wait for.
+  const isConfigured = useSyncExternalStore(subscribeNever, hasSupabaseConfig, () => true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<AuthModalView>("signup");
+  const [authModalSaves, setAuthModalSaves] = useState(false);
   const [modal] = useState(() =>
     createAuthModalController({
       setOpen: setIsAuthModalOpen,
@@ -54,6 +76,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }));
 
   useEffect(() => {
+    // Without the Supabase settings the site runs signed out: readings and the
+    // tarot pages work, and signing in shows a generic error (#152).
+    if (!hasSupabaseConfig()) {
+      console.error(
+        "Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Running signed out."
+      );
+      return () => modal.dispose();
+    }
     const supabase = createClient();
     supabase.auth
       .getUser()
@@ -79,7 +109,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const openAuthModal = useCallback(
     (onSuccess?: () => void, options?: AuthModalOpenOptions) => {
-      setAuthModalView(options?.view ?? "signup");
+      // With nothing to finish after it, the window is a plain sign-in.
+      setAuthModalView(options?.view ?? (onSuccess ? "signup" : "signin"));
+      setAuthModalSaves(Boolean(onSuccess));
       return modal.open(onSuccess, options);
     },
     [modal]
@@ -89,20 +121,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     forgetPendingReadings();
+    if (!hasSupabaseConfig()) return;
     await createClient().auth.signOut();
+  }, []);
+
+  const expireSession = useCallback(async () => {
+    if (!hasSupabaseConfig()) return;
+    await createClient().auth.signOut({ scope: "local" });
   }, []);
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        isLoadingAuth,
+        isLoadingAuth: isConfigured && isLoadingAuth,
         openAuthModal,
         closeAuthModal,
         authModalView,
+        authModalSaves,
         authReturn,
         isAuthModalOpen,
         signOut,
+        expireSession,
       }}
     >
       {children}
