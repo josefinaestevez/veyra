@@ -210,3 +210,29 @@ test("a journal that fits on one page has no load more button", async ({ page, a
   await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(0);
   await expect(page.getByText(/^Showing /)).toHaveCount(0);
 });
+
+test("a malformed reading is listed without breaking the journal, and can be removed", async ({
+  page,
+  admin,
+  account,
+}) => {
+  const id = await insertReading(admin, account.id, { title: "Broken Reading", cardIds: ["the-fool"] });
+  // Passes the database's checks (a list), but not the app's (a list of objects).
+  const { data } = await admin.from("readings").select("reading").eq("id", id).single();
+  const { error } = await admin
+    .from("readings")
+    .update({ reading: { ...data!.reading, interpretations: ["not an object"] } })
+    .eq("id", id);
+  if (error) throw error;
+
+  await page.goto("/");
+  await signIn(page, account);
+  await page.goto("/journal");
+  await page.getByRole("link", { name: /Broken Reading/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /damaged/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Remove reading" }).click();
+  await page.getByRole("button", { name: /^Yes/ }).click();
+  await expect(page).toHaveURL(/\/journal$/);
+  await expect(page.getByText("No readings saved yet.")).toBeVisible();
+});

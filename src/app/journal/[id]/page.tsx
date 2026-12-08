@@ -7,22 +7,13 @@ import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { cardName, resolveDrawnCards } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
-import { isReadingId, journalEntryResult } from "@/lib/journal";
+import { isReadingId, journalEntryResult, parseSavedReading } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
 import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { ReadingDate } from "@/components/journal/ReadingDate";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
-import { DrawnCard, ReadingResponse } from "@/types";
-
-interface SavedReading {
-  id: string;
-  created_at: string;
-  intention: string | null;
-  drawn_cards: DrawnCard[];
-  reading: ReadingResponse;
-}
 
 export const metadata: Metadata = {
   title: "Journal Entry",
@@ -60,7 +51,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
   // A malformed id can't match a reading, and would make Postgres fail the uuid cast.
   if (!isReadingId(id)) notFound();
 
-  const result = journalEntryResult<SavedReading>(
+  const result = journalEntryResult<unknown>(
     await supabase.from("readings").select("id, created_at, intention, drawn_cards, reading").eq("id", id).maybeSingle()
   );
 
@@ -75,7 +66,20 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
     );
   }
 
-  const entry = result.data;
+  const entry = parseSavedReading(result.data);
+  // A malformed row: say so, and let the reader remove it.
+  if (!entry) {
+    console.error("Malformed journal entry:", id);
+    return (
+      <HeaderLayout>
+        <main className="max-w-2xl mx-auto px-6 py-16 text-center">
+          <JournalNotice kind="entryUnreadable" showBackLink isPageTitle />
+          <DeleteReadingButton id={id} />
+        </main>
+      </HeaderLayout>
+    );
+  }
+
   const { reading, intention, created_at } = entry;
   const drawn_cards = resolveDrawnCards(entry.drawn_cards);
   // New readings are always 3 cards (#140); readings saved earlier can have 1 or 2.
@@ -117,7 +121,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
                   </p>
                   <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(dc.card, language)}</p>
                 </div>
-                {reading.interpretations?.[i] && (
+                {reading.interpretations[i] && (
                   <div className="space-y-2 text-center">
                     {paragraphs(reading.interpretations[i].short).map((para, j) => (
                       <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">

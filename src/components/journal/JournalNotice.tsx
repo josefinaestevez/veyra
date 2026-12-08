@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { Button } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-type NoticeKind = "loadError" | "entryLoadError" | "entryNotFound";
+type NoticeKind = "loadError" | "entryLoadError" | "entryNotFound" | "entryUnreadable";
 
 /**
  * A journal load problem, in the reader's language. Errors offer a retry that
- * re-renders the page on the server; "not found" only links back. On a page
+ * re-renders the page on the server; "not found" and "unreadable" only link back. On a page
  * with no other heading, `isPageTitle` makes the message its h1.
  */
 export function JournalNotice({
@@ -25,7 +25,8 @@ export function JournalNotice({
   const { t } = useLanguage();
   const router = useRouter();
   const [retrying, startRetry] = useTransition();
-  const isError = kind !== "entryNotFound";
+  // Retrying can't mend a missing or malformed reading.
+  const isError = kind === "loadError" || kind === "entryLoadError";
 
   return (
     <div className="text-center py-20 space-y-6">

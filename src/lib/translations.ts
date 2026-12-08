@@ -174,6 +174,7 @@ export interface Translations {
     loadError: string;
     entryLoadError: string;
     entryNotFound: string;
+    entryUnreadable: string;
     deleteError: string;
     removeReading: string;
     removeConfirm: string;
@@ -424,6 +425,7 @@ export const translations: Record<Language, Translations> = {
       loadError: "We couldn't load your journal right now.",
       entryLoadError: "We couldn't open this reading right now.",
       entryNotFound: "This reading isn't in your journal. It may have been removed.",
+      entryUnreadable: "This reading is damaged and can't be shown.",
       deleteError: "We couldn't remove this reading. Please try again.",
       removeReading: "Remove reading",
       removeConfirm: "Remove this reading?",
@@ -680,6 +682,7 @@ export const translations: Record<Language, Translations> = {
       loadError: "No pudimos cargar tu diario en este momento.",
       entryLoadError: "No pudimos abrir esta lectura en este momento.",
       entryNotFound: "Esta lectura no está en tu diario. Puede que se haya eliminado.",
+      entryUnreadable: "Esta lectura está dañada y no se puede mostrar.",
       deleteError: "No pudimos eliminar esta lectura. Por favor, inténtalo de nuevo.",
       removeReading: "Eliminar lectura",
       removeConfirm: "¿Eliminar esta lectura?",

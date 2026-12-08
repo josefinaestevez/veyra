@@ -72,13 +72,17 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
                 <p className="font-sans text-arcana-muted text-xs">
                   <ReadingDate iso={entry.created_at} />
                 </p>
-                <span className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-                  {spreadLabel(t, entry.drawn_cards.length)}
-                </span>
+                {entry.drawn_cards.length > 0 && (
+                  <span className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
+                    {spreadLabel(t, entry.drawn_cards.length)}
+                  </span>
+                )}
               </div>
 
               {/* Reading title */}
-              <p className="font-serif text-arcana-parchment text-xl leading-snug">{entry.title}</p>
+              <p className="font-serif text-arcana-parchment text-xl leading-snug">
+                {entry.title || t.journal.entryUnreadable}
+              </p>
 
               {/* Intention if present */}
               {entry.intention && (
