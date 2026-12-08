@@ -31,7 +31,7 @@ After changing a migration, run `npx supabase db reset` before `test db` so the 
 
 ## End-to-end tests
 
-Playwright smoke tests in `e2e/` drive the guest flows in Chromium: the home page, the reading flow (own question and open reading, in English and Spanish, through draw, reveal and reading), the Gemini error and busy states, the tarot browser and a card page, and the language switch.
+Playwright smoke tests in `e2e/` drive the guest flows in Chromium: the home page, the reading flow (own question and open reading, in English and Spanish, through draw, reveal and reading), the Gemini error and busy states, the tarot browser and a card page, and the language switch. Every test, guest and signed in, also fails on an uncaught page error or on anything the Content-Security-Policy blocks (the `cspViolations` fixture in `e2e/fixtures.ts`), so a new script, style or connection the policy doesn't allow shows up in CI.
 
 ```bash
 npx playwright install chromium   # once

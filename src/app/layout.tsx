@@ -1,24 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/Providers";
 import { Footer } from "@/components/ui/Footer";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
@@ -53,7 +40,7 @@ export default async function RootLayout({
 }>) {
   const language = await getRequestLanguage();
   return (
-    <html lang={language} className={`${cormorant.variable} ${inter.variable} h-full antialiased`}>
+    <html lang={language} className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Providers language={language}>
           {children}
