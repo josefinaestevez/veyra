@@ -89,7 +89,7 @@ test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }
   // A native modal dialog does not wrap Tab: after its last control focus goes
   // to the browser's own UI (document.body here) and then comes back in. What
   // matters is that it never lands on the page behind, which is inert, and that
-  // it returns inside the window (it has 7 focusable controls).
+  // it returns inside the window.
   for (const key of ["Tab", "Shift+Tab"]) {
     let returned = false;
     for (let i = 0; i < 10; i++) {

@@ -48,6 +48,7 @@ test("the sign-up and sign-in switch is a tab list that works with the keyboard"
   const signUp = dialog.getByRole("tab", { name: "Sign Up", exact: true });
   const signIn = dialog.getByRole("tab", { name: "Sign In", exact: true });
 
+  await expect(dialog.getByRole("tablist", { name: "Account" })).toBeVisible();
   await expect(signUp).toHaveAttribute("aria-selected", "true");
   await expect(dialog.getByRole("tabpanel", { name: "Sign Up" })).toBeVisible();
 

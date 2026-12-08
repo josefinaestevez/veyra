@@ -67,6 +67,8 @@ function AuthDialog() {
   // Tab pattern: the arrow keys (and Home/End) move between the two tabs and
   // select the one they land on, as the whole form below changes with it.
   function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
+    // Leave modified keys (Alt+ArrowLeft is Back) to the browser.
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const index = TABS.indexOf(tab);
     const next = {
       ArrowRight: TABS[(index + 1) % TABS.length],
@@ -76,6 +78,8 @@ function AuthDialog() {
     }[e.key];
     if (!next) return;
     e.preventDefault();
+    // Already selected (Home on the first tab): keep any message showing.
+    if (next === tab) return;
     switchView(next);
     document.getElementById(tabId(next))?.focus();
   }
@@ -195,7 +199,11 @@ function AuthDialog() {
               <div className="flex-1 border-t border-arcana-accent/10" />
             </div>
 
-            <div role="tablist" className="flex border border-arcana-accent/20 rounded-xl overflow-hidden">
+            <div
+              role="tablist"
+              aria-label={text.authModal.tabsLabel}
+              className="flex border border-arcana-accent/20 rounded-xl overflow-hidden"
+            >
               {TABS.map((t) => (
                 <button
                   key={t}
