@@ -1,0 +1,42 @@
+name: Database migrations
+
+# Applies new files in supabase/migrations to the hosted project after they
+# merge (#153). Vercel deploys the code at the same time, so a migration must
+# work with both the old and the new code (add first, remove in a later PR).
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  workflow_dispatch:
+
+# One at a time, and never cancelled halfway.
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Apply migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The secrets live in this environment, so only this job can read them.
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          # Keep in step with db-tests.yml and the `supabase` devDependency.
+          version: 2.100.1
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      # Lists what will be applied, in the log.
+      - run: supabase db push --dry-run
+      - run: supabase db push --yes

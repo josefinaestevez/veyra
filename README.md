@@ -106,7 +106,9 @@ npm run test:e2e:auth # Playwright signed-in flows, against a local Supabase (ne
 npm run build
 ```
 
-GitHub Actions runs on Node 26 (from `.nvmrc`): lint, type-check, coverage and build on every push to `main` and on pull requests; the database tests and both Playwright suites on pull requests (`.github/workflows/`). No secrets are needed. Coverage thresholds, the pgTAP database tests and the e2e setup are described in [docs/testing.md](docs/testing.md).
+GitHub Actions runs on Node 26 (from `.nvmrc`): lint, type-check, coverage and build on every push to `main` and on pull requests; the database tests and both Playwright suites on pull requests (`.github/workflows/`). None of these need secrets.
+
+New migrations reach the hosted database on their own: `db-migrate.yml` runs `supabase db push` when a change to `supabase/migrations/` merges to `main` (or by hand from the Actions tab). Vercel deploys the code at the same time, so a migration has to work with the old code too: add columns, tables or constraints the old code tolerates first, and remove things in a later PR. It reads three secrets from the `production` environment (**Settings → Environments → production**): `SUPABASE_ACCESS_TOKEN` (a personal access token from supabase.com/dashboard/account/tokens), `SUPABASE_PROJECT_ID` (the project ref, from the dashboard URL) and `SUPABASE_DB_PASSWORD` (**Project Settings → Database**). Coverage thresholds, the pgTAP database tests and the e2e setup are described in [docs/testing.md](docs/testing.md).
 
 ## Card images
 
