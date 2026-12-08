@@ -130,7 +130,7 @@ describe("useSaveReading, signed in", () => {
   });
 
   it("reports the hourly save limit apart from other errors, and can try again", async () => {
-    fetchMock.mockResolvedValueOnce(new Response(null, { status: 429 }));
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "save_limit" }, { status: 429 }));
     const { result } = render();
 
     act(() => result.current.save());
@@ -138,6 +138,22 @@ describe("useSaveReading, signed in", () => {
 
     act(() => result.current.save());
     await waitFor(() => expect(result.current.saveState).toBe("saved"));
+  });
+
+  it("reports a full journal", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "journal_full" }, { status: 507 }));
+    const { result } = render();
+
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saveState).toBe("full"));
+  });
+
+  it("reports a 429 that isn't the save limit as a plain error", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("Too Many Requests", { status: 429 }));
+    const { result } = render();
+
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saveState).toBe("error"));
   });
 
   it("reports a network failure as an error, and can try again", async () => {

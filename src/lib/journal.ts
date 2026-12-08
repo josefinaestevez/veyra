@@ -82,3 +82,7 @@ export function deleteOutcome(status: number): "removed" | "signed_out" | "error
   if (status === 401) return "signed_out";
   return "error";
 }
+
+/** The `error` of a refused save: the hourly limit, or a full journal (#164). */
+export const SAVE_LIMIT_ERROR = "save_limit";
+export const JOURNAL_FULL_ERROR = "journal_full";

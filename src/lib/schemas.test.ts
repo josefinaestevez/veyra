@@ -129,11 +129,19 @@ describe("readingResponseSchema", () => {
     const emoji = "🌙"; // two UTF-16 code units
     expect(truncateText("x".repeat(199) + emoji, 200)).toBe("x".repeat(199));
     expect(truncateText("ab" + emoji, 4)).toBe("ab" + emoji);
-    expect(truncateText("a\uD83Db", 10)).toBe("a\uFFFDb");
+    expect(truncateText("a\uD83Db\uDC00c", 10)).toBe("abc");
+  });
+
+  it("drops characters the database rejects or would store large", () => {
+    expect(truncateText("a\u0000b\u0001c\u007F", 10)).toBe("abc");
+    expect(truncateText("line\nnext\ttab\r", 20)).toBe("line\nnext\ttab\r");
+    expect(saveReadingRequestSchema.parse({ cardIds: SPREAD, intention: "a\u0000b", reading }).intention).toBe("ab");
   });
 
   it("keeps the largest reading under the database's 64 KB limit (#142)", () => {
-    // 3 bytes per code unit is the most UTF-8 needs (4 bytes for 2 units).
+    // 3 bytes per code unit is the most once control characters are dropped
+    // (4 bytes for 2 units; '"' and '\\' escape to 2). Measured like the
+    // database, which adds a space after each ':' and ','.
     const full = (max: number) => "€".repeat(max);
     const list = (max: number) => Array.from({ length: MAX_LIST_LENGTH }, () => full(max));
     const l = READING_TEXT_LIMITS;
@@ -150,7 +158,8 @@ describe("readingResponseSchema", () => {
         closing: full(l.closing),
       },
     }).reading;
-    expect(new TextEncoder().encode(JSON.stringify(largest)).length).toBeLessThan(64 * 1024);
+    const asJsonb = JSON.stringify(largest).replace(/[:,]/g, "$& ");
+    expect(new TextEncoder().encode(asJsonb).length).toBeLessThan(64 * 1024);
   });
 
   it("saves full spreads only, with an interpretation for each card", () => {

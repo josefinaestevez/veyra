@@ -12,7 +12,7 @@ const intention = z
   .trim()
   .max(MAX_INPUT_LENGTH)
   .nullish()
-  .transform((value) => value?.toWellFormed() || null);
+  .transform((value) => (value ? savableText(value) : null) || null);
 
 /** Every reading is a full spread: one card per position (past, present, future). */
 const SPREAD_SIZE = SPREAD_POSITIONS.length;
@@ -42,8 +42,9 @@ export const readingRequestSchema = z.object({
 //
 // The limits are well above what the prompt asks for (a sentence, a
 // paragraph, three items), and they bound a saved reading: at most 15,500
-// UTF-16 code units, about 47 KB as UTF-8. The database rejects readings over
-// 64 KB (#142), so keep the sum under that if a limit grows.
+// UTF-16 code units, at most 3 bytes each once `savableText` has run, so about
+// 47 KB. The database rejects readings over 64 KB (#164), so keep the sum
+// under that if a limit grows.
 export const READING_TEXT_LIMITS = {
   title: 200,
   summary: 1000,
@@ -55,14 +56,22 @@ export const READING_TEXT_LIMITS = {
 } as const;
 export const MAX_LIST_LENGTH = 5;
 
-/**
- * Cuts `value` to `max` UTF-16 code units without splitting a character, and
- * replaces any lone surrogate: Postgres rejects them in JSON.
- */
+// Lone surrogates (Postgres rejects them in JSON) and control characters other
+// than tab and line breaks (it rejects NUL; JSON would write the rest as 6-byte
+// \uXXXX escapes, past the 3 bytes a code unit takes otherwise).
+const UNSAVABLE =
+  /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+/** `value` without characters the database can't store or would store large. */
+export function savableText(value: string): string {
+  return value.replace(UNSAVABLE, "");
+}
+
+/** Cuts `value` to `max` UTF-16 code units without splitting a character, after `savableText`. */
 export function truncateText(value: string, max: number): string {
-  let cut = value.slice(0, max);
-  if (cut.length > 0 && cut.length < value.length && /[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
-  return cut.toWellFormed();
+  let cut = savableText(value).slice(0, max);
+  if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
+  return cut;
 }
 
 const text = (max: number) => z.string().transform((value) => truncateText(value, max));
