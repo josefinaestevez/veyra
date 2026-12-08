@@ -16,7 +16,7 @@ You set an intention, draw three cards, and get a reading that uses tarot symbol
 - **Card library.** Browse all 78 cards with extended descriptions.
 - **Bilingual UI.** Switch between English and Spanish at any time using the footer.
 - **Feedback form.** Open it from the footer to send feedback through Resend.
-- **Abuse limits.** API routes validate input with zod, cap free-text length and rate-limit the Gemini and feedback endpoints per IP. Gemini calls also share an instance-wide cap sized for the free tier; see [docs/ai-quota.md](docs/ai-quota.md).
+- **Abuse limits.** API routes validate input with zod, cap free-text length and rate-limit the Gemini and feedback endpoints per IP and saves per account. Stored readings are parsed before they are shown. Gemini calls also share an instance-wide cap sized for the free tier; see [docs/ai-quota.md](docs/ai-quota.md).
 - **Removed for now.** Readings draw from the 22 major arcana only. The reading from the full 78-card deck, the one-card quick read, curated questions and AI-suggested questions were hidden in [#23](https://github.com/josefinaestevez/veyra/issues/23) and removed in [#81](https://github.com/josefinaestevez/veyra/issues/81). Recover them from the git tag `pre-remove-hidden-features`.
 
 ## Key decisions

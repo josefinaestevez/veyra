@@ -7,7 +7,7 @@ import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { JournalList } from "@/components/journal/JournalList";
 import { getRequestLanguage } from "@/lib/request-language";
 import { savedReadingsLabel, translations } from "@/lib/translations";
-import { JOURNAL_LIST_COLUMNS, journalListResult, journalPageRange, type JournalEntry } from "@/lib/journal";
+import { JOURNAL_LIST_COLUMNS, journalListResult, journalPageRange, parseJournalEntries } from "@/lib/journal";
 
 export const metadata: Metadata = {
   title: "Journal",
@@ -42,7 +42,7 @@ export default async function JournalPage() {
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(...journalPageRange(0));
-  const result = journalListResult<JournalEntry>({ data, error });
+  const result = journalListResult<unknown>({ data, error });
 
   if (result.status !== "ok") {
     return (
@@ -55,7 +55,7 @@ export default async function JournalPage() {
     );
   }
 
-  const entries = result.data;
+  const entries = parseJournalEntries(result.data);
   const total = Math.max(count ?? 0, entries.length);
 
   return (

@@ -9,7 +9,8 @@ vi.mock("@/lib/supabase/server", async () => {
 import { JOURNAL_LIST_COLUMNS, JOURNAL_PAGE_SIZE } from "@/lib/journal";
 import { GET, POST } from "./route";
 
-const USER = { id: "11111111-1111-4111-8111-111111111111" };
+// A new account per test, so the save limiter's window never carries over.
+let USER: { id: string };
 
 const reading = {
   title: "t",
@@ -34,6 +35,7 @@ function calls(method: string) {
 }
 
 beforeEach(() => {
+  USER = { id: crypto.randomUUID() };
   resetFakeSupabase();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -126,6 +128,20 @@ describe("POST /api/readings", () => {
   });
 });
 
+describe("POST /api/readings rate limit", () => {
+  it("returns 429 after 10 saves in a minute, per account", async () => {
+    fakeSupabase.user = USER;
+    for (let i = 0; i < 10; i++) expect((await POST(post("{bad"))).status).toBe(400);
+
+    const response = await POST(post("{bad"));
+    expect(response.status).toBe(429);
+    expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
+
+    fakeSupabase.user = { id: crypto.randomUUID() };
+    expect((await POST(post("{bad"))).status).toBe(400);
+  });
+});
+
 function get(query = "") {
   return GET(new Request(`http://localhost/api/readings${query}`));
 }
@@ -139,7 +155,13 @@ describe("GET /api/readings", () => {
 
   it("returns the first page of entries, newest first, without the long texts", async () => {
     fakeSupabase.user = USER;
-    const rows = [{ id: "r1" }, { id: "r2" }];
+    const rows = ["r1", "r2"].map((id) => ({
+      id,
+      created_at: "2026-12-01",
+      intention: null,
+      drawn_cards: [],
+      title: "t",
+    }));
     fakeSupabase.result = { data: rows, error: null };
 
     const response = await get();
