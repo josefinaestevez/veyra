@@ -15,9 +15,9 @@ values
 
 insert into public.readings (id, user_id, intention, drawn_cards, reading)
 values
-  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'A question', '[{"card":{"id":"the-fool"},"position":"past"}]', '{}'),
-  ('bbbbbbbb-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'B question', '[{"card":{"id":"the-fool"},"position":"past"}]', '{}'),
-  ('cccccccc-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'C question', '[{"card":{"id":"the-fool"},"position":"past"}]', '{}');
+  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'A question', '[{"card":{"id":"the-fool"},"position":"past"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}'),
+  ('bbbbbbbb-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'B question', '[{"card":{"id":"the-fool"},"position":"past"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}'),
+  ('cccccccc-0000-0000-0000-000000000001', '33333333-3333-3333-3333-333333333333', 'C question', '[{"card":{"id":"the-fool"},"position":"past"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}');
 
 -- Schema guards: RLS stays on and no update policy exists.
 select ok(
@@ -56,7 +56,7 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 select is_empty($$ select id from public.readings $$, 'anon sees no readings');
 select throws_ok(
   $$ insert into public.readings (user_id, drawn_cards, reading)
-     values ('11111111-1111-1111-1111-111111111111', '[{"card":{"id":"the-fool"},"position":"past"}]', '{}') $$,
+     values ('11111111-1111-1111-1111-111111111111', '[{"card":{"id":"the-fool"},"position":"past"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$,
   '42501',
   null,
   'anon cannot insert a reading'
@@ -88,12 +88,12 @@ select is_empty(
 );
 select lives_ok(
   $$ insert into public.readings (id, user_id, drawn_cards, reading)
-     values ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', '[{"card":{"id":"the-fool"},"position":"past"}]', '{}') $$,
+     values ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', '[{"card":{"id":"the-fool"},"position":"past"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$,
   'A can insert a reading for themselves'
 );
 select throws_ok(
   $$ insert into public.readings (user_id, drawn_cards, reading)
-     values ('22222222-2222-2222-2222-222222222222', '[{"card":{"id":"the-fool"},"position":"past"}]', '{}') $$,
+     values ('22222222-2222-2222-2222-222222222222', '[{"card":{"id":"the-fool"},"position":"past"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$,
   '42501',
   null,
   'A cannot insert a reading as B'

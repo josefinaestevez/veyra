@@ -12,15 +12,31 @@ alter table public.readings
     case when jsonb_typeof(drawn_cards) = 'array'
       then jsonb_array_length(drawn_cards) between 1 and 3
         and octet_length(drawn_cards::text) <= 4096
+        -- strict: every element an object, so a list nested in the list fails.
+        and not jsonb_path_exists(drawn_cards, 'strict $[*] ? (@.type() != "object")')
+        -- type() doesn't unwrap arrays, so a card, id or position given as a
+        -- list fails.
         and not jsonb_path_exists(drawn_cards,
-          '$[*] ? (!(exists(@.card.id ? (@.type() == "string")) && exists(@.position ? (@.type() == "string"))))')
+          '$[*] ? (!(@.card.type() == "object"
+                     && @.card.id.type() == "string" && @.position.type() == "string"))')
       else false end
   ) not valid,
-  -- The app's largest reading is about 47 KB as UTF-8 (READING_TEXT_LIMITS
-  -- in src/lib/schemas.ts, #165); 64 KB leaves room for the JSON keys.
+  -- The fields the journal reads, with their types, and at most 64 KB: the
+  -- app's largest reading is about 47 KB (READING_TEXT_LIMITS in
+  -- src/lib/schemas.ts, #165, which also drops the control characters JSON
+  -- would escape to 6 bytes).
   add constraint readings_reading_shape check (
+    -- coalesce: a missing field gives null, which a check would let through.
     case when jsonb_typeof(reading) = 'object'
-      then octet_length(reading::text) <= 65536
+      then coalesce(
+        jsonb_typeof(reading -> 'title') = 'string'
+        and jsonb_typeof(reading -> 'summary') = 'string'
+        and jsonb_typeof(reading -> 'closing') = 'string'
+        and jsonb_typeof(reading -> 'position_labels') = 'array'
+        and jsonb_typeof(reading -> 'interpretations') = 'array'
+        and jsonb_typeof(reading -> 'reflection_questions') = 'array'
+        and jsonb_typeof(reading -> 'actions') = 'array'
+        and octet_length(reading::text) <= 65536, false)
       else false end
   ) not valid,
   -- MAX_INPUT_LENGTH in src/lib/schemas.ts.
@@ -60,7 +76,7 @@ begin
     raise exception 'Too many readings saved in the last hour' using errcode = 'PT429';
   end if;
   if (select count(*) from public.readings where user_id = reader) >= 1000 then
-    raise exception 'The journal is full' using errcode = 'PT507';
+    raise exception 'The journal is full' using errcode = 'PT409';
   end if;
   insert into private.reading_saves (user_id) values (reader);
 end;
@@ -71,8 +87,8 @@ grant usage on schema private to authenticated;
 grant execute on function private.record_reading_save() to authenticated;
 
 -- For signed-in readers only: the database sets the save time, so it can't be
--- backdated, and the limits above apply. PT429 and PT507 make the Supabase API
--- answer 429 and 507. The service role and postgres (migrations, tests, e2e
+-- backdated, and the limits above apply. PT429 and PT409 make the Supabase API
+-- answer 429 and 409. The service role and postgres (migrations, tests, e2e
 -- fixtures) are not limited.
 create function public.readings_before_insert() returns trigger
 language plpgsql
