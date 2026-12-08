@@ -14,7 +14,14 @@ export async function GET(request: Request) {
 
   if (!code) return NextResponse.redirect(failureUrl);
 
-  const supabase = await createClient();
+  let supabase;
+  try {
+    supabase = await createClient();
+  } catch (configError) {
+    // Missing Supabase settings: keep the reader's reading, don't send a raw 500.
+    console.error("Auth callback without Supabase settings:", configError);
+    return NextResponse.redirect(failureUrl);
+  }
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     console.error("Auth code exchange failed:", error);

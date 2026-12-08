@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import {
   createAuthModalController,
   type AuthModalController,
@@ -34,7 +35,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  // Nothing to wait for without the Supabase settings (built into the bundle,
+  // so the server and the browser agree).
+  const [isLoadingAuth, setIsLoadingAuth] = useState(() => getSupabaseConfig() !== null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalView, setAuthModalView] = useState<AuthModalView>("signup");
   const [modal] = useState(() =>
@@ -54,6 +57,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }));
 
   useEffect(() => {
+    // Without the Supabase settings the site runs signed out: readings and the
+    // tarot pages work; signing in reports the missing settings (#152).
+    if (!getSupabaseConfig()) {
+      console.error(
+        "Supabase is not configured: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Running signed out."
+      );
+      return () => modal.dispose();
+    }
     const supabase = createClient();
     supabase.auth
       .getUser()
@@ -89,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     forgetPendingReadings();
+    if (!getSupabaseConfig()) return;
     await createClient().auth.signOut();
   }, []);
 
