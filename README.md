@@ -114,7 +114,7 @@ New migrations reach the hosted database on their own: `db-migrate.yml` runs `su
 
 - A migration goes in its own PR, merged (and applied) before the PR with code that needs it.
 - It must also work with the code already live: add columns, tables or constraints the old code tolerates first, and remove things in a later PR.
-- A migration already on `main` is never edited; add a new one. New migrations are dated after the latest one on `main` (rename yours if another merged first). The database tests check both on every PR (`scripts/check-migrations.sh`).
+- A migration already on `main` is never edited; add a new one. New migrations are dated after the latest one on `main` (rename yours if another merged first). The database tests check both on every PR (`scripts/check-migrations.sh`), and `db-migrate.yml` checks again against the previous `main` before applying, in case another migration merged in between; update a migration PR's branch before merging it.
 
 It reads three secrets from the `production` environment (**Settings → Environments → production**; limit its deployment branches to `main`): `SUPABASE_ACCESS_TOKEN` (a personal access token from supabase.com/dashboard/account/tokens), `SUPABASE_PROJECT_ID` (the project ref, from the dashboard URL) and `SUPABASE_DB_PASSWORD` (**Project Settings → Database**). Coverage thresholds, the pgTAP database tests and the e2e setup are described in [docs/testing.md](docs/testing.md).
 

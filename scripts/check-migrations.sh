@@ -11,15 +11,22 @@ base="${1:?usage: $0 <base-ref>}"
 dir="supabase/migrations"
 status=0
 
-latest_base=$(git ls-tree --name-only "$base" "$dir/" | sed 's|.*/||' | sort | tail -n 1)
+# Supabase identifies a migration by the timestamp before the first "_".
+version() { printf '%s' "${1%%_*}"; }
+
+latest_base=$(git ls-tree --name-only "$base" "$dir/" | sed 's|.*/||' | grep -E '^[0-9]+_.*\.sql$' | sort | tail -n 1 || true)
+# Fails the script if git can't compare (a missing base or merge base).
+changes=$(git diff --name-status --no-renames "$base"...HEAD -- "$dir")
 
 while IFS=$'\t' read -r change path _; do
   [ -z "$change" ] && continue
   name=$(basename "$path")
+  # Only timestamped migrations; other files here (notes) are not checked.
+  [[ "$name" =~ ^[0-9]+_.*\.sql$ ]] || continue
   case "$change" in
     A)
-      if [ -n "$latest_base" ] && [[ "$name" < "$latest_base" || "$name" == "$latest_base" ]]; then
-        echo "::error file=$path::$name is dated before $latest_base, the latest migration on $base. Rename it with a newer timestamp."
+      if [ -n "$latest_base" ] && [[ ! "$(version "$name")" > "$(version "$latest_base")" ]]; then
+        echo "::error file=$path::$name is not dated after $latest_base, the latest migration on $base. Rename it with a newer timestamp."
         status=1
       fi
       ;;
@@ -28,6 +35,6 @@ while IFS=$'\t' read -r change path _; do
       status=1
       ;;
   esac
-done < <(git diff --name-status --no-renames "$base"...HEAD -- "$dir")
+done <<< "$changes"
 
 exit "$status"

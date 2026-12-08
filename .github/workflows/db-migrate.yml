@@ -15,9 +15,10 @@ on:
         type: boolean
         default: false
 
-# One at a time, and never cancelled halfway.
+# One applying run at a time, never cancelled halfway. Dry runs get their own
+# group, so one never replaces a queued run that applies.
 concurrency:
-  group: db-migrate
+  group: db-migrate-${{ github.event_name == 'push' || inputs.apply }}
   cancel-in-progress: false
 
 permissions:
@@ -36,6 +37,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
+      # The PR's check ran against main as it was then; another migration may
+      # have merged since. Check again against main before this push.
+      - name: Check migration order
+        if: github.event_name == 'push'
+        run: scripts/check-migrations.sh "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # Keep in step with db-tests.yml and the `supabase` devDependency.

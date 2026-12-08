@@ -22,7 +22,9 @@ jobs:
           fetch-depth: 0
       # Applied migrations stay as they are, and new ones come after them, or
       # db-migrate.yml fails after the merge.
-      - run: scripts/check-migrations.sh "origin/${{ github.base_ref }}"
+      - run: scripts/check-migrations.sh "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           # Keep in step with the `supabase` devDependency in package-lock.json.
