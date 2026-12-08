@@ -25,6 +25,11 @@ describe("proxy matcher", () => {
     "/images/cards/major/the-fool.jpg",
     "/robots.txt",
     "/sitemap.xml",
+    "/opengraph-image",
+    "/icon.svg",
+    "/apple-icon.png",
+    "/_vercel/insights/view",
+    "/.well-known/security.txt",
   ])("skips %s, which is not a page and never reads the session", (url) => expect(runs(url)).toBe(false));
 
   it("skips link prefetches of public pages, but not of session routes", () => {

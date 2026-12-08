@@ -112,12 +112,12 @@ export const test = base.extend<{ gemini: GeminiFake; pageErrors: Error[]; cspVi
       await context.addInitScript(() => {
         document.addEventListener("securitypolicyviolation", (e) =>
           console.error(
-            `CSP violation: ${e.violatedDirective} blocked ${e.blockedURI || "inline"} at ${e.sourceFile}:${e.lineNumber}:${e.columnNumber} sample=${e.sample}`
+            `CSP violation: ${e.violatedDirective} blocked ${e.blockedURI || "inline"} at ${e.sourceFile}:${e.lineNumber}:${e.columnNumber}`
           )
         );
       });
       context.on("console", (message) => {
-        if (message.type() === "error" && /CSP violation|Content Security Policy/.test(message.text())) {
+        if (message.type() === "error" && /CSP violation|Content[- ]Security[- ]Policy/i.test(message.text())) {
           violations.push(message.text());
         }
       });

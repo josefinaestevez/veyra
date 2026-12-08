@@ -2,7 +2,9 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { ErrorContent } from "@/components/ErrorContent";
+import { LANGUAGE_COOKIE, resolveLanguage } from "@/lib/language";
 import { translations } from "@/lib/translations";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 interface GlobalErrorProps {
@@ -15,10 +17,18 @@ interface GlobalErrorProps {
  * Errors in the root layout itself, which replace the whole document. Next.js's
  * built-in page styles itself with an inline <style> the Content-Security-Policy
  * blocks (#135); this one uses the site's stylesheet. The language provider is
- * part of the failed layout, so it uses the browser's language once it runs.
+ * part of the failed layout, so the language is read again in the browser.
  */
 const subscribeNever = () => () => {};
-const browserLanguage = () => (navigator.language.startsWith("es") ? "es" : "en");
+// The saved choice, else the browser's language, as the server would pick.
+const browserLanguage = () =>
+  resolveLanguage(
+    document.cookie
+      .split("; ")
+      .find((part) => part.startsWith(`${LANGUAGE_COOKIE}=`))
+      ?.slice(LANGUAGE_COOKIE.length + 1),
+    navigator.language
+  );
 
 export default function GlobalError({ error, reset, unstable_retry }: GlobalErrorProps) {
   // English on the server and in the first browser render, so they match.
@@ -30,7 +40,7 @@ export default function GlobalError({ error, reset, unstable_retry }: GlobalErro
   }, [error]);
 
   return (
-    <html lang={language} className="h-full antialiased">
+    <html lang={language} className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <title>{`${t.title} · Veyra`}</title>
         <main className="max-w-2xl mx-auto px-6 py-16">
