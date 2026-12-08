@@ -81,6 +81,7 @@ Use Node 26, the version in `.nvmrc` (`nvm use` picks it up).
 3. Apply the database migrations to your own Supabase project, once, when you set it up:
 
    ```bash
+   npx supabase login
    npx supabase link --project-ref <your-project-ref>   # asks for the database password
    npx supabase db push
    ```
