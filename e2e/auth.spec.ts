@@ -49,10 +49,16 @@ test("the sign-up and sign-in switch is a tab list that works with the keyboard"
   const signIn = dialog.getByRole("tab", { name: "Sign In", exact: true });
 
   await expect(dialog.getByRole("tablist", { name: "Account" })).toBeVisible();
-  await expect(signUp).toHaveAttribute("aria-selected", "true");
-  await expect(dialog.getByRole("tabpanel", { name: "Sign Up" })).toBeVisible();
+  // From the header it opens on sign-in, as the button says.
+  await expect(signIn).toHaveAttribute("aria-selected", "true");
+  await expect(dialog).toHaveAccessibleName("Welcome back");
 
-  await signUp.focus();
+  await signIn.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(signUp).toBeFocused();
+  await expect(dialog.getByRole("tabpanel", { name: "Sign Up" })).toBeVisible();
+  await expect(dialog).toHaveAccessibleName("Create your account");
+
   await page.keyboard.press("ArrowRight");
   await expect(signIn).toBeFocused();
   await expect(signIn).toHaveAttribute("aria-selected", "true");
@@ -72,6 +78,7 @@ test("auth errors follow the UI language", async ({ page }) => {
   await switchLanguage(page, "es");
 
   const dialog = await openSignIn(page, "Iniciar sesión");
+  await dialog.getByRole("tab", { name: "Crear cuenta", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Correo electrónico" }).fill("reader@example.com");
   await dialog.getByLabel("Contraseña").fill("a-long-password");
   await dialog.getByRole("button", { name: "Crear cuenta", exact: true }).click();
@@ -106,6 +113,7 @@ test("sign-up asks the reader to confirm by email, through the auth callback", a
   await page.goto("/the-tarot?q=fool");
 
   const dialog = await openSignIn(page);
+  await dialog.getByRole("tab", { name: "Sign Up", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill("reader@example.com");
   await dialog.getByLabel("Password").fill("a-long-password");
   await dialog.getByRole("button", { name: "Create account" }).click();

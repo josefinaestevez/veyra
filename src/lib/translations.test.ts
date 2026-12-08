@@ -69,7 +69,8 @@ describe("Spanish copy", () => {
 
 describe("authModalLabels", () => {
   it("names the window and its button for each view", () => {
-    expect(authModalLabels(en, "signup")).toEqual({
+    expect(authModalLabels(en, "signup").title).toBe(en.authModal.createTitle);
+    expect(authModalLabels(en, "signup", true)).toEqual({
       title: "Save your reading",
       subtitle: "Create a free account to build your journal",
       submit: "Create account",

@@ -80,7 +80,7 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
               </div>
 
               {/* Reading title */}
-              <p className="font-serif text-arcana-parchment text-xl leading-snug">
+              <p className="font-serif text-arcana-parchment text-xl leading-snug wrap-anywhere">
                 {entry.title || t.journal.entryUnreadable}
               </p>
 

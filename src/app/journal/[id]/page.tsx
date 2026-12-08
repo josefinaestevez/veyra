@@ -15,11 +15,10 @@ import { ReadingDate } from "@/components/journal/ReadingDate";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
 
-export const metadata: Metadata = {
-  title: "Journal Entry",
-  description: "A saved tarot reading from your journal.",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pageMeta } = translations[await getRequestLanguage()];
+  return { ...pageMeta.journalEntry, robots: { index: false } };
+}
 
 /** Layouts for readings saved before every reading had 3 cards (#140). */
 const OLD_SPREAD_GRIDS: Record<number, string> = {
@@ -93,7 +92,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
           <JournalBackLink />
 
           {/* Header */}
-          <header className="text-center space-y-3 max-w-2xl mx-auto">
+          <header className="text-center space-y-3 max-w-2xl mx-auto wrap-anywhere">
             <p className="font-sans text-arcana-muted text-xs">
               <ReadingDate iso={created_at} />
             </p>

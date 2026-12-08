@@ -28,6 +28,14 @@ export function cardKeywords(card: Card, language: Language): string[] {
   return card.keywords.map((keyword) => KEYWORDS_ES[keyword] ?? keyword);
 }
 
+/** Lower case without accents, so a search for "corazon" finds "corazón". */
+export function searchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
 function toSpread(cards: Card[]): DrawnCard[] {
   return cards.map((card, index) => ({ card, position: SPREAD_POSITIONS[index] }));
 }

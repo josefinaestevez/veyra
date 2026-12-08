@@ -9,11 +9,10 @@ import { getRequestLanguage } from "@/lib/request-language";
 import { savedReadingsLabel, translations } from "@/lib/translations";
 import { JOURNAL_LIST_COLUMNS, journalListResult, journalPageRange, parseJournalEntries } from "@/lib/journal";
 
-export const metadata: Metadata = {
-  title: "Journal",
-  description: "Your saved tarot readings.",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pageMeta } = translations[await getRequestLanguage()];
+  return { ...pageMeta.journal, robots: { index: false } };
+}
 
 export default async function JournalPage() {
   const t = translations[await getRequestLanguage()];

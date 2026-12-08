@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ALL_CARDS, cardKeywords, cardName, drawCards, getCard, resolveDrawnCards, spreadFromIds } from "./cards";
+import {
+  ALL_CARDS,
+  cardKeywords,
+  cardName,
+  drawCards,
+  getCard,
+  resolveDrawnCards,
+  spreadFromIds,
+  searchText,
+} from "./cards";
 import { KEYWORDS_ES } from "@/constants/cardNamesEs";
 import { DrawnCard } from "@/types";
 
@@ -96,5 +105,11 @@ describe("cardKeywords", () => {
     const fool = getCard("the-fool")!;
     expect(cardKeywords(fool, "en")).toBe(fool.keywords);
     expect(cardKeywords(fool, "es")).toContain("comienzos");
+  });
+});
+
+describe("searchText", () => {
+  it("ignores case and accents", () => {
+    expect(searchText("Corazón")).toBe(searchText("CORAZON"));
   });
 });
