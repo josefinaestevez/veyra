@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { translations } from "@/lib/translations";
+import { getRequestLanguage } from "@/lib/request-language";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 
-export const metadata: Metadata = {
-  title: "Feedback",
-  description: "Report a bug, suggest an idea, or tell us how Veyra feels to use.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pageMeta } = translations[await getRequestLanguage()];
+  return { ...pageMeta.feedback };
+}
 
 export default function FeedbackLayout({ children }: { children: React.ReactNode }) {
   return <HeaderLayout>{children}</HeaderLayout>;

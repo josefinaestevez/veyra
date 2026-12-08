@@ -78,7 +78,7 @@ test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }
   await tabTo(page, signIn);
   await page.keyboard.press("Enter");
 
-  const dialog = page.getByRole("dialog", { name: "Save your reading" });
+  const dialog = page.getByRole("dialog", { name: "Welcome back" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("textbox", { name: "Email" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
@@ -89,7 +89,7 @@ test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }
   // A native modal dialog does not wrap Tab: after its last control focus goes
   // to the browser's own UI (document.body here) and then comes back in. What
   // matters is that it never lands on the page behind, which is inert, and that
-  // it returns inside the window (it has 7 focusable controls).
+  // it returns inside the window.
   for (const key of ["Tab", "Shift+Tab"]) {
     let returned = false;
     for (let i = 0; i < 10; i++) {
@@ -101,7 +101,7 @@ test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }
   }
 
   // A click on plain text inside the window leaves focus in it, so Escape closes it.
-  await dialog.getByText("Create a free account to build your journal").click();
+  await dialog.getByText("Sign in to access your journal").click();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(signIn).toBeFocused();

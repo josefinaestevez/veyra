@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ALL_CARDS, cardKeywords, cardName, drawCards, getCard, resolveDrawnCards, spreadFromIds } from "./cards";
+import {
+  ALL_CARDS,
+  cardKeywords,
+  cardName,
+  drawCards,
+  getCard,
+  resolveDrawnCards,
+  spreadFromIds,
+  searchText,
+} from "./cards";
 import { KEYWORDS_ES } from "@/constants/cardNamesEs";
 import { DrawnCard } from "@/types";
 
@@ -18,11 +27,12 @@ describe("spreadFromIds", () => {
 });
 
 describe("drawCards", () => {
-  it("draws unique cards from the requested deck", () => {
-    const spread = drawCards(3);
+  it("draws one unique major arcana card per position", () => {
+    const spread = drawCards();
     const ids = spread.map(({ card }) => card.id);
 
     expect(new Set(ids).size).toBe(3);
+    expect(spread.map(({ position }) => position)).toEqual(["past", "present", "future"]);
     expect(spread.every(({ card }) => card.suit === undefined)).toBe(true);
   });
 
@@ -95,5 +105,11 @@ describe("cardKeywords", () => {
     const fool = getCard("the-fool")!;
     expect(cardKeywords(fool, "en")).toBe(fool.keywords);
     expect(cardKeywords(fool, "es")).toContain("comienzos");
+  });
+});
+
+describe("searchText", () => {
+  it("ignores case and accents", () => {
+    expect(searchText("Corazón")).toBe(searchText("CORAZON"));
   });
 });

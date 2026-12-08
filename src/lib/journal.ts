@@ -1,5 +1,6 @@
-import { z } from "zod";
-import type { DrawnCard } from "@/types";
+import { z } from "@/lib/zod";
+import { getCard } from "@/lib/cards";
+import type { DrawnCard, ReadingResponse } from "@/types";
 
 /** How many readings the journal shows at first and each time "Load more" is pressed. */
 export const JOURNAL_PAGE_SIZE = 20;
@@ -81,4 +82,73 @@ export function deleteOutcome(status: number): "removed" | "signed_out" | "error
   if ((status >= 200 && status < 300) || status === 404) return "removed";
   if (status === 401) return "signed_out";
   return "error";
+}
+
+/** The `error` of a refused save: the hourly limit (429), or a full journal (409) (#164). */
+export const SAVE_LIMIT_ERROR = "save_limit";
+export const JOURNAL_FULL_ERROR = "journal_full";
+
+// Stored rows are parsed on the way out: the database checks only new rows, and
+// not every field (#142). Lenient where older readings differ (1 or 2 cards, no
+// long texts, missing lists); strict where the pages would crash.
+const storedText = z.string().default("");
+const storedTextList = z.array(z.string()).default([]);
+
+const storedCards = z
+  .array(
+    z.object({
+      // The rest of the card is kept for ids the deck no longer has (resolveDrawnCards).
+      card: z.looseObject({ id: z.string(), name: z.string().catch(""), imageUrl: z.string().catch("") }),
+      position: z.string(),
+    })
+  )
+  .min(1)
+  .max(3)
+  .refine((cards) => cards.every(({ card }) => getCard(card.id) || (card.name && card.imageUrl)), "Unknown card")
+  .transform((cards) => cards as unknown as DrawnCard[]);
+
+const savedReadingSchema = z.object({
+  id: z.string(),
+  created_at: z.string(),
+  intention: z.string().nullable(),
+  drawn_cards: storedCards,
+  reading: z.object({
+    title: z.string(),
+    summary: storedText,
+    position_labels: storedTextList,
+    interpretations: z.array(z.object({ short: storedText, long: storedText })).default([]),
+    reflection_questions: storedTextList,
+    actions: storedTextList,
+    closing: storedText,
+  }),
+});
+
+export interface SavedReading {
+  id: string;
+  created_at: string;
+  intention: string | null;
+  drawn_cards: DrawnCard[];
+  reading: ReadingResponse;
+}
+
+/** A stored row as a reading the entry page can show, or null if it is malformed. */
+export function parseSavedReading(row: unknown): SavedReading | null {
+  const parsed = savedReadingSchema.safeParse(row);
+  return parsed.success ? parsed.data : null;
+}
+
+const journalEntrySchema = z.object({
+  id: z.string(),
+  created_at: z.string(),
+  intention: z.string().nullable().catch(null),
+  drawn_cards: storedCards.catch([]),
+  title: z.string().catch(""),
+});
+
+/**
+ * List rows with their bad fields emptied. No row is dropped, so offsets and the
+ * total stay right and the reader can still open it and remove it.
+ */
+export function parseJournalEntries(rows: unknown[]): JournalEntry[] {
+  return rows.map((row) => journalEntrySchema.parse(row));
 }

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { MAJOR_ARCANA } from "@/constants/majorArcana";
 import { WANDS, CUPS, SWORDS, PENTACLES } from "@/constants/minorArcana";
+import { getRequestLanguage } from "@/lib/request-language";
+import { translations } from "@/lib/translations";
 import { CardBrowser } from "./CardBrowser";
 
-export const metadata: Metadata = {
-  title: "The Tarot",
-  description:
-    "Browse all 78 tarot cards — Major Arcana and Minor Arcana. Explore meanings, keywords, and symbolism for every card.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { learn } = translations[await getRequestLanguage()];
+  return { title: learn.title, description: learn.metaDescription };
+}
 
 const sections = [
   { key: "major", cards: MAJOR_ARCANA },

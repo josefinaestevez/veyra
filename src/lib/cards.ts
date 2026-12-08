@@ -28,6 +28,14 @@ export function cardKeywords(card: Card, language: Language): string[] {
   return card.keywords.map((keyword) => KEYWORDS_ES[keyword] ?? keyword);
 }
 
+/** Lower case without accents, so a search for "corazon" finds "corazón". */
+export function searchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
 function toSpread(cards: Card[]): DrawnCard[] {
   return cards.map((card, index) => ({ card, position: SPREAD_POSITIONS[index] }));
 }
@@ -66,10 +74,7 @@ function shuffle<T>(array: T[]): T[] {
   return result;
 }
 
-/**
- * Draw `n` unique cards from the major arcana and bind each to a spread position.
- * Supports 1–3 cards (constrained by SPREAD_POSITIONS length).
- */
-export function drawCards(n: 1 | 2 | 3 = 3): DrawnCard[] {
-  return toSpread(shuffle(MAJOR_ARCANA).slice(0, n));
+/** Draws a spread: one unique major arcana card for each position. */
+export function drawCards(): DrawnCard[] {
+  return toSpread(shuffle(MAJOR_ARCANA).slice(0, SPREAD_POSITIONS.length));
 }
