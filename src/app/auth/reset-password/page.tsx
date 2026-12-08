@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { translations } from "@/lib/translations";
+import { getRequestLanguage } from "@/lib/request-language";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { ResetLinkExpired, ResetPasswordForm } from "@/components/auth/ResetPassword";
 import { AUTH_ERROR_PARAM } from "@/lib/safe-redirect";
 
-export const metadata: Metadata = {
-  title: "Reset Password",
-  description: "Choose a new password for your Veyra account.",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pageMeta } = translations[await getRequestLanguage()];
+  return { ...pageMeta.resetPassword, robots: { index: false } };
+}
 
 /**
  * Where a password reset link lands (#30), through /auth/callback, which has

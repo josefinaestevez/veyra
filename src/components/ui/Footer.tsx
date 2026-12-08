@@ -12,7 +12,7 @@ const LANGUAGES = [
 
 export function Footer() {
   const pathname = usePathname();
-  const { language, setLanguage, t } = useLanguage();
+  const { selectedLanguage, setLanguage, t } = useLanguage();
   // Keep the footer from covering Feedback's submit button when it receives focus.
   const links = [
     { href: "/feedback", label: "Feedback" },
@@ -22,7 +22,7 @@ export function Footer() {
 
   return (
     <SharedFooter className={`mt-auto ${desktopPosition}`} linkComponent={Link} links={links}>
-      <LanguageSwitcher languages={LANGUAGES} value={language} onChange={setLanguage} />
+      <LanguageSwitcher languages={LANGUAGES} value={selectedLanguage} onChange={setLanguage} />
     </SharedFooter>
   );
 }

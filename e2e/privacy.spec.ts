@@ -3,11 +3,12 @@ import { test, expect } from "./fixtures";
 /** The privacy page (#87): linked from the footer and the sign-up form, in both languages. */
 
 const UI = {
-  en: { locale: "en-US", title: "Privacy", signIn: "Sign in", note: "privacy note" },
+  en: { locale: "en-US", title: "Privacy", signIn: "Sign in", signUp: "Sign Up", note: "privacy note" },
   es: {
     locale: "es-ES",
     title: "Privacidad",
     signIn: "Iniciar sesión",
+    signUp: "Crear cuenta",
 
     note: "nota de privacidad",
   },
@@ -31,7 +32,7 @@ for (const language of ["en", "es"] as const) {
       await page.goto("/the-tarot");
       await page.getByRole("banner").getByRole("button", { name: ui.signIn, exact: true }).click();
       const dialog = page.getByRole("dialog");
-      // The window opens on the sign-up tab.
+      await dialog.getByRole("tab", { name: ui.signUp, exact: true }).click();
       await dialog.getByRole("link", { name: ui.note }).click();
       await expect(page).toHaveURL(/\/privacy$/);
       await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -12,9 +12,19 @@ const auth = vi.hoisted(() => ({
   isLoadingAuth: false,
   openAuthModal: vi.fn(),
   cancel: vi.fn(),
+  expireSession: vi.fn(async () => {}),
 }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: auth.user, isLoadingAuth: auth.isLoadingAuth, openAuthModal: auth.openAuthModal }),
+  useAuth: () => ({
+    user: auth.user,
+    isLoadingAuth: auth.isLoadingAuth,
+    openAuthModal: auth.openAuthModal,
+    expireSession: auth.expireSession,
+  }),
+}));
+
+vi.mock("@/contexts/LanguageContext", () => ({
+  useLanguage: () => ({ t: { readingDisplay: { leaveWarning: "Leave?" } } }),
 }));
 
 const drawnCards = spreadFromIds(["the-fool", "the-magician", "the-high-priestess"])!;
@@ -56,6 +66,7 @@ beforeEach(() => {
   auth.user = null;
   auth.isLoadingAuth = false;
   auth.cancel = vi.fn();
+  auth.expireSession.mockClear();
   auth.openAuthModal = vi.fn(() => auth.cancel);
   fetchMock = vi.fn(async () => new Response(null, { status: 201 }));
   vi.stubGlobal("fetch", fetchMock);
@@ -93,6 +104,21 @@ describe("useSaveReading, signed in", () => {
     expect(auth.openAuthModal).not.toHaveBeenCalled();
   });
 
+  it("asks to sign in again when the session is gone, then saves", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    const { result } = render();
+
+    act(() => result.current.save());
+
+    await waitFor(() => expect(auth.openAuthModal).toHaveBeenCalledTimes(1));
+    expect(auth.expireSession).toHaveBeenCalled();
+    expect(result.current.saveState).toBe("idle");
+    const [onSignedIn, options] = auth.openAuthModal.mock.calls[0];
+    expect(options.view).toBe("signin");
+    await act(() => onSignedIn());
+    expect(result.current.saveState).toBe("saved");
+  });
+
   it("moves focus to the saved message, which replaces the button", async () => {
     const { result } = render();
     const message = document.createElement("p");
@@ -127,6 +153,33 @@ describe("useSaveReading, signed in", () => {
     act(() => result.current.save());
     await waitFor(() => expect(result.current.saveState).toBe("saved"));
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports the hourly save limit apart from other errors, and can try again", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "save_limit" }, { status: 429 }));
+    const { result } = render();
+
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saveState).toBe("limited"));
+
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saveState).toBe("saved"));
+  });
+
+  it("reports a full journal", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "journal_full" }, { status: 409 }));
+    const { result } = render();
+
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saveState).toBe("full"));
+  });
+
+  it("reports a 429 that isn't the save limit as a plain error", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("Too Many Requests", { status: 429 }));
+    const { result } = render();
+
+    act(() => result.current.save());
+    await waitFor(() => expect(result.current.saveState).toBe("error"));
   });
 
   it("reports a network failure as an error, and can try again", async () => {

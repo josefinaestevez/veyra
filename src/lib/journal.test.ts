@@ -9,6 +9,8 @@ import {
   journalPageRange,
   parseOffset,
   type JournalEntry,
+  parseJournalEntries,
+  parseSavedReading,
 } from "./journal";
 
 beforeEach(() => {
@@ -117,6 +119,40 @@ describe("appendEntries", () => {
       "a",
       "b",
       "c",
+    ]);
+  });
+});
+
+describe("stored rows", () => {
+  const row = {
+    id: "r1",
+    created_at: "2026-12-01T10:00:00Z",
+    intention: null,
+    drawn_cards: [{ card: { id: "the-fool" }, position: "past" }],
+    reading: { title: "t", interpretations: [{ short: "s" }] },
+  };
+
+  it("accepts an older reading, filling in what it lacks", () => {
+    expect(parseSavedReading(row)?.reading).toMatchObject({
+      interpretations: [{ short: "s", long: "" }],
+      actions: [],
+    });
+  });
+
+  it.each([
+    ["an empty card object", { drawn_cards: [{}] }],
+    ["cards that are not a list", { drawn_cards: {} }],
+    ["no cards", { drawn_cards: [] }],
+    ["an unknown card without its data", { drawn_cards: [{ card: { id: "gone" }, position: "past" }] }],
+    ["a reading without a title", { reading: {} }],
+    ["a list of the wrong type", { reading: { title: "t", actions: "walk" } }],
+  ])("rejects %s", (_label, change) => {
+    expect(parseSavedReading({ ...row, ...change })).toBeNull();
+  });
+
+  it("keeps a bad list row, with its bad fields emptied", () => {
+    expect(parseJournalEntries([{ id: "r1", created_at: "x", intention: 1, drawn_cards: [{}], title: null }])).toEqual([
+      { id: "r1", created_at: "x", intention: null, drawn_cards: [], title: "" },
     ]);
   });
 });

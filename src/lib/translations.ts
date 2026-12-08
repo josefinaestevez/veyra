@@ -59,6 +59,13 @@ export interface Translations {
     saveRetry: string;
     /** Shown, as an alert, when saving a reading to the journal fails. */
     saveError: string;
+    /** Shown, as an alert, when the reader has saved too many readings this hour. */
+    saveLimited: string;
+    leaveWarning: string;
+    /** Shown, as an alert, when the reader's journal holds as many readings as it can. */
+    journalFull: string;
+    /** The link to the journal shown with `journalFull`. */
+    openJournal: string;
     savedToJournal: string;
   };
   expandable: {
@@ -93,15 +100,23 @@ export interface Translations {
     backToApp: string;
     sections: { heading: string; paragraphs: string[] }[];
   };
+  pageMeta: Record<
+    "reading" | "journal" | "journalEntry" | "privacy" | "feedback" | "resetPassword",
+    { title: string; description: string }
+  > &
+    Record<"notFound" | "cardNotFound", { title: string }>;
   authModal: {
     close: string;
     signUpTitle: string;
+    createTitle: string;
     signInTitle: string;
     signUpSubtitle: string;
     signInSubtitle: string;
     continueWithGoogle: string;
     or: string;
     signUpTab: string;
+    /** Accessible name of the Sign Up / Sign In tab list. */
+    tabsLabel: string;
     signInTab: string;
     email: string;
     password: string;
@@ -145,6 +160,10 @@ export interface Translations {
   learn: {
     title: string;
     subtitle: string;
+    /** The tarot pages' meta description. */
+    metaDescription: string;
+    /** After a card's name in its share title: "The Fool — Tarot Card". */
+    cardTitle: string;
     majorArcana: string;
     suitWands: string;
     suitCups: string;
@@ -162,6 +181,7 @@ export interface Translations {
     loadError: string;
     entryLoadError: string;
     entryNotFound: string;
+    entryUnreadable: string;
     deleteError: string;
     removeReading: string;
     removeConfirm: string;
@@ -269,6 +289,10 @@ export const translations: Record<Language, Translations> = {
       saveToJournal: "Save to journal",
       saveRetry: "Try again",
       saveError: "We couldn't save your reading. Please try again.",
+      leaveWarning: "This reading isn't saved. Leave anyway?",
+      saveLimited: "You've saved a lot of readings this hour. Please try again later.",
+      journalFull: "Your journal is full. Delete some readings to save new ones.",
+      openJournal: "Open your journal",
       savedToJournal: "✦ Saved to your journal",
     },
     expandable: {
@@ -340,15 +364,34 @@ export const translations: Record<Language, Translations> = {
         },
       ],
     },
+    pageMeta: {
+      reading: {
+        title: "Your Reading",
+        description:
+          "Set an intention, draw three cards, and receive a reflective reading about your past, present, and future.",
+      },
+      journal: { title: "Journal", description: "Your saved tarot readings." },
+      journalEntry: { title: "Journal Entry", description: "A saved tarot reading from your journal." },
+      privacy: {
+        title: "Privacy",
+        description: "What Veyra collects, where it goes and what it does not do with your data.",
+      },
+      feedback: { title: "Feedback", description: "Report a bug, suggest an idea, or tell us how Veyra feels to use." },
+      resetPassword: { title: "Reset Password", description: "Choose a new password for your Veyra account." },
+      notFound: { title: "Page Not Found" },
+      cardNotFound: { title: "Card Not Found" },
+    },
     authModal: {
       close: "Close",
       signUpTitle: "Save your reading",
+      createTitle: "Create your account",
       signInTitle: "Welcome back",
       signUpSubtitle: "Create a free account to build your journal",
       signInSubtitle: "Sign in to access your journal",
       continueWithGoogle: "Continue with Google",
       or: "or",
       signUpTab: "Sign Up",
+      tabsLabel: "Account",
       signInTab: "Sign In",
       email: "Email",
       password: "Password",
@@ -389,6 +432,9 @@ export const translations: Record<Language, Translations> = {
     learn: {
       title: "The Tarot",
       subtitle: "Seventy-eight cards. Seventy-eight mirrors.",
+      metaDescription:
+        "Browse all 78 tarot cards — Major Arcana and Minor Arcana. Explore meanings, keywords, and symbolism for every card.",
+      cardTitle: "Tarot Card",
       majorArcana: "Major Arcana",
       suitWands: "Wands",
       suitCups: "Cups",
@@ -405,6 +451,7 @@ export const translations: Record<Language, Translations> = {
       loadError: "We couldn't load your journal right now.",
       entryLoadError: "We couldn't open this reading right now.",
       entryNotFound: "This reading isn't in your journal. It may have been removed.",
+      entryUnreadable: "This reading is damaged and can't be shown.",
       deleteError: "We couldn't remove this reading. Please try again.",
       removeReading: "Remove reading",
       removeConfirm: "Remove this reading?",
@@ -518,6 +565,10 @@ export const translations: Record<Language, Translations> = {
       saveToJournal: "Guardar en el diario",
       saveRetry: "Intentar de nuevo",
       saveError: "No hemos podido guardar tu lectura. Por favor, inténtalo de nuevo.",
+      leaveWarning: "No has guardado esta lectura. ¿Salir igualmente?",
+      saveLimited: "Has guardado muchas lecturas en esta hora. Por favor, inténtalo más tarde.",
+      journalFull: "Tu diario está lleno. Borra algunas lecturas para guardar otras nuevas.",
+      openJournal: "Abrir tu diario",
       savedToJournal: "✦ Guardada en tu diario",
     },
     expandable: {
@@ -589,15 +640,37 @@ export const translations: Record<Language, Translations> = {
         },
       ],
     },
+    pageMeta: {
+      reading: {
+        title: "Tu lectura",
+        description:
+          "Elige una intención, saca tres cartas y recibe una lectura para reflexionar sobre tu pasado, presente y futuro.",
+      },
+      journal: { title: "Diario", description: "Tus lecturas de tarot guardadas." },
+      journalEntry: { title: "Entrada del diario", description: "Una lectura de tarot guardada en tu diario." },
+      privacy: { title: "Privacidad", description: "Qué recoge Veyra, adónde va y qué no hace con tus datos." },
+      feedback: {
+        title: "Tu opinión",
+        description: "Informa de un error, propón una idea o cuéntanos qué te parece Veyra.",
+      },
+      resetPassword: {
+        title: "Restablecer contraseña",
+        description: "Elige una contraseña nueva para tu cuenta de Veyra.",
+      },
+      notFound: { title: "Página no encontrada" },
+      cardNotFound: { title: "Carta no encontrada" },
+    },
     authModal: {
       close: "Cerrar",
       signUpTitle: "Guarda tu lectura",
+      createTitle: "Crea tu cuenta",
       signInTitle: "Hola de nuevo",
       signUpSubtitle: "Crea una cuenta gratis para empezar tu diario",
       signInSubtitle: "Inicia sesión para acceder a tu diario",
       continueWithGoogle: "Continuar con Google",
       or: "o",
       signUpTab: "Crear cuenta",
+      tabsLabel: "Cuenta",
       signInTab: "Iniciar sesión",
       email: "Correo electrónico",
       password: "Contraseña",
@@ -638,6 +711,9 @@ export const translations: Record<Language, Translations> = {
     learn: {
       title: "El Tarot",
       subtitle: "Setenta y ocho cartas. Setenta y ocho espejos.",
+      metaDescription:
+        "Explora las 78 cartas del tarot: Arcanos Mayores y Menores. Significados, palabras clave y simbolismo de cada carta.",
+      cardTitle: "Carta del tarot",
       majorArcana: "Arcanos Mayores",
       suitWands: "Bastos",
       suitCups: "Copas",
@@ -654,6 +730,7 @@ export const translations: Record<Language, Translations> = {
       loadError: "No pudimos cargar tu diario en este momento.",
       entryLoadError: "No pudimos abrir esta lectura en este momento.",
       entryNotFound: "Esta lectura no está en tu diario. Puede que se haya eliminado.",
+      entryUnreadable: "Esta lectura está dañada y no se puede mostrar.",
       deleteError: "No pudimos eliminar esta lectura. Por favor, inténtalo de nuevo.",
       removeReading: "Eliminar lectura",
       removeConfirm: "¿Eliminar esta lectura?",
@@ -720,15 +797,23 @@ export function savedReadingsLabel(t: Translations, count: number): string {
   return withCount(count === 1 ? t.journal.savedOne : t.journal.savedMany, count);
 }
 
-/** The sign-in window's title, subtitle and submit button for what it shows. */
+/**
+ * The sign-in window's title, subtitle and submit button for what it shows.
+ * `savesReading`: it was opened to save one, which the sign-up title says.
+ */
 export function authModalLabels(
   t: Translations,
-  view: "signup" | "signin" | "reset"
+  view: "signup" | "signin" | "reset",
+  savesReading = false
 ): { title: string; subtitle: string; submit: string } {
   const m = t.authModal;
   switch (view) {
     case "signup":
-      return { title: m.signUpTitle, subtitle: m.signUpSubtitle, submit: m.createAccount };
+      return {
+        title: savesReading ? m.signUpTitle : m.createTitle,
+        subtitle: m.signUpSubtitle,
+        submit: m.createAccount,
+      };
     case "signin":
       return { title: m.signInTitle, subtitle: m.signInSubtitle, submit: m.signIn };
     case "reset":
