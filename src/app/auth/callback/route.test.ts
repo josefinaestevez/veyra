@@ -48,6 +48,13 @@ describe("GET /auth/callback", () => {
     expect(supabase.codes).toEqual([]);
   });
 
+  it("sends a reset link home when Supabase is not configured, since the reset page needs it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    supabase.missingConfig = true;
+    const response = await callback("?code=abc&next=/auth/reset-password");
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });
