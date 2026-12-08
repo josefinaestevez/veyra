@@ -63,7 +63,8 @@ let client: GoogleGenAI | null = null;
 function getClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
-  client ??= new GoogleGenAI({ apiKey, httpOptions: { timeout: GEMINI_TIMEOUT_MS } });
+  // @google/genai 3.x defaults the Gemini Developer API to v1; keep v1beta, the version used before the upgrade.
+  client ??= new GoogleGenAI({ apiKey, apiVersion: "v1beta", httpOptions: { timeout: GEMINI_TIMEOUT_MS } });
   return client;
 }
 
