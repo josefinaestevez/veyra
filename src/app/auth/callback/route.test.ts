@@ -8,7 +8,6 @@ const supabase = vi.hoisted(() => ({
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => {
-    if (supabase.missingConfig) throw new Error("Supabase is not configured");
     return {
       auth: {
         exchangeCodeForSession: async (code: string) => {
@@ -18,6 +17,10 @@ vi.mock("@/lib/supabase/server", () => ({
       },
     };
   },
+}));
+
+vi.mock("@/lib/supabase/config", () => ({
+  getSupabaseConfig: () => (supabase.missingConfig ? null : { url: "https://supabase.test", key: "anon" }),
 }));
 
 import { GET } from "./route";
@@ -41,7 +44,8 @@ describe("GET /auth/callback", () => {
     const response = await callback("?code=abc&next=/journal");
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
-    expect(consoleError).toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining("NEXT_PUBLIC_SUPABASE_URL"));
+    expect(supabase.codes).toEqual([]);
   });
 
   afterEach(() => {

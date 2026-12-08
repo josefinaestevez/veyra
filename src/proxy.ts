@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { contentSecurityPolicy, createNonce } from "@/lib/csp";
-import { getSupabaseConfig, requireSupabaseConfig } from "@/lib/supabase/config";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import { requestProtocol, sessionCookieOptions } from "@/lib/supabase/cookie-options";
 
 /**
@@ -48,9 +48,11 @@ function readsSession(pathname: string): boolean {
 }
 
 async function refreshSession(request: NextRequest, protocol: string, next: () => NextResponse) {
-  // The Supabase settings are required here: these routes read the session, so
-  // without them it fails with an error naming the variables.
-  const supabaseConfig = requireSupabaseConfig();
+  // Without the Supabase settings there is no session to refresh. Let the route
+  // run: the auth callback redirects to its failure page, and the pages that
+  // need Supabase fail there with an error naming the variables (#152).
+  const supabaseConfig = getSupabaseConfig();
+  if (!supabaseConfig) return next();
   let response = next();
 
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.key, {

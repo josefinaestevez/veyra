@@ -77,11 +77,12 @@ describe("proxy CSP", () => {
 describe("proxy without Supabase settings", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("fails with an error that names the missing variables", async () => {
+  // The routes handle it: the callback redirects to its failure page, and the
+  // pages that need Supabase fail with an error naming the variables.
+  it.each(["/journal", "/auth/callback?code=abc", "/api/readings"])("lets %s run", async (path) => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
-    await expect(proxy(new NextRequest("https://veyra.test/journal"))).rejects.toThrow(
-      /NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY/
-    );
+    const response = await proxy(new NextRequest(`https://veyra.test${path}`));
+    expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 });

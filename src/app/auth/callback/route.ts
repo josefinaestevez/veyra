@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import { authFailurePath, safeRedirectPath } from "@/lib/safe-redirect";
 
 export async function GET(request: Request) {
@@ -14,14 +15,15 @@ export async function GET(request: Request) {
 
   if (!code) return NextResponse.redirect(failureUrl);
 
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch (configError) {
-    // Missing Supabase settings: keep the reader's reading, don't send a raw 500.
-    console.error("Auth callback without Supabase settings:", configError);
+  if (!getSupabaseConfig()) {
+    // Keep the reader's reading rather than send a raw 500 (#152).
+    console.error(
+      "Auth callback without Supabase settings: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
+    );
     return NextResponse.redirect(failureUrl);
   }
+
+  const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     console.error("Auth code exchange failed:", error);
