@@ -19,7 +19,7 @@ The React pages and components are covered by the Playwright tests rather than b
 
 ## Database tests
 
-The row-level security policies on `readings` are tested with [pgTAP](https://pgtap.org) in `supabase/tests/`. They check that a user can only see, add and delete their own readings, that nobody can update a reading, and that a signed-out visitor gets no rows. They also pin the policies themselves (for signed-in users only, reading `auth.uid()` once per query) and the journal's index on `(user_id, created_at desc, id desc)`. They run against a local Supabase database in Docker, never against the hosted project:
+The row-level security policies on `readings` are tested with [pgTAP](https://pgtap.org) in `supabase/tests/`. They check that a user can only see, add and delete their own readings, that nobody can update a reading, and that a signed-out visitor gets no rows. They also pin the policies themselves (for signed-in users only, reading `auth.uid()` once per query) and the journal's index on `(user_id, created_at desc, id desc)`. `readings_constraints.test.sql` checks what the database accepts from a reader writing directly through the Supabase API: 1 to 3 cards up to 4 KB, each an object with a text card id and position, a reading object with its text fields and lists, up to 64 KB (the largest the app can produce is saved), an intention up to 500 characters, a save time set by the database, at most 30 saves an hour per reader (`PT429`, HTTP 429), counted in a log that deleting readings doesn't reduce, and at most 1,000 kept readings (`PT409`, HTTP 409). They run against a local Supabase database in Docker, never against the hosted project:
 
 ```bash
 npx supabase db start   # local Postgres with the migrations applied (needs Docker)
