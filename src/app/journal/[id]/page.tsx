@@ -171,6 +171,7 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
           {/* Closing */}
           <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
             <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
+            <p className="font-sans text-arcana-muted text-xs">{translations[language].readingDisplay.aiNote}</p>
             <DeleteReadingButton id={entry.id} />
           </footer>
         </article>
