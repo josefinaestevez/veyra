@@ -5,6 +5,7 @@ import { buttonVariants } from "@josefinaestevez/ui";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";
 import { MarkDone } from "@/components/lessons/LessonProgressViews";
 import { LESSONS, getLesson } from "@/constants/lessons";
+import { absoluteUrl, alternatesFor, openGraphFor } from "@/lib/alternates";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { BASE_URL } from "@/lib/site";
@@ -25,8 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lesson: s
   return {
     title: `${title} · ${lessons.title}`,
     description: summary,
-    alternates: { canonical: `/learn/${lesson.id}` },
-    openGraph: { title, description: summary },
+    alternates: alternatesFor(`/learn/${lesson.id}`, language),
+    openGraph: openGraphFor(`/learn/${lesson.id}`, language, { title, description: summary }),
     twitter: { title, description: summary },
   };
 }
@@ -51,16 +52,17 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           headline: content.title,
           description: content.summary,
           inLanguage: language,
-          mainEntityOfPage: `${BASE_URL}/learn/${lesson.id}`,
+          url: absoluteUrl(`/learn/${lesson.id}`, language),
+          mainEntityOfPage: absoluteUrl(`/learn/${lesson.id}`, language),
           author: { "@type": "Organization", name: "Veyra", url: BASE_URL },
           publisher: { "@type": "Organization", name: "Veyra", url: BASE_URL },
         }}
       />
       <JsonLd
         data={breadcrumbs([
-          ["Veyra", BASE_URL],
-          [text.title, `${BASE_URL}/learn`],
-          [content.title, `${BASE_URL}/learn/${lesson.id}`],
+          ["Veyra", absoluteUrl("/", language)],
+          [text.title, absoluteUrl("/learn", language)],
+          [content.title, absoluteUrl(`/learn/${lesson.id}`, language)],
         ])}
       />
       <Link

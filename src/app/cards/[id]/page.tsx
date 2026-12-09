@@ -3,10 +3,10 @@ import Image from "next/image";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";
+import { absoluteUrl, alternatesFor, openGraphFor } from "@/lib/alternates";
 import { ALL_CARDS, cardKeywords, cardName } from "@/lib/cards";
 import { cardDescription } from "@/lib/cardDescriptions";
 import { getRequestLanguage } from "@/lib/request-language";
-import { BASE_URL } from "@/lib/site";
 import { translations } from "@/lib/translations";
 
 const SUIT_LABELS = {
@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: `${name} · ${cards.title}`,
     description,
-    alternates: { canonical: `/cards/${card.id}` },
-    openGraph: { title: shareTitle, description },
+    alternates: alternatesFor(`/cards/${card.id}`, language),
+    openGraph: openGraphFor(`/cards/${card.id}`, language, { title: shareTitle, description }),
     twitter: { title: shareTitle, description },
   };
 }
@@ -52,9 +52,9 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
       <JsonLd
         data={breadcrumbs([
-          ["Veyra", BASE_URL],
-          [text.title, `${BASE_URL}/cards`],
-          [cardName(card, language), `${BASE_URL}/cards/${card.id}`],
+          ["Veyra", absoluteUrl("/", language)],
+          [text.title, absoluteUrl("/cards", language)],
+          [cardName(card, language), absoluteUrl(`/cards/${card.id}`, language)],
         ])}
       />
       <Link

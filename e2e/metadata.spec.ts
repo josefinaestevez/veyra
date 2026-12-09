@@ -157,17 +157,48 @@ test("the old /the-tarot URLs redirect permanently to /cards", async ({ request 
   }
 });
 
-const CANONICALS = ["/", "/cards", "/cards/the-fool", "/learn", "/learn/what-tarot-is"];
+const CANONICALS = ["/", "/cards", "/cards/the-fool", "/learn", "/learn/what-tarot-is", "/privacy"];
 
-test("key pages have an absolute canonical URL without a query string", async ({ page }) => {
+/** The path of an absolute URL, with a lone "/" for the home page. */
+const pathOf = (href: string | null) => {
+  expect(href).toMatch(/^https?:\/\//);
+  const url = new URL(href!);
+  expect(url.search).toBe("");
+  return url.pathname;
+};
+
+test("key pages have an absolute canonical URL without a query string, per language", async ({ page }) => {
   for (const path of CANONICALS) {
-    // The query string must not leak into the canonical URL.
-    await page.goto(`${path}?q=fool`);
-    const href = await page.locator('link[rel="canonical"]').getAttribute("href");
-    expect(href, path).toMatch(/^https?:\/\//);
-    const url = new URL(href!);
-    expect(url.pathname, path).toBe(path);
-    expect(url.search, path).toBe("");
+    for (const prefix of ["", "/es"]) {
+      // The query string must not leak into the canonical URL.
+      const visited = prefix ? (path === "/" ? "/es" : `/es${path}`) : path;
+      await page.goto(`${visited}?q=fool`);
+      const href = await page.locator('link[rel="canonical"]').getAttribute("href");
+      expect(pathOf(href), visited).toBe(visited);
+      await expect(page.locator('link[rel="canonical"]'), visited).toHaveCount(1);
+      await expect(page.locator('meta[property="og:url"]'), visited).toHaveAttribute("content", href!);
+      await expect(page.locator('meta[property="og:locale"]'), visited).toHaveAttribute(
+        "content",
+        prefix ? "es_ES" : "en_US"
+      );
+    }
+  }
+});
+
+test("key pages link both languages and x-default as alternates, from either language", async ({ page }) => {
+  for (const path of CANONICALS) {
+    for (const visited of [path, path === "/" ? "/es" : `/es${path}`]) {
+      await page.goto(visited);
+      const alternates = await page
+        .locator('link[rel="alternate"][hreflang]')
+        .evaluateAll((links) =>
+          Object.fromEntries(links.map((l) => [l.getAttribute("hreflang"), l.getAttribute("href")]))
+        );
+      expect(Object.keys(alternates).sort(), visited).toEqual(["en", "es", "x-default"]);
+      expect(pathOf(alternates.en), visited).toBe(path);
+      expect(pathOf(alternates.es), visited).toBe(path === "/" ? "/es" : `/es${path}`);
+      expect(alternates["x-default"], visited).toBe(alternates.en);
+    }
   }
 });
 
@@ -177,29 +208,94 @@ async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
   return blocks.map((block) => JSON.parse(block));
 }
 
-test("the home page describes the site as a WebSite", async ({ page }) => {
-  await page.goto("/");
-  const [site, ...rest] = await jsonLd(page);
-  expect(rest).toEqual([]);
-  expect(site).toMatchObject({ "@context": "https://schema.org", "@type": "WebSite", name: "Veyra" });
-  expect(site.url).toMatch(/^https?:\/\//);
+test("the home page describes the site as a WebSite, in each language", async ({ page }) => {
+  for (const [path, language] of [
+    ["/", "en"],
+    ["/es", "es"],
+  ]) {
+    await page.goto(path);
+    const [site, ...rest] = await jsonLd(page);
+    expect(rest).toEqual([]);
+    expect(site).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Veyra",
+      inLanguage: language,
+    });
+    expect(pathOf(site.url as string), path).toBe(path);
+  }
 });
 
-test("a lesson has Article and breadcrumb data", async ({ page }) => {
+test("a lesson has Article and breadcrumb data with localized URLs", async ({ page }) => {
   await page.goto("/learn/what-tarot-is");
-  const data = await jsonLd(page);
+  let data = await jsonLd(page);
   expect(data.map((d) => d["@type"])).toEqual(["Article", "BreadcrumbList"]);
   expect(data[0]).toMatchObject({ headline: "What tarot is, and isn't", inLanguage: "en" });
-  const items = data[1].itemListElement as { position: number; name: string; item: string }[];
+  expect(pathOf(data[0].url as string)).toBe("/learn/what-tarot-is");
+  expect(pathOf(data[0].mainEntityOfPage as string)).toBe("/learn/what-tarot-is");
+  let items = data[1].itemListElement as { position: number; name: string; item: string }[];
   expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
-  expect(items.map((i) => new URL(i.item).pathname)).toEqual(["/", "/learn", "/learn/what-tarot-is"]);
+  expect(items.map((i) => pathOf(i.item))).toEqual(["/", "/learn", "/learn/what-tarot-is"]);
+
+  await page.goto("/es/learn/what-tarot-is");
+  data = await jsonLd(page);
+  expect(data[0]).toMatchObject({ inLanguage: "es" });
+  expect(pathOf(data[0].url as string)).toBe("/es/learn/what-tarot-is");
+  expect(pathOf(data[0].mainEntityOfPage as string)).toBe("/es/learn/what-tarot-is");
+  items = data[1].itemListElement as typeof items;
+  expect(items.map((i) => pathOf(i.item))).toEqual(["/es", "/es/learn", "/es/learn/what-tarot-is"]);
 });
 
-test("a card has breadcrumb data", async ({ page }) => {
+test("a card has breadcrumb data with localized URLs", async ({ page }) => {
   await page.goto("/cards/the-fool");
-  const data = await jsonLd(page);
+  let data = await jsonLd(page);
   expect(data.map((d) => d["@type"])).toEqual(["BreadcrumbList"]);
-  const items = data[0].itemListElement as { name: string; item: string }[];
-  expect(items.map((i) => new URL(i.item).pathname)).toEqual(["/", "/cards", "/cards/the-fool"]);
+  let items = data[0].itemListElement as { name: string; item: string }[];
+  expect(items.map((i) => pathOf(i.item))).toEqual(["/", "/cards", "/cards/the-fool"]);
   expect(items[2].name).toBe("The Fool");
+
+  await page.goto("/es/cards/the-fool");
+  data = await jsonLd(page);
+  items = data[0].itemListElement as typeof items;
+  expect(items.map((i) => pathOf(i.item))).toEqual(["/es", "/es/cards", "/es/cards/the-fool"]);
+});
+
+test("the sitemap lists both languages of every page, each with alternates", async ({ request }) => {
+  const response = await request.get("/sitemap.xml");
+  expect(response.status()).toBe(200);
+  const xml = await response.text();
+  const urls = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
+  const locs = urls.map((u) => new URL(u.match(/<loc>(.*?)<\/loc>/)![1]).pathname);
+  for (const path of ["/", "/cards", "/learn", "/privacy", "/cards/the-fool", "/learn/what-tarot-is"]) {
+    const es = path === "/" ? "/es" : `/es${path}`;
+    expect(locs, path).toContain(path);
+    expect(locs, es).toContain(es);
+  }
+  expect(new Set(locs).size, "no duplicates").toBe(locs.length);
+  expect(locs.filter((l) => l === "/es" || l.startsWith("/es/")).length * 2).toBe(locs.length);
+  for (const entry of urls) {
+    const alternates = Object.fromEntries(
+      [...entry.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [
+        m[1],
+        new URL(m[2]).pathname,
+      ])
+    );
+    expect(Object.keys(alternates).sort(), entry).toEqual(["en", "es", "x-default"]);
+    const own = new URL(entry.match(/<loc>(.*?)<\/loc>/)![1]).pathname;
+    expect([alternates.en, alternates.es], entry).toContain(own);
+    expect(alternates["x-default"]).toBe(alternates.en);
+    expect(alternates.es).toBe(alternates.en === "/" ? "/es" : `/es${alternates.en}`);
+  }
+});
+
+test("robots.txt allows and disallows the same paths under /es", async ({ request }) => {
+  const text = await (await request.get("/robots.txt")).text();
+  const lines = text.split("\n").map((l) => l.trim());
+  for (const path of ["/", "/es", "/cards", "/es/cards", "/learn", "/es/learn"]) {
+    expect(lines, path).toContain(`Allow: ${path}`);
+  }
+  for (const path of ["/reading", "/es/reading", "/feedback", "/es/feedback", "/api/"]) {
+    expect(lines, path).toContain(`Disallow: ${path}`);
+  }
+  expect(lines.some((l) => l.startsWith("Sitemap: "))).toBe(true);
 });
