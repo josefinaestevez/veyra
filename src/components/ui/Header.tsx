@@ -12,8 +12,11 @@ export function Header() {
   const { t } = useLanguage();
 
   const items: HeaderNavItem<typeof Link>[] = [];
+  if (!pathname.startsWith("/learn")) {
+    items.push({ href: "/learn", label: t.lessons.title });
+  }
   if (!pathname.startsWith("/the-tarot")) {
-    items.push({ href: "/the-tarot", label: t.learn.title });
+    items.push({ href: "/the-tarot", label: t.cards.title });
   }
   if (!isLoadingAuth && user && !pathname.startsWith("/journal")) {
     items.push({ href: "/journal", label: t.header.journal });

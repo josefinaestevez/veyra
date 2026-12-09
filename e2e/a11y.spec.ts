@@ -55,6 +55,18 @@ for (const language of ["en", "es"] as const) {
       await expect(page.getByRole("heading", { level: 1, name: "Veyra" })).toBeVisible();
       await expectNoA11yViolations(page, "home");
 
+      await page.goto("/learn");
+      await expect(page.locator('main a[href^="/learn/"]')).toHaveCount(4);
+      await expectNoA11yViolations(page, "lessons");
+
+      await page.goto("/learn/the-major-arcana-journey");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectNoA11yViolations(page, "lesson");
+
+      await page.goto("/learn/no-such-lesson");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expectNoA11yViolations(page, "unknown lesson");
+
       await page.goto("/the-tarot");
       await expect(page.locator('main a[href^="/the-tarot/"]')).toHaveCount(78);
       await expectNoA11yViolations(page, "card library");

@@ -15,8 +15,11 @@ export default function Home() {
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
       {/* Top nav */}
       <div className="absolute top-6 right-6 flex items-center gap-6">
+        <NavLink href="/learn" linkComponent={Link}>
+          {t.lessons.title}
+        </NavLink>
         <NavLink href="/the-tarot" linkComponent={Link}>
-          {t.learn.title}
+          {t.cards.title}
         </NavLink>
         {!isLoadingAuth && user && (
           <NavLink href="/journal" linkComponent={Link}>

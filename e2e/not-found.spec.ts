@@ -25,7 +25,7 @@ test("an unknown card returns 404 with a link to the card library", async ({ pag
   await expect(main.getByRole("heading", { level: 1, name: "Card not found." })).toBeVisible();
   await main.getByRole("link", { name: "← Back to all cards" }).click();
   await expect(page).toHaveURL(/\/the-tarot$/);
-  await expect(page.getByRole("heading", { level: 1, name: "The tarot" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "The cards" })).toBeVisible();
 });
 
 test("/oauth/consent no longer starts a Google sign-in", async ({ page }) => {

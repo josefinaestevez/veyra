@@ -106,7 +106,7 @@ export interface Translations {
     "reading" | "journal" | "journalEntry" | "privacy" | "feedback" | "resetPassword",
     { title: string; description: string }
   > &
-    Record<"notFound" | "cardNotFound", { title: string }>;
+    Record<"notFound" | "cardNotFound" | "lessonNotFound", { title: string }>;
   authModal: {
     close: string;
     signUpTitle: string;
@@ -159,7 +159,23 @@ export interface Translations {
     signIn: string;
     signOut: string;
   };
-  learn: {
+  lessons: {
+    title: string;
+    subtitle: string;
+    metaDescription: string;
+    /** Before a lesson's number on the list: "Lesson 1". */
+    lessonLabel: string;
+    /** Heading of the questions at the end of a lesson. */
+    promptsTitle: string;
+    /** Heading of the list of cards a lesson mentions. */
+    cardsTitle: string;
+    startReading: string;
+    back: string;
+    notFound: string;
+    /** Accessible name of the previous/next links. */
+    pagerLabel: string;
+  };
+  cards: {
     title: string;
     subtitle: string;
     /** The tarot pages' meta description. */
@@ -383,6 +399,7 @@ export const translations: Record<Language, Translations> = {
       resetPassword: { title: "Reset password", description: "Choose a new password for your Veyra account." },
       notFound: { title: "Page not found" },
       cardNotFound: { title: "Card not found" },
+      lessonNotFound: { title: "Lesson not found" },
     },
     authModal: {
       close: "Close",
@@ -432,8 +449,21 @@ export const translations: Record<Language, Translations> = {
       signIn: "Sign in",
       signOut: "Sign out",
     },
-    learn: {
-      title: "The tarot",
+    lessons: {
+      title: "Learn",
+      subtitle: "Read the cards for yourself.",
+      metaDescription:
+        "Short lessons on how to read tarot: what it is, the Major Arcana as a journey, and how to read one card or three.",
+      lessonLabel: "Lesson",
+      promptsTitle: "To take with you",
+      cardsTitle: "Cards in this lesson",
+      startReading: "Start a reading",
+      back: "← All lessons",
+      notFound: "Lesson not found.",
+      pagerLabel: "Lessons",
+    },
+    cards: {
+      title: "The cards",
       subtitle: "Seventy-eight cards. Seventy-eight mirrors.",
       metaDescription:
         "Browse all 78 tarot cards — Major Arcana and Minor Arcana. Explore meanings, keywords, and symbolism for every card.",
@@ -664,6 +694,7 @@ export const translations: Record<Language, Translations> = {
       },
       notFound: { title: "Página no encontrada" },
       cardNotFound: { title: "Carta no encontrada" },
+      lessonNotFound: { title: "Lección no encontrada" },
     },
     authModal: {
       close: "Cerrar",
@@ -713,8 +744,21 @@ export const translations: Record<Language, Translations> = {
       signIn: "Iniciar sesión",
       signOut: "Cerrar sesión",
     },
-    learn: {
-      title: "El tarot",
+    lessons: {
+      title: "Aprender",
+      subtitle: "Aprende a leer las cartas por tu cuenta.",
+      metaDescription:
+        "Lecciones breves para leer el tarot: qué es, los Arcanos Mayores como un viaje y cómo leer una carta o tres.",
+      lessonLabel: "Lección",
+      promptsTitle: "Para llevarte",
+      cardsTitle: "Cartas de esta lección",
+      startReading: "Empezar una lectura",
+      back: "← Todas las lecciones",
+      notFound: "Lección no encontrada.",
+      pagerLabel: "Lecciones",
+    },
+    cards: {
+      title: "Las cartas",
       subtitle: "Setenta y ocho cartas. Setenta y ocho espejos.",
       metaDescription:
         "Explora las 78 cartas del tarot: Arcanos Mayores y Menores. Significados, palabras clave y simbolismo de cada carta.",

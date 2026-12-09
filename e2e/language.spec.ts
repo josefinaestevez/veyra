@@ -58,14 +58,14 @@ test.describe("the saved choice", () => {
   test("a card page follows a language switch", async ({ page }) => {
     await page.goto("/the-tarot/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
-    await expect(page).toHaveTitle(`${cardName(fool, "es")} · El tarot · Veyra`);
+    await expect(page).toHaveTitle(`${cardName(fool, "es")} · Las cartas · Veyra`);
     await switchLanguage(page, "en");
     // Server-rendered text and client components switch together.
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "en"));
     await expect(page.getByText(cardDescription(fool).en)).toBeVisible();
     await expect(page.getByRole("img", { name: cardName(fool, "en") })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-    await expect(page).toHaveTitle(`${cardName(fool, "en")} · The tarot · Veyra`);
+    await expect(page).toHaveTitle(`${cardName(fool, "en")} · The cards · Veyra`);
   });
 
   test("a navigation after a switch in another window renders the whole page in the new language", async ({

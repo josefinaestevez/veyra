@@ -21,10 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const language = await getRequestLanguage();
   const name = cardName(card, language);
   const description = cardDescription(card)[language].slice(0, 160);
-  const { learn } = translations[language];
-  const shareTitle = `${name} — ${learn.cardTitle}`;
+  const { cards } = translations[language];
+  const shareTitle = `${name} — ${cards.cardTitle}`;
   return {
-    title: `${name} · ${learn.title}`,
+    title: `${name} · ${cards.title}`,
     description,
     openGraph: { title: shareTitle, description },
     twitter: { title: shareTitle, description },
@@ -40,7 +40,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
   if (!card) notFound();
 
   const language = await getRequestLanguage();
-  const text = translations[language].learn;
+  const text = translations[language].cards;
   const sectionLabel = card.suit ? SUIT_LABELS[card.suit] : "majorArcana";
   const prev = index > 0 ? ALL_CARDS[index - 1] : null;
   const next = index < ALL_CARDS.length - 1 ? ALL_CARDS[index + 1] : null;

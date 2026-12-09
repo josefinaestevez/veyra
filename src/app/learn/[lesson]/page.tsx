@@ -1,0 +1,130 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { buttonVariants } from "@josefinaestevez/ui";
+import { LESSONS, getLesson } from "@/constants/lessons";
+import { cardName, getCard } from "@/lib/cards";
+import { getRequestLanguage } from "@/lib/request-language";
+import { translations } from "@/lib/translations";
+
+/** The lesson at this address and its place in the path, or a 404. */
+function findLesson(id: string) {
+  const lesson = getLesson(id);
+  if (!lesson) notFound();
+  return { lesson, index: LESSONS.indexOf(lesson) };
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ lesson: string }> }): Promise<Metadata> {
+  const { lesson } = findLesson((await params).lesson);
+  const language = await getRequestLanguage();
+  const { title, summary } = lesson[language];
+  const { lessons } = translations[language];
+  return {
+    title: `${title} · ${lessons.title}`,
+    description: summary,
+    openGraph: { title, description: summary },
+    twitter: { title, description: summary },
+  };
+}
+
+// Rendered on each request, in the reader's language (no static params).
+export default async function LessonPage({ params }: { params: Promise<{ lesson: string }> }) {
+  const { lesson, index } = findLesson((await params).lesson);
+
+  const language = await getRequestLanguage();
+  const text = translations[language].lessons;
+  const content = lesson[language];
+  const prev = index > 0 ? LESSONS[index - 1] : null;
+  const next = index < LESSONS.length - 1 ? LESSONS[index + 1] : null;
+  const cards = lesson.cards.flatMap((cardId) => getCard(cardId) ?? []);
+
+  return (
+    <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
+      <Link
+        href="/learn"
+        className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
+      >
+        {text.back}
+      </Link>
+
+      <header className="space-y-2 mb-10">
+        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
+          {text.lessonLabel} {index + 1}
+        </p>
+        <h1 className="font-serif text-4xl text-arcana-parchment">{content.title}</h1>
+        <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">{content.summary}</p>
+      </header>
+
+      <div className="space-y-10">
+        {content.sections.map((section, s) => (
+          <section key={s} className="space-y-3">
+            <h2 className="font-serif text-2xl text-arcana-accent">{section.heading}</h2>
+            {section.paragraphs.map((paragraph, p) => (
+              <p key={p} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
+                {paragraph}
+              </p>
+            ))}
+          </section>
+        ))}
+
+        <section className="space-y-3">
+          <h2 className="font-serif text-2xl text-arcana-accent">{text.promptsTitle}</h2>
+          <ul className="list-disc pl-5 space-y-2 marker:text-arcana-accent/60">
+            {content.prompts.map((prompt, p) => (
+              <li key={p} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
+                {prompt}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {cards.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="font-serif text-2xl text-arcana-accent">{text.cardsTitle}</h2>
+            <ul className="flex flex-wrap gap-2">
+              {cards.map((card) => (
+                <li key={card.id}>
+                  <Link
+                    href={`/the-tarot/${card.id}`}
+                    className="inline-block font-sans text-xs text-arcana-mist border border-arcana-mist/20 rounded px-2 py-1 hover:text-arcana-accent hover:border-arcana-accent/40 transition-colors"
+                  >
+                    {cardName(card, language)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {lesson.tryReading && (
+          <Link href="/reading" className={buttonVariants({ size: "lg" })}>
+            {text.startReading}
+          </Link>
+        )}
+      </div>
+
+      <nav aria-label={text.pagerLabel} className="flex justify-between mt-14 pt-6 border-t border-arcana-accent/10">
+        {prev ? (
+          <Link
+            href={`/learn/${prev.id}`}
+            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
+          >
+            ← {prev[language].title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link
+            href={`/learn/${next.id}`}
+            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
+          >
+            {next[language].title} →
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </main>
+  );
+}

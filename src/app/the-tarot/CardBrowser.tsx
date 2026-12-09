@@ -48,11 +48,11 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
   const [query, setQuery] = useState("");
 
   const sectionLabels: Record<string, string> = {
-    major: t.learn.majorArcana,
-    wands: t.learn.suitWands,
-    cups: t.learn.suitCups,
-    swords: t.learn.suitSwords,
-    pentacles: t.learn.suitPentacles,
+    major: t.cards.majorArcana,
+    wands: t.cards.suitWands,
+    cups: t.cards.suitCups,
+    swords: t.cards.suitSwords,
+    pentacles: t.cards.suitPentacles,
   };
 
   const q = searchText(query).trim();
@@ -80,8 +80,8 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
     <main className="min-h-screen px-6 py-16 max-w-7xl mx-auto">
       {/* Header */}
       <div className="text-center mb-10 space-y-3">
-        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">{t.learn.subtitle}</p>
-        <h1 className="font-serif text-5xl text-arcana-parchment">{t.learn.title}</h1>
+        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">{t.cards.subtitle}</p>
+        <h1 className="font-serif text-5xl text-arcana-parchment">{t.cards.title}</h1>
       </div>
 
       {/* Search */}
@@ -90,7 +90,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.learn.searchPlaceholder}
+          placeholder={t.cards.searchPlaceholder}
           className={inputVariants({ className: "rounded-xl" })}
         />
       </div>
@@ -110,7 +110,7 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
           ))}
         </div>
       ) : (
-        <p className="text-center font-sans text-arcana-muted text-sm">{t.learn.searchEmpty}</p>
+        <p className="text-center font-sans text-arcana-muted text-sm">{t.cards.searchEmpty}</p>
       )}
     </main>
   );
