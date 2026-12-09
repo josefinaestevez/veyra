@@ -49,33 +49,35 @@ for (const language of ["en", "es"] as const) {
   test.describe(`accessibility (${language})`, () => {
     test.use({ locale: language === "es" ? "es-ES" : "en-US" });
     const ui = UI[language];
+    // Spanish pages live under /es.
+    const url = (path: string) => (language === "es" ? `/es${path === "/" ? "" : path}` : path);
 
     test("home, card library, card page, feedback, privacy and 404", async ({ page }) => {
-      await page.goto("/");
+      await page.goto(url("/"));
       await expect(page.getByRole("heading", { level: 1, name: "Veyra" })).toBeVisible();
       await expectNoA11yViolations(page, "home");
 
-      await page.goto("/learn");
-      await expect(page.locator('main a[href^="/learn/"]')).toHaveCount(4);
+      await page.goto(url("/learn"));
+      await expect(page.locator(`main a[href^="${url("/learn/")}"]`)).toHaveCount(4);
       await expectNoA11yViolations(page, "lessons");
 
-      await page.goto("/learn/the-major-arcana-journey");
+      await page.goto(url("/learn/the-major-arcana-journey"));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "lesson");
 
-      await page.goto("/learn/no-such-lesson");
+      await page.goto(url("/learn/no-such-lesson"));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "unknown lesson");
 
-      await page.goto("/cards");
-      await expect(page.locator('main a[href^="/cards/"]')).toHaveCount(78);
+      await page.goto(url("/cards"));
+      await expect(page.locator(`main a[href^="${url("/cards/")}"]`)).toHaveCount(78);
       await expectNoA11yViolations(page, "card library");
 
-      await page.goto("/cards/the-magician");
+      await page.goto(url("/cards/the-magician"));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "card page");
 
-      await page.goto("/feedback");
+      await page.goto(url("/feedback"));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "feedback");
 
@@ -87,28 +89,28 @@ for (const language of ["en", "es"] as const) {
       await expect(page.getByPlaceholder(ui.feedbackMessage)).toHaveCount(0);
       await expectNoA11yViolations(page, "feedback sent");
 
-      await page.goto("/privacy");
+      await page.goto(url("/privacy"));
       await expect(page.getByRole("heading", { level: 1, name: ui.privacyTitle })).toBeVisible();
       await expectNoA11yViolations(page, "privacy");
 
-      await page.goto("/no-such-page");
+      await page.goto(url("/no-such-page"));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "404");
 
-      await page.goto("/cards/no-such-card");
+      await page.goto(url("/cards/no-such-card"));
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "unknown card");
 
       // Signed out, the journal pages ask the visitor to sign in.
       for (const path of ["/journal", "/journal/00000000-0000-4000-8000-000000000000"]) {
-        await page.goto(path);
+        await page.goto(url(path));
         await expect(page.getByRole("main").getByRole("button")).toBeVisible();
         await expectNoA11yViolations(page, `${path} signed out`);
       }
     });
 
     test("the password reset view of the sign-in window and the reset page", async ({ page }) => {
-      await page.goto("/cards");
+      await page.goto(url("/cards"));
       await page.getByRole("banner").getByRole("button", { name: ui.signIn, exact: true }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("tab", { name: ui.signInTab, exact: true }).click();
@@ -118,7 +120,7 @@ for (const language of ["en", "es"] as const) {
       await expectNoA11yViolations(page, "sign-in window, reset view");
 
       // Signed out, the reset page says the link is invalid or expired.
-      await page.goto("/auth/reset-password");
+      await page.goto(url("/auth/reset-password"));
       await expect(page.getByRole("heading", { level: 1, name: ui.linkExpired })).toBeVisible();
       await expectNoA11yViolations(page, "reset page, signed out");
 
@@ -130,7 +132,7 @@ for (const language of ["en", "es"] as const) {
 
     test("every step of a reading", async ({ page, gemini }) => {
       test.slow();
-      await page.goto("/reading");
+      await page.goto(url("/reading"));
       await expect(page.getByRole("heading", { name: ui.menuTitle })).toBeVisible();
       await expectNoA11yViolations(page, "reading menu");
 

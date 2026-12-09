@@ -76,6 +76,7 @@ test("auth errors follow the UI language", async ({ page }) => {
   await failAuth(page, "signup", 429, "over_email_send_rate_limit", "email rate limit exceeded");
   await page.goto("/");
   await switchLanguage(page, "es");
+  await expect(page).toHaveURL(/\/es$/);
 
   const dialog = await openSignIn(page, "Iniciar sesión");
   await dialog.getByRole("tab", { name: "Crear cuenta", exact: true }).click();
@@ -124,4 +125,41 @@ test("sign-up asks the reader to confirm by email, through the auth callback", a
   const callback = new URL(redirectTo!);
   expect(callback.pathname).toBe("/auth/callback");
   expect(callback.searchParams.get("next")).toBe("/cards?q=fool");
+});
+
+test("on a Spanish page the confirmation link still goes through /auth/callback and returns to the /es page", async ({
+  page,
+}) => {
+  let redirectTo: string | null = null;
+  await page.route(`${AUTH_URL}/signup**`, (route) => {
+    redirectTo = new URL(route.request().url()).searchParams.get("redirect_to");
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "x-supabase-api-version": "2024-01-01" },
+      body: JSON.stringify({
+        id: "00000000-0000-0000-0000-000000000001",
+        aud: "authenticated",
+        role: "",
+        email: "reader@example.com",
+        app_metadata: { provider: "email", providers: ["email"] },
+        user_metadata: {},
+        identities: [],
+        created_at: "2026-01-01T00:00:00Z",
+        confirmation_sent_at: "2026-01-01T00:00:00Z",
+      }),
+    });
+  });
+  await page.goto("/es/cards?q=fool");
+
+  const dialog = await openSignIn(page, "Iniciar sesión");
+  await dialog.getByRole("tab", { name: "Crear cuenta", exact: true }).click();
+  await dialog.getByRole("textbox", { name: "Correo electrónico" }).fill("reader@example.com");
+  await dialog.getByLabel("Contraseña").fill("a-long-password");
+  await dialog.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+  await expect(dialog.getByRole("status")).toBeVisible();
+
+  const callback = new URL(redirectTo!);
+  expect(callback.pathname).toBe("/auth/callback");
+  expect(callback.searchParams.get("next")).toBe("/es/cards?q=fool");
 });

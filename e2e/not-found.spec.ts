@@ -44,13 +44,13 @@ test.describe("Spanish browser", () => {
   test.use({ locale: "es-ES" });
 
   test("the 404 page is in Spanish", async ({ page }) => {
-    const response = await page.goto("/no-such-page");
+    const response = await page.goto("/es/no-such-page");
     expect(response?.status()).toBe(404);
 
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: "Página no encontrada" })).toBeVisible();
     await expect(main.getByText("Esta página no existe o se ha movido.")).toBeVisible();
-    await expect(main.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
-    await expect(main.getByRole("link", { name: "Explorar las cartas" })).toHaveAttribute("href", "/cards");
+    await expect(main.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/es");
+    await expect(main.getByRole("link", { name: "Explorar las cartas" })).toHaveAttribute("href", "/es/cards");
   });
 });
