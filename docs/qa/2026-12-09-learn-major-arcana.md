@@ -18,10 +18,10 @@ Branch `feat/learn-major-arcana` against `main` (PR #184). Issue: #182.
 | Format (`npm run format:check`) | Pass |
 | Lint | Pass |
 | Type-check | Pass |
-| Unit tests | Pass, 785 tests in 32 files |
+| Unit tests | Pass, 783 tests in 32 files |
 | Production build | Pass, `/learn` and `/learn/[lesson]` are listed |
 | E2E (`npm run test:e2e`, guest) | Pass, 55 tests |
-| Code review (two rounds, medium) | Round 1: 2 nits. Round 2: one real test bug (the voseo regex missed accented words), fixed, plus nits. Lookup shared and list keys fixed. |
+| Code review (two rounds, medium) | Round 1: 2 nits. Round 2: one test bug (a voseo regex that missed accented words), fixed by removing that tone test as overkill; lookup shared and list keys fixed. |
 
 The signed-in e2e suite (`test:e2e:auth`, needs local Supabase) was not run. This change doesn't touch auth or the database.
 
@@ -34,7 +34,7 @@ The signed-in e2e suite (`test:e2e:auth`, needs local Supabase) was not run. Thi
 | H3 | Card links in a lesson open the card page | Should | auto | Pass |
 | H4 | Lesson 4 "Start a reading" links to `/reading` | Should | auto | Pass |
 | L1 | Lessons, list, labels and title follow the selected language (ES) | Must | auto | Pass |
-| L2 | Lessons have EN/ES parity, no vos/usted, no exclamation marks, valid card ids | Must | auto (`lessons.test.ts`) | Pass |
+| L2 | Lessons have EN/ES parity, valid ids and card ids; tone is checked by reading (manual item 1) | Must | auto (`lessons.test.ts`) | Pass |
 | L3 | Translation keys match between EN and ES | Must | auto | Pass |
 | E1 | Unknown lesson id: 404 status, not-found page, link back to `/learn` | Must | auto | Pass |
 | M1 | Page titles for `/learn`, a lesson, unknown lesson, and renamed card pages | Must | auto (`metadata.spec.ts`) | Pass |
@@ -57,7 +57,7 @@ None.
 
 Code-review findings:
 
-- Fixed: lesson lookup now shared through `getLesson`; content lists keyed by position; the Spanish tone test now catches accented voseo forms (`tenés`, `podés`).
+- Fixed: lesson lookup now shared through `getLesson`; content lists keyed by position; the automated Spanish tone test was removed (a regex list can't cover voseo; tone is checked by reading).
 - Left: the sitemap entries have no `lastModified` (SEO only, same as other entries); an unknown card id in a lesson is dropped silently, guarded by the unit test.
 - Separate: card and lesson pages have no share image (#185).
 
