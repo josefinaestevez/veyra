@@ -10,9 +10,9 @@ The app is set up for the Gemini API free tier, which has low limits (roughly 10
 
 The app's caps (above, and the per-IP limits in `src/lib/rate-limit.ts`) live in memory, so each serverless instance counts on its own. They are best effort and keep normal use inside the free tier; they do not stop a determined caller. The only hard limit on spend or abuse is the one set on the Google project that owns `GEMINI_API_KEY`. Tracked in #188 (shared store) and #189 (this section).
 
-### Checklist (do once, then re-check when the key or project changes)
+### Checklist (re-check when the key or project changes, or billing is enabled)
 
-- Checked 2026-12-09 in AI Studio: every key (Veyra prod and dev, Phase prod and dev, one personal default project) is on the free tier, so Google enforces the quota and nothing can be charged. Veyra and Phase are separate projects with separate keys.
+- Checked 2026-12-09 in AI Studio: every key (Veyra prod and dev, Phase prod and dev, one personal default project) is on the free tier, so Google enforces the quota and nothing can be charged. Veyra and Phase are separate projects with separate keys. Re-check if billing is ever enabled on a project. Key restriction (last item) has not been checked yet.
 
 - [x] **Know the tier.** In Google AI Studio, open the key's project and note whether billing is enabled. Free tier: Google enforces the quota and nothing is charged. Billing enabled: spend is uncapped unless you do the next two steps.
 - [x] **One key per app.** Veyra and Phase each use their own key, ideally their own project, so one cannot exhaust the other's quota. Put the key in the host's environment variables only, never in the repo (`.env.example` is the template).
@@ -22,7 +22,7 @@ The app's caps (above, and the per-IP limits in `src/lib/rate-limit.ts`) live in
 
 ### On a spike or a leaked key
 
-1. **Stop the bleeding.** In Google Cloud, disable or delete the key (APIs & Services → Credentials). Readings then return the calm "busy" message; nothing else in the app depends on Gemini.
+1. **Stop the bleeding.** In Google Cloud, disable or delete the key (APIs & Services → Credentials). Readings then fail with the generic "Could not generate a reading" error (a 500, because Google answers an invalid key with 400 or 403, which the app does not treat as quota trouble), not the calm busy message. Nothing else in the app depends on Gemini.
 2. **Rotate.** Create a new key (restricted, as above), set it as `GEMINI_API_KEY` in the host's environment variables, and redeploy. Update the local `.env.local` too.
 3. **Look at the cause.** Check the project's API metrics for the time window, and the host's logs for `/api/reading` volume and the IPs involved.
 4. **Tighten if needed.** Lower the daily request quota in Google Cloud. If the abuse spread over many instances, that is the case #188 covers.
