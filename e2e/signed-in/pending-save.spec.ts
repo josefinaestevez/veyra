@@ -83,13 +83,13 @@ test("save while signed out, then sign in with email and password: saved once, f
   await page.goto("/reading");
   await page.getByRole("button", { name: /Open reading/ }).click();
   await revealAllCards(page, 3);
-  await page.getByRole("button", { name: "Get My Reading" }).click();
+  await page.getByRole("button", { name: "Get my reading" }).click();
   await expect(readingHeading(page)).toBeVisible();
   const { cardIds } = gemini.readingRequests[0];
 
   await page.getByRole("button", { name: "Save to journal" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("tab", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign in", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
   await dialog.getByLabel("Password").fill(account.password);
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -183,7 +183,7 @@ test("the email confirmation tab saves a reading kept for its account, but not o
   expect(saves.count).toBe(0);
 
   // Starting a new reading forgets it.
-  await page.getByRole("button", { name: "Start a New Reading" }).click();
+  await page.getByRole("button", { name: "Start a new reading" }).click();
   expect(await keptEntries(page)).toEqual([]);
 
   // Kept for this account's sign-up (localStorage, as a new tab would find it).

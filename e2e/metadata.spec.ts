@@ -3,20 +3,20 @@ import { switchLanguage } from "./helpers";
 
 /** Page titles in English. */
 const TITLES: [path: string, title: string][] = [
-  ["/", "Veyra — Tarot for Self-Reflection"],
-  ["/reading", "Your Reading · Veyra"],
-  ["/the-tarot", "The Tarot · Veyra"],
-  ["/the-tarot/the-fool", "The Fool · The Tarot · Veyra"],
-  ["/the-tarot/the-magician", "The Magician · The Tarot · Veyra"],
+  ["/", "Veyra — Tarot for self-reflection"],
+  ["/reading", "Your reading · Veyra"],
+  ["/the-tarot", "The tarot · Veyra"],
+  ["/the-tarot/the-fool", "The Fool · The tarot · Veyra"],
+  ["/the-tarot/the-magician", "The Magician · The tarot · Veyra"],
   ["/feedback", "Feedback · Veyra"],
   ["/privacy", "Privacy · Veyra"],
   // Signed out, the journal pages show a sign-in prompt under their own titles.
   ["/journal", "Journal · Veyra"],
-  ["/journal/00000000-0000-4000-8000-000000000000", "Journal Entry · Veyra"],
+  ["/journal/00000000-0000-4000-8000-000000000000", "Journal entry · Veyra"],
   // Signed out, the reset page says the link is invalid or expired.
-  ["/auth/reset-password", "Reset Password · Veyra"],
-  ["/no-such-page", "Page Not Found · Veyra"],
-  ["/the-tarot/no-such-card", "Card Not Found · Veyra"],
+  ["/auth/reset-password", "Reset password · Veyra"],
+  ["/no-such-page", "Page not found · Veyra"],
+  ["/the-tarot/no-such-card", "Card not found · Veyra"],
 ];
 
 test("each page has its own title", async ({ page }) => {
@@ -90,7 +90,7 @@ test("the favicon, apple touch icon, manifest and manifest icons load", async ({
   expect(manifestResponse.headers()["content-type"]).toMatch(/^application\/(manifest\+)?json/);
   const manifest = await manifestResponse.json();
   expect(manifest).toMatchObject({
-    name: "Veyra — Tarot for Self-Reflection",
+    name: "Veyra — Tarot for self-reflection",
     short_name: "Veyra",
     start_url: "/",
     display: "standalone",

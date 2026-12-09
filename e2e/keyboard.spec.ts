@@ -37,7 +37,7 @@ test("a full reading can be done with the keyboard only", async ({ page, gemini 
   const faceDown = faceDownCards(page);
   await expect(faceDown).toHaveCount(3);
   // Inert (not focusable or announced) until every card is revealed.
-  const getReading = page.getByRole("button", { name: "Get My Reading" });
+  const getReading = page.getByRole("button", { name: "Get my reading" });
   expect(await getReading.evaluate((el) => el.closest("[inert]") !== null)).toBe(true);
   await getReading.evaluate((el) => (el as HTMLElement).focus());
   await expect(getReading).not.toBeFocused();

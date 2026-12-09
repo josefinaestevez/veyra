@@ -7,9 +7,9 @@ const magician = getCard("the-magician")!;
 
 test("browse the tarot, search, and open a card page", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "The Tarot" }).click();
+  await page.getByRole("link", { name: "The tarot" }).click();
   await expect(page).toHaveURL(/\/the-tarot$/);
-  await expect(page.getByRole("heading", { level: 1, name: "The Tarot" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "The tarot" })).toBeVisible();
 
   const cardLinks = page.locator('main a[href^="/the-tarot/"]');
   await expect(page.getByRole("heading", { level: 2, name: "Major Arcana" })).toBeVisible();
@@ -45,7 +45,7 @@ test("browse the tarot, search, and open a card page", async ({ page }) => {
   await page.getByRole("link", { name: /La Sacerdotisa/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "La Sacerdotisa" })).toBeVisible();
   await page.getByRole("link", { name: /Volver a todas las cartas/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "El Tarot" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "El tarot" })).toBeVisible();
 
   // The browser shows and searches the Spanish names and keywords.
   await expect(page.getByRole("link", { name: /As de Copas/ })).toBeVisible();

@@ -29,7 +29,7 @@ test.describe("an English browser", () => {
   test("is served English", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
+    await expect(page).toHaveTitle("Veyra — Tarot for self-reflection");
   });
 });
 
@@ -47,25 +47,25 @@ test.describe("the saved choice", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await switchLanguage(page, "en");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
+    await expect(page).toHaveTitle("Veyra — Tarot for self-reflection");
     expect((await context.cookies()).find((cookie) => cookie.name === "veyra-language")?.value).toBe("en");
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
+    await expect(page).toHaveTitle("Veyra — Tarot for self-reflection");
   });
 
   test("a card page follows a language switch", async ({ page }) => {
     await page.goto("/the-tarot/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
-    await expect(page).toHaveTitle(`${cardName(fool, "es")} · El Tarot · Veyra`);
+    await expect(page).toHaveTitle(`${cardName(fool, "es")} · El tarot · Veyra`);
     await switchLanguage(page, "en");
     // Server-rendered text and client components switch together.
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "en"));
     await expect(page.getByText(cardDescription(fool).en)).toBeVisible();
     await expect(page.getByRole("img", { name: cardName(fool, "en") })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-    await expect(page).toHaveTitle(`${cardName(fool, "en")} · The Tarot · Veyra`);
+    await expect(page).toHaveTitle(`${cardName(fool, "en")} · The tarot · Veyra`);
   });
 
   test("a navigation after a switch in another window renders the whole page in the new language", async ({
@@ -100,7 +100,7 @@ test.describe("the saved choice", () => {
     await page.addInitScript(() => localStorage.setItem("veyra-language", "en"));
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page).toHaveTitle("Veyra — Tarot for Self-Reflection");
+    await expect(page).toHaveTitle("Veyra — Tarot for self-reflection");
     expect((await context.cookies()).find((cookie) => cookie.name === "veyra-language")?.value).toBe("en");
   });
 });

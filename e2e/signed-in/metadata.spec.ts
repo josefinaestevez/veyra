@@ -11,7 +11,7 @@ test("the journal and a journal entry have their own titles", async ({ page, adm
 
   await page.goto(`/journal/${id}`);
   await expect(page.getByText("A Titled Reading").first()).toBeVisible();
-  await expect(page).toHaveTitle("Journal Entry · Veyra");
+  await expect(page).toHaveTitle("Journal entry · Veyra");
 
   await expect(page.locator("title")).toHaveCount(1);
 
@@ -19,5 +19,5 @@ test("the journal and a journal entry have their own titles", async ({ page, adm
   // entry keeps the entry title.
   await page.goto(`/journal/${randomUUID()}`);
   await expect(page.getByRole("main")).toBeVisible();
-  await expect(page).toHaveTitle("Journal Entry · Veyra");
+  await expect(page).toHaveTitle("Journal entry · Veyra");
 });
