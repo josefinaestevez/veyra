@@ -14,7 +14,7 @@ export interface FakeSupabase {
   };
 }
 
-const QUERY_METHODS = ["insert", "select", "delete", "update", "eq", "order", "range", "single"];
+const QUERY_METHODS = ["insert", "upsert", "select", "delete", "update", "eq", "order", "range", "single"];
 
 export function createFakeSupabase(): FakeSupabase {
   const fake: FakeSupabase = {

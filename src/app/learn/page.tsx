@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cardVariants } from "@josefinaestevez/ui";
 import { LESSONS } from "@/constants/lessons";
+import { LessonDoneMark, ProgressSummary } from "@/components/lessons/LessonProgressViews";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
 
@@ -22,6 +23,10 @@ export default async function LearnPage() {
         <h1 className="font-serif text-5xl text-arcana-parchment">{text.title}</h1>
       </div>
 
+      <div className="mb-6 text-center empty:hidden">
+        <ProgressSummary lessonIds={LESSONS.map((lesson) => lesson.id)} />
+      </div>
+
       <ol className="space-y-4">
         {LESSONS.map((lesson, index) => (
           <li key={lesson.id}>
@@ -33,9 +38,12 @@ export default async function LearnPage() {
                   "group block space-y-2 p-5 sm:p-6 hover:border-arcana-accent/30 hover:bg-white/[0.04] transition-all",
               })}
             >
-              <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">
-                {text.lessonLabel} {index + 1}
-              </p>
+              <div className="flex items-center justify-between gap-4">
+                <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">
+                  {text.lessonLabel} {index + 1}
+                </p>
+                <LessonDoneMark lessonId={lesson.id} />
+              </div>
               <p className="font-serif text-2xl text-arcana-parchment group-hover:text-arcana-accent transition-colors">
                 {lesson[language].title}
               </p>

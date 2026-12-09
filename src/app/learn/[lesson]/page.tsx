@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
+import { MarkDone } from "@/components/lessons/LessonProgressViews";
 import { LESSONS, getLesson } from "@/constants/lessons";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
@@ -95,6 +96,8 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
             </ul>
           </section>
         )}
+
+        <MarkDone lessonId={lesson.id} />
 
         {lesson.tryReading && (
           <Link href="/reading" className={buttonVariants({ size: "lg" })}>

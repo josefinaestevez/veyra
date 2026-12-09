@@ -174,6 +174,16 @@ export interface Translations {
     notFound: string;
     /** Accessible name of the previous/next links. */
     pagerLabel: string;
+    /** The button that marks a lesson as done, and what it shows once it is. */
+    markDone: string;
+    done: string;
+    /** "{done}" and "{total}" are replaced with the lessons marked and all lessons. */
+    progressSummary: string;
+    /** Shown to signed-out readers, next to a sign-in button. */
+    signInToSave: string;
+    saveError: string;
+    loadError: string;
+    retry: string;
   };
   cards: {
     title: string;
@@ -461,6 +471,13 @@ export const translations: Record<Language, Translations> = {
       back: "← All lessons",
       notFound: "Lesson not found.",
       pagerLabel: "Lessons",
+      markDone: "Mark as done",
+      done: "Done",
+      progressSummary: "{done} of {total} lessons done",
+      signInToSave: "Sign in to save your progress.",
+      saveError: "We couldn't save your progress. Please try again.",
+      loadError: "We couldn't load your progress.",
+      retry: "Try again",
     },
     cards: {
       title: "The cards",
@@ -756,6 +773,13 @@ export const translations: Record<Language, Translations> = {
       back: "← Todas las lecciones",
       notFound: "Lección no encontrada.",
       pagerLabel: "Lecciones",
+      markDone: "Marcar como hecha",
+      done: "Hecha",
+      progressSummary: "{done} de {total} lecciones hechas",
+      signInToSave: "Inicia sesión para guardar tu progreso.",
+      saveError: "No hemos podido guardar tu progreso. Inténtalo de nuevo.",
+      loadError: "No hemos podido cargar tu progreso.",
+      retry: "Intentar de nuevo",
     },
     cards: {
       title: "Las cartas",
@@ -869,6 +893,11 @@ export function authModalLabels(
     case "reset":
       return { title: m.resetTitle, subtitle: m.resetSubtitle, submit: m.sendResetLink };
   }
+}
+
+/** "2 of 4 lessons done" / "2 de 4 lecciones hechas". */
+export function progressLabel(t: Translations, done: number, total: number): string {
+  return t.lessons.progressSummary.replaceAll("{done}", String(done)).replaceAll("{total}", String(total));
 }
 
 /** "Showing 20 of 45" / "Mostrando 20 de 45". */

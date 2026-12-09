@@ -22,7 +22,7 @@ describe("lessons", () => {
     const ids = LESSONS.map((lesson) => lesson.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
-      expect(id).toMatch(/^[a-z]+(-[a-z]+)*$/);
+      expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
       expect(getLesson(id)?.id).toBe(id);
     }
     expect(getLesson("no-such-lesson")).toBeUndefined();

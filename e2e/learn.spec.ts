@@ -54,3 +54,19 @@ test("an unknown lesson shows a not-found page with a way back", async ({ page }
   await page.getByRole("link", { name: "← All lessons" }).click();
   await expect(page).toHaveURL(/\/learn$/);
 });
+
+test("signed out, the lessons offer to save progress with a sign-in button", async ({ page }) => {
+  await page.goto("/learn");
+  await expect(page.getByText("Sign in to save your progress.")).toBeVisible();
+  await expect(page.getByText("Done")).toHaveCount(0);
+
+  await page.goto(`/learn/${first.id}`);
+  await expect(page.getByRole("button", { name: "Mark as done" })).toHaveCount(0);
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await switchLanguage(page, "es");
+  await expect(page.getByText("Inicia sesión para guardar tu progreso.")).toBeVisible();
+});
