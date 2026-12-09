@@ -1,3 +1,5 @@
+import { languageOfPath, localizedHref, stripLanguagePrefix } from "@/lib/localized-href";
+
 /** Query parameter of a return URL that carries the code of a kept reading (see lib/pending-reading). */
 export const RESUME_PARAM = "resume";
 
@@ -7,8 +9,14 @@ export const AUTH_ERROR_PARAM = "auth_error";
 /** Where a password reset link signs the reader in to choose a new password. */
 export const RESET_PASSWORD_PATH = "/auth/reset-password";
 
+/** Whether a path is the reset-password page, in either language. */
+export function isResetPasswordPath(path: string): boolean {
+  return stripLanguagePrefix(new URL(path, "http://localhost").pathname) === RESET_PASSWORD_PATH;
+}
+
 /**
  * Returns `next` only if it is a same-origin relative path, otherwise "/".
+ * Spanish pages (`/es/...`) are ordinary paths here.
  * Parsing against a base catches tricks like "//evil.com", "/\evil.com"
  * or "/\t/evil.com" that a plain startsWith("/") check would let through.
  * The normalized path is checked too: dot segments can collapse "/.//evil.com"
@@ -41,13 +49,14 @@ export function authCallbackUrl(origin: string, returnTo: string | null): string
  * sign-in (`?resume=` in `next`) gets the reader back, with `auth_error=1` so
  * it shows the error and doesn't save the reading on its own. A password reset
  * link that failed or expired goes to the reset page, which says so and offers
- * a new link. Anywhere else goes home, which shows the error. `next` must
- * already be safe (see safeRedirectPath).
+ * a new link. Anywhere else goes home, which shows the error. All of it stays
+ * in the language of `next`. `next` must already be safe (see safeRedirectPath).
  */
 export function authFailurePath(next: string): string {
   const url = new URL(next, "http://localhost");
-  if (url.pathname === RESET_PASSWORD_PATH) return `${RESET_PASSWORD_PATH}?${AUTH_ERROR_PARAM}=1`;
-  if (!url.searchParams.has(RESUME_PARAM)) return `/?${AUTH_ERROR_PARAM}=1`;
+  const language = languageOfPath(url.pathname);
+  if (isResetPasswordPath(next)) return localizedHref(`${RESET_PASSWORD_PATH}?${AUTH_ERROR_PARAM}=1`, language);
+  if (!url.searchParams.has(RESUME_PARAM)) return localizedHref(`/?${AUTH_ERROR_PARAM}=1`, language);
   url.searchParams.set(AUTH_ERROR_PARAM, "1");
   return `${url.pathname}${url.search}`;
 }

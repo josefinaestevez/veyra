@@ -1,9 +1,15 @@
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import type { Language } from "@/lib/translations";
-import { LANGUAGE_COOKIE, resolveLanguage } from "@/lib/language";
 
-/** The language for this request: the saved choice, else the browser's. Makes the page dynamic. */
+/** The request header the proxy sets on `/es` pages, which it rewrites to the unprefixed path. */
+export const LANGUAGE_HEADER = "x-veyra-language";
+
+/**
+ * The language for this request: Spanish on a `/es` URL (the proxy sets the
+ * header), otherwise English. Neither the saved choice nor Accept-Language
+ * counts here, so one URL is always one language; they only drive the proxy's
+ * first-visit redirect. Makes the page dynamic.
+ */
 export async function getRequestLanguage(): Promise<Language> {
-  const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
-  return resolveLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value, headerList.get("accept-language"));
+  return (await headers()).get(LANGUAGE_HEADER) === "es" ? "es" : "en";
 }
