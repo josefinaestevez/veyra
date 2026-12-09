@@ -119,7 +119,7 @@ test("removing a reading deletes it from the database and the journal", async ({
 
   // Its page is gone too.
   await page.goto(`/journal/${removed}`);
-  await expect(page.getByText("This reading isn't in your journal. It may have been removed.")).toBeVisible();
+  await expect(page.getByText("This reading isn't in your journal. It may have been deleted.")).toBeVisible();
 });
 
 test("a signed-out visitor to a journal entry signs in from the page and then sees it", async ({
