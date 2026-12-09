@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useOptimist
 import { usePathname, useRouter } from "next/navigation";
 import { Language, Translations, translations } from "@/lib/translations";
 import { LANGUAGE_COOKIE, languageCookie, parseLanguage } from "@/lib/language";
+import { languageOfPath, localizedHref } from "@/lib/localized-href";
 
 interface LanguageContextValue {
   /** The language the page is rendered in. */
@@ -22,11 +23,12 @@ function savedLanguage(): Language | null {
 }
 
 /**
- * `initialLanguage` is what the server rendered the page in (the saved choice,
- * else the browser's), and the whole page follows it, so server-rendered text
- * and client components never disagree. Choosing another language saves it in
- * a cookie and renders the page again on the server; the switcher shows the
- * choice meanwhile. If the cookie can't be saved, nothing changes.
+ * `initialLanguage` is what the server rendered the page in: Spanish on a
+ * `/es` URL, English otherwise (see getRequestLanguage). The URL alone decides
+ * it. Choosing another language saves the choice in a cookie, which only stops
+ * the proxy's first-visit redirect to `/es`, and goes to the same page under
+ * the other prefix (keeping query and hash); the switcher shows the choice
+ * meanwhile.
  */
 export function LanguageProvider({
   initialLanguage,
@@ -43,9 +45,13 @@ export function LanguageProvider({
   const setLanguage = useCallback(
     (next: Language) => {
       document.cookie = languageCookie(next);
+      const { pathname, search, hash } = window.location;
+      const current = `${pathname}${search}${hash}`;
+      const target = localizedHref(current, next);
+      if (target === current) return;
       startTransition(() => {
         setSelectedLanguage(next);
-        router.refresh();
+        router.push(target);
       });
     },
     [router, setSelectedLanguage]
@@ -63,25 +69,11 @@ export function LanguageProvider({
   }, [setLanguage]);
 
   // The root layout, and so `initialLanguage`, is not rendered again on a
-  // client navigation, but the page is, from the cookie. When the two differ
-  // (switched in another tab or window, or a refresh after a switch failed),
-  // render everything again so the page is in one language. Checked after each
-  // navigation and when the window comes back into view or focus.
+  // client navigation, but the page is. When the URL is in the other language
+  // (after the switcher, or the back and forward buttons), render everything
+  // again so the page is in one language. Checked after each navigation.
   useEffect(() => {
-    const sync = () => {
-      const saved = savedLanguage();
-      if (saved && saved !== initialLanguage) startTransition(() => router.refresh());
-    };
-    sync();
-    const onVisible = () => {
-      if (document.visibilityState === "visible") sync();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("focus", sync);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("focus", sync);
-    };
+    if (languageOfPath(window.location.pathname) !== initialLanguage) startTransition(() => router.refresh());
   }, [initialLanguage, pathname, router]);
 
   const value = useMemo(

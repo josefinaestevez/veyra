@@ -4,10 +4,11 @@ import { useCallback, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { localizedHref } from "@/lib/localized-href";
 
 /** Shown when the auth callback redirects back with ?auth_error=1, until a session exists. */
 export function AuthErrorNotice() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -18,8 +19,10 @@ export function AuthErrorNotice() {
     const params = new URLSearchParams(searchParams);
     params.delete("auth_error");
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [pathname, router, searchParams]);
+    // Whether usePathname includes the /es prefix or not, the result has it exactly when the page is Spanish.
+    const path = localizedHref(pathname, language);
+    router.replace(query ? `${path}?${query}` : path, { scroll: false });
+  }, [pathname, router, searchParams, language]);
 
   useEffect(() => {
     if (hasError && user) clearError();

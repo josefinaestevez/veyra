@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { ErrorContent } from "@/components/ErrorContent";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { localizedHref } from "@/lib/localized-href";
 
 interface ErrorPageProps {
   error: Error & { digest?: string };
@@ -16,7 +17,7 @@ interface ErrorPageProps {
 
 /** Errors thrown while rendering a page, below the root layout. */
 export default function ErrorPage({ error, reset, unstable_retry }: ErrorPageProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const router = useRouter();
   const [, startTransition] = useTransition();
 
@@ -54,7 +55,7 @@ export default function ErrorPage({ error, reset, unstable_retry }: ErrorPagePro
           retryLabel={t.errorPage.retry}
           onRetry={retry}
           homeLabel={t.errorPage.home}
-          homeHref="/"
+          homeHref={localizedHref("/", language)}
         />
       </main>
     </HeaderLayout>

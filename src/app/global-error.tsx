@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { ErrorContent } from "@/components/ErrorContent";
-import { LANGUAGE_COOKIE, resolveLanguage } from "@/lib/language";
+import { languageOfPath, localizedHref } from "@/lib/localized-href";
 import { translations } from "@/lib/translations";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -20,15 +20,8 @@ interface GlobalErrorProps {
  * part of the failed layout, so the language is read again in the browser.
  */
 const subscribeNever = () => () => {};
-// The saved choice, else the browser's language, as the server would pick.
-const browserLanguage = () =>
-  resolveLanguage(
-    document.cookie
-      .split("; ")
-      .find((part) => part.startsWith(`${LANGUAGE_COOKIE}=`))
-      ?.slice(LANGUAGE_COOKIE.length + 1),
-    navigator.language
-  );
+// The language of the URL, as the server would pick.
+const browserLanguage = () => languageOfPath(window.location.pathname);
 
 export default function GlobalError({ error, reset, unstable_retry }: GlobalErrorProps) {
   // English on the server and in the first browser render, so they match.
@@ -50,7 +43,7 @@ export default function GlobalError({ error, reset, unstable_retry }: GlobalErro
             retryLabel={t.retry}
             onRetry={unstable_retry ?? reset}
             homeLabel={t.home}
-            homeHref="/"
+            homeHref={localizedHref("/", language)}
           />
         </main>
       </body>

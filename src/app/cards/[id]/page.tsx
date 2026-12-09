@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";
 import { ALL_CARDS, cardKeywords, cardName } from "@/lib/cards";

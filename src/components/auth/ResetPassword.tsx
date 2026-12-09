@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useRouter } from "next/navigation";
 import { Button, TextField } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/client";
@@ -10,6 +10,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { authErrorKey, type AuthErrorKey } from "@/lib/auth-errors";
 import { MIN_PASSWORD_LENGTH, newPasswordProblem, newPasswordProblemText } from "@/lib/password-reset";
 import { RESET_PASSWORD_PATH } from "@/lib/safe-redirect";
+import { localizedHref } from "@/lib/localized-href";
 import { withCount } from "@/lib/translations";
 
 /** The two sides of /auth/reset-password (#30), in the reader's language. */
@@ -146,7 +147,7 @@ export function ResetPasswordForm() {
  * needs the browser that asked for it), or the reader isn't signed in.
  */
 export function ResetLinkExpired({ signedIn }: { signedIn: boolean }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const router = useRouter();
 
@@ -154,10 +155,10 @@ export function ResetLinkExpired({ signedIn }: { signedIn: boolean }) {
   // offer the form, so render it again on the server without the error flag.
   useEffect(() => {
     if (user && !signedIn) {
-      router.replace(RESET_PASSWORD_PATH);
+      router.replace(localizedHref(RESET_PASSWORD_PATH, language));
       router.refresh();
     }
-  }, [user, signedIn, router]);
+  }, [user, signedIn, router, language]);
 
   return (
     <main className={`${MAIN} text-center`}>

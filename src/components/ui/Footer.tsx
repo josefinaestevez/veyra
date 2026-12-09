@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { usePathname } from "next/navigation";
 import { Footer as SharedFooter, LanguageSwitcher } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { stripLanguagePrefix } from "@/lib/localized-href";
 
 const LANGUAGES = [
   { code: "en", label: "EN", name: "English" },
@@ -11,7 +12,7 @@ const LANGUAGES = [
 ] as const;
 
 export function Footer() {
-  const pathname = usePathname();
+  const pathname = stripLanguagePrefix(usePathname());
   const { selectedLanguage, setLanguage, t } = useLanguage();
   // Keep the footer from covering Feedback's submit button when it receives focus.
   const links = [

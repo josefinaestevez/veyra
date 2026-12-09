@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { NotFound, buttonVariants } from "@josefinaestevez/ui";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { useLanguage } from "@/contexts/LanguageContext";

@@ -1,13 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { usePathname } from "next/navigation";
 import { Header as SharedHeader, type HeaderNavItem } from "@josefinaestevez/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { stripLanguagePrefix } from "@/lib/localized-href";
 
 export function Header() {
-  const pathname = usePathname();
+  // The page's own path: the /es prefix does not change which section it is.
+  const pathname = stripLanguagePrefix(usePathname());
   const { user, isLoadingAuth, openAuthModal, signOut } = useAuth();
   const { t } = useLanguage();
 

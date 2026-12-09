@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { cardVariants } from "@josefinaestevez/ui";
 import { LESSONS } from "@/constants/lessons";
 import { LessonDoneMark, ProgressSummary } from "@/components/lessons/LessonProgressViews";

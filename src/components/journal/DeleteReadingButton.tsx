@@ -4,10 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { deleteOutcome } from "@/lib/journal";
+import { localizedHref } from "@/lib/localized-href";
 
 export function DeleteReadingButton({ id }: { id: string }) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -23,7 +24,7 @@ export function DeleteReadingButton({ id }: { id: string }) {
       // Network failure: stay on the entry and report it below.
     }
     if (outcome === "removed") {
-      router.push("/journal");
+      router.push(localizedHref("/journal", language));
       router.refresh();
       return;
     }

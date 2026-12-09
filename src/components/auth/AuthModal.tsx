@@ -1,11 +1,12 @@
 "use client";
 
 import { useId, useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { authCallbackUrl, RESET_PASSWORD_PATH } from "@/lib/safe-redirect";
+import { localizedHref } from "@/lib/localized-href";
 import { authErrorKey } from "@/lib/auth-errors";
 import type { AuthModalView } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
@@ -30,7 +31,7 @@ export function AuthModal() {
  */
 function AuthDialog() {
   const { closeAuthModal, authReturn, authModalView, authModalSaves } = useAuth();
-  const { t: text } = useLanguage();
+  const { t: text, language } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const focusEmailAfterSwitch = useRef(false);
   const tabIds = useId();
@@ -97,7 +98,7 @@ function AuthDialog() {
         // with a recovery session and opens the reset page. PKCE keeps the
         // code verifier in this browser, so the link only works here.
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: authCallbackUrl(window.location.origin, RESET_PASSWORD_PATH),
+          redirectTo: authCallbackUrl(window.location.origin, localizedHref(RESET_PASSWORD_PATH, language)),
         });
         if (error) throw error;
         // Supabase answers the same for an email without an account, and so

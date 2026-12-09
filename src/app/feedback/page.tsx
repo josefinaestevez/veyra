@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
 import { FeedbackRequest } from "@/types";
