@@ -1,6 +1,6 @@
 # QA: learning module, first slice (2026-12-09)
 
-Branch `feat/learn-major-arcana`, uncommitted changes against `main`. Issue: #182.
+Branch `feat/learn-major-arcana` against `main` (PR #184). Issue: #182.
 
 ## Change summary
 
@@ -18,10 +18,10 @@ Branch `feat/learn-major-arcana`, uncommitted changes against `main`. Issue: #18
 | Format (`npm run format:check`) | Pass |
 | Lint | Pass |
 | Type-check | Pass |
-| Unit tests | Pass, 784 tests in 32 files |
+| Unit tests | Pass, 785 tests in 32 files |
 | Production build | Pass, `/learn` and `/learn/[lesson]` are listed |
 | E2E (`npm run test:e2e`, guest) | Pass, 55 tests |
-| Code review (medium) | No bugs, 2 nits (below) |
+| Code review (two rounds, medium) | Round 1: 2 nits. Round 2: one real test bug (the voseo regex missed accented words), fixed, plus nits. Lookup shared and list keys fixed. |
 
 The signed-in e2e suite (`test:e2e:auth`, needs local Supabase) was not run. This change doesn't touch auth or the database.
 
@@ -44,7 +44,7 @@ The signed-in e2e suite (`test:e2e:auth`, needs local Supabase) was not run. Thi
 | R3 | Guest reading flow, journal-signed-out pages, not-found pages | Must | auto (existing suite) | Pass |
 | U1 | No horizontal overflow at 375, 768 and 1280 px on `/`, `/learn`, a lesson, `/the-tarot` | Should | auto (script) | Pass |
 | U2 | Header at 375 px: nav items wrap to a second row, no clipping | Should | auto (screenshot) | Pass |
-| S1 | `sitemap.xml` has `/learn` and 4 lesson URLs; `robots.txt` allows `/learn` | Should | auto (build lists both routes) | Not run against output |
+| S1 | `sitemap.xml` has `/learn` and 4 lesson URLs; `robots.txt` allows `/learn` | Should | auto (curl on the built app) | Pass |
 | K1 | Keyboard-only walk through a lesson, visible focus | Should | manual | Not run |
 | P1 | Signed-in header (Learn, The cards, Journal, Sign out) fits at 375 px | Should | manual | Not run |
 | X1 | Firefox and Safari render | Nice | manual | Not run |
@@ -55,17 +55,18 @@ Skipped: API, async and loading states, offline and retry, persisted state, perf
 
 None.
 
-Code-review nits, not blockers:
+Code-review findings:
 
-1. `src/app/learn/[lesson]/page.tsx:12`: the lesson lookup runs in both `generateMetadata` and the page. This matches `the-tarot/[id]/page.tsx`.
-2. `src/app/sitemap.ts:14`: the lesson entries have no `lastModified`. SEO only, and the same as the other entries.
+- Fixed: lesson lookup now shared through `getLesson`; content lists keyed by position; the Spanish tone test now catches accented voseo forms (`tenés`, `podés`).
+- Left: the sitemap entries have no `lastModified` (SEO only, same as other entries); an unknown card id in a lesson is dropped silently, guarded by the unit test.
+- Separate: card and lesson pages have no share image (#185).
 
 ## Manual checklist (a few minutes)
 
 1. Open `/learn` in EN, then switch to ES in the footer. Read each lesson once for tone and typos. Check that lesson 4's "Start a reading" opens `/reading`.
 2. Tab through `/learn/what-tarot-is` with the keyboard. Every link needs a visible focus ring.
 3. Sign in and check the header at 375 px (Learn, The cards, Journal, Sign out all visible).
-4. Open `/sitemap.xml` and `/robots.txt` on the deployed preview and look for the `/learn` entries.
+4. Optional: open `/sitemap.xml` and `/robots.txt` on the deployed preview and look for the `/learn` entries (checked locally on the built app).
 5. Optional: view `/learn` in Firefox and Safari.
 
 ## Unrelated issues noticed

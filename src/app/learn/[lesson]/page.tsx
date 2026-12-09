@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
-import { LESSONS } from "@/constants/lessons";
+import { LESSONS, getLesson } from "@/constants/lessons";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
 
 /** The lesson at this address and its place in the path, or a 404. */
 function findLesson(id: string) {
-  const index = LESSONS.findIndex((lesson) => lesson.id === id);
-  if (index === -1) notFound();
-  return { lesson: LESSONS[index], index };
+  const lesson = getLesson(id);
+  if (!lesson) notFound();
+  return { lesson, index: LESSONS.indexOf(lesson) };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lesson: string }> }): Promise<Metadata> {
