@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/Providers";
 import { Footer } from "@/components/ui/Footer";
+import { OG_LOCALES } from "@/lib/alternates";
 import { getRequestLanguage } from "@/lib/request-language";
 import { BASE_URL } from "@/lib/site";
 import { translations } from "@/lib/translations";
@@ -9,7 +10,8 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { siteMeta } = translations[await getRequestLanguage()];
+  const language = await getRequestLanguage();
+  const { siteMeta } = translations[language];
   return {
     metadataBase: new URL(BASE_URL),
     // Pages set their own title; the template adds the app name, e.g. "The Tarot · Veyra".
@@ -20,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: siteMeta.title,
       description: siteMeta.description,
-      url: BASE_URL,
+      locale: OG_LOCALES[language],
       siteName: "Veyra",
       type: "website",
     },

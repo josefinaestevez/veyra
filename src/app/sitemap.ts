@@ -1,27 +1,29 @@
 import type { MetadataRoute } from "next";
 import { LESSONS } from "@/constants/lessons";
 import { ALL_CARDS } from "@/lib/cards";
-import { BASE_URL } from "@/lib/site";
+import { absoluteUrl, alternatesFor } from "@/lib/alternates";
+
+type Page = { path: string; changeFrequency: "monthly" | "yearly"; priority: number };
+
+/** One sitemap entry per language for a page, each listing both versions as alternates. */
+function entries({ path, changeFrequency, priority }: Page): MetadataRoute.Sitemap {
+  const { languages } = alternatesFor(path, "en");
+  return (["en", "es"] as const).map((language) => ({
+    url: absoluteUrl(path, language),
+    changeFrequency,
+    priority,
+    alternates: { languages },
+  }));
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const cardPages: MetadataRoute.Sitemap = ALL_CARDS.map((card) => ({
-    url: `${BASE_URL}/cards/${card.id}`,
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
-
-  const lessonPages: MetadataRoute.Sitemap = LESSONS.map((lesson) => ({
-    url: `${BASE_URL}/learn/${lesson.id}`,
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-
-  return [
-    { url: BASE_URL, changeFrequency: "monthly", priority: 1.0 },
-    { url: `${BASE_URL}/cards`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${BASE_URL}/learn`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
-    ...lessonPages,
-    ...cardPages,
+  const pages: Page[] = [
+    { path: "/", changeFrequency: "monthly", priority: 1.0 },
+    { path: "/cards", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/learn", changeFrequency: "monthly", priority: 0.9 },
+    { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+    ...LESSONS.map((lesson) => ({ path: `/learn/${lesson.id}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...ALL_CARDS.map((card) => ({ path: `/cards/${card.id}`, changeFrequency: "monthly" as const, priority: 0.8 })),
   ];
+  return pages.flatMap(entries);
 }

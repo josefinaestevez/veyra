@@ -3,12 +3,19 @@ import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { cardVariants } from "@josefinaestevez/ui";
 import { LESSONS } from "@/constants/lessons";
 import { LessonDoneMark, ProgressSummary } from "@/components/lessons/LessonProgressViews";
+import { alternatesFor, openGraphFor } from "@/lib/alternates";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { lessons } = translations[await getRequestLanguage()];
-  return { title: lessons.title, description: lessons.metaDescription, alternates: { canonical: "/learn" } };
+  const language = await getRequestLanguage();
+  const { lessons } = translations[language];
+  return {
+    title: lessons.title,
+    description: lessons.metaDescription,
+    alternates: alternatesFor("/learn", language),
+    openGraph: openGraphFor("/learn", language, { title: lessons.title, description: lessons.metaDescription }),
+  };
 }
 
 // Rendered on each request, in the reader's language.
