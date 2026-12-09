@@ -276,5 +276,5 @@ test("leaving an unsaved reading by a link asks first", async ({ page }) => {
 
   page.once("dialog", (dialog) => dialog.accept());
   await tarot.click();
-  await expect(page).toHaveURL(/\/the-tarot$/);
+  await expect(page).toHaveURL(/\/cards$/);
 });

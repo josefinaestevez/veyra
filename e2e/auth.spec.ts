@@ -110,7 +110,7 @@ test("sign-up asks the reader to confirm by email, through the auth callback", a
       }),
     });
   });
-  await page.goto("/the-tarot?q=fool");
+  await page.goto("/cards?q=fool");
 
   const dialog = await openSignIn(page);
   await dialog.getByRole("tab", { name: "Sign up", exact: true }).click();
@@ -123,5 +123,5 @@ test("sign-up asks the reader to confirm by email, through the auth callback", a
 
   const callback = new URL(redirectTo!);
   expect(callback.pathname).toBe("/auth/callback");
-  expect(callback.searchParams.get("next")).toBe("/the-tarot?q=fool");
+  expect(callback.searchParams.get("next")).toBe("/cards?q=fool");
 });

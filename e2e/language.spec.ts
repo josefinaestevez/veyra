@@ -18,7 +18,7 @@ test.describe("a Spanish browser, before any script runs", () => {
   });
 
   test("card pages are translated on the server", async ({ page }) => {
-    await page.goto("/the-tarot/the-fool");
+    await page.goto("/cards/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
     await expect(page.getByText(cardDescription(fool).es)).toBeVisible();
     await expect(page.getByText(cardKeywords(fool, "es")[0], { exact: true })).toBeVisible();
@@ -56,7 +56,7 @@ test.describe("the saved choice", () => {
   });
 
   test("a card page follows a language switch", async ({ page }) => {
-    await page.goto("/the-tarot/the-fool");
+    await page.goto("/cards/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
     await expect(page).toHaveTitle(`${cardName(fool, "es")} · Las cartas · Veyra`);
     await switchLanguage(page, "en");
@@ -73,20 +73,20 @@ test.describe("the saved choice", () => {
     context,
     baseURL,
   }) => {
-    await page.goto("/the-tarot/the-fool");
+    await page.goto("/cards/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
 
     // Another visible window switched: no visibilitychange here.
     await context.addCookies([{ name: "veyra-language", value: "en", url: baseURL! }]);
     await page.getByRole("link", { name: /→$/ }).click();
 
-    await expect(page).toHaveURL(/\/the-tarot\/the-magician$/);
+    await expect(page).toHaveURL(/\/cards\/the-magician$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(getCard("the-magician")!, "en"));
     await expect(page.getByRole("banner").getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   });
 
   test("a tab catches up with a language chosen in another tab", async ({ page, context, baseURL }) => {
-    await page.goto("/the-tarot/the-fool");
+    await page.goto("/cards/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
 
     await context.addCookies([{ name: "veyra-language", value: "en", url: baseURL! }]);

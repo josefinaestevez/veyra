@@ -86,7 +86,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
               {cards.map((card) => (
                 <li key={card.id}>
                   <Link
-                    href={`/the-tarot/${card.id}`}
+                    href={`/cards/${card.id}`}
                     className="inline-block font-sans text-xs text-arcana-mist border border-arcana-mist/20 rounded px-2 py-1 hover:text-arcana-accent hover:border-arcana-accent/40 transition-colors"
                   >
                     {cardName(card, language)}

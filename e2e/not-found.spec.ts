@@ -10,7 +10,7 @@ test("an unknown URL returns 404 with a themed page and a link home", async ({ p
   await expect(main.getByText("This page doesn't exist, or it has moved.")).toBeVisible();
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("contentinfo")).toBeVisible();
-  await expect(main.getByRole("link", { name: "Explore the cards" })).toHaveAttribute("href", "/the-tarot");
+  await expect(main.getByRole("link", { name: "Explore the cards" })).toHaveAttribute("href", "/cards");
 
   await main.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -18,13 +18,13 @@ test("an unknown URL returns 404 with a themed page and a link home", async ({ p
 });
 
 test("an unknown card returns 404 with a link to the card library", async ({ page }) => {
-  const response = await page.goto("/the-tarot/no-such-card");
+  const response = await page.goto("/cards/no-such-card");
   expect(response?.status()).toBe(404);
 
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: "Card not found." })).toBeVisible();
   await main.getByRole("link", { name: "← Back to all cards" }).click();
-  await expect(page).toHaveURL(/\/the-tarot$/);
+  await expect(page).toHaveURL(/\/cards$/);
   await expect(page.getByRole("heading", { level: 1, name: "The cards" })).toBeVisible();
 });
 
@@ -51,6 +51,6 @@ test.describe("Spanish browser", () => {
     await expect(main.getByRole("heading", { level: 1, name: "Página no encontrada" })).toBeVisible();
     await expect(main.getByText("Esta página no existe o se ha movido.")).toBeVisible();
     await expect(main.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/");
-    await expect(main.getByRole("link", { name: "Explorar las cartas" })).toHaveAttribute("href", "/the-tarot");
+    await expect(main.getByRole("link", { name: "Explorar las cartas" })).toHaveAttribute("href", "/cards");
   });
 });

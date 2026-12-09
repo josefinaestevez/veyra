@@ -54,7 +54,7 @@ describe("authFailurePath", () => {
     }
   );
 
-  it.each(["/", "/journal", "/the-tarot?x=1", "/auth", "/auth/reset-password/x"])(
+  it.each(["/", "/journal", "/cards?x=1", "/auth", "/auth/reset-password/x"])(
     "goes home with the error flag from %j",
     (next) => {
       expect(authFailurePath(next)).toBe("/?auth_error=1");

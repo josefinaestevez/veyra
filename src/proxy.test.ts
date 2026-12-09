@@ -11,7 +11,7 @@ describe("proxy matcher", () => {
     (url) => expect(runs(url)).toBe(true)
   );
 
-  it.each(["/", "/reading", "/the-tarot", "/the-tarot/the-fool", "/privacy", "/feedback", "/not-a-page"])(
+  it.each(["/", "/reading", "/cards", "/cards/the-fool", "/privacy", "/feedback", "/not-a-page"])(
     "runs on the page %s, for the CSP",
     (url) => expect(runs(url)).toBe(true)
   );
@@ -34,10 +34,10 @@ describe("proxy matcher", () => {
 
   it("skips link prefetches of public pages, but not of session routes", () => {
     const prefetch = { "next-router-prefetch": "1" };
-    expect(runs("/the-tarot", prefetch)).toBe(false);
+    expect(runs("/cards", prefetch)).toBe(false);
     expect(runs("/journal", prefetch)).toBe(true);
     // A browser prefetch or prerender is a document the reader may see.
-    expect(runs("/the-tarot", { purpose: "prefetch" })).toBe(true);
+    expect(runs("/cards", { purpose: "prefetch" })).toBe(true);
   });
 });
 
@@ -47,8 +47,8 @@ describe("proxy CSP", () => {
   it("sets the policy on the response and on the request Next.js renders, with a fresh nonce", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://proj.supabase.co");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
-    const first = await proxy(new NextRequest("https://veyra.test/the-tarot"));
-    const second = await proxy(new NextRequest("https://veyra.test/the-tarot"));
+    const first = await proxy(new NextRequest("https://veyra.test/cards"));
+    const second = await proxy(new NextRequest("https://veyra.test/cards"));
 
     const policy = first.headers.get("content-security-policy")!;
     expect(policy).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);

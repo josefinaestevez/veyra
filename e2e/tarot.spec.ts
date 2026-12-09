@@ -8,10 +8,10 @@ const magician = getCard("the-magician")!;
 test("browse the tarot, search, and open a card page", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "The cards" }).click();
-  await expect(page).toHaveURL(/\/the-tarot$/);
+  await expect(page).toHaveURL(/\/cards$/);
   await expect(page.getByRole("heading", { level: 1, name: "The cards" })).toBeVisible();
 
-  const cardLinks = page.locator('main a[href^="/the-tarot/"]');
+  const cardLinks = page.locator('main a[href^="/cards/"]');
   await expect(page.getByRole("heading", { level: 2, name: "Major Arcana" })).toBeVisible();
   await expect(cardLinks).toHaveCount(78);
 
@@ -23,7 +23,7 @@ test("browse the tarot, search, and open a card page", async ({ page }) => {
   await search.fill("magician");
 
   await page.getByRole("link", { name: /The Magician/ }).click();
-  await expect(page).toHaveURL(/\/the-tarot\/the-magician$/);
+  await expect(page).toHaveURL(/\/cards\/the-magician$/);
   await expect(page.getByRole("heading", { level: 1, name: "The Magician" })).toBeVisible();
   await expect(page.getByText(cardDescription(magician).en)).toBeVisible();
   for (const keyword of magician.keywords) {

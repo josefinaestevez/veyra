@@ -7,9 +7,9 @@ const TITLES: [path: string, title: string][] = [
   ["/reading", "Your reading · Veyra"],
   ["/learn", "Learn · Veyra"],
   ["/learn/what-tarot-is", "What tarot is, and isn't · Learn · Veyra"],
-  ["/the-tarot", "The cards · Veyra"],
-  ["/the-tarot/the-fool", "The Fool · The cards · Veyra"],
-  ["/the-tarot/the-magician", "The Magician · The cards · Veyra"],
+  ["/cards", "The cards · Veyra"],
+  ["/cards/the-fool", "The Fool · The cards · Veyra"],
+  ["/cards/the-magician", "The Magician · The cards · Veyra"],
   ["/feedback", "Feedback · Veyra"],
   ["/privacy", "Privacy · Veyra"],
   // Signed out, the journal pages show a sign-in prompt under their own titles.
@@ -18,7 +18,7 @@ const TITLES: [path: string, title: string][] = [
   // Signed out, the reset page says the link is invalid or expired.
   ["/auth/reset-password", "Reset password · Veyra"],
   ["/no-such-page", "Page not found · Veyra"],
-  ["/the-tarot/no-such-card", "Card not found · Veyra"],
+  ["/cards/no-such-card", "Card not found · Veyra"],
   ["/learn/no-such-lesson", "Lesson not found · Veyra"],
 ];
 
@@ -39,7 +39,7 @@ test("page titles follow the chosen language", async ({ page }) => {
     ["/journal", "Diario · Veyra"],
     ["/privacy", "Privacidad · Veyra"],
     ["/no-such-page", "Página no encontrada · Veyra"],
-    ["/the-tarot/no-such-card", "Carta no encontrada · Veyra"],
+    ["/cards/no-such-card", "Carta no encontrada · Veyra"],
   ]) {
     await page.goto(path);
     await expect(page, path).toHaveTitle(title);
@@ -128,7 +128,7 @@ test("the Open Graph image is a 1200x630 PNG", async ({ page, request }) => {
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 });
 
-for (const path of ["/privacy", "/the-tarot", "/the-tarot/the-fool", "/learn", "/learn/what-tarot-is"]) {
+for (const path of ["/privacy", "/cards", "/cards/the-fool", "/learn", "/learn/what-tarot-is"]) {
   test(`${path} has a share image for Open Graph and Twitter`, async ({ page, request }) => {
     await page.goto(path);
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
@@ -141,3 +141,16 @@ for (const path of ["/privacy", "/the-tarot", "/the-tarot/the-fool", "/learn", "
     expect(response.headers()["content-type"]).toBe("image/png");
   });
 }
+
+test("the old /the-tarot URLs redirect permanently to /cards", async ({ request }) => {
+  for (const [from, to] of [
+    ["/the-tarot", "/cards"],
+    ["/the-tarot?q=fool", "/cards?q=fool"],
+    ["/the-tarot/the-fool", "/cards/the-fool"],
+    ["/the-tarot/the-fool/opengraph-image", "/cards/the-fool/opengraph-image"],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(308);
+    expect(response.headers()["location"], from).toBe(to);
+  }
+});
