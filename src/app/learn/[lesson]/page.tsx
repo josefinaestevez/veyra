@@ -2,14 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
-import { LESSONS, getLesson } from "@/constants/lessons";
+import { LESSONS } from "@/constants/lessons";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
 
+/** The lesson at this address and its place in the path, or a 404. */
+function findLesson(id: string) {
+  const index = LESSONS.findIndex((lesson) => lesson.id === id);
+  if (index === -1) notFound();
+  return { lesson: LESSONS[index], index };
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ lesson: string }> }): Promise<Metadata> {
-  const lesson = getLesson((await params).lesson);
-  if (!lesson) notFound();
+  const { lesson } = findLesson((await params).lesson);
   const language = await getRequestLanguage();
   const { title, summary } = lesson[language];
   const { lessons } = translations[language];
@@ -23,10 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lesson: s
 
 // Rendered on each request, in the reader's language (no static params).
 export default async function LessonPage({ params }: { params: Promise<{ lesson: string }> }) {
-  const { lesson: id } = await params;
-  const index = LESSONS.findIndex((l) => l.id === id);
-  const lesson = LESSONS[index];
-  if (!lesson) notFound();
+  const { lesson, index } = findLesson((await params).lesson);
 
   const language = await getRequestLanguage();
   const text = translations[language].lessons;
@@ -53,11 +56,11 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
       </header>
 
       <div className="space-y-10">
-        {content.sections.map((section) => (
-          <section key={section.heading} className="space-y-3">
+        {content.sections.map((section, s) => (
+          <section key={s} className="space-y-3">
             <h2 className="font-serif text-2xl text-arcana-accent">{section.heading}</h2>
-            {section.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
+            {section.paragraphs.map((paragraph, p) => (
+              <p key={p} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
                 {paragraph}
               </p>
             ))}
@@ -67,8 +70,8 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         <section className="space-y-3">
           <h2 className="font-serif text-2xl text-arcana-accent">{text.promptsTitle}</h2>
           <ul className="list-disc pl-5 space-y-2 marker:text-arcana-accent/60">
-            {content.prompts.map((prompt) => (
-              <li key={prompt} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
+            {content.prompts.map((prompt, p) => (
+              <li key={p} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
                 {prompt}
               </li>
             ))}
