@@ -3,6 +3,7 @@ import { BRAND_BACKGROUND, BRAND_STAR, starPath } from "@/lib/brand-star.mjs";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+export const alt = "Veyra";
 
 export default function OgImage() {
   return new ImageResponse(
