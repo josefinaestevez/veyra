@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
     // The card browser moved from /the-tarot to /cards (#183); keep old and shared links working.
     return [
       { source: "/the-tarot", destination: "/cards", permanent: true },
-      { source: "/the-tarot/:id", destination: "/cards/:id", permanent: true },
+      { source: "/the-tarot/:path*", destination: "/cards/:path*", permanent: true },
     ];
   },
   async headers() {

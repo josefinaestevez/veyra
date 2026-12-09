@@ -145,7 +145,9 @@ for (const path of ["/privacy", "/cards", "/cards/the-fool", "/learn", "/learn/w
 test("the old /the-tarot URLs redirect permanently to /cards", async ({ request }) => {
   for (const [from, to] of [
     ["/the-tarot", "/cards"],
+    ["/the-tarot?q=fool", "/cards?q=fool"],
     ["/the-tarot/the-fool", "/cards/the-fool"],
+    ["/the-tarot/the-fool/opengraph-image", "/cards/the-fool/opengraph-image"],
   ]) {
     const response = await request.get(from, { maxRedirects: 0 });
     expect(response.status(), from).toBe(308);
