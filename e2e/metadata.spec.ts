@@ -127,3 +127,16 @@ test("the Open Graph image is a 1200x630 PNG", async ({ page, request }) => {
   expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 });
+
+for (const path of ["/privacy", "/the-tarot", "/the-tarot/the-fool", "/learn", "/learn/what-tarot-is"]) {
+  test(`${path} has a share image for Open Graph and Twitter`, async ({ page, request }) => {
+    await page.goto(path);
+    const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(ogImage, "og:image").toBeTruthy();
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogImage!);
+    const url = new URL(ogImage!);
+    const response = await request.get(url.pathname + url.search);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  });
+}
