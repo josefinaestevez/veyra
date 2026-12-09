@@ -12,10 +12,12 @@ The app's caps (above, and the per-IP limits in `src/lib/rate-limit.ts`) live in
 
 ### Checklist (do once, then re-check when the key or project changes)
 
-- [ ] **Know the tier.** In Google AI Studio, open the key's project and note whether billing is enabled. Free tier: Google enforces the quota and nothing is charged. Billing enabled: spend is uncapped unless you do the next two steps.
-- [ ] **One key per app.** Veyra and Phase each use their own key, ideally their own project, so one cannot exhaust the other's quota. Put the key in the host's environment variables only, never in the repo (`.env.example` is the template).
-- [ ] **If billing is enabled, set a per-day request quota** on the Generative Language API for that project in Google Cloud (IAM & Admin → Quotas). Pick a value comfortably above real traffic: the app's own cap is 200 requests a day.
-- [ ] **If billing is enabled, set a budget alert** in Google Cloud Billing → Budgets & alerts, with thresholds at 50%, 90% and 100% of a small monthly amount, emailed to you. A budget alert warns; it does not stop spend, so the quota above is the real brake.
+- Checked 2026-12-09 in AI Studio: every key (Veyra prod and dev, Phase prod and dev, one personal default project) is on the free tier, so Google enforces the quota and nothing can be charged. Veyra and Phase are separate projects with separate keys.
+
+- [x] **Know the tier.** In Google AI Studio, open the key's project and note whether billing is enabled. Free tier: Google enforces the quota and nothing is charged. Billing enabled: spend is uncapped unless you do the next two steps.
+- [x] **One key per app.** Veyra and Phase each use their own key, ideally their own project, so one cannot exhaust the other's quota. Put the key in the host's environment variables only, never in the repo (`.env.example` is the template).
+- [ ] **If billing is enabled, set a per-day request quota** (n/a while on the free tier) on the Generative Language API for that project in Google Cloud (IAM & Admin → Quotas). Pick a value comfortably above real traffic: the app's own cap is 200 requests a day.
+- [ ] **If billing is enabled, set a budget alert** (n/a while on the free tier) in Google Cloud Billing → Budgets & alerts, with thresholds at 50%, 90% and 100% of a small monthly amount, emailed to you. A budget alert warns; it does not stop spend, so the quota above is the real brake.
 - [ ] **Restrict the key** to the Generative Language API in the Cloud console (API restrictions), so a leaked key can't be used for anything else.
 
 ### On a spike or a leaked key
