@@ -13,7 +13,7 @@ In the dashboard, open **Authentication → URL Configuration**:
   | `https://veyra-*-<vercel-scope>.vercel.app/auth/callback**` | Vercel previews (optional) |
   | `http://localhost:3000/auth/callback**` | Local development |
 
-The trailing `**` is required. Sign-in sends readers back to the page they were on with `/auth/callback?next=…` (see `authCallbackUrl()` in `src/lib/safe-redirect.ts`), and Supabase also compares the query string. If a URL is not allowed, Supabase falls back to the Site URL, and readers land on the home page.
+The trailing `**` is required. Sign-in sends readers back to the page they were on with `/auth/callback?next=…` (see `authCallbackUrl()` in `src/lib/safe-redirect.ts`; `next` can be a Spanish `/es/...` page, the callback route itself has no prefix), and Supabase also compares the query string. If a URL is not allowed, Supabase falls back to the Site URL, and readers land on the home page.
 
 Under **Authentication → Emails → Confirm signup**, keep the default `{{ .ConfirmationURL }}` link so the confirmation goes through `/auth/callback`. The reader has to open the link in the browser they signed up in. A reading the reader asked to save before signing up is kept in that browser for an hour (the link's default lifetime) and saved when the link signs them in; Google sign-in keeps it for 10 minutes in the tab (see `src/lib/pending-reading.ts`). For Google sign-in, enable the Google provider and use the Supabase callback URL it shows in Google Cloud.
 

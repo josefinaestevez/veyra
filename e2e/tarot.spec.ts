@@ -30,8 +30,9 @@ test("browse the tarot, search, and open a card page", async ({ page }) => {
     await expect(page.getByText(keyword, { exact: true })).toBeVisible();
   }
 
-  // The page follows the selected language: name, labels, description, keywords.
+  // The page follows the selected language, at the /es URL.: name, labels, description, keywords.
   await switchLanguage(page, "es");
+  await expect(page).toHaveURL(/\/es\/cards\/the-magician$/);
   await expect(page.getByRole("heading", { level: 1, name: "El Mago" })).toBeVisible();
   await expect(page.getByRole("img", { name: "El Mago" })).toBeVisible();
   await expect(page.getByText("1 — Arcanos Mayores")).toBeVisible();
@@ -45,12 +46,14 @@ test("browse the tarot, search, and open a card page", async ({ page }) => {
   await page.getByRole("link", { name: /La Sacerdotisa/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "La Sacerdotisa" })).toBeVisible();
   await page.getByRole("link", { name: /Volver a todas las cartas/ }).click();
+  await expect(page).toHaveURL(/\/es\/cards$/);
   await expect(page.getByRole("heading", { level: 1, name: "Las cartas" })).toBeVisible();
+  const spanishCardLinks = page.locator('main a[href^="/es/cards/"]');
 
   // The browser shows and searches the Spanish names and keywords.
   await expect(page.getByRole("link", { name: /As de Copas/ })).toBeVisible();
   await page.getByPlaceholder("Buscar por nombre, palabra clave o significado…").fill("sacerdotisa");
-  await expect(cardLinks).toHaveCount(1);
+  await expect(spanishCardLinks).toHaveCount(1);
   await page.getByPlaceholder("Buscar por nombre, palabra clave o significado…").fill("fuerza de voluntad");
   await expect(page.getByRole("link", { name: /El Mago/ })).toBeVisible();
 });

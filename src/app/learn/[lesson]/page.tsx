@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";

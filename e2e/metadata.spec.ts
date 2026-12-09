@@ -35,12 +35,13 @@ test("each page has its own title", async ({ page }) => {
 test("page titles follow the chosen language", async ({ page }) => {
   await page.goto("/");
   await switchLanguage(page, "es");
+  await expect(page).toHaveURL(/\/es$/);
   for (const [path, title] of [
-    ["/reading", "Tu lectura · Veyra"],
-    ["/journal", "Diario · Veyra"],
-    ["/privacy", "Privacidad · Veyra"],
-    ["/no-such-page", "Página no encontrada · Veyra"],
-    ["/cards/no-such-card", "Carta no encontrada · Veyra"],
+    ["/es/reading", "Tu lectura · Veyra"],
+    ["/es/journal", "Diario · Veyra"],
+    ["/es/privacy", "Privacidad · Veyra"],
+    ["/es/no-such-page", "Página no encontrada · Veyra"],
+    ["/es/cards/no-such-card", "Carta no encontrada · Veyra"],
   ]) {
     await page.goto(path);
     await expect(page, path).toHaveTitle(title);

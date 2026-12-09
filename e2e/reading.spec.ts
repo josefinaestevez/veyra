@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { cardName, getCard } from "@/lib/cards";
 import { REQUEST_TIMEOUT_MS } from "@/hooks/useReading";
 import { test, expect, FAKE_READING, type GeminiFake } from "./fixtures";
-import { revealAllCards, switchLanguage } from "./helpers";
+import { revealAllCards } from "./helpers";
 
 const UI = {
   en: {
@@ -49,10 +49,9 @@ type Language = keyof typeof UI;
 
 /** Home → reading page → intention menu. */
 async function startReading(page: Page, language: Language) {
-  await page.goto("/");
-  if (language === "es") await switchLanguage(page, "es");
+  await page.goto(language === "es" ? "/es" : "/");
   await page.getByRole("link", { name: UI[language].cta }).click();
-  await expect(page).toHaveURL(/\/reading$/);
+  await expect(page).toHaveURL(language === "es" ? /\/es\/reading$/ : /\/reading$/);
   await expect(page.getByRole("heading", { name: UI[language].menuTitle })).toBeVisible();
 }
 

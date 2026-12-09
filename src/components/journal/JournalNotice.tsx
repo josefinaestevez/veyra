@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useRouter } from "next/navigation";
 import { Button } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";

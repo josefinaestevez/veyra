@@ -55,6 +55,18 @@ describe("GET /auth/callback", () => {
     expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
   });
 
+  it("keeps a Spanish reset link in Spanish when Supabase is not configured", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    supabase.missingConfig = true;
+    const response = await callback("?code=abc&next=/es/auth/reset-password");
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/es?auth_error=1`);
+  });
+
+  it("returns to a Spanish page after signing in", async () => {
+    const response = await callback("?code=abc&next=/es/journal");
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/es/journal`);
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

@@ -22,7 +22,8 @@ test.describe("Spanish browser", () => {
   test.use({ locale: "es-ES" });
 
   test("the sign-in prompt is in Spanish", async ({ page }) => {
-    await page.goto("/journal");
+    await page.goto("/es/journal");
+    await expect(page).toHaveURL(/\/es\/journal$/);
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: "Tu diario" })).toBeVisible();
     await expect(main.getByText("Inicia sesión para ver tu diario.")).toBeVisible();

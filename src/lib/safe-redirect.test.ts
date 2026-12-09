@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { authCallbackUrl, authFailurePath, safeRedirectPath } from "./safe-redirect";
+import { authCallbackUrl, authFailurePath, isResetPasswordPath, safeRedirectPath } from "./safe-redirect";
 
 describe("safeRedirectPath", () => {
-  it.each(["/", "/journal", "/journal/abc?tab=1#top"])("keeps same-origin path %s", (path) => {
-    expect(safeRedirectPath(path)).toBe(path);
-  });
+  it.each(["/", "/journal", "/journal/abc?tab=1#top", "/es", "/es/journal", "/es/reading?resume=abc#top"])(
+    "keeps same-origin path %s",
+    (path) => {
+      expect(safeRedirectPath(path)).toBe(path);
+    }
+  );
 
   it.each([
     null,
@@ -60,4 +63,24 @@ describe("authFailurePath", () => {
       expect(authFailurePath(next)).toBe("/?auth_error=1");
     }
   );
+});
+
+describe("Spanish pages", () => {
+  it("carries a Spanish return page through the callback", () => {
+    const url = new URL(authCallbackUrl("https://veyra.example", "/es/journal?page=2"));
+    expect(url.pathname).toBe("/auth/callback");
+    expect(url.searchParams.get("next")).toBe("/es/journal?page=2");
+  });
+
+  it("keeps a failed sign-in in Spanish", () => {
+    expect(authFailurePath("/es/journal")).toBe("/es?auth_error=1");
+    expect(authFailurePath("/es/auth/reset-password")).toBe("/es/auth/reset-password?auth_error=1");
+    expect(authFailurePath("/es/reading?resume=abc")).toBe("/es/reading?resume=abc&auth_error=1");
+  });
+
+  it("recognizes the reset page in both languages", () => {
+    expect(isResetPasswordPath("/auth/reset-password?x=1")).toBe(true);
+    expect(isResetPasswordPath("/es/auth/reset-password")).toBe(true);
+    expect(isResetPasswordPath("/es/journal")).toBe(false);
+  });
 });

@@ -15,7 +15,8 @@ export interface ErrorContentProps {
 /**
  * The body of an error page, laid out like the shared NotFound: heading, short
  * message, a retry button and a link home. Presentational only; the caller
- * provides the `main` landmark.
+ * provides the `main` landmark and a `homeHref` that already has the language
+ * prefix (this renders outside the language provider in global-error).
  */
 export function ErrorContent({ title, message, retryLabel, onRetry, homeLabel, homeHref }: ErrorContentProps) {
   return (

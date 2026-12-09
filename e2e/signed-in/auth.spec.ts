@@ -67,3 +67,24 @@ test("signing up with an email that has an account says so", async ({ page, admi
   await dialog.getByRole("button", { name: "Close" }).click();
   await signIn(page, account);
 });
+
+test("the Spanish journal reads the session behind the /es rewrite, and stays in Spanish through delete", async ({
+  page,
+  admin,
+  account,
+}) => {
+  await insertReading(admin, account.id, { title: "A Private Reading", cardIds: ["the-hermit"] });
+  await page.goto("/");
+  await signIn(page, account);
+
+  await page.goto("/es/journal");
+  await expect(page).toHaveURL(/\/es\/journal$/);
+  await expect(page.getByRole("main").getByRole("heading", { level: 1, name: "Tu diario" })).toBeVisible();
+  await page.getByText("A Private Reading").click();
+  await expect(page).toHaveURL(/\/es\/journal\/[\w-]+$/);
+
+  await page.getByRole("button", { name: "Eliminar lectura" }).click();
+  await page.getByRole("button", { name: "Sí, eliminar" }).click();
+  await expect(page).toHaveURL(/\/es\/journal$/);
+  expect(await readingsOf(admin, account.id)).toHaveLength(0);
+});

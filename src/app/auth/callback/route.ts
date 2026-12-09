@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { authFailurePath, RESET_PASSWORD_PATH, safeRedirectPath } from "@/lib/safe-redirect";
+import { authFailurePath, isResetPasswordPath, safeRedirectPath } from "@/lib/safe-redirect";
+import { languageOfPath, localizedHref } from "@/lib/localized-href";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
       "Auth callback without Supabase settings: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
     );
     // The reset page needs Supabase too, so a reset link goes home instead.
-    const target = new URL(next, origin).pathname === RESET_PASSWORD_PATH ? "/" : next;
+    const target = isResetPasswordPath(next) ? localizedHref("/", languageOfPath(next)) : next;
     return NextResponse.redirect(`${origin}${authFailurePath(target)}`);
   }
 

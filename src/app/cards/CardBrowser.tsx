@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import Image from "next/image";
 import { cardVariants, inputVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";

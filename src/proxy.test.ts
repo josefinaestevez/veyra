@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { config, proxy } from "./proxy";
+import { LANGUAGE_HEADER } from "@/lib/request-language";
 
 const runs = (url: string, headers?: Record<string, string>) => unstable_doesMiddlewareMatch({ config, url, headers });
 
@@ -31,6 +32,17 @@ describe("proxy matcher", () => {
     "/_vercel/insights/view",
     "/.well-known/security.txt",
   ])("skips %s, which is not a page and never reads the session", (url) => expect(runs(url)).toBe(false));
+
+  it.each(["/es", "/es/reading", "/es/cards/the-fool", "/es/journal", "/es/auth/reset-password", "/es/not-a-page"])(
+    "runs on the Spanish page %s, which it rewrites",
+    (url) => expect(runs(url)).toBe(true)
+  );
+
+  it("runs on prefetches of Spanish pages, which would find no page without the rewrite", () => {
+    const prefetch = { "next-router-prefetch": "1" };
+    expect(runs("/es/cards", prefetch)).toBe(true);
+    expect(runs("/es", prefetch)).toBe(true);
+  });
 
   it("skips link prefetches of public pages, but not of session routes", () => {
     const prefetch = { "next-router-prefetch": "1" };
@@ -84,5 +96,117 @@ describe("proxy without Supabase settings", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
     const response = await proxy(new NextRequest(`https://veyra.test${path}`));
     expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+});
+
+describe("proxy language", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  const page = (path: string, headers?: Record<string, string>, init?: { method?: string }) =>
+    proxy(new NextRequest(`https://veyra.test${path}`, { ...init, headers }));
+  const requestHeader = (response: Response, name: string) => response.headers.get(`x-middleware-request-${name}`);
+
+  it.each([
+    ["/es", "/"],
+    ["/es/", "/"],
+    ["/es/cards/the-fool", "/cards/the-fool"],
+    ["/es/cards?x=1", "/cards?x=1"],
+  ])("rewrites %s to %s and passes the language on a header", async (path, served) => {
+    const response = await page(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(`https://veyra.test${served}`);
+    expect(requestHeader(response, LANGUAGE_HEADER)).toBe("es");
+  });
+
+  it("keeps the CSP and its nonce with the rewrite", async () => {
+    const response = await page("/es/cards");
+    const policy = response.headers.get("content-security-policy")!;
+    expect(policy).toMatch(/'nonce-[^']+'/);
+    expect(requestHeader(response, "content-security-policy")).toBe(policy);
+  });
+
+  it("rewrites /es/journal, which reads the session, like the unprefixed route", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    const response = await page("/es/journal");
+    expect(response.headers.get("x-middleware-rewrite")).toBe("https://veyra.test/journal");
+    expect(requestHeader(response, LANGUAGE_HEADER)).toBe("es");
+  });
+
+  it("sets no language header on unprefixed pages, and drops a value that is not Spanish", async () => {
+    const response = await page("/cards", { [LANGUAGE_HEADER]: "fr" });
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(requestHeader(response, LANGUAGE_HEADER)).toBeNull();
+  });
+
+  // Next.js runs the proxy again on the path a rewrite leads to.
+  it("lets the run after the rewrite through: same language, no second rewrite or redirect", async () => {
+    const response = await page("/cards", { [LANGUAGE_HEADER]: "es", "accept-language": "es" });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(requestHeader(response, LANGUAGE_HEADER)).toBe("es");
+    expect(response.headers.get("content-security-policy")).toMatch(/'nonce-[^']+'/);
+  });
+
+  describe("first-visit guess", () => {
+    it.each([
+      ["/", "/es"],
+      ["/cards/the-fool", "/es/cards/the-fool"],
+      ["/learn?x=1", "/es/learn?x=1"],
+      ["/auth/reset-password", "/es/auth/reset-password"],
+    ])("sends a Spanish browser with no saved choice from %s to %s with a 307", async (path, target) => {
+      const response = await page(path, { "accept-language": "es-AR,es;q=0.9,en;q=0.5" });
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe(`https://veyra.test${target}`);
+      expect(response.headers.get("vary")).toMatch(/Accept-Language/i);
+    });
+
+    it.each(["en", "es"])("never redirects when the saved choice is %s, so Back keeps working", async (choice) => {
+      const response = await page("/cards", { "accept-language": "es-ES", cookie: `veyra-language=${choice}` });
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("redirects when the cookie is not a language", async () => {
+      const response = await page("/cards", { "accept-language": "es", cookie: "veyra-language=fr" });
+      expect(response.status).toBe(307);
+    });
+
+    it("leaves English and unspecified browsers alone, and says the page varies", async () => {
+      for (const accept of ["en-US,en;q=0.9", "fr", undefined]) {
+        const response = await page("/cards", accept ? { "accept-language": accept } : undefined);
+        expect(response.status).toBe(200);
+      }
+      const response = await page("/cards");
+      expect(response.headers.get("vary")).toMatch(/Cookie/i);
+    });
+
+    it("makes shared caches key on the language header too, so a forged one can't poison the URL", async () => {
+      const forged = await page("/cards", { [LANGUAGE_HEADER]: "es" });
+      expect(forged.headers.get("vary")).toMatch(new RegExp(LANGUAGE_HEADER, "i"));
+      const spanish = await page("/es/cards");
+      expect(spanish.headers.get("vary")).toMatch(new RegExp(LANGUAGE_HEADER, "i"));
+    });
+
+    it("does not serve API routes or the auth callback under /es", async () => {
+      for (const path of ["/es/api/feedback", "/es/auth/callback?code=a"]) {
+        const response = await page(path);
+        expect(response.status, path).toBe(404);
+        expect(response.headers.get("x-middleware-rewrite"), path).toBeNull();
+      }
+    });
+
+    it("does not redirect Spanish pages", async () => {
+      const response = await page("/es/cards", { "accept-language": "es" });
+      expect(response.status).toBe(200);
+    });
+
+    it("does not redirect the auth callback, API routes or requests that are not reads", async () => {
+      const spanish = { "accept-language": "es" };
+      expect((await page("/auth/callback?code=a", spanish)).status).toBe(200);
+      expect((await page("/api/readings", spanish)).status).toBe(200);
+      expect((await page("/api/reading", spanish, { method: "POST" })).status).toBe(200);
+      expect((await page("/cards", spanish, { method: "POST" })).status).toBe(200);
+    });
   });
 });
