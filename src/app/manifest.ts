@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 /** Web app manifest, served at /manifest.webmanifest. Icons come from scripts/generate-icons.mjs. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Veyra — Tarot for Self-Reflection",
+    name: "Veyra — Tarot for self-reflection",
     short_name: "Veyra",
     description: "Tarot for self-reflection. Know thyself through the wisdom of the cards.",
     start_url: "/",

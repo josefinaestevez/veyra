@@ -53,12 +53,12 @@ test("signing in from Save to journal moves focus to the saved message", async (
   await page.goto("/reading");
   await page.getByRole("button", { name: /Open reading/ }).click();
   await revealAllCards(page, 3);
-  await page.getByRole("button", { name: "Get My Reading" }).click();
+  await page.getByRole("button", { name: "Get my reading" }).click();
   await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
 
   await page.getByRole("button", { name: "Save to journal" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("tab", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign in", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
   await dialog.getByLabel("Password").fill(account.password);
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();

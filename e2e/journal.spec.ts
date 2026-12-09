@@ -10,7 +10,7 @@ for (const path of ["/journal", ENTRY]) {
     await expect(page).toHaveURL(new RegExp(`${path}$`));
 
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 1, name: "Your Journal" })).toBeVisible();
+    await expect(main.getByRole("heading", { level: 1, name: "Your journal" })).toBeVisible();
     await expect(main.getByText("Sign in to see your journal.")).toBeVisible();
 
     await main.getByRole("button", { name: "Sign in", exact: true }).click();

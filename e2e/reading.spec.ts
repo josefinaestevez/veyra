@@ -11,16 +11,16 @@ const UI = {
     withQuestion: /With a question/,
     openReading: /Open reading/,
     questionPlaceholder: "What question do you want to sit with?",
-    drawMyCards: "Draw My Cards",
-    getReading: "Get My Reading",
+    drawMyCards: "Draw my cards",
+    getReading: "Get my reading",
     reflectDeeper: "Reflect deeper",
     reflectionTitle: "Questions to reflect on",
     actionsTitle: "Possible next steps",
-    newReading: "Start a New Reading",
-    error: "Something went wrong while fetching your reading.",
+    newReading: "Start a new reading",
+    error: "We couldn't get your reading. Please try again.",
     busy: /Veyra is resting for a moment/,
     timeout: "Veyra took too long to answer. Please try again.",
-    tryAgain: "Try Again",
+    tryAgain: "Try again",
     saveToJournal: "Save to journal",
   },
   es: {
@@ -29,13 +29,13 @@ const UI = {
     withQuestion: /Con una pregunta/,
     openReading: /Lectura abierta/,
     questionPlaceholder: "¿Qué pregunta quieres explorar?",
-    drawMyCards: "Sacar mis Cartas",
-    getReading: "Obtener mi Lectura",
-    reflectDeeper: "Reflexionar más profundo",
+    drawMyCards: "Sacar mis cartas",
+    getReading: "Obtener mi lectura",
+    reflectDeeper: "Reflexionar con más profundidad",
     reflectionTitle: "Preguntas para reflexionar",
     actionsTitle: "Posibles próximos pasos",
-    newReading: "Comenzar una Nueva Lectura",
-    error: "Algo salió mal al obtener tu lectura.",
+    newReading: "Empezar una nueva lectura",
+    error: "No hemos podido obtener tu lectura. Inténtalo de nuevo.",
     busy: /Veyra está descansando un momento/,
     timeout: "Veyra ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",
     tryAgain: "Intentar de nuevo",
@@ -127,7 +127,7 @@ for (const language of ["en", "es"] as const) {
 }
 
 test.describe("Gemini failures", () => {
-  test("a server error shows the error state and Start a New Reading goes back to the menu", async ({
+  test("a server error shows the error state and Start a new reading goes back to the menu", async ({
     page,
     gemini,
   }) => {
@@ -249,7 +249,7 @@ test.describe("Google sign-in from Save to journal", () => {
     expect(gemini.readingRequests).toHaveLength(1);
 
     // A new reading forgets it: the code leaves the address bar and a reload starts fresh.
-    await page.getByRole("button", { name: "Start a New Reading" }).click();
+    await page.getByRole("button", { name: "Start a new reading" }).click();
     await expect(page).toHaveURL(/\/reading$/);
     await page.reload();
     await expect(page.getByRole("heading", { name: UI.en.menuTitle })).toBeVisible();
@@ -261,10 +261,10 @@ test("leaving an unsaved reading by a link asks first", async ({ page }) => {
   await page.goto("/reading");
   await page.getByRole("button", { name: /Open reading/ }).click();
   await revealAllCards(page, 3);
-  await page.getByRole("button", { name: "Get My Reading" }).click();
+  await page.getByRole("button", { name: "Get my reading" }).click();
   const title = page.getByRole("heading", { level: 1, name: FAKE_READING.en.title });
   await expect(title).toBeVisible();
-  const tarot = page.getByRole("banner").getByRole("link", { name: "The Tarot" });
+  const tarot = page.getByRole("banner").getByRole("link", { name: "The tarot" });
 
   page.once("dialog", (dialog) => dialog.dismiss());
   await tarot.click();

@@ -52,7 +52,7 @@ test("signing up with an email that has an account says so", async ({ page, admi
   await page.goto("/");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("tab", { name: "Sign Up", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign up", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
   await dialog.getByLabel("Password").fill("another-long-password");
   await dialog.getByRole("button", { name: "Create account" }).click();

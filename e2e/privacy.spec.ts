@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures";
 /** The privacy page (#87): linked from the footer and the sign-up form, in both languages. */
 
 const UI = {
-  en: { locale: "en-US", title: "Privacy", signIn: "Sign in", signUp: "Sign Up", note: "privacy note" },
+  en: { locale: "en-US", title: "Privacy", signIn: "Sign in", signUp: "Sign up", note: "privacy note" },
   es: {
     locale: "es-ES",
     title: "Privacidad",

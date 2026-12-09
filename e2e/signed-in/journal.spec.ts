@@ -18,9 +18,9 @@ test("a saved reading is stored, listed in the journal and opens with its long i
   await page.getByRole("link", { name: "Start your reading" }).click();
   await page.getByRole("button", { name: /With a question/ }).click();
   await page.getByPlaceholder("What question do you want to sit with?").fill(question);
-  await page.getByRole("button", { name: "Draw My Cards" }).click();
+  await page.getByRole("button", { name: "Draw my cards" }).click();
   await revealAllCards(page, 3);
-  await page.getByRole("button", { name: "Get My Reading" }).click();
+  await page.getByRole("button", { name: "Get my reading" }).click();
   await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeVisible();
   const { cardIds } = gemini.readingRequests[0];
 
@@ -39,7 +39,7 @@ test("a saved reading is stored, listed in the journal and opens with its long i
   // The journal lists it and opens it.
   await page.getByRole("link", { name: "Journal", exact: true }).click();
   await expect(page).toHaveURL(/\/journal$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Your Journal" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Your journal" })).toBeVisible();
   await expect(page.getByText("1 reading saved")).toBeVisible();
   await page.getByRole("link", { name: new RegExp(text.title) }).click();
 
@@ -103,13 +103,13 @@ test("removing a reading deletes it from the database and the journal", async ({
   await expect(page.getByRole("heading", { level: 1, name: "Reading To Remove" })).toBeVisible();
 
   // Cancelling keeps it.
-  await page.getByRole("button", { name: "Remove reading" }).click();
+  await page.getByRole("button", { name: "Delete reading" }).click();
   await page.getByRole("button", { name: "Cancel" }).click();
   expect(await readingsOf(admin, account.id)).toHaveLength(2);
 
-  await page.getByRole("button", { name: "Remove reading" }).click();
-  await expect(page.getByText("Remove this reading?")).toBeVisible();
-  await page.getByRole("button", { name: "Yes, remove" }).click();
+  await page.getByRole("button", { name: "Delete reading" }).click();
+  await expect(page.getByText("Delete this reading? This can’t be undone.")).toBeVisible();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
 
   await expect(page).toHaveURL(/\/journal$/);
   await expect(page.getByText("1 reading saved")).toBeVisible();
@@ -136,7 +136,7 @@ test("a signed-out visitor to a journal entry signs in from the page and then se
 
   await main.getByRole("button", { name: "Sign in", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("tab", { name: "Sign In", exact: true }).click();
+  await dialog.getByRole("tab", { name: "Sign in", exact: true }).click();
   await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
   await dialog.getByLabel("Password").fill(account.password);
   await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -231,7 +231,7 @@ test("a malformed reading is listed without breaking the journal, and can be rem
   await page.getByRole("link", { name: /Broken Reading/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /damaged/ })).toBeVisible();
 
-  await page.getByRole("button", { name: "Remove reading" }).click();
+  await page.getByRole("button", { name: "Delete reading" }).click();
   await page.getByRole("button", { name: /^Yes/ }).click();
   await expect(page).toHaveURL(/\/journal$/);
   await expect(page.getByText("No readings saved yet.")).toBeVisible();
@@ -259,7 +259,7 @@ test("saving after the session is gone asks to sign in again, then saves", async
   await page.getByRole("link", { name: "Start your reading" }).click();
   await page.getByRole("button", { name: /Open reading/ }).click();
   await revealAllCards(page, 3);
-  await page.getByRole("button", { name: "Get My Reading" }).click();
+  await page.getByRole("button", { name: "Get my reading" }).click();
   await context.clearCookies();
   await page.getByRole("button", { name: "Save to journal" }).click();
 
