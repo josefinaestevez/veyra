@@ -21,7 +21,7 @@ function CardGrid({ cards }: { cards: Card[] }) {
       {cards.map((card) => (
         <Link
           key={card.id}
-          href={`/the-tarot/${card.id}`}
+          href={`/cards/${card.id}`}
           className={cardVariants({
             variant: "muted",
             className:

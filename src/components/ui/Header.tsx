@@ -15,8 +15,8 @@ export function Header() {
   if (!pathname.startsWith("/learn")) {
     items.push({ href: "/learn", label: t.lessons.title });
   }
-  if (!pathname.startsWith("/the-tarot")) {
-    items.push({ href: "/the-tarot", label: t.cards.title });
+  if (!pathname.startsWith("/cards")) {
+    items.push({ href: "/cards", label: t.cards.title });
   }
   if (!isLoadingAuth && user && !pathname.startsWith("/journal")) {
     items.push({ href: "/journal", label: t.header.journal });

@@ -13,6 +13,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // The card browser moved from /the-tarot to /cards (#183); keep old and shared links working.
+    return [
+      { source: "/the-tarot", destination: "/cards", permanent: true },
+      { source: "/the-tarot/:id", destination: "/cards/:id", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

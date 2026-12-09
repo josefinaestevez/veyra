@@ -28,7 +28,7 @@ test("browse the lessons, read one and move between them", async ({ page }) => {
 
   // Cards named in the lesson link to their pages.
   await page.getByRole("main").getByRole("link", { name: "The Fool", exact: true }).click();
-  await expect(page).toHaveURL(/\/the-tarot\/the-fool$/);
+  await expect(page).toHaveURL(/\/cards\/the-fool$/);
 });
 
 test("the lessons follow the selected language", async ({ page }) => {

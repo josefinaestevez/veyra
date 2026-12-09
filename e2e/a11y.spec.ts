@@ -67,11 +67,11 @@ for (const language of ["en", "es"] as const) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "unknown lesson");
 
-      await page.goto("/the-tarot");
-      await expect(page.locator('main a[href^="/the-tarot/"]')).toHaveCount(78);
+      await page.goto("/cards");
+      await expect(page.locator('main a[href^="/cards/"]')).toHaveCount(78);
       await expectNoA11yViolations(page, "card library");
 
-      await page.goto("/the-tarot/the-magician");
+      await page.goto("/cards/the-magician");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "card page");
 
@@ -95,7 +95,7 @@ for (const language of ["en", "es"] as const) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "404");
 
-      await page.goto("/the-tarot/no-such-card");
+      await page.goto("/cards/no-such-card");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "unknown card");
 
@@ -108,7 +108,7 @@ for (const language of ["en", "es"] as const) {
     });
 
     test("the password reset view of the sign-in window and the reset page", async ({ page }) => {
-      await page.goto("/the-tarot");
+      await page.goto("/cards");
       await page.getByRole("banner").getByRole("button", { name: ui.signIn, exact: true }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("tab", { name: ui.signInTab, exact: true }).click();

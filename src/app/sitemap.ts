@@ -6,7 +6,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const cardPages: MetadataRoute.Sitemap = ALL_CARDS.map((card) => ({
-    url: `${BASE_URL}/the-tarot/${card.id}`,
+    url: `${BASE_URL}/cards/${card.id}`,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     { url: BASE_URL, changeFrequency: "monthly", priority: 1.0 },
-    { url: `${BASE_URL}/the-tarot`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE_URL}/cards`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE_URL}/learn`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     ...lessonPages,

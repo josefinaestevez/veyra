@@ -18,7 +18,7 @@ export default function Home() {
         <NavLink href="/learn" linkComponent={Link}>
           {t.lessons.title}
         </NavLink>
-        <NavLink href="/the-tarot" linkComponent={Link}>
+        <NavLink href="/cards" linkComponent={Link}>
           {t.cards.title}
         </NavLink>
         {!isLoadingAuth && user && (

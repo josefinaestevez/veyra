@@ -44,7 +44,7 @@ test("after signing in from the header, focus stays on the button that opened th
   page,
   account,
 }) => {
-  await page.goto("/the-tarot");
+  await page.goto("/cards");
   await signIn(page, account);
   await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toBeFocused();
 });

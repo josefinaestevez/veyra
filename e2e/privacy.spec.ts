@@ -20,7 +20,7 @@ for (const language of ["en", "es"] as const) {
     test.use({ locale: ui.locale });
 
     test("the footer links to it and it has one h1 and sections", async ({ page }) => {
-      await page.goto("/the-tarot");
+      await page.goto("/cards");
       await page.getByRole("contentinfo").getByRole("link", { name: ui.title }).click();
       await expect(page).toHaveURL(/\/privacy$/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -29,7 +29,7 @@ for (const language of ["en", "es"] as const) {
     });
 
     test("the sign-up form links to it", async ({ page }) => {
-      await page.goto("/the-tarot");
+      await page.goto("/cards");
       await page.getByRole("banner").getByRole("button", { name: ui.signIn, exact: true }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("tab", { name: ui.signUp, exact: true }).click();
@@ -41,7 +41,7 @@ for (const language of ["en", "es"] as const) {
 }
 
 test("pages are served with the basic security headers", async ({ request }) => {
-  for (const path of ["/", "/privacy", "/the-tarot/the-fool"]) {
+  for (const path of ["/", "/privacy", "/cards/the-fool"]) {
     const headers = (await request.get(path)).headers();
     expect(headers["x-content-type-options"], path).toBe("nosniff");
     expect(headers["referrer-policy"], path).toBe("strict-origin-when-cross-origin");

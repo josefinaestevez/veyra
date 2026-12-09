@@ -18,7 +18,7 @@ export function NotFoundPage() {
           homeLabel={t.notFound.home}
           linkComponent={Link}
         >
-          <Link href="/the-tarot" className={buttonVariants({ variant: "ghost" })}>
+          <Link href="/cards" className={buttonVariants({ variant: "ghost" })}>
             {t.notFound.library}
           </Link>
         </NotFound>

@@ -48,7 +48,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
   return (
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
       <Link
-        href="/the-tarot"
+        href="/cards"
         className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
       >
         {text.back}
@@ -94,7 +94,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
       <div className="flex justify-between mt-14 pt-6 border-t border-arcana-accent/10">
         {prev ? (
           <Link
-            href={`/the-tarot/${prev.id}`}
+            href={`/cards/${prev.id}`}
             className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
             ← {cardName(prev, language)}
@@ -104,7 +104,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
         )}
         {next ? (
           <Link
-            href={`/the-tarot/${next.id}`}
+            href={`/cards/${next.id}`}
             className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
             {cardName(next, language)} →
