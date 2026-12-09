@@ -15,6 +15,7 @@ const UI = {
     getReading: "Get my reading",
     reflectDeeper: "Reflect deeper",
     reflectionTitle: "Questions to reflect on",
+    aiNote: "Written by an AI, inspired by your cards. A prompt for reflection, not a prediction.",
     actionsTitle: "Possible next steps",
     newReading: "Start a new reading",
     error: "We couldn't get your reading. Please try again.",
@@ -33,6 +34,7 @@ const UI = {
     getReading: "Obtener mi lectura",
     reflectDeeper: "Reflexionar con más profundidad",
     reflectionTitle: "Preguntas para reflexionar",
+    aiNote: "Escrito por una IA a partir de tus cartas. Una invitación a reflexionar, no una predicción.",
     actionsTitle: "Posibles próximos pasos",
     newReading: "Empezar una nueva lectura",
     error: "No hemos podido obtener tu lectura. Inténtalo de nuevo.",
@@ -92,6 +94,7 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language)
   await expect(page.getByText(text.long(0))).toBeVisible();
 
   await expect(page.getByRole("heading", { name: ui.reflectionTitle })).toBeVisible();
+  await expect(page.getByText(ui.aiNote, { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: ui.actionsTitle })).toBeVisible();
   for (const question of text.questions) await expect(page.getByText(question)).toBeVisible();
   for (const action of text.actions) await expect(page.getByText(action)).toBeVisible();

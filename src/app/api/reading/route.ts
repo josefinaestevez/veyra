@@ -25,9 +25,8 @@ Rules:
 - Do not make supernatural, psychic, or mystical claims as facts.
 - Use the cards as symbolic mirrors for reflection.
 - Keep the tone warm, grounded, and emotionally intelligent.
-- Avoid vague spiritual clichés.
-- Be insightful, but humble.
-- Present interpretations as possibilities, not certainties.
+- Avoid vague spiritual clichés and flattery.
+- Be insightful, but humble. Present interpretations as possibilities, not certainties.
 
 Focus on the present moment and the user's inner world. Highlight tensions, lessons, patterns, and opportunities for reflection. If a card suggests difficulty or change, frame it constructively and compassionately.
 
@@ -62,7 +61,7 @@ Use plain, elegant language. Be specific enough to feel personal. Keep it concis
 function buildUserPrompt(cards: DrawnCard[], language: Language, intention: string | null): string {
   const langInstruction =
     language === "es"
-      ? "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted).\n\n"
+      ? "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted). Use Spanish from Spain, not Latin American forms. Do not assume the reader's gender: prefer phrasing like 'cuando quieras' over 'cuando estés listo', and avoid gendered adjectives for the reader.\n\n"
       : "";
 
   const intentionBlock = intention

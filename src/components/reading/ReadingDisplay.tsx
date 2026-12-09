@@ -98,6 +98,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
       {/* Closing */}
       <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
         <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
+        <p className="font-sans text-arcana-muted text-xs">{t.readingDisplay.aiNote}</p>
 
         <div className="flex flex-col items-center gap-3">
           {(saveState === "error" || saveState === "limited" || saveState === "full") && (
