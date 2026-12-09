@@ -267,7 +267,7 @@ test("leaving an unsaved reading by a link asks first", async ({ page }) => {
   await page.getByRole("button", { name: "Get my reading" }).click();
   const title = page.getByRole("heading", { level: 1, name: FAKE_READING.en.title });
   await expect(title).toBeVisible();
-  const tarot = page.getByRole("banner").getByRole("link", { name: "The tarot" });
+  const tarot = page.getByRole("banner").getByRole("link", { name: "The cards" });
 
   page.once("dialog", (dialog) => dialog.dismiss());
   await tarot.click();

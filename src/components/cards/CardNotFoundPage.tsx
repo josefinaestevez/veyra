@@ -11,9 +11,9 @@ export function CardNotFoundPage() {
   return (
     <main className="max-w-2xl mx-auto px-6 py-16">
       <NotFound
-        title={t.learn.notFound}
+        title={t.cards.notFound}
         message={t.notFound.message}
-        homeLabel={t.learn.back}
+        homeLabel={t.cards.back}
         homeHref="/the-tarot"
         linkComponent={Link}
       />

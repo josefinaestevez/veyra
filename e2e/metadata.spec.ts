@@ -5,9 +5,11 @@ import { switchLanguage } from "./helpers";
 const TITLES: [path: string, title: string][] = [
   ["/", "Veyra — Tarot for self-reflection"],
   ["/reading", "Your reading · Veyra"],
-  ["/the-tarot", "The tarot · Veyra"],
-  ["/the-tarot/the-fool", "The Fool · The tarot · Veyra"],
-  ["/the-tarot/the-magician", "The Magician · The tarot · Veyra"],
+  ["/learn", "Learn · Veyra"],
+  ["/learn/what-tarot-is", "What tarot is, and isn't · Learn · Veyra"],
+  ["/the-tarot", "The cards · Veyra"],
+  ["/the-tarot/the-fool", "The Fool · The cards · Veyra"],
+  ["/the-tarot/the-magician", "The Magician · The cards · Veyra"],
   ["/feedback", "Feedback · Veyra"],
   ["/privacy", "Privacy · Veyra"],
   // Signed out, the journal pages show a sign-in prompt under their own titles.
@@ -17,6 +19,7 @@ const TITLES: [path: string, title: string][] = [
   ["/auth/reset-password", "Reset password · Veyra"],
   ["/no-such-page", "Page not found · Veyra"],
   ["/the-tarot/no-such-card", "Card not found · Veyra"],
+  ["/learn/no-such-lesson", "Lesson not found · Veyra"],
 ];
 
 test("each page has its own title", async ({ page }) => {

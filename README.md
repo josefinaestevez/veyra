@@ -13,6 +13,7 @@ Live: https://veyra-one.vercel.app/
 - **Intention first.** Start an open reading with no question, or write your own question.
 - **Three-card readings.** Cards are drawn from the 22 Major Arcana and interpreted by Gemini with a system prompt that rules out predictions and supernatural claims. The output is structured JSON: title, per-card interpretations, reflection questions, actions and a closing note.
 - **Reading journal.** Sign in with Supabase Auth (email or Google) to save, revisit and delete past readings. Row-level security keeps each user's readings private. A forgotten password can be reset by email from the sign-in window.
+- **Learn.** Four short lessons on reading tarot (what it is, the Major Arcana as a journey, one card, three cards), written by hand rather than generated.
 - **Card library.** Browse all 78 cards with extended descriptions.
 - **Bilingual UI.** Switch between English and Spanish at any time using the footer.
 - **Feedback form.** Open it from the footer to send feedback through Resend.
@@ -113,7 +114,7 @@ It reads one secret from the `production` environment (**Settings → Environmen
 src/
   app/          Routes and API handlers (reading, readings, feedback, auth callback)
   components/   Cards, intention flow, reading display, journal, sign-in, UI
-  constants/    Card data and descriptions
+  constants/    Card data, descriptions and lessons
   contexts/     Auth and language providers
   hooks/        The reading flow, saving, the leave warning
   lib/          Supabase and Gemini clients, validation, rate limiting, translations
