@@ -489,7 +489,8 @@ export const translations: Record<Language, Translations> = {
       ownQuestionPlaceholder: "What question do you want to sit with?",
       ownQuestionSubmit: "Draw my cards",
       back: "← Back",
-      privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
+      privacyNote:
+        "The intention you type and the cards drawn are sent to Google Gemini. On the free tier we use, Google may use prompts and responses to improve its products, and human reviewers may read them. Avoid sharing sensitive personal details.",
     },
     authFeedback: {
       errors: {
@@ -769,7 +770,8 @@ export const translations: Record<Language, Translations> = {
       ownQuestionPlaceholder: "¿Qué pregunta quieres explorar?",
       ownQuestionSubmit: "Sacar mis cartas",
       back: "← Volver",
-      privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
+      privacyNote:
+        "La intención que escribes y las cartas sacadas se envían a Google Gemini. En el plan gratuito que usamos, Google puede utilizar las consultas y respuestas para mejorar sus productos, y personas revisoras pueden leerlas. Evita compartir datos personales sensibles.",
     },
     authFeedback: {
       errors: {
