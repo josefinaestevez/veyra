@@ -12,7 +12,7 @@ The app's caps (above, and the per-IP limits in `src/lib/rate-limit.ts`) live in
 
 ### Checklist (re-check when the key or project changes, or billing is enabled)
 
-- Checked 2026-12-09 in AI Studio: every key (Veyra prod and dev, Phase prod and dev, one personal default project) is on the free tier, so Google enforces the quota and nothing can be charged. Veyra and Phase are separate projects with separate keys. Re-check if billing is ever enabled on a project. Key restriction (last item) has not been checked yet.
+- Checked 2026-12-09 in AI Studio: every key (Veyra prod and dev, Phase prod and dev, one personal default project) is on the free tier, so Google enforces the quota and nothing can be charged. Veyra and Phase are separate projects with separate keys. Re-check if billing is ever enabled on a project.
 
 - [x] **Know the tier.** In Google AI Studio, open the key's project and note whether billing is enabled. Free tier: Google enforces the quota and nothing is charged. Billing enabled: spend is uncapped unless you do the next two steps.
 - [x] **One key per app.** Veyra and Phase each use their own key, ideally their own project, so one cannot exhaust the other's quota. Put the key in the host's environment variables only, never in the repo (`.env.example` is the template).
@@ -22,7 +22,8 @@ The app's caps (above, and the per-IP limits in `src/lib/rate-limit.ts`) live in
 
 ### On a spike or a leaked key
 
-1. **Stop the bleeding.** In Google Cloud, disable or delete the key (APIs & Services → Credentials). Readings then fail with the generic "Could not generate a reading" error (a 500, because Google answers an invalid key with 400 or 403, which the app does not treat as quota trouble), not the calm busy message. Nothing else in the app depends on Gemini.
-2. **Rotate.** Create a new key (restricted, as above), set it as `GEMINI_API_KEY` in the host's environment variables, and redeploy. Update the local `.env.local` too.
-3. **Look at the cause.** Check the project's API metrics for the time window, and the host's logs for `/api/reading` volume and the IPs involved.
-4. **Tighten if needed.** Lower the daily request quota in Google Cloud. If the abuse spread over many instances, that is the case #188 covers.
+1. **Create the replacement first.** In AI Studio or Google Cloud, create a new key for the project (restricted, as above). Doing this before revoking the old one keeps the outage to a single redeploy.
+2. **Swap and redeploy.** Set it as `GEMINI_API_KEY` in the host's environment variables and redeploy (the app caches its client, so a redeploy is needed). Update the local `.env.local` too.
+3. **Revoke the old key** (APIs & Services → Credentials → disable or delete). For a leaked key, do this as soon as you can, even before step 2: readings then fail with the generic "Could not generate a reading" error (a 500, because Google answers an invalid key with 400 or 403, which the app does not treat as quota trouble) until the redeploy finishes. Nothing else in the app depends on Gemini.
+4. **Look at the cause.** Check the project's API metrics for the time window and the host's logs for `/api/reading` request volume. The app does not log client IPs, so the host's request logs are the only place they may appear.
+5. **Tighten if needed.** On a billed project, lower the daily request quota in Google Cloud. If the abuse spread over many instances, that is the case #188 covers.
