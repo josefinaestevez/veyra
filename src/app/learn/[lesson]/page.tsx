@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
+import { JsonLd, breadcrumbs } from "@/components/JsonLd";
 import { MarkDone } from "@/components/lessons/LessonProgressViews";
 import { LESSONS, getLesson } from "@/constants/lessons";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
+import { BASE_URL } from "@/lib/site";
 import { translations } from "@/lib/translations";
 
 /** The lesson at this address and its place in the path, or a 404. */
@@ -23,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lesson: s
   return {
     title: `${title} · ${lessons.title}`,
     description: summary,
+    alternates: { canonical: `/learn/${lesson.id}` },
     openGraph: { title, description: summary },
     twitter: { title, description: summary },
   };
@@ -41,6 +44,25 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: content.title,
+          description: content.summary,
+          inLanguage: language,
+          mainEntityOfPage: `${BASE_URL}/learn/${lesson.id}`,
+          author: { "@type": "Organization", name: "Veyra", url: BASE_URL },
+          publisher: { "@type": "Organization", name: "Veyra", url: BASE_URL },
+        }}
+      />
+      <JsonLd
+        data={breadcrumbs([
+          ["Veyra", BASE_URL],
+          [text.title, `${BASE_URL}/learn`],
+          [content.title, `${BASE_URL}/learn/${lesson.id}`],
+        ])}
+      />
       <Link
         href="/learn"
         className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"

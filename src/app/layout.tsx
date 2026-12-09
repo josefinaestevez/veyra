@@ -3,11 +3,10 @@ import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/Providers";
 import { Footer } from "@/components/ui/Footer";
 import { getRequestLanguage } from "@/lib/request-language";
+import { BASE_URL } from "@/lib/site";
 import { translations } from "@/lib/translations";
 import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const BASE_URL = process.env.NEXT_PUBLIC_URL ?? "https://veyra-one.vercel.app";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { siteMeta } = translations[await getRequestLanguage()];

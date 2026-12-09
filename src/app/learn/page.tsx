@@ -8,7 +8,7 @@ import { translations } from "@/lib/translations";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { lessons } = translations[await getRequestLanguage()];
-  return { title: lessons.title, description: lessons.metaDescription };
+  return { title: lessons.title, description: lessons.metaDescription, alternates: { canonical: "/learn" } };
 }
 
 // Rendered on each request, in the reader's language.
