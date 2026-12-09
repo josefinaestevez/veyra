@@ -191,6 +191,7 @@ describe("proxy language", () => {
     it("does not serve API routes or the auth callback under /es", async () => {
       for (const path of ["/es/api/feedback", "/es/auth/callback?code=a"]) {
         const response = await page(path);
+        expect(response.status, path).toBe(404);
         expect(response.headers.get("x-middleware-rewrite"), path).toBeNull();
       }
     });

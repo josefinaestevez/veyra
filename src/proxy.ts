@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
   const pathname = prefixed ? stripLanguagePrefix(request.nextUrl.pathname) : request.nextUrl.pathname;
 
   // API routes and the auth callback have no Spanish twin: `/es/api/...` is a 404.
-  if (prefixed && isUnprefixedOnly(pathname)) return NextResponse.next();
+  if (prefixed && isUnprefixedOnly(pathname)) return new NextResponse(null, { status: 404 });
 
   if (!spanish && shouldGuessSpanish(request, pathname)) {
     const { search } = request.nextUrl;
