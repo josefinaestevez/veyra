@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd, breadcrumbs } from "@/components/JsonLd";
 import { ALL_CARDS, cardKeywords, cardName } from "@/lib/cards";
 import { cardDescription } from "@/lib/cardDescriptions";
 import { getRequestLanguage } from "@/lib/request-language";
+import { BASE_URL } from "@/lib/site";
 import { translations } from "@/lib/translations";
 
 const SUIT_LABELS = {
@@ -26,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: `${name} · ${cards.title}`,
     description,
+    alternates: { canonical: `/cards/${card.id}` },
     openGraph: { title: shareTitle, description },
     twitter: { title: shareTitle, description },
   };
@@ -47,6 +50,13 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
+      <JsonLd
+        data={breadcrumbs([
+          ["Veyra", BASE_URL],
+          [text.title, `${BASE_URL}/cards`],
+          [cardName(card, language), `${BASE_URL}/cards/${card.id}`],
+        ])}
+      />
       <Link
         href="/cards"
         className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"

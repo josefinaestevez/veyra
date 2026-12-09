@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { switchLanguage } from "./helpers";
 
@@ -153,4 +154,51 @@ test("the old /the-tarot URLs redirect permanently to /cards", async ({ request 
     expect(response.status(), from).toBe(308);
     expect(response.headers()["location"], from).toBe(to);
   }
+});
+
+const CANONICALS = ["/", "/cards", "/cards/the-fool", "/learn", "/learn/what-tarot-is"];
+
+test("key pages have an absolute canonical URL without a query string", async ({ page }) => {
+  for (const path of CANONICALS) {
+    // The query string must not leak into the canonical URL.
+    await page.goto(`${path}?q=fool`);
+    const href = await page.locator('link[rel="canonical"]').getAttribute("href");
+    expect(href, path).toMatch(/^https?:\/\//);
+    const url = new URL(href!);
+    expect(url.pathname, path).toBe(path);
+    expect(url.search, path).toBe("");
+  }
+});
+
+/** The parsed JSON-LD blocks of the current page. */
+async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  return blocks.map((block) => JSON.parse(block));
+}
+
+test("the home page describes the site as a WebSite", async ({ page }) => {
+  await page.goto("/");
+  const [site, ...rest] = await jsonLd(page);
+  expect(rest).toEqual([]);
+  expect(site).toMatchObject({ "@context": "https://schema.org", "@type": "WebSite", name: "Veyra" });
+  expect(site.url).toMatch(/^https?:\/\//);
+});
+
+test("a lesson has Article and breadcrumb data", async ({ page }) => {
+  await page.goto("/learn/what-tarot-is");
+  const data = await jsonLd(page);
+  expect(data.map((d) => d["@type"])).toEqual(["Article", "BreadcrumbList"]);
+  expect(data[0]).toMatchObject({ headline: "What tarot is, and isn't", inLanguage: "en" });
+  const items = data[1].itemListElement as { position: number; name: string; item: string }[];
+  expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
+  expect(items.map((i) => new URL(i.item).pathname)).toEqual(["/", "/learn", "/learn/what-tarot-is"]);
+});
+
+test("a card has breadcrumb data", async ({ page }) => {
+  await page.goto("/cards/the-fool");
+  const data = await jsonLd(page);
+  expect(data.map((d) => d["@type"])).toEqual(["BreadcrumbList"]);
+  const items = data[0].itemListElement as { name: string; item: string }[];
+  expect(items.map((i) => new URL(i.item).pathname)).toEqual(["/", "/cards", "/cards/the-fool"]);
+  expect(items[2].name).toBe("The Fool");
 });

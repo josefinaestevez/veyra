@@ -7,7 +7,7 @@ import { CardBrowser } from "./CardBrowser";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { cards } = translations[await getRequestLanguage()];
-  return { title: cards.title, description: cards.metaDescription };
+  return { title: cards.title, description: cards.metaDescription, alternates: { canonical: "/cards" } };
 }
 
 const sections = [
