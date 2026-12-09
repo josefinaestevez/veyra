@@ -134,6 +134,7 @@ for (const path of ["/privacy", "/the-tarot", "/the-tarot/the-fool", "/learn", "
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
     expect(ogImage, "og:image").toBeTruthy();
     await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogImage!);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", "Veyra");
     const url = new URL(ogImage!);
     const response = await request.get(url.pathname + url.search);
     expect(response.status()).toBe(200);
