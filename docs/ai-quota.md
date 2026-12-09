@@ -12,7 +12,7 @@ The app's caps (above, and the per-IP limits in `src/lib/rate-limit.ts`) live in
 
 ### Checklist (re-check when the key or project changes, or billing is enabled)
 
-- Checked 2026-12-09 in AI Studio: every key (Veyra prod and dev, Phase prod and dev, one personal default project) is on the free tier, so Google enforces the quota and nothing can be charged. Veyra and Phase are separate projects with separate keys. Both Veyra keys are restricted to the Gemini API (Cloud Console → APIs & Services → Credentials, "Restrictions" column), checked the same day. Re-check if billing is ever enabled on a project.
+- Checked 2026-12-09 in AI Studio: every key (Veyra prod and dev, Phase prod and dev, one personal default project) is on the free tier, so Google enforces the quota and nothing can be charged. Veyra and Phase are separate projects with separate keys. Both Veyra keys are restricted to the Gemini API (Cloud Console → APIs & Services → Credentials, "Restrictions" column), checked the same day. Production uses `veyra-gemini-key-prod` (stated by the owner; Vercel hides the value, so it is not verified from the dashboard). Re-check if billing is ever enabled on a project.
 
 - [x] **Know the tier.** In Google AI Studio, open the key's project and note whether billing is enabled. Free tier: Google enforces the quota and nothing is charged. Billing enabled: spend is uncapped unless you do the next two steps.
 - [x] **One key per app.** Veyra and Phase each use their own key, ideally their own project, so one cannot exhaust the other's quota. Put the key in the host's environment variables only, never in the repo (`.env.example` is the template).
