@@ -5,3 +5,22 @@ On top of the per-IP limits, Gemini calls share an instance-wide sliding-window 
 ## Gemini free tier
 
 The app is set up for the Gemini API free tier, which has low limits (roughly 10 requests per minute and a few hundred per day per project). On the free tier Google may use prompts and responses to improve its products, and human reviewers may read them, so the app asks users not to share sensitive personal details in their intentions. Use a paid tier if that is not acceptable.
+
+## The hard ceiling is on Google's side
+
+The app's caps (above, and the per-IP limits in `src/lib/rate-limit.ts`) live in memory, so each serverless instance counts on its own. They are best effort and keep normal use inside the free tier; they do not stop a determined caller. The only hard limit on spend or abuse is the one set on the Google project that owns `GEMINI_API_KEY`. Tracked in #188 (shared store) and #189 (this section).
+
+### Checklist (do once, then re-check when the key or project changes)
+
+- [ ] **Know the tier.** In Google AI Studio, open the key's project and note whether billing is enabled. Free tier: Google enforces the quota and nothing is charged. Billing enabled: spend is uncapped unless you do the next two steps.
+- [ ] **One key per app.** Veyra and Phase each use their own key, ideally their own project, so one cannot exhaust the other's quota. Put the key in the host's environment variables only, never in the repo (`.env.example` is the template).
+- [ ] **If billing is enabled, set a per-day request quota** on the Generative Language API for that project in Google Cloud (IAM & Admin → Quotas). Pick a value comfortably above real traffic: the app's own cap is 200 requests a day.
+- [ ] **If billing is enabled, set a budget alert** in Google Cloud Billing → Budgets & alerts, with thresholds at 50%, 90% and 100% of a small monthly amount, emailed to you. A budget alert warns; it does not stop spend, so the quota above is the real brake.
+- [ ] **Restrict the key** to the Generative Language API in the Cloud console (API restrictions), so a leaked key can't be used for anything else.
+
+### On a spike or a leaked key
+
+1. **Stop the bleeding.** In Google Cloud, disable or delete the key (APIs & Services → Credentials). Readings then return the calm "busy" message; nothing else in the app depends on Gemini.
+2. **Rotate.** Create a new key (restricted, as above), set it as `GEMINI_API_KEY` in the host's environment variables, and redeploy. Update the local `.env.local` too.
+3. **Look at the cause.** Check the project's API metrics for the time window, and the host's logs for `/api/reading` volume and the IPs involved.
+4. **Tighten if needed.** Lower the daily request quota in Google Cloud. If the abuse spread over many instances, that is the case #188 covers.
