@@ -32,6 +32,9 @@ export async function proxy(request: NextRequest) {
   // The path the app serves: without the `/es` prefix.
   const pathname = prefixed ? stripLanguagePrefix(request.nextUrl.pathname) : request.nextUrl.pathname;
 
+  // API routes and the auth callback have no Spanish twin: `/es/api/...` is a 404.
+  if (prefixed && isUnprefixedOnly(pathname)) return NextResponse.next();
+
   if (!spanish && shouldGuessSpanish(request, pathname)) {
     const { search } = request.nextUrl;
     const url = new URL(localizedHref(`${pathname}${search}`, "es"), request.nextUrl);
@@ -66,8 +69,9 @@ export async function proxy(request: NextRequest) {
   let response = next();
   if (readsSession(pathname)) response = await refreshSession(request, protocol, next);
   if (csp) response.headers.set("Content-Security-Policy", csp);
-  // An unprefixed page can redirect on the cookie and Accept-Language.
-  if (!spanish) response.headers.append("Vary", "Accept-Language, Cookie");
+  // An unprefixed page can redirect on the cookie and Accept-Language, and the
+  // header picks the language, so a shared cache must key on all of them.
+  response.headers.append("Vary", spanish ? LANGUAGE_HEADER : `Accept-Language, Cookie, ${LANGUAGE_HEADER}`);
   return response;
 }
 
@@ -77,9 +81,15 @@ export async function proxy(request: NextRequest) {
  */
 function shouldGuessSpanish(request: NextRequest, pathname: string): boolean {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
-  if (pathname.startsWith("/api/") || pathname === "/auth/callback") return false;
+  if (isUnprefixedOnly(pathname)) return false;
+  // Any saved choice stops the guess. Redirecting a saved Spanish choice too
+  // would trap the back button: Back from /es/... would bounce forward again.
   if (parseLanguage(request.cookies.get(LANGUAGE_COOKIE)?.value)) return false;
   return resolveLanguage(null, request.headers.get("accept-language")) === "es";
+}
+
+function isUnprefixedOnly(pathname: string): boolean {
+  return pathname === "/api" || pathname.startsWith("/api/") || pathname === "/auth/callback";
 }
 
 // Only these read the session on the server: the journal pages, the auth pages

@@ -58,15 +58,16 @@ export function LanguageProvider({
   );
 
   // Before the cookie, the choice lived in localStorage: carry it over once.
+  // Only the cookie: the URL the reader opened still decides the language.
   useEffect(() => {
     try {
       const old = parseLanguage(localStorage.getItem(LANGUAGE_COOKIE));
       localStorage.removeItem(LANGUAGE_COOKIE);
-      if (old && !savedLanguage()) setLanguage(old);
+      if (old && !savedLanguage()) document.cookie = languageCookie(old);
     } catch {
       // Storage unavailable: nothing to carry over.
     }
-  }, [setLanguage]);
+  }, []);
 
   // The root layout, and so `initialLanguage`, is not rendered again on a
   // client navigation, but the page is. When the URL is in the other language

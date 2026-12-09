@@ -183,11 +183,14 @@ test.describe("the first-visit guess", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 
-  test("carries over a choice saved in localStorage before the cookie existed", async ({ page, context }) => {
+  test("carries over a choice saved in localStorage as the cookie, without leaving the opened URL", async ({
+    page,
+    context,
+  }) => {
     await page.addInitScript(() => localStorage.setItem("veyra-language", "en"));
-    await page.goto("/cards");
-    await expect(page).toHaveURL(/\/cards$/);
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.goto("/es/cards");
+    await expect(page).toHaveURL(/\/es\/cards$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect.poll(() => languageCookie(context)).toBe("en");
   });
 });

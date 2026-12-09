@@ -161,7 +161,7 @@ describe("proxy language", () => {
       expect(response.headers.get("vary")).toMatch(/Accept-Language/i);
     });
 
-    it.each(["en", "es"])("never redirects when the saved choice is %s", async (choice) => {
+    it.each(["en", "es"])("never redirects when the saved choice is %s, so Back keeps working", async (choice) => {
       const response = await page("/cards", { "accept-language": "es-ES", cookie: `veyra-language=${choice}` });
       expect(response.status).toBe(200);
       expect(response.headers.get("location")).toBeNull();
@@ -179,6 +179,20 @@ describe("proxy language", () => {
       }
       const response = await page("/cards");
       expect(response.headers.get("vary")).toMatch(/Cookie/i);
+    });
+
+    it("makes shared caches key on the language header too, so a forged one can't poison the URL", async () => {
+      const forged = await page("/cards", { [LANGUAGE_HEADER]: "es" });
+      expect(forged.headers.get("vary")).toMatch(new RegExp(LANGUAGE_HEADER, "i"));
+      const spanish = await page("/es/cards");
+      expect(spanish.headers.get("vary")).toMatch(new RegExp(LANGUAGE_HEADER, "i"));
+    });
+
+    it("does not serve API routes or the auth callback under /es", async () => {
+      for (const path of ["/es/api/feedback", "/es/auth/callback?code=a"]) {
+        const response = await page(path);
+        expect(response.headers.get("x-middleware-rewrite"), path).toBeNull();
+      }
     });
 
     it("does not redirect Spanish pages", async () => {
