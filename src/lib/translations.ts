@@ -746,7 +746,7 @@ export const translations: Record<Language, Translations> = {
     },
     lessons: {
       title: "Aprender",
-      subtitle: "Aprende a leer las cartas por ti.",
+      subtitle: "Aprende a leer las cartas por tu cuenta.",
       metaDescription:
         "Lecciones breves para leer el tarot: qué es, los Arcanos Mayores como un viaje y cómo leer una carta o tres.",
       lessonLabel: "Lección",
