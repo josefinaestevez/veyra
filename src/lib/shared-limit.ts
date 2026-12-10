@@ -14,6 +14,10 @@ export type Window = { windowMs: number; limit: number };
 /** How long a request waits for the store before counting in memory instead. */
 export const STORE_TIMEOUT_MS = 1_000;
 
+/** How long an instance leaves the store alone after it fails, so only a few requests pay the timeout. */
+export const STORE_PAUSE_MS = 30_000;
+let pausedUntil = 0;
+
 /**
  * Same rules as createGlobalCap, atomically: one sorted set of call times per
  * window, and a call is recorded in all of them only when all allow it.
@@ -71,6 +75,7 @@ async function takeFromStore(name: string, windows: Window[], now: number, block
   const until = blocked.get(name) ?? 0;
   if (until > now) return Math.ceil((until - now) / 1000);
   blocked.delete(name);
+  if (pausedUntil > now) return null;
 
   // Preview and local runs must not spend production's budget.
   const keys = windows.map(({ windowMs }) => `veyra:${process.env.VERCEL_ENV ?? "local"}:${name}:${windowMs}`);
@@ -94,6 +99,7 @@ async function takeFromStore(name: string, windows: Window[], now: number, block
     }
     return body.result;
   } catch (err) {
+    pausedUntil = now + STORE_PAUSE_MS;
     console.warn("Rate limit store unavailable, counting in memory:", err);
     return null;
   }

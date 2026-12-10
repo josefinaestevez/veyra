@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createIpLimit, createSharedCap, SLIDING_WINDOW_SCRIPT } from "./shared-limit";
+
+let createIpLimit: typeof import("./shared-limit").createIpLimit;
+let createSharedCap: typeof import("./shared-limit").createSharedCap;
+let SLIDING_WINDOW_SCRIPT: string;
 
 const MINUTE = { windowMs: 60_000, limit: 2 };
 
@@ -25,7 +28,10 @@ const requestFrom = (ip?: string) =>
   new Request("http://localhost/api/reading", { headers: ip ? { "x-real-ip": ip } : {} });
 
 describe("shared limits", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    // A fresh module each time: a failed store is left alone for a while.
+    vi.resetModules();
+    ({ createIpLimit, createSharedCap, SLIDING_WINDOW_SCRIPT } = await import("./shared-limit"));
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://store.example");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token");
   });
@@ -158,6 +164,19 @@ describe("shared limits", () => {
     vi.stubGlobal("fetch", vi.fn(reply));
     const take = createSharedCap("gemini", [MINUTE]);
     expect([await take(0), await take(0), await take(0)]).toEqual([0, 0, 60]);
-    expect(console.warn).toHaveBeenCalledTimes(3);
+    expect(console.warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a failed store alone for 30 seconds, for every limiter, then tries again", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const failing = vi.fn(() => Promise.reject(new Error("network down")));
+    vi.stubGlobal("fetch", failing);
+    await createSharedCap("gemini", [MINUTE])(0);
+    await createSharedCap("other", [MINUTE])(29_999);
+    expect(failing).toHaveBeenCalledTimes(1);
+
+    const { fetchMock } = fakeStore();
+    expect(await createSharedCap("gemini", [MINUTE])(30_000)).toBe(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
