@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 const CASES = [
-  { status: 429, error: "Too many requests", message: /try again in 10 minutes/ },
+  { status: 429, error: "Too many requests", message: /try again in a few minutes/ },
   { status: 500, error: "Could not send feedback", message: "Something went wrong. Please try again." },
 ];
 

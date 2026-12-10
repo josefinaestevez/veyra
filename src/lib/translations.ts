@@ -281,7 +281,7 @@ export const translations: Record<Language, Translations> = {
       successTitle: "Thank you",
       successMessage: "Your message has been sent. We appreciate you taking the time.",
       errorMessage: "Something went wrong. Please try again.",
-      limitMessage: "You've sent several messages in a short time. Please try again in 10 minutes.",
+      limitMessage: "You've sent several messages in a short time. Please try again in a few minutes.",
       backToApp: "← Back",
     },
     home: {
@@ -583,7 +583,7 @@ export const translations: Record<Language, Translations> = {
       successTitle: "Gracias",
       successMessage: "Hemos recibido tu mensaje. Gracias por tomarte el tiempo.",
       errorMessage: "Algo ha salido mal. Por favor, inténtalo de nuevo.",
-      limitMessage: "Has enviado varios mensajes en poco tiempo. Vuelve a intentarlo en 10 minutos.",
+      limitMessage: "Has enviado varios mensajes en poco tiempo. Vuelve a intentarlo dentro de unos minutos.",
       backToApp: "← Volver",
     },
     home: {
