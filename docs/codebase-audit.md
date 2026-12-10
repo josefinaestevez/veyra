@@ -19,7 +19,7 @@ An interviewer would notice:
 ## 2. Findings
 
 | ID  | Issue | Area          | Finding                                                                                         | Location                                                                                      | Severity | Effort |
-| --- | ------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------- | ------ |
+| --- | --- | ------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------- | ------ |
 | F1  | #214 | Correctness   | The proxy trusts a client-sent language header, for a second proxy run that doesn't happen      | `src/proxy.ts:28-31`, `:74`; `README.md:138`; `src/proxy.test.ts:142-188`                     | Low      | S      |
 | F2  | #215 | Routing / SEO | `/es/...` serves files that aren't pages (`/es/sitemap.xml`, `/es/robots.txt`, icons) with 200  | `src/proxy.ts:36`, `:91-93`                                                                   | Low      | S      |
 | F3  | #216 | Scalability   | Card and lesson share images are rendered again on every request, and are all the same picture | `src/app/cards/[id]/opengraph-image.tsx`, `src/app/learn/[lesson]/opengraph-image.tsx`        | Low      | S      |
