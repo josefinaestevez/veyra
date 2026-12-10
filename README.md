@@ -53,6 +53,7 @@ You need Node 26, the version in `.nvmrc` (`nvm use` picks it up), a Supabase pr
    | `RESEND_API_KEY` | no | Feedback email; the form returns 503 without it |
    | `FEEDBACK_TO_EMAIL` | no | Where feedback is sent |
    | `NEXT_PUBLIC_URL` | no | Base URL for metadata, sitemap and robots, e.g. `http://localhost:3000` |
+   | `NEXT_PUBLIC_KOFI_URL` | no | `https` address of a Ko-fi page; adds a "Support Veyra" link to the footer |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Rate limits shared across instances; counted in memory without them |
 
    `npm run build` succeeds with none of these set. The `NEXT_PUBLIC_*` values are written into the browser bundle at build time, so set them before building; the others are read at runtime. Without the two Supabase variables (or with a blank one), readings and the tarot pages still work, signed out. Signing in, saving and the journal and password-reset pages fail (sign-in and password-reset links return to the home page with a sign-in error), and the server logs or browser console show an error that names the variables.
