@@ -3,6 +3,14 @@ import { localizedHref } from "@/lib/localized-href";
 import { BASE_URL } from "@/lib/site";
 import type { Language } from "@/lib/translations";
 
+/**
+ * The one share image (src/app/opengraph-image.tsx), prerendered at build time.
+ * Pages that set their own `openGraph` or `twitter` replace the file-based image,
+ * so they name it here instead of re-exporting the file per route, which made
+ * card and lesson images render again on every request (#216).
+ */
+export const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Veyra", type: "image/png" };
+
 /** The Open Graph locale of each language. */
 export const OG_LOCALES: Record<Language, string> = { en: "en_US", es: "es_ES" };
 
@@ -44,5 +52,17 @@ export function openGraphFor(
     locale: OG_LOCALES[language],
     siteName: "Veyra",
     type: "website",
+    images: [SHARE_IMAGE],
   };
+}
+
+/** `twitter` for a page that sets its own title and description, with the share image. */
+export function twitterFor({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}): NonNullable<Metadata["twitter"]> {
+  return { title, description, images: [SHARE_IMAGE] };
 }

@@ -138,11 +138,25 @@ for (const path of ["/privacy", "/cards", "/cards/the-fool", "/learn", "/learn/w
     await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogImage!);
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", "Veyra");
     const url = new URL(ogImage!);
+    // One static image for every page, not one rendered per route (#216).
+    expect(url.pathname).toBe("/opengraph-image");
     const response = await request.get(url.pathname + url.search);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toBe("image/png");
   });
 }
+
+test("the old per-page share images redirect permanently to the one image", async ({ request }) => {
+  for (const from of [
+    "/cards/the-fool/opengraph-image",
+    "/learn/what-tarot-is/opengraph-image",
+    "/privacy/opengraph-image",
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(308);
+    expect(response.headers()["location"], from).toBe("/opengraph-image");
+  }
+});
 
 test("the old /the-tarot URLs redirect permanently to /cards", async ({ request }) => {
   for (const [from, to] of [

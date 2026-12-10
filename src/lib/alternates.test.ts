@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BASE_URL } from "@/lib/site";
-import { absoluteUrl, alternatesFor, openGraphFor } from "./alternates";
+import { SHARE_IMAGE, absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "./alternates";
 
 describe("absoluteUrl", () => {
   it("leaves English unprefixed and prefixes Spanish", () => {
@@ -48,6 +48,18 @@ describe("openGraphFor", () => {
     expect(openGraphFor("/", "en", { title: "t", description: "d" })).toMatchObject({
       url: BASE_URL,
       locale: "en_US",
+    });
+  });
+});
+
+describe("share image", () => {
+  it("is the one static image, on Open Graph and Twitter", () => {
+    expect(SHARE_IMAGE.url).toBe("/opengraph-image");
+    expect(openGraphFor("/cards/the-fool", "en", { title: "t", description: "d" }).images).toEqual([SHARE_IMAGE]);
+    expect(twitterFor({ title: "t", description: "d" })).toEqual({
+      title: "t",
+      description: "d",
+      images: [SHARE_IMAGE],
     });
   });
 });
