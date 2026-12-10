@@ -47,4 +47,9 @@ next-env.d.ts
 
 # claude code (local settings stay private; .claude/commands is shared)
 .claude/settings.local.json
+.claude/worktrees/
 /.vitest
+
+# lighthouse (/seo-audit runs, as in project-template)
+/.lighthouse
+/.lighthouseci
