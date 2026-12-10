@@ -139,13 +139,12 @@ describe("proxy language", () => {
     expect(requestHeader(response, LANGUAGE_HEADER)).toBeNull();
   });
 
-  // Next.js runs the proxy again on the path a rewrite leads to.
-  it("lets the run after the rewrite through: same language, no second rewrite or redirect", async () => {
-    const response = await page("/cards", { [LANGUAGE_HEADER]: "es", "accept-language": "es" });
+  // The proxy runs once per request, so only the URL picks the language (#214).
+  it("renders English on an unprefixed page whatever language header the client sends", async () => {
+    const response = await page("/cards", { [LANGUAGE_HEADER]: "es", "accept-language": "en" });
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
-    expect(requestHeader(response, LANGUAGE_HEADER)).toBe("es");
-    expect(response.headers.get("content-security-policy")).toMatch(/'nonce-[^']+'/);
+    expect(requestHeader(response, LANGUAGE_HEADER)).toBeNull();
   });
 
   describe("first-visit guess", () => {
@@ -181,19 +180,31 @@ describe("proxy language", () => {
       expect(response.headers.get("vary")).toMatch(/Cookie/i);
     });
 
-    it("makes shared caches key on the language header too, so a forged one can't poison the URL", async () => {
-      const forged = await page("/cards", { [LANGUAGE_HEADER]: "es" });
-      expect(forged.headers.get("vary")).toMatch(new RegExp(LANGUAGE_HEADER, "i"));
-      const spanish = await page("/es/cards");
-      expect(spanish.headers.get("vary")).toMatch(new RegExp(LANGUAGE_HEADER, "i"));
-    });
-
-    it("does not serve API routes or the auth callback under /es", async () => {
-      for (const path of ["/es/api/feedback", "/es/auth/callback?code=a"]) {
+    it("does not serve API routes, the auth callback, files or metadata routes under /es", async () => {
+      for (const path of [
+        "/es/api/feedback",
+        "/es/auth/callback?code=a",
+        "/es/sitemap.xml",
+        "/es/robots.txt",
+        "/es/manifest.webmanifest",
+        "/es/favicon.ico",
+        "/es/opengraph-image",
+        "/es/twitter-image",
+        "/es/icon.svg",
+        "/es/apple-icon.png",
+        "/es/cards/the-fool/opengraph-image",
+        "/es/learn/the-major-arcana/opengraph-image",
+      ]) {
         const response = await page(path);
         expect(response.status, path).toBe(404);
         expect(response.headers.get("x-middleware-rewrite"), path).toBeNull();
       }
+    });
+
+    it("still serves Spanish pages whose name only starts like a metadata route", async () => {
+      const response = await page("/es/iconography");
+      expect(response.status).toBe(200);
+      expect(response.headers.get("x-middleware-rewrite")).toBe("https://veyra.test/iconography");
     });
 
     it("does not redirect Spanish pages", async () => {

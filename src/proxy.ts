@@ -12,7 +12,9 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  * - Spanish pages live under `/es` (#191). The prefix is rewritten away, so the
  *   same pages serve both languages, and the language travels to the server
  *   render in a request header (see getRequestLanguage). The URL alone decides
- *   the language. The one exception is the first-visit guess below.
+ *   the language: the proxy runs once per request, so a language header that
+ *   reaches it came from the client and is dropped. The one exception is the
+ *   first-visit guess below.
  * - A first visit to an unprefixed page with no saved choice and a Spanish
  *   `Accept-Language` is sent to the `/es` page with a temporary redirect. The
  *   language switcher saves the choice in a cookie, which stops the redirect.
@@ -25,17 +27,14 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
 export async function proxy(request: NextRequest) {
   // TEMP(#214): count proxy runs per request on the Vercel preview. Removed before merge.
   console.log("[proxy-run]", request.nextUrl.pathname, request.headers.get(LANGUAGE_HEADER));
-  const prefixed = hasLanguagePrefix(request.nextUrl.pathname);
-  // Next.js runs the proxy again on the path a rewrite leads to. That second
-  // run is unprefixed and carries the header the first one set: keep the
-  // language, and neither redirect nor rewrite again.
-  const rewritten = !prefixed && request.headers.get(LANGUAGE_HEADER) === "es";
-  const spanish = prefixed || rewritten;
+  // Only the URL picks the language (#214).
+  const spanish = hasLanguagePrefix(request.nextUrl.pathname);
   // The path the app serves: without the `/es` prefix.
-  const pathname = prefixed ? stripLanguagePrefix(request.nextUrl.pathname) : request.nextUrl.pathname;
+  const pathname = spanish ? stripLanguagePrefix(request.nextUrl.pathname) : request.nextUrl.pathname;
 
-  // API routes and the auth callback have no Spanish twin: `/es/api/...` is a 404.
-  if (prefixed && isUnprefixedOnly(pathname)) return new NextResponse(null, { status: 404 });
+  // API routes, the auth callback, files and metadata routes have no Spanish
+  // twin: `/es/api/...` and `/es/sitemap.xml` are 404s (#215).
+  if (spanish && (isUnprefixedOnly(pathname) || isNotAPage(pathname))) return new NextResponse(null, { status: 404 });
 
   if (!spanish && shouldGuessSpanish(request, pathname)) {
     const { search } = request.nextUrl;
@@ -58,11 +57,11 @@ export async function proxy(request: NextRequest) {
   // Rebuilt after the session refresh changes the request's cookies.
   const next = () => {
     const headers = new Headers(request.headers);
-    // The header means Spanish or nothing: drop any other value.
+    // Set from the URL only: a header the client sent is overwritten or dropped.
     if (spanish) headers.set(LANGUAGE_HEADER, "es");
     else headers.delete(LANGUAGE_HEADER);
     if (csp) headers.set("Content-Security-Policy", csp);
-    if (!prefixed) return NextResponse.next({ request: { headers } });
+    if (!spanish) return NextResponse.next({ request: { headers } });
     const url = request.nextUrl.clone();
     url.pathname = pathname;
     return NextResponse.rewrite(url, { request: { headers } });
@@ -71,9 +70,9 @@ export async function proxy(request: NextRequest) {
   let response = next();
   if (readsSession(pathname)) response = await refreshSession(request, protocol, next);
   if (csp) response.headers.set("Content-Security-Policy", csp);
-  // An unprefixed page can redirect on the cookie and Accept-Language, and the
-  // header picks the language, so a shared cache must key on all of them.
-  response.headers.append("Vary", spanish ? LANGUAGE_HEADER : `Accept-Language, Cookie, ${LANGUAGE_HEADER}`);
+  // An unprefixed page can redirect on the cookie and Accept-Language, so a
+  // shared cache must key on both.
+  if (!spanish) response.headers.append("Vary", "Accept-Language, Cookie");
   return response;
 }
 
@@ -90,15 +89,25 @@ function shouldGuessSpanish(request: NextRequest, pathname: string): boolean {
   return resolveLanguage(null, request.headers.get("accept-language")) === "es";
 }
 
+// Files (anything with an extension) and metadata routes. Whole segments only,
+// anywhere in the path, so a page like /iconography still works.
+const NOT_A_PAGE = /\.[a-z0-9]+$|(^|\/)(opengraph-image|twitter-image|icon|apple-icon)(\/|$)/i;
+
+function isNotAPage(pathname: string): boolean {
+  return NOT_A_PAGE.test(pathname);
+}
+
 function isUnprefixedOnly(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/") || pathname === "/auth/callback";
 }
 
-// Only these read the session on the server: the journal pages, the auth pages
-// (reset-password) and /api/readings. The auth callback sets its own cookies
-// when it exchanges the code. Public pages and /api/reading, /api/feedback never
-// read it, so they skip the Supabase round trip (#89). The browser client
-// refreshes its own session either way.
+// The proxy refreshes the session for the Server Components that read it, since
+// they can't set cookies: the journal pages and the auth pages (reset-password),
+// plus /api/readings. Route handlers can set the refreshed cookies themselves
+// through the server client, which is how /api/lesson-progress works, and the
+// auth callback sets its own when it exchanges the code. Public
+// pages never read it, so they skip the Supabase round trip (#89). The browser
+// client refreshes its own session either way.
 function readsSession(pathname: string): boolean {
   return /^\/(journal|auth|api\/readings)(\/|$)/.test(pathname);
 }
