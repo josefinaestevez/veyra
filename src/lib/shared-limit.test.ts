@@ -121,6 +121,11 @@ describe("shared limits", () => {
     expect([await status(), await status(), await status()]).toEqual([200, 200, 429]);
     vi.setSystemTime(60_000);
     expect([await status(), await status()]).toEqual([200, 429]);
+    // Both windows are full now: every refusal reports the longer wait.
+    for (let i = 0; i < 3; i++) {
+      const refused = await limit(requestFrom("203.0.113.9"));
+      expect(refused?.headers.get("Retry-After")).toBe("86340");
+    }
     vi.useRealTimers();
   });
 

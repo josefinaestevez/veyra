@@ -12,6 +12,14 @@ export class BusyError extends Error {
   }
 }
 
+/** This caller is over the per-IP reading limit, for a minute or for the day. */
+export class LimitError extends Error {
+  constructor() {
+    super("limit");
+    this.name = "LimitError";
+  }
+}
+
 /** Error code for a request that got no answer within the client timeout. */
 export const TIMEOUT_ERROR = "timeout";
 
@@ -25,6 +33,7 @@ export class TimeoutError extends Error {
 
 async function requestError(response: Response, label: string): Promise<Error> {
   const message = await response.text().catch(() => "Unknown error");
+  if (response.status === 429) return new LimitError();
   if (response.status === 503) {
     try {
       if ((JSON.parse(message) as { error?: unknown }).error === BUSY_ERROR) return new BusyError();

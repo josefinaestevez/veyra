@@ -122,10 +122,16 @@ export function createSharedCap(name: string, windows: Window[]) {
  * floods are throttled as well.
  */
 export function createIpLimit(name: string, windows: Window[]) {
-  // In memory each window has its own limiter. They are asked in the order
-  // given, so list the shortest first: its refusals then cost no longer budget.
+  // In memory each window has its own limiter.
   const local = windows.map((window) => ({ ...window, check: createRateLimiter(window) }));
   const blocked: Blocked = new Map();
+
+  // Like the store's script: record only when every window allows the call.
+  function takeLocal(key: string, max: (limit: number) => number): number {
+    const ask = (record: boolean) =>
+      Math.max(...local.map(({ limit, check }) => check(key, max(limit), Date.now(), record)));
+    return ask(false) || ask(true);
+  }
 
   return async (request: Request): Promise<NextResponse | null> => {
     const ip = clientIp(request);
@@ -133,9 +139,7 @@ export function createIpLimit(name: string, windows: Window[]) {
     const key = ip ? hashIp(ip) : "unknown";
     const max = (limit: number) => (ip ? limit : Math.ceil(limit / 2));
     const scaled = windows.map(({ windowMs, limit }) => ({ windowMs, limit: max(limit) }));
-    const retryAfter =
-      (await takeFromStore(`${name}:${key}`, scaled, Date.now(), blocked)) ??
-      local.reduce((wait, { limit, check }) => wait || check(key, max(limit)), 0);
+    const retryAfter = (await takeFromStore(`${name}:${key}`, scaled, Date.now(), blocked)) ?? takeLocal(key, max);
     if (retryAfter === 0) return null;
 
     return NextResponse.json(

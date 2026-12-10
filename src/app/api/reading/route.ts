@@ -5,9 +5,10 @@ import { DrawnCard } from "@/types";
 import { Language } from "@/lib/translations";
 import { createIpLimit } from "@/lib/shared-limit";
 
-// Well under the app-wide Gemini cap (lib/gemini), so one caller cannot use it all.
+// A request can make two model calls (one retry), so 3 a minute stays under the
+// app-wide cap of 8 (lib/gemini) and one caller cannot use it all.
 const ipLimit = createIpLimit("reading", [
-  { windowMs: 60_000, limit: 4 },
+  { windowMs: 60_000, limit: 3 },
   { windowMs: 24 * 60 * 60_000, limit: 20 },
 ]);
 

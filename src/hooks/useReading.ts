@@ -2,7 +2,7 @@
 
 import { useReducer, useCallback, useEffect, useRef, type Dispatch } from "react";
 import { drawCards } from "@/lib/cards";
-import { BusyError, TimeoutError, fetchReading } from "@/lib/api";
+import { BusyError, LimitError, TimeoutError, fetchReading } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import type { PendingReading } from "@/lib/pending-reading";
 import { DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } from "@/types";
@@ -72,12 +72,13 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
 }
 
 /**
- * What went wrong, as the page needs to know it: "busy" for quota errors and
- * "timeout" for requests that got no answer, so the page can show a specific
+ * What went wrong, as the page needs to know it: "busy" for quota errors,
+ * "limit" for the caller's own rate limit and "timeout" for requests that got no answer, so the page can show a specific
  * message instead of the generic one.
  */
 export function readingError(err: unknown): ReadingError {
   if (err instanceof BusyError) return "busy";
+  if (err instanceof LimitError) return "limit";
   if (err instanceof TimeoutError) return "timeout";
   return "failed";
 }

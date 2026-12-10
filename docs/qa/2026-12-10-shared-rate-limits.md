@@ -4,7 +4,7 @@ Date: 2026-12-10. Run after the merge, so the change was already in production.
 
 **Verdict: ⚠️ Deploy with known issues.** The shared limits and the fallback work; one caller can still use up the app's whole Gemini budget.
 
-**Follow-up:** finding 1 is fixed (4 readings a minute and 20 a day per IP) in the PR that adds this report. The other two are issues #201 and #202.
+**Follow-up:** finding 1 is fixed (3 readings a minute and 20 a day per IP) in the PR that adds this report. The other two are issues #201 and #202. The same PR gives the reading page its own message for a 429; #202 stays open for the feedback page.
 
 ## Change
 

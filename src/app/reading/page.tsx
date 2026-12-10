@@ -71,6 +71,7 @@ export default function ReadingPage() {
 
   const errorMessages = {
     busy: t.reading.busyMessage,
+    limit: t.reading.limitMessage,
     timeout: t.reading.timeoutMessage,
     failed: t.reading.errorMessage,
   };
