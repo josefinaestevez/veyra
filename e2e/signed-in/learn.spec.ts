@@ -23,15 +23,18 @@ test("a lesson is marked as done, kept across visits and shown in the list, and 
   await page.goto(`/learn/${first.id}`);
   const mark = page.getByRole("button", { name: "Mark as done" });
   await expect(mark).toBeVisible();
+  // A toggle: the state is announced, not only the label.
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
   await expectNoA11yViolations(page, "lesson, signed in");
 
   await mark.click();
-  await expect(page.getByRole("button", { name: "✓ Done" })).toBeVisible();
+  const done = page.getByRole("button", { name: "Done", exact: true, pressed: true });
+  await expect(done).toBeVisible();
   await expect.poll(() => doneLessons(admin, account.id)).toEqual([first.id]);
 
   // It is still done after a reload, and in the list, with the count.
   await page.reload();
-  await expect(page.getByRole("button", { name: "✓ Done" })).toBeVisible();
+  await expect(done).toBeVisible();
   await page.goto("/learn");
   await expect(page.getByText(`1 of ${LESSONS.length} lessons done`)).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(first.en.title) }).getByText("Done")).toBeVisible();
@@ -45,7 +48,7 @@ test("a lesson is marked as done, kept across visits and shown in the list, and 
 
   // Undo.
   await page.goto(`/learn/${first.id}`);
-  await page.getByRole("button", { name: "✓ Done" }).click();
+  await page.getByRole("button", { name: "Done", exact: true, pressed: true }).click();
   await expect(page.getByRole("button", { name: "Mark as done" })).toBeVisible();
   await expect.poll(() => doneLessons(admin, account.id)).toEqual([]);
 });

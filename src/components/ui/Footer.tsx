@@ -16,11 +16,21 @@ const LANGUAGES = [
 const SUPPORT_URL = supportUrl(process.env.NEXT_PUBLIC_KOFI_URL);
 
 /** Pages of the app keep their language; the tip jar opens in a new tab, so a reading is not lost. */
-function FooterAnchor({ href, ...props }: LinkProps) {
-  return href.startsWith("/") ? (
-    <Link href={href} {...props} />
-  ) : (
-    <a href={href} target="_blank" rel="noopener" {...props} />
+function FooterAnchor({ href, children, ...props }: LinkProps) {
+  const { t } = useLanguage();
+  if (href.startsWith("/")) {
+    return (
+      <Link href={href} {...props}>
+        {children}
+      </Link>
+    );
+  }
+  // A new tab is announced, so it doesn't come as a surprise (WCAG G201).
+  return (
+    <a href={href} target="_blank" rel="noopener" {...props}>
+      {children}
+      <span className="sr-only"> {t.opensInNewTab}</span>
+    </a>
   );
 }
 
