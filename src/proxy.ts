@@ -12,12 +12,7 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  * - Spanish pages live under `/es` (#191). The prefix is rewritten away, so the
  *   same pages serve both languages, and the language travels to the server
  *   render in a request header (see getRequestLanguage). The URL alone decides
- *   the language: the proxy runs once per request (checked on a Vercel
- *   preview), so a language header that reaches it came from the client and is
- *   dropped. Link prefetches of unprefixed pages skip the proxy, so there a
- *   forged header still reaches the render; it only changes that client's own
- *   uncached response. The one exception to the URL rule is the first-visit
- *   guess below.
+ *   the language. The one exception is the first-visit guess below.
  * - A first visit to an unprefixed page with no saved choice and a Spanish
  *   `Accept-Language` is sent to the `/es` page with a temporary redirect. The
  *   language switcher saves the choice in a cookie, which stops the redirect.
@@ -28,14 +23,23 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  *   Components can't set cookies.
  */
 export async function proxy(request: NextRequest) {
-  // Only the URL picks the language (#214).
-  const spanish = hasLanguagePrefix(request.nextUrl.pathname);
+  const prefixed = hasLanguagePrefix(request.nextUrl.pathname);
+  // Next.js can run the proxy again on the path a rewrite leads to: on a server
+  // started with an explicit hostname such as `next start -H 127.0.0.1` (the
+  // e2e setup), the rewrite URL (always `localhost`, the way NextURL writes
+  // 127.0.0.1) doesn't match the server's own origin, so Next.js proxies it as
+  // a second request. On Vercel it runs once (checked on a preview, #214). That
+  // second run is unprefixed and carries the header the first one set: keep the
+  // language, and neither redirect nor rewrite again. A client can send the
+  // header too, which only changes its own uncached response (see Vary below).
+  const rewritten = !prefixed && request.headers.get(LANGUAGE_HEADER) === "es";
+  const spanish = prefixed || rewritten;
   // The path the app serves: without the `/es` prefix.
-  const pathname = spanish ? stripLanguagePrefix(request.nextUrl.pathname) : request.nextUrl.pathname;
+  const pathname = prefixed ? stripLanguagePrefix(request.nextUrl.pathname) : request.nextUrl.pathname;
 
   // API routes, the auth callback, files and metadata routes have no Spanish
   // twin: `/es/api/...` and `/es/sitemap.xml` are 404s (#215).
-  if (spanish && (isUnprefixedOnly(pathname) || isNotAPage(pathname))) return new NextResponse(null, { status: 404 });
+  if (prefixed && (isUnprefixedOnly(pathname) || isNotAPage(pathname))) return new NextResponse(null, { status: 404 });
 
   if (!spanish && shouldGuessSpanish(request, pathname)) {
     const { search } = request.nextUrl;
@@ -58,11 +62,11 @@ export async function proxy(request: NextRequest) {
   // Rebuilt after the session refresh changes the request's cookies.
   const next = () => {
     const headers = new Headers(request.headers);
-    // Set from the URL only: a header the client sent is overwritten or dropped.
+    // The header means Spanish or nothing: drop any other value.
     if (spanish) headers.set(LANGUAGE_HEADER, "es");
     else headers.delete(LANGUAGE_HEADER);
     if (csp) headers.set("Content-Security-Policy", csp);
-    if (!spanish) return NextResponse.next({ request: { headers } });
+    if (!prefixed) return NextResponse.next({ request: { headers } });
     const url = request.nextUrl.clone();
     url.pathname = pathname;
     return NextResponse.rewrite(url, { request: { headers } });
@@ -71,9 +75,9 @@ export async function proxy(request: NextRequest) {
   let response = next();
   if (readsSession(pathname)) response = await refreshSession(request, protocol, next);
   if (csp) response.headers.set("Content-Security-Policy", csp);
-  // An unprefixed page can redirect on the cookie and Accept-Language, so a
-  // shared cache must key on both.
-  if (!spanish) response.headers.append("Vary", "Accept-Language, Cookie");
+  // An unprefixed page can redirect on the cookie and Accept-Language, and the
+  // header picks the language, so a shared cache must key on all of them.
+  response.headers.append("Vary", spanish ? LANGUAGE_HEADER : `Accept-Language, Cookie, ${LANGUAGE_HEADER}`);
   return response;
 }
 
