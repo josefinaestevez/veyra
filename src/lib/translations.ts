@@ -304,7 +304,7 @@ export const translations: Record<Language, Translations> = {
       errorMessage: "We couldn't get your reading. Please try again.",
       busyMessage: "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
       limitMessage:
-        "You've asked for several readings in a short time. Wait a minute and try again; if it still doesn't work, come back tomorrow.",
+        "You've asked for several readings in a short time. Wait a minute and try again; if it still doesn't work, try again in 24 hours.",
       timeoutMessage: "Veyra took too long to answer. Please try again.",
       tryAgain: "Try again",
     },
@@ -606,7 +606,7 @@ export const translations: Record<Language, Translations> = {
       busyMessage:
         "Veyra está descansando un momento — hay demasiadas lecturas ahora. Por favor, inténtalo de nuevo en un minuto.",
       limitMessage:
-        "Has pedido varias lecturas en poco tiempo. Espera un minuto e inténtalo de nuevo; si sigue sin funcionar, vuelve mañana.",
+        "Has pedido varias lecturas en poco tiempo. Espera un minuto e inténtalo de nuevo; si sigue sin funcionar, vuelve a intentarlo en 24 horas.",
       timeoutMessage: "Veyra ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",
       tryAgain: "Intentar de nuevo",
     },

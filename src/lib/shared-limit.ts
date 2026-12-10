@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { LIMIT_ERROR } from "@/lib/api";
 import { clientIp, createGlobalCap, createRateLimiter } from "@/lib/rate-limit";
 
 /**
@@ -142,9 +143,6 @@ export function createIpLimit(name: string, windows: Window[]) {
     const retryAfter = (await takeFromStore(`${name}:${key}`, scaled, Date.now(), blocked)) ?? takeLocal(key, max);
     if (retryAfter === 0) return null;
 
-    return NextResponse.json(
-      { error: "Too many requests" },
-      { status: 429, headers: { "Retry-After": String(retryAfter) } }
-    );
+    return NextResponse.json({ error: LIMIT_ERROR }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
   };
 }

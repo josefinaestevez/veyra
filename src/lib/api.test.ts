@@ -21,6 +21,11 @@ describe("API client errors", () => {
     await expect(fetchReading(spread, "en", null)).rejects.toBeInstanceOf(LimitError);
   });
 
+  it("does not treat an unrelated 429 as the reading limit", async () => {
+    stubFetch(429, "Too Many Requests");
+    await expect(fetchReading(spread, "en", null)).rejects.not.toBeInstanceOf(LimitError);
+  });
+
   it("throws a generic error for other failures", async () => {
     stubFetch(500, '{"error":"Could not generate a reading"}');
     const err = await fetchReading(spread, "en", null).catch((e: unknown) => e);
