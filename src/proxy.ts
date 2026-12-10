@@ -24,16 +24,22 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  */
 export async function proxy(request: NextRequest) {
   const prefixed = hasLanguagePrefix(request.nextUrl.pathname);
-  // Next.js runs the proxy again on the path a rewrite leads to. That second
-  // run is unprefixed and carries the header the first one set: keep the
-  // language, and neither redirect nor rewrite again.
+  // Next.js can run the proxy again on the path a rewrite leads to: on a server
+  // started with an explicit hostname such as `next start -H 127.0.0.1` (the
+  // e2e setup), the rewrite URL (always `localhost`, the way NextURL writes
+  // 127.0.0.1) doesn't match the server's own origin, so Next.js proxies it as
+  // a second request. On Vercel it runs once (checked on a preview, #214). That
+  // second run is unprefixed and carries the header the first one set: keep the
+  // language, and neither redirect nor rewrite again. A client can send the
+  // header too, which only changes its own uncached response (see Vary below).
   const rewritten = !prefixed && request.headers.get(LANGUAGE_HEADER) === "es";
   const spanish = prefixed || rewritten;
   // The path the app serves: without the `/es` prefix.
   const pathname = prefixed ? stripLanguagePrefix(request.nextUrl.pathname) : request.nextUrl.pathname;
 
-  // API routes and the auth callback have no Spanish twin: `/es/api/...` is a 404.
-  if (prefixed && isUnprefixedOnly(pathname)) return new NextResponse(null, { status: 404 });
+  // API routes, the auth callback, files and metadata routes have no Spanish
+  // twin: `/es/api/...` and `/es/sitemap.xml` are 404s (#215).
+  if (prefixed && (isUnprefixedOnly(pathname) || isNotAPage(pathname))) return new NextResponse(null, { status: 404 });
 
   if (!spanish && shouldGuessSpanish(request, pathname)) {
     const { search } = request.nextUrl;
@@ -81,22 +87,33 @@ export async function proxy(request: NextRequest) {
  */
 function shouldGuessSpanish(request: NextRequest, pathname: string): boolean {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
-  if (isUnprefixedOnly(pathname)) return false;
+  // Files and metadata routes have no `/es` twin to send them to.
+  if (isUnprefixedOnly(pathname) || isNotAPage(pathname)) return false;
   // Any saved choice stops the guess. Redirecting a saved Spanish choice too
   // would trap the back button: Back from /es/... would bounce forward again.
   if (parseLanguage(request.cookies.get(LANGUAGE_COOKIE)?.value)) return false;
   return resolveLanguage(null, request.headers.get("accept-language")) === "es";
 }
 
+// Files (anything with an extension) and metadata routes. Whole segments only,
+// anywhere in the path, so a page like /iconography still works.
+const NOT_A_PAGE = /\.[a-z0-9]+$|(^|\/)(opengraph-image|twitter-image|icon|apple-icon)\d*(\/|$)/i;
+
+function isNotAPage(pathname: string): boolean {
+  return NOT_A_PAGE.test(pathname);
+}
+
 function isUnprefixedOnly(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/") || pathname === "/auth/callback";
 }
 
-// Only these read the session on the server: the journal pages, the auth pages
-// (reset-password) and /api/readings. The auth callback sets its own cookies
-// when it exchanges the code. Public pages and /api/reading, /api/feedback never
-// read it, so they skip the Supabase round trip (#89). The browser client
-// refreshes its own session either way.
+// The proxy refreshes the session for the Server Components that read it, since
+// they can't set cookies: the journal pages and the auth pages (reset-password),
+// plus /api/readings. Route handlers can set the refreshed cookies themselves
+// through the server client, which is how /api/lesson-progress works, and the
+// auth callback sets its own when it exchanges the code. Public pages never read
+// it, so they skip the Supabase round trip (#89). The browser client refreshes
+// its own session either way.
 function readsSession(pathname: string): boolean {
   return /^\/(journal|auth|api\/readings)(\/|$)/.test(pathname);
 }
