@@ -192,6 +192,7 @@ describe("proxy language", () => {
         "/es/twitter-image",
         "/es/icon.svg",
         "/es/apple-icon.png",
+        "/es/icon1",
         "/es/cards/the-fool/opengraph-image",
         "/es/learn/the-major-arcana/opengraph-image",
       ]) {
@@ -210,6 +211,15 @@ describe("proxy language", () => {
     it("does not redirect Spanish pages", async () => {
       const response = await page("/es/cards", { "accept-language": "es" });
       expect(response.status).toBe(200);
+    });
+
+    it("does not redirect files or metadata routes, which have no /es twin", async () => {
+      const spanish = { "accept-language": "es" };
+      for (const path of ["/cards/the-fool/opengraph-image", "/learn/opengraph-image", "/manifest.webmanifest"]) {
+        const response = await page(path, spanish);
+        expect(response.status, path).toBe(200);
+        expect(response.headers.get("location"), path).toBeNull();
+      }
     });
 
     it("does not redirect the auth callback, API routes or requests that are not reads", async () => {

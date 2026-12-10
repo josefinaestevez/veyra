@@ -13,7 +13,9 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  *   same pages serve both languages, and the language travels to the server
  *   render in a request header (see getRequestLanguage). The URL alone decides
  *   the language: the proxy runs once per request, so a language header that
- *   reaches it came from the client and is dropped. The one exception is the
+ *   reaches it came from the client and is dropped. (Link prefetches of
+ *   unprefixed pages skip the proxy, so there a forged header still reaches the
+ *   render; it only changes that client's own uncached response.) The one exception is the
  *   first-visit guess below.
  * - A first visit to an unprefixed page with no saved choice and a Spanish
  *   `Accept-Language` is sent to the `/es` page with a temporary redirect. The
@@ -82,7 +84,8 @@ export async function proxy(request: NextRequest) {
  */
 function shouldGuessSpanish(request: NextRequest, pathname: string): boolean {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
-  if (isUnprefixedOnly(pathname)) return false;
+  // Files and metadata routes have no `/es` twin to send them to.
+  if (isUnprefixedOnly(pathname) || isNotAPage(pathname)) return false;
   // Any saved choice stops the guess. Redirecting a saved Spanish choice too
   // would trap the back button: Back from /es/... would bounce forward again.
   if (parseLanguage(request.cookies.get(LANGUAGE_COOKIE)?.value)) return false;
@@ -91,7 +94,7 @@ function shouldGuessSpanish(request: NextRequest, pathname: string): boolean {
 
 // Files (anything with an extension) and metadata routes. Whole segments only,
 // anywhere in the path, so a page like /iconography still works.
-const NOT_A_PAGE = /\.[a-z0-9]+$|(^|\/)(opengraph-image|twitter-image|icon|apple-icon)(\/|$)/i;
+const NOT_A_PAGE = /\.[a-z0-9]+$|(^|\/)(opengraph-image|twitter-image|icon|apple-icon)\d*(\/|$)/i;
 
 function isNotAPage(pathname: string): boolean {
   return NOT_A_PAGE.test(pathname);
