@@ -49,3 +49,7 @@ next-env.d.ts
 .claude/settings.local.json
 .claude/worktrees/
 /.vitest
+
+# lighthouse (/seo-audit runs, as in project-template)
+/.lighthouse
+/.lighthouseci
