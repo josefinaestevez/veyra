@@ -8,4 +8,4 @@
 - `/readme [focus]`: check the README against the code and rewrite it
 - `/code-review high <PR>`: run after opening a PR, and fix what it finds before calling the PR ready (built into Claude Code; its findings are fixed in the PR, not filed as issues)
 - Reports are saved in `docs/codebase-audit.md` and `docs/qa/`
-- Findings we keep from these commands become GitHub issues labelled `P0` (exploitable now or breaks the app), `P1` or `P2`; fixes close them (`Closes #N`)
+- Findings we keep from the other commands become GitHub issues labelled `P0` (exploitable now or breaks the app), `P1` or `P2`; fixes close them (`Closes #N`)
