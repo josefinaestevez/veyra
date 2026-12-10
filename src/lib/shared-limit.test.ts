@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createIpLimit, createSharedCap, SLIDING_WINDOW_SCRIPT } from "./shared-limit";
+
+let createIpLimit: typeof import("./shared-limit").createIpLimit;
+let createSharedCap: typeof import("./shared-limit").createSharedCap;
+let SLIDING_WINDOW_SCRIPT: string;
 
 const MINUTE = { windowMs: 60_000, limit: 2 };
 
@@ -25,7 +28,10 @@ const requestFrom = (ip?: string) =>
   new Request("http://localhost/api/reading", { headers: ip ? { "x-real-ip": ip } : {} });
 
 describe("shared limits", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    // A fresh module each time: a failed store is left alone for a while.
+    vi.resetModules();
+    ({ createIpLimit, createSharedCap, SLIDING_WINDOW_SCRIPT } = await import("./shared-limit"));
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://store.example");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token");
   });
@@ -159,5 +165,39 @@ describe("shared limits", () => {
     const take = createSharedCap("gemini", [MINUTE]);
     expect([await take(0), await take(0), await take(0)]).toEqual([0, 0, 60]);
     expect(console.warn).toHaveBeenCalledTimes(3);
+  });
+
+  it("leaves the store alone for 30 seconds after 3 failures in a row, for every limiter", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const failing = vi.fn(() => Promise.reject(new Error("network down")));
+    vi.stubGlobal("fetch", failing);
+    const take = createSharedCap("gemini", [MINUTE]);
+    const other = createSharedCap("other", [MINUTE]);
+    for (const now of [0, 0, 0]) await take(now);
+    await other(29_999);
+    expect(failing).toHaveBeenCalledTimes(3);
+
+    // Still failing after the pause: one call, then paused again.
+    await other(30_000);
+    await other(30_001);
+    expect(failing).toHaveBeenCalledTimes(4);
+
+    const { fetchMock } = fakeStore();
+    expect(await take(60_000)).toBe(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts counting failures again after a success", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const down = () => Promise.reject(new Error("network down"));
+    const up = () => Promise.resolve(Response.json({ result: 0 }));
+    const fetchMock = vi.fn<() => Promise<Response>>(down);
+    vi.stubGlobal("fetch", fetchMock);
+    const take = createSharedCap("gemini", [MINUTE]);
+    for (const reply of [down, down, up, down, down, up]) {
+      fetchMock.mockImplementationOnce(reply);
+      await take(0);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 });
