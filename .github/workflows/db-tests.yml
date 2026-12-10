@@ -5,6 +5,9 @@ name: Database tests
 on:
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: db-tests-${{ github.ref }}
   cancel-in-progress: true
