@@ -6,7 +6,7 @@ Each IP gets 3 reading requests a minute and 20 a day, and 5 feedback messages p
 
 The Gemini cap and the per-IP limits on `/api/reading` and `/api/feedback` are counted in Upstash Redis (`src/lib/shared-limit.ts`), so they hold across serverless instances. Keys are prefixed with `VERCEL_ENV`, so preview and local runs do not spend production's budget. That also means each environment gets its own Gemini cap: give Preview and Development a different `GEMINI_API_KEY` project from Production, or their calls add to production's Google quota without being counted against its cap. IP addresses are stored only as keyed hashes, and every key expires with its window.
 
-Without the store's env vars, or when it fails or takes more than 1 second, each instance counts in memory instead, so requests keep working but the limits are per instance. After a failure the instance leaves the store alone for 30 seconds, so only a few requests wait for the timeout. Failures are logged as "Rate limit store unavailable", and a URL or token set without its partner as "Rate limit store half configured".
+Without the store's env vars, or when it fails or takes more than 1 second, each instance counts in memory instead, so requests keep working but the limits are per instance. After 3 failures in a row the instance leaves the store alone for 30 seconds, so an outage does not make every request wait for the timeout. Failures are logged as "Rate limit store unavailable", and a URL or token set without its partner as "Rate limit store half configured".
 
 Each instance remembers a refusal until its retry time (up to 24 hours for the daily cap), so after deleting keys in Upstash to lift a block, redeploy too. The per-account limit on saved readings is always in memory.
 

@@ -164,19 +164,40 @@ describe("shared limits", () => {
     vi.stubGlobal("fetch", vi.fn(reply));
     const take = createSharedCap("gemini", [MINUTE]);
     expect([await take(0), await take(0), await take(0)]).toEqual([0, 0, 60]);
-    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.warn).toHaveBeenCalledTimes(3);
   });
 
-  it("leaves a failed store alone for 30 seconds, for every limiter, then tries again", async () => {
+  it("leaves the store alone for 30 seconds after 3 failures in a row, for every limiter", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const failing = vi.fn(() => Promise.reject(new Error("network down")));
     vi.stubGlobal("fetch", failing);
-    await createSharedCap("gemini", [MINUTE])(0);
-    await createSharedCap("other", [MINUTE])(29_999);
-    expect(failing).toHaveBeenCalledTimes(1);
+    const take = createSharedCap("gemini", [MINUTE]);
+    const other = createSharedCap("other", [MINUTE]);
+    for (const now of [0, 0, 0]) await take(now);
+    await other(29_999);
+    expect(failing).toHaveBeenCalledTimes(3);
+
+    // Still failing after the pause: one call, then paused again.
+    await other(30_000);
+    await other(30_001);
+    expect(failing).toHaveBeenCalledTimes(4);
 
     const { fetchMock } = fakeStore();
-    expect(await createSharedCap("gemini", [MINUTE])(30_000)).toBe(0);
+    expect(await take(60_000)).toBe(0);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts counting failures again after a success", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const down = () => Promise.reject(new Error("network down"));
+    const up = () => Promise.resolve(Response.json({ result: 0 }));
+    const fetchMock = vi.fn<() => Promise<Response>>(down);
+    vi.stubGlobal("fetch", fetchMock);
+    const take = createSharedCap("gemini", [MINUTE]);
+    for (const reply of [down, down, up, down, down, up]) {
+      fetchMock.mockImplementationOnce(reply);
+      await take(0);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 });

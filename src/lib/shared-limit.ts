@@ -14,8 +14,14 @@ export type Window = { windowMs: number; limit: number };
 /** How long a request waits for the store before counting in memory instead. */
 export const STORE_TIMEOUT_MS = 1_000;
 
-/** How long an instance leaves the store alone after it fails, so only a few requests pay the timeout. */
+/**
+ * After this many failures in a row, an instance leaves the store alone for
+ * STORE_PAUSE_MS, so an outage does not make every request pay the timeout. One
+ * slow call is not enough: the in-memory counters start empty.
+ */
+export const STORE_FAILURES_TO_PAUSE = 3;
 export const STORE_PAUSE_MS = 30_000;
+let failures = 0;
 let pausedUntil = 0;
 
 /**
@@ -93,13 +99,15 @@ async function takeFromStore(name: string, windows: Window[], now: number, block
     if (!response.ok || typeof body.result !== "number") {
       throw new Error(body.error ?? `Rate limit store answered ${response.status}`);
     }
+    failures = 0;
     if (body.result > 0) {
       if (blocked.size >= MAX_BLOCKED) blocked.delete(blocked.keys().next().value!);
       blocked.set(name, now + body.result * 1000);
     }
     return body.result;
   } catch (err) {
-    pausedUntil = now + STORE_PAUSE_MS;
+    // Not reset by the pause, so one more failure after it pauses again.
+    if (++failures >= STORE_FAILURES_TO_PAUSE) pausedUntil = now + STORE_PAUSE_MS;
     console.warn("Rate limit store unavailable, counting in memory:", err);
     return null;
   }
