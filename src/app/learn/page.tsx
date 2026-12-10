@@ -3,7 +3,7 @@ import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { cardVariants } from "@josefinaestevez/ui";
 import { LESSONS } from "@/constants/lessons";
 import { LessonDoneMark, ProgressSummary } from "@/components/lessons/LessonProgressViews";
-import { alternatesFor, openGraphFor } from "@/lib/alternates";
+import { alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
 
@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: lessons.metaDescription,
     alternates: alternatesFor("/learn", language),
     openGraph: openGraphFor("/learn", language, { title: lessons.title, description: lessons.metaDescription }),
+    twitter: twitterFor({ title: lessons.title, description: lessons.metaDescription }),
   };
 }
 
