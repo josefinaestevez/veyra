@@ -2,14 +2,27 @@
 
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { usePathname } from "next/navigation";
-import { Footer as SharedFooter, LanguageSwitcher } from "@josefinaestevez/ui";
+import { Footer as SharedFooter, LanguageSwitcher, type LinkProps } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { stripLanguagePrefix } from "@/lib/localized-href";
+import { supportUrl } from "@/lib/site";
 
 const LANGUAGES = [
   { code: "en", label: "EN", name: "English" },
   { code: "es", label: "ES", name: "Español" },
 ] as const;
+
+// Written out in full so Next.js can inline it into the browser bundle.
+const SUPPORT_URL = supportUrl(process.env.NEXT_PUBLIC_KOFI_URL);
+
+/** Pages of the app keep their language; the tip jar opens in a new tab, so a reading is not lost. */
+function FooterAnchor({ href, ...props }: LinkProps) {
+  return href.startsWith("/") ? (
+    <Link href={href} {...props} />
+  ) : (
+    <a href={href} target="_blank" rel="noopener" {...props} />
+  );
+}
 
 export function Footer() {
   const pathname = stripLanguagePrefix(usePathname());
@@ -18,11 +31,12 @@ export function Footer() {
   const links = [
     { href: "/feedback", label: "Feedback" },
     { href: "/privacy", label: t.privacy.footerLink },
+    ...(SUPPORT_URL ? [{ href: SUPPORT_URL, label: t.supportLink }] : []),
   ];
   const desktopPosition = pathname === "/feedback" ? "" : "sm:sticky sm:bottom-0";
 
   return (
-    <SharedFooter className={`mt-auto ${desktopPosition}`} linkComponent={Link} links={links}>
+    <SharedFooter className={`mt-auto ${desktopPosition}`} linkComponent={FooterAnchor} links={links}>
       <LanguageSwitcher languages={LANGUAGES} value={selectedLanguage} onChange={setLanguage} />
     </SharedFooter>
   );
