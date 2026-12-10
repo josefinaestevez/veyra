@@ -66,7 +66,7 @@ Then drop the `LANGUAGE_HEADER` part of the `Vary` line (keep `Accept-Language, 
 
 ### F2. `/es` serves files that aren't pages
 
-**Problem.** The proxy refuses `/es/api/...` and `/es/auth/callback` (`isUnprefixedOnly`), and rewrites everything else under `/es`. Metadata routes and public files are reachable under the prefix with 200: `/es/sitemap.xml`, `/es/robots.txt`, `/es/manifest.webmanifest`, `/es/favicon.ico`, `/es/opengraph-image`. Each is a second URL for the same file.
+**Problem.** The proxy refuses `/es/api/...` and `/es/auth/callback` (`isUnprefixedOnly`), and rewrites everything else under `/es`. Metadata routes and public files are reachable under the prefix with 200: `/es/sitemap.xml`, `/es/robots.txt`, `/es/manifest.webmanifest`, `/es/favicon.ico`, `/es/opengraph-image`, and the nested image routes `/es/cards/<id>/opengraph-image` and `/es/learn/<lesson>/opengraph-image`. Each is a second URL for the same file.
 
 **Why it matters.** Small: crawlers read only `/robots.txt` and the sitemap URL it names. But it's the same class of bug as #209 and #210 (what `/es` matches), and a duplicate sitemap URL is something an SEO check flags.
 
@@ -74,7 +74,8 @@ Then drop the `LANGUAGE_HEADER` part of the `Vary` line (keep `Accept-Language, 
 
 ```ts
 // Files and metadata routes have no Spanish twin: /es/sitemap.xml is a 404.
-const NOT_A_PAGE = /\.[a-z0-9]+$|^\/(opengraph-image|icon|apple-icon|manifest)/i;
+// Whole segments only, anywhere in the path, so a page like /iconography still works.
+const NOT_A_PAGE = /\.[a-z0-9]+$|(^|\/)(opengraph-image|twitter-image|icon|apple-icon)(\/|$)/i;
 if (prefixed && (isUnprefixedOnly(pathname) || NOT_A_PAGE.test(pathname))) return new NextResponse(null, { status: 404 });
 ```
 
@@ -113,13 +114,19 @@ with the visible text kept, or use one label ("Done") with `aria-pressed`. Add a
 
 **Problem.** `FooterAnchor` opens external links in a new tab (on purpose, so a reading isn't lost) but neither the label "Support Veyra" nor anything else tells the user, which WCAG technique G201 asks for.
 
-**Fix.** A hidden hint, translated:
+**Fix.** A hidden hint, translated. `FooterAnchor` is its own component, so it reads `t` itself, and `opensInNewTab` is a new key in `Translations` (`src/lib/translations.ts`):
 
 ```tsx
-<a href={href} target="_blank" rel="noopener" {...props}>
-  {props.children}
-  <span className="sr-only"> {t.opensInNewTab}</span>
-</a>
+function FooterAnchor({ href, children, ...props }: LinkProps) {
+  const { t } = useLanguage();
+  if (href.startsWith("/")) return <Link href={href} {...props}>{children}</Link>;
+  return (
+    <a href={href} target="_blank" rel="noopener" {...props}>
+      {children}
+      <span className="sr-only"> {t.opensInNewTab}</span>
+    </a>
+  );
+}
 ```
 
 (or a visible `↗` with `aria-hidden` plus the hint). Check `e2e/support-link.spec.ts` against the accessible name.
@@ -128,7 +135,7 @@ with the visible text kept, or use one label ("Done") with `aria-pressed`. Add a
 
 **Problem.** The nonce CSP is strict (`style-src` needs the nonce too). The e2e suite fails on any violation, which covers what the tests visit, but in production a blocked script or `<style>` (a ui package update, Vercel injecting something, a page the tests don't open) fails silently.
 
-**Fix.** Report, don't guess: add `report-to` with a `Reporting-Endpoints` header pointing at a small route that logs a trimmed report (directive, blocked URI, page path, no IP), rate-limited with `createIpLimit`. Optionally run a `Content-Security-Policy-Report-Only` stricter policy alongside to test changes. Medium effort because the endpoint is new public surface; skip if you'd rather keep the API small, and say so in the README.
+**Fix.** Report, don't guess: add `report-to` with a `Reporting-Endpoints` header, plus `report-uri` to the same URL for Firefox and older Safari (browsers that support `report-to` ignore `report-uri`), pointing at a small route that logs a trimmed report (directive, blocked URI, page path, no IP), rate-limited with `createIpLimit`. Optionally run a `Content-Security-Policy-Report-Only` stricter policy alongside to test changes. Medium effort because the endpoint is new public surface; skip if you'd rather keep the API small, and say so in the README.
 
 ### F7. The proxy's session list is out of date
 
@@ -146,7 +153,7 @@ with the visible text kept, or use one label ("Done") with `aria-pressed`. Add a
 | ------------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Secrets & config               | 🟢     | Public: Supabase URL and anon key, Ko-fi URL. Gemini, Resend and Upstash tokens are server-only; `.env*` ignored, `.env.example` lists the new variables                     |
 | Dependencies & Actions         | 🟢     | `npm audit` 0; third-party actions pinned by SHA, workflows with top-level read-only `permissions` (#208), Dependabot with cooldown                                          |
-| Authentication & authorization | 🟢     | Every API route checks `getUser()`; RLS and insert triggers on both tables with pgTAP tests; no service-role key in the app                                                   |
+| Authentication & authorization | 🟢     | Every route that touches user data (`/api/readings`, `/api/lesson-progress`) checks `getUser()`; `/api/reading` and `/api/feedback` are open to guests by design, behind per-IP and global limits; RLS and insert triggers on both tables with pgTAP tests; no service-role key in the app                                                   |
 | Untrusted input                | 🟡     | zod on every body, lesson ids checked against the list; F1: a client header picks the render language (no impact while pages are `no-store`)                                |
 | Browser hardening              | 🟡     | Nonce CSP with `strict-dynamic`, `frame-ancestors 'none'`, `form-action 'self'`, security headers, `Secure` cookies on https; F6: no violation reporting                     |
 | Errors & data exposure         | 🟢     | Generic errors, details in server logs; the store gets an HMAC of the IP, never the IP; reading, feedback and save routes rate-limited, sign-in limits are Supabase's own   |
