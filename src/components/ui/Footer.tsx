@@ -28,8 +28,7 @@ function FooterAnchor({ href, children, ...props }: LinkProps) {
   // A new tab is announced, so it doesn't come as a surprise (WCAG G201).
   return (
     <a href={href} target="_blank" rel="noopener" {...props}>
-      {children}
-      <span className="sr-only"> {t.opensInNewTab}</span>
+      {children} <span className="sr-only">{t.opensInNewTab}</span>
     </a>
   );
 }

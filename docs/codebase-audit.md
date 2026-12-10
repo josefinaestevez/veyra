@@ -1,8 +1,8 @@
 # Codebase audit: Veyra
 
-2026-12-10, `main` at `219cdbe`. Analysis only. Replaces the 2026-12-07 report, whose findings (#142–#145) are all fixed. This pass focuses on what shipped since and had no review yet: the Upstash rate limiter (`lib/shared-limit.ts`), Spanish under `/es` (`proxy.ts`), hreflang and the sitemap, the Content-Security-Policy, lessons with progress, and the Ko-fi link. The rest of the app was re-read for regressions only. Findings are filed as P2 issues #214–#219.
+2026-12-10, `main` at `219cdbe` (line numbers refer to that commit). Analysis only; F4 and F5 were then fixed in the same PR (#213). Replaces the 2026-12-07 report, whose findings (#142–#145) are all fixed. This pass focuses on what shipped since and had no review yet: the Upstash rate limiter (`lib/shared-limit.ts`), Spanish under `/es` (`proxy.ts`), hreflang and the sitemap, the Content-Security-Policy, lessons with progress, and the Ko-fi link. The rest of the app was re-read for regressions only. Findings are filed as P2 issues #214–#219.
 
-Open issues not repeated here: #210 (`/es/the-tarot` is a 404, being fixed in `src/proxy.ts` now), #211 (redirect signed-out visitors of private pages to sign-in) and #7 (shared auth package).
+Open issues not repeated here: #210 (`/es/the-tarot` is a 404, fixed in #212 while this audit ran), #211 (redirect signed-out visitors of private pages to sign-in) and #7 (shared auth package).
 
 ## 1. Snapshot
 
@@ -23,8 +23,8 @@ An interviewer would notice:
 | F1  | #214 | Correctness   | The proxy trusts a client-sent language header, for a second proxy run that doesn't happen      | `src/proxy.ts:28-31`, `:74`; `README.md:138`; `src/proxy.test.ts:142-188`                     | Low      | S      |
 | F2  | #215 | Routing / SEO | `/es/...` serves files that aren't pages (`/es/sitemap.xml`, `/es/robots.txt`, icons) with 200  | `src/proxy.ts:36`, `:91-93`                                                                   | Low      | S      |
 | F3  | #216 | Scalability   | Card and lesson share images are rendered again on every request, and are all the same picture | `src/app/cards/[id]/opengraph-image.tsx`, `src/app/learn/[lesson]/opengraph-image.tsx`        | Low      | S      |
-| F4  | #217 | Accessibility | "Mark as done" is a toggle without a pressed state; pressing "✓ Done" silently unmarks          | `src/components/lessons/LessonProgressViews.tsx:88-93`                                        | Low      | S      |
-| F5  | #217 | Accessibility | The Ko-fi link opens a new tab without saying so                                                | `src/components/ui/Footer.tsx:21-25`                                                          | Low      | S      |
+| F4  | #217 (fixed) | Accessibility | "Mark as done" is a toggle without a pressed state; pressing "✓ Done" silently unmarks          | `src/components/lessons/LessonProgressViews.tsx:88-93`                                        | Low      | S      |
+| F5  | #217 (fixed) | Accessibility | The Ko-fi link opens a new tab without saying so                                                | `src/components/ui/Footer.tsx:21-25`                                                          | Low      | S      |
 | F6  | #218 | Security      | The CSP has no violation reporting, so a policy that breaks a page in production goes unseen    | `src/lib/csp.ts:27-40`                                                                        | Low      | M      |
 | F7  | #219 | Readability   | The proxy's list of "routes that read the session" is out of date since lesson progress         | `src/proxy.ts:95-102`                                                                         | Low      | S      |
 
@@ -79,7 +79,7 @@ const NOT_A_PAGE = /\.[a-z0-9]+$|(^|\/)(opengraph-image|twitter-image|icon|apple
 if (prefixed && (isUnprefixedOnly(pathname) || NOT_A_PAGE.test(pathname))) return new NextResponse(null, { status: 404 });
 ```
 
-Add the paths to the "does not serve API routes or the auth callback under /es" test. Do it after the #210 fix lands, since both change the top of `proxy()`.
+Add the paths to the "does not serve API routes or the auth callback under /es" test. The #210 fix (#212) also changed the top of `proxy()`: start from current `main`.
 
 ### F3. Share images are rendered on every request
 
@@ -98,6 +98,8 @@ images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Veyra" }],
 
 ### F4. "Mark as done" is a toggle without a pressed state
 
+**Fixed in #213:** one name ("Mark as done") with `aria-pressed`; the ✓ and the ghost style show the state.
+
 **Problem.** The button reads "Mark as done", then "✓ Done" (`ghost`), and pressing "✓ Done" unmarks the lesson. A screen reader hears "✓ Done, button" with nothing to say that it's on or that pressing it undoes it, and the change itself isn't announced.
 
 **Fix.** Make it a real toggle with a stable name:
@@ -111,6 +113,8 @@ images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Veyra" }],
 with the visible text kept, or use one label ("Done") with `aria-pressed`. Add an assertion to `e2e/signed-in/learn.spec.ts`.
 
 ### F5. The Ko-fi link opens a new tab without saying so
+
+**Fixed in #213.**
 
 **Problem.** `FooterAnchor` opens external links in a new tab (on purpose, so a reading isn't lost) but neither the label "Support Veyra" nor anything else tells the user, which WCAG technique G201 asks for.
 
@@ -145,7 +149,7 @@ function FooterAnchor({ href, children, ...props }: LinkProps) {
 
 ## 4. Quick wins
 
-1. F7 (comment) · 2. F4 · 3. F5 · 4. F3 · 5. F1 (after one preview check) · 6. F2 (after #210)
+1. F7 (comment) · 2. F3 · 3. F1 (after one preview check) · 4. F2
 
 ## 5. Security summary
 
@@ -170,7 +174,7 @@ function FooterAnchor({ href, children, ...props }: LinkProps) {
 
 | Batch                 | Findings   | Notes                                                                 |
 | --------------------- | ---------- | --------------------------------------------------------------------- |
-| 1. Lessons and footer | F4, F5     | one PR, a11y only, with e2e assertions                                |
+| 1. Lessons and footer | F4, F5     | done in #213                                                          |
 | 2. Share images       | F3         | one PR; keep #185's `og:image` e2e check                              |
-| 3. Proxy cleanup      | F1, F2, F7 | after #210 merges; confirm the single proxy run on a preview first    |
+| 3. Proxy cleanup      | F1, F2, F7 | #210 is merged; confirm the single proxy run on a preview first    |
 | 4. CSP reporting      | F6         | optional; decide whether a public report endpoint is worth it         |

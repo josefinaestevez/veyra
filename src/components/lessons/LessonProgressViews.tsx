@@ -85,21 +85,15 @@ export function MarkDone({ lessonId }: { lessonId: string }) {
   const isDone = done.has(lessonId);
   return (
     <div className="space-y-2">
-      {/* A toggle: pressing "Done" marks the lesson as not done again, so the state is announced too. */}
+      {/* A toggle with one name: the pressed state, the ✓ and the style say whether the lesson is done. */}
       <Button
         variant={isDone ? "ghost" : "primary"}
         aria-pressed={isDone}
         isLoading={saving.has(lessonId)}
         onClick={() => void toggle(lessonId)}
       >
-        {isDone ? (
-          <>
-            <span aria-hidden="true">✓ </span>
-            {t.lessons.done}
-          </>
-        ) : (
-          t.lessons.markDone
-        )}
+        {isDone && <span aria-hidden="true">✓ </span>}
+        {t.lessons.markDone}
       </Button>
       {saveFailedFor === lessonId && (
         <p role="alert" className="font-sans text-arcana-danger text-xs">

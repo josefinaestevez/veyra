@@ -21,14 +21,13 @@ test("a lesson is marked as done, kept across visits and shown in the list, and 
   await signIn(page, account);
 
   await page.goto(`/learn/${first.id}`);
-  const mark = page.getByRole("button", { name: "Mark as done" });
+  // A toggle with one name: only its pressed state changes.
+  const mark = page.getByRole("button", { name: "Mark as done", pressed: false });
   await expect(mark).toBeVisible();
-  // A toggle: the state is announced, not only the label.
-  await expect(mark).toHaveAttribute("aria-pressed", "false");
   await expectNoA11yViolations(page, "lesson, signed in");
 
   await mark.click();
-  const done = page.getByRole("button", { name: "Done", exact: true, pressed: true });
+  const done = page.getByRole("button", { name: "Mark as done", pressed: true });
   await expect(done).toBeVisible();
   await expect.poll(() => doneLessons(admin, account.id)).toEqual([first.id]);
 
@@ -48,8 +47,8 @@ test("a lesson is marked as done, kept across visits and shown in the list, and 
 
   // Undo.
   await page.goto(`/learn/${first.id}`);
-  await page.getByRole("button", { name: "Done", exact: true, pressed: true }).click();
-  await expect(page.getByRole("button", { name: "Mark as done" })).toBeVisible();
+  await page.getByRole("button", { name: "Mark as done", pressed: true }).click();
+  await expect(page.getByRole("button", { name: "Mark as done", pressed: false })).toBeVisible();
   await expect.poll(() => doneLessons(admin, account.id)).toEqual([]);
 });
 
@@ -79,7 +78,7 @@ test("a change that can't be saved is undone and says so", async ({ page, admin,
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "We couldn't save your progress. Please try again."
   );
-  await expect(page.getByRole("button", { name: "Mark as done" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark as done", pressed: false })).toBeVisible();
   expect(await doneLessons(admin, account.id)).toEqual([]);
 
   // The error belongs to that lesson: moving on to the next one (same page session) doesn't show it.
