@@ -4,7 +4,7 @@ import { feedbackRequestSchema, parseBody } from "@/lib/schemas";
 import { sendFeedbackEmail } from "@/lib/feedback-email";
 import { createIpLimit } from "@/lib/shared-limit";
 
-const ipLimit = createIpLimit("feedback", { windowMs: 10 * 60_000, limit: 5 });
+const ipLimit = createIpLimit("feedback", [{ windowMs: 10 * 60_000, limit: 5 }]);
 
 export async function POST(request: Request): Promise<NextResponse> {
   const limited = await ipLimit(request);

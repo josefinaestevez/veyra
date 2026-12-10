@@ -121,17 +121,21 @@ export function createSharedCap(name: string, windows: Window[]) {
  * purpose: malformed requests then count against the caller too, so garbage
  * floods are throttled as well.
  */
-export function createIpLimit(name: string, { windowMs, limit }: Window) {
-  const local = createRateLimiter({ windowMs });
+export function createIpLimit(name: string, windows: Window[]) {
+  // In memory each window has its own limiter. They are asked in the order
+  // given, so list the shortest first: its refusals then cost no longer budget.
+  const local = windows.map((window) => ({ ...window, check: createRateLimiter(window) }));
   const blocked: Blocked = new Map();
 
   return async (request: Request): Promise<NextResponse | null> => {
     const ip = clientIp(request);
     // Requests without an IP share one bucket, so it gets a tighter budget.
     const key = ip ? hashIp(ip) : "unknown";
-    const max = ip ? limit : Math.ceil(limit / 2);
+    const max = (limit: number) => (ip ? limit : Math.ceil(limit / 2));
+    const scaled = windows.map(({ windowMs, limit }) => ({ windowMs, limit: max(limit) }));
     const retryAfter =
-      (await takeFromStore(`${name}:${key}`, [{ windowMs, limit: max }], Date.now(), blocked)) ?? local(key, max);
+      (await takeFromStore(`${name}:${key}`, scaled, Date.now(), blocked)) ??
+      local.reduce((wait, { limit, check }) => wait || check(key, max(limit)), 0);
     if (retryAfter === 0) return null;
 
     return NextResponse.json(

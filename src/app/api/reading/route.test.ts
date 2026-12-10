@@ -85,6 +85,18 @@ describe("POST /api/reading", () => {
     expect(await response.json()).toEqual({ error: "busy" });
   });
 
+  it("limits one IP to 4 requests a minute, below the app-wide Gemini cap", async () => {
+    resolveWith({});
+    const from = () => {
+      const limited = request();
+      limited.headers.set("x-real-ip", "10.9.9.9");
+      return limited;
+    };
+    for (let i = 0; i < 4; i++) expect((await POST(from())).status).not.toBe(429);
+    expect((await POST(from())).status).toBe(429);
+    expect(gemini.calls).toBe(4);
+  });
+
   it("returns the reading on success", async () => {
     resolveWith({
       title: "t",

@@ -5,7 +5,11 @@ import { DrawnCard } from "@/types";
 import { Language } from "@/lib/translations";
 import { createIpLimit } from "@/lib/shared-limit";
 
-const ipLimit = createIpLimit("reading", { windowMs: 60_000, limit: 10 });
+// Well under the app-wide Gemini cap (lib/gemini), so one caller cannot use it all.
+const ipLimit = createIpLimit("reading", [
+  { windowMs: 60_000, limit: 4 },
+  { windowMs: 24 * 60 * 60_000, limit: 20 },
+]);
 
 /**
  * Seconds the platform lets this route run. Gemini gets at most
