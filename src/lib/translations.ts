@@ -389,6 +389,7 @@ export const translations: Record<Language, Translations> = {
           heading: "Where data lives",
           paragraphs: [
             "The app is hosted on Vercel and its data is in Supabase. The code of Veyra is public; user data is not.",
+            "To prevent abuse, a scrambled form of your IP address is kept for a few minutes in Upstash to count recent requests.",
           ],
         },
       ],
@@ -688,6 +689,7 @@ export const translations: Record<Language, Translations> = {
           heading: "Dónde están los datos",
           paragraphs: [
             "La aplicación está alojada en Vercel y sus datos están en Supabase. El código de Veyra es público; los datos de las personas usuarias no.",
+            "Para evitar abusos, una versión cifrada de tu dirección IP se conserva unos minutos en Upstash para contar las peticiones recientes.",
           ],
         },
       ],

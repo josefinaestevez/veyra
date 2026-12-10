@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { feedbackRequestSchema, parseBody } from "@/lib/schemas";
 import { sendFeedbackEmail } from "@/lib/feedback-email";
-import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
+import { createIpLimit } from "@/lib/shared-limit";
 
-const limiter = createRateLimiter({ windowMs: 10 * 60_000 });
+const ipLimit = createIpLimit("feedback", { windowMs: 10 * 60_000, limit: 5 });
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const limited = rateLimit(request, limiter, 5);
+  const limited = await ipLimit(request);
   if (limited) return limited;
 
   const parsed = await parseBody(request, feedbackRequestSchema);

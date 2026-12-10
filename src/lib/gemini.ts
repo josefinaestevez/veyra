@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { z } from "@/lib/zod";
-import { createGlobalCap } from "@/lib/rate-limit";
+import { createSharedCap } from "@/lib/shared-limit";
 
 const MODEL = "gemini-3.5-flash-lite";
 
@@ -35,9 +35,10 @@ export const TRANSIENT_RETRY_DELAY_MS = 800;
 export const TRANSIENT_RETRY_AFTER_SECONDS = 30;
 
 /**
- * Instance-wide caps on model calls, sized below the Gemini free tier
- * (roughly 10 requests/minute and a few hundred/day per project). They sit on
- * top of the per-IP limits so one busy instance backs off before Google does.
+ * Caps on model calls, sized below the Gemini free tier (roughly 10
+ * requests/minute and a few hundred/day per project). They sit on top of the
+ * per-IP limits so the app backs off before Google does. Shared by all
+ * instances when the store is configured (lib/shared-limit).
  */
 export const GEMINI_CALLS_PER_MINUTE = 8;
 export const GEMINI_CALLS_PER_DAY = 200;
@@ -45,12 +46,12 @@ export const GEMINI_CALLS_PER_DAY = 200;
 /** Fallback Retry-After when a quota error does not say how long to wait. */
 export const DEFAULT_RETRY_AFTER_SECONDS = 60;
 
-const takeGlobalBudget = createGlobalCap([
+const takeGlobalBudget = createSharedCap("gemini", [
   { windowMs: 60_000, limit: GEMINI_CALLS_PER_MINUTE },
   { windowMs: 24 * 60 * 60_000, limit: GEMINI_CALLS_PER_DAY },
 ]);
 
-/** Thrown when this instance's own call budget is spent; handled like a quota error. */
+/** Thrown when the app's own call budget is spent; handled like a quota error. */
 export class GeminiBusyError extends Error {
   constructor(readonly retryAfterSeconds: number) {
     super("Gemini call budget exhausted");
@@ -89,7 +90,7 @@ async function callModel(
   options: { prompt: string; systemInstruction: string; temperature: number },
   timeoutMs: number
 ): Promise<unknown> {
-  const retryAfter = takeGlobalBudget();
+  const retryAfter = await takeGlobalBudget();
   if (retryAfter > 0) throw new GeminiBusyError(retryAfter);
 
   const result = await getClient().models.generateContent({
@@ -150,7 +151,7 @@ function errorField(err: unknown, key: "status" | "code" | "message"): unknown {
 
 /**
  * True when a Gemini call failed because a quota, rate limit or billing limit
- * ran out, or this instance's own budget did. @google/genai throws ApiError
+ * ran out, or the app's own budget did. @google/genai throws ApiError
  * with a numeric HTTP `status` and the JSON error body (which carries
  * "RESOURCE_EXHAUSTED") as its message. 402 (billing) gets the same handling.
  */
