@@ -12,11 +12,12 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  * - Spanish pages live under `/es` (#191). The prefix is rewritten away, so the
  *   same pages serve both languages, and the language travels to the server
  *   render in a request header (see getRequestLanguage). The URL alone decides
- *   the language: the proxy runs once per request, so a language header that
- *   reaches it came from the client and is dropped. (Link prefetches of
- *   unprefixed pages skip the proxy, so there a forged header still reaches the
- *   render; it only changes that client's own uncached response.) The one exception is the
- *   first-visit guess below.
+ *   the language: the proxy runs once per request (checked on a Vercel
+ *   preview), so a language header that reaches it came from the client and is
+ *   dropped. Link prefetches of unprefixed pages skip the proxy, so there a
+ *   forged header still reaches the render; it only changes that client's own
+ *   uncached response. The one exception to the URL rule is the first-visit
+ *   guess below.
  * - A first visit to an unprefixed page with no saved choice and a Spanish
  *   `Accept-Language` is sent to the `/es` page with a temporary redirect. The
  *   language switcher saves the choice in a cookie, which stops the redirect.
@@ -27,8 +28,6 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  *   Components can't set cookies.
  */
 export async function proxy(request: NextRequest) {
-  // TEMP(#214): count proxy runs per request on the Vercel preview. Removed before merge.
-  console.log("[proxy-run]", request.nextUrl.pathname, request.headers.get(LANGUAGE_HEADER));
   // Only the URL picks the language (#214).
   const spanish = hasLanguagePrefix(request.nextUrl.pathname);
   // The path the app serves: without the `/es` prefix.
@@ -108,9 +107,9 @@ function isUnprefixedOnly(pathname: string): boolean {
 // they can't set cookies: the journal pages and the auth pages (reset-password),
 // plus /api/readings. Route handlers can set the refreshed cookies themselves
 // through the server client, which is how /api/lesson-progress works, and the
-// auth callback sets its own when it exchanges the code. Public
-// pages never read it, so they skip the Supabase round trip (#89). The browser
-// client refreshes its own session either way.
+// auth callback sets its own when it exchanges the code. Public pages never read
+// it, so they skip the Supabase round trip (#89). The browser client refreshes
+// its own session either way.
 function readsSession(pathname: string): boolean {
   return /^\/(journal|auth|api\/readings)(\/|$)/.test(pathname);
 }
