@@ -40,15 +40,33 @@ return 0
 
 /** The Vercel integration sets the KV_ names; Upstash's own console gives the UPSTASH_ ones. */
 function storeConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  return url && token ? { url, token } : null;
+  // Taken as pairs, so one database's URL is never sent another's token.
+  const { env } = process;
+  for (const [url, token] of [
+    [env.UPSTASH_REDIS_REST_URL, env.UPSTASH_REDIS_REST_TOKEN],
+    [env.KV_REST_API_URL, env.KV_REST_API_TOKEN],
+  ]) {
+    if (url && token) return { url, token };
+  }
+  return null;
 }
 
-/** Returns null when there is no store or it could not answer. */
-async function takeFromStore(name: string, windows: Window[], now: number): Promise<number | null> {
+/** Keys the store has refused, with when each is free again. */
+type Blocked = Map<string, number>;
+const MAX_BLOCKED = 10_000;
+
+/**
+ * Returns null when there is no store or it could not answer. A refusal is
+ * remembered until its retry time, so a flood from one caller does not use up
+ * the store's command quota.
+ */
+async function takeFromStore(name: string, windows: Window[], now: number, blocked: Blocked): Promise<number | null> {
   const store = storeConfig();
   if (!store) return null;
+
+  const until = blocked.get(name) ?? 0;
+  if (until > now) return Math.ceil((until - now) / 1000);
+  blocked.delete(name);
 
   // Preview and local runs must not spend production's budget.
   const keys = windows.map(({ windowMs }) => `veyra:${process.env.VERCEL_ENV ?? "local"}:${name}:${windowMs}`);
@@ -65,6 +83,10 @@ async function takeFromStore(name: string, windows: Window[], now: number): Prom
     const body = (await response.json()) as { result?: unknown; error?: string };
     if (!response.ok || typeof body.result !== "number") {
       throw new Error(body.error ?? `Rate limit store answered ${response.status}`);
+    }
+    if (body.result > 0) {
+      if (blocked.size >= MAX_BLOCKED) blocked.delete(blocked.keys().next().value!);
+      blocked.set(name, now + body.result * 1000);
     }
     return body.result;
   } catch (err) {
@@ -86,7 +108,8 @@ function hashIp(ip: string): string {
 /** A budget shared by every caller. Resolves to 0 when allowed, otherwise seconds until retry. */
 export function createSharedCap(name: string, windows: Window[]) {
   const local = createGlobalCap(windows);
-  return async (now = Date.now()): Promise<number> => (await takeFromStore(name, windows, now)) ?? local(now);
+  const blocked: Blocked = new Map();
+  return async (now = Date.now()): Promise<number> => (await takeFromStore(name, windows, now, blocked)) ?? local(now);
 }
 
 /**
@@ -97,6 +120,7 @@ export function createSharedCap(name: string, windows: Window[]) {
  */
 export function createIpLimit(name: string, { windowMs, limit }: Window) {
   const local = createRateLimiter({ windowMs });
+  const blocked: Blocked = new Map();
 
   return async (request: Request): Promise<NextResponse | null> => {
     const ip = clientIp(request);
@@ -104,7 +128,7 @@ export function createIpLimit(name: string, { windowMs, limit }: Window) {
     const key = ip ? hashIp(ip) : "unknown";
     const max = ip ? limit : Math.ceil(limit / 2);
     const retryAfter =
-      (await takeFromStore(`${name}:${key}`, [{ windowMs, limit: max }], Date.now())) ?? local(key, max);
+      (await takeFromStore(`${name}:${key}`, [{ windowMs, limit: max }], Date.now(), blocked)) ?? local(key, max);
     if (retryAfter === 0) return null;
 
     return NextResponse.json(

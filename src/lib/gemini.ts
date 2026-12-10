@@ -88,10 +88,12 @@ export function parseModelJson(raw: string): unknown {
 
 async function callModel(
   options: { prompt: string; systemInstruction: string; temperature: number },
-  timeoutMs: number
+  deadline: number
 ): Promise<unknown> {
   const retryAfter = await takeGlobalBudget();
   if (retryAfter > 0) throw new GeminiBusyError(retryAfter);
+  // Measured after the budget check, which can wait on the shared store.
+  const timeoutMs = Math.min(GEMINI_TIMEOUT_MS, deadline - Date.now());
 
   const result = await getClient().models.generateContent({
     model: MODEL,
@@ -126,8 +128,7 @@ export async function generateJson<T>(options: {
 
   for (;;) {
     try {
-      const timeoutMs = Math.min(GEMINI_TIMEOUT_MS, deadline - Date.now());
-      return options.schema.parse(await callModel(options, timeoutMs));
+      return options.schema.parse(await callModel(options, deadline));
     } catch (err) {
       const badOutput = err instanceof SyntaxError || err instanceof z.ZodError;
       const transient = !badOutput && isTransientError(err);

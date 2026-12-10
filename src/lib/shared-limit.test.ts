@@ -88,6 +88,28 @@ describe("shared limits", () => {
     expect(commands[0][3]).toBe("veyra:local:reading:unknown:60000");
   });
 
+  it("stops asking the store about a refused caller until the retry time", async () => {
+    const { fetchMock } = fakeStore();
+    const take = createSharedCap("gemini", [MINUTE]);
+    await take(0);
+    await take(0);
+    expect(await take(0)).toBe(30);
+    expect(await take(10_000)).toBe(20);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    await take(30_000);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("never mixes one variable pair's URL with the other's token", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "https://kv.example");
+    vi.stubEnv("KV_REST_API_TOKEN", "kv-token");
+    const { fetchMock } = fakeStore();
+    await createSharedCap("gemini", [MINUTE])();
+    expect(fetchMock.mock.calls[0][0]).toBe("https://kv.example");
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({ Authorization: "Bearer kv-token" });
+  });
+
   it("reads the Vercel integration's variable names", async () => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");

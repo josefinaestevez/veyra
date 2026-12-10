@@ -23,6 +23,11 @@ const appEnv = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase.anonKey,
   GEMINI_API_KEY: "e2e-fake-key",
   RESEND_API_KEY: "",
+  // Blank, so a local .env file cannot point the run at a real rate limit store.
+  UPSTASH_REDIS_REST_URL: "",
+  UPSTASH_REDIS_REST_TOKEN: "",
+  KV_REST_API_URL: "",
+  KV_REST_API_TOKEN: "",
   NEXT_PUBLIC_URL: baseURL,
 };
 

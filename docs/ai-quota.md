@@ -4,7 +4,7 @@ On top of the per-IP limits, Gemini calls share an app-wide sliding-window cap o
 
 ## Shared limits
 
-The Gemini cap and the per-IP limits on `/api/reading` and `/api/feedback` are counted in Upstash Redis (`src/lib/shared-limit.ts`), so they hold across serverless instances. Keys are prefixed with `VERCEL_ENV`, so preview and local runs do not spend production's budget. IP addresses are stored only as keyed hashes, and every key expires with its window.
+The Gemini cap and the per-IP limits on `/api/reading` and `/api/feedback` are counted in Upstash Redis (`src/lib/shared-limit.ts`), so they hold across serverless instances. Keys are prefixed with `VERCEL_ENV`, so preview and local runs do not spend production's budget. That also means each environment gets its own Gemini cap: give Preview and Development a different `GEMINI_API_KEY` project from Production, or their calls add to production's Google quota without being counted against its cap. IP addresses are stored only as keyed hashes, and every key expires with its window.
 
 Without the store's env vars, or when it fails or takes more than 1 second, each instance counts in memory instead, so requests keep working but the limits are per instance. Failures are logged as "Rate limit store unavailable". The per-account limit on saved readings is always in memory.
 

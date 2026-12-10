@@ -689,7 +689,7 @@ export const translations: Record<Language, Translations> = {
           heading: "Dónde están los datos",
           paragraphs: [
             "La aplicación está alojada en Vercel y sus datos están en Supabase. El código de Veyra es público; los datos de las personas usuarias no.",
-            "Para evitar abusos, una versión cifrada de tu dirección IP se conserva unos minutos en Upstash para contar las peticiones recientes.",
+            "Para evitar abusos, un código derivado de tu dirección IP (no la dirección en sí) se conserva unos minutos en Upstash para contar las peticiones recientes.",
           ],
         },
       ],
