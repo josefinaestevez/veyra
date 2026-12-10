@@ -162,6 +162,7 @@ test("the old Spanish /es/the-tarot URLs redirect permanently to /es/cards", asy
     ["/es/the-tarot", "/es/cards"],
     ["/es/the-tarot?q=fool", "/es/cards?q=fool"],
     ["/es/the-tarot/the-fool", "/es/cards/the-fool"],
+    ["/es/the-tarot/the-fool/opengraph-image", "/es/cards/the-fool/opengraph-image"],
   ]) {
     const response = await request.get(from, { maxRedirects: 0 });
     expect(response.status(), from).toBe(308);

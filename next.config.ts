@@ -16,8 +16,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // The card browser moved from /the-tarot to /cards (#183); keep old and shared links working.
     // Redirects run before the proxy, so the Spanish URLs need their own entries: without
-    // them, /es/the-tarot reaches the proxy, which strips /es and the English redirect then
-    // drops the language (#210). They come first so they match before the English ones.
+    // them, /es/the-tarot reached the proxy, which strips /es, and it ended up a 404 on
+    // Vercel (and the English /cards on a local `next start`) (#210).
     return [
       { source: "/es/the-tarot", destination: "/es/cards", permanent: true },
       { source: "/es/the-tarot/:path*", destination: "/es/cards/:path*", permanent: true },
