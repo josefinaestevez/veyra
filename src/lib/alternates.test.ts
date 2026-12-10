@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BASE_URL } from "@/lib/site";
+import { alt, contentType, size } from "@/app/opengraph-image";
 import { SHARE_IMAGE, absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "./alternates";
 
 describe("absoluteUrl", () => {
@@ -53,10 +54,19 @@ describe("openGraphFor", () => {
 });
 
 describe("share image", () => {
-  it("is the one static image, on Open Graph and Twitter", () => {
-    expect(SHARE_IMAGE.url).toBe("/opengraph-image");
+  it("is the one static image, described as the image file says", () => {
+    expect(SHARE_IMAGE).toEqual({
+      url: expect.stringMatching(/^\/opengraph-image\?v=/),
+      ...size,
+      alt,
+      type: contentType,
+    });
+  });
+
+  it("is on Open Graph and Twitter, with the large card", () => {
     expect(openGraphFor("/cards/the-fool", "en", { title: "t", description: "d" }).images).toEqual([SHARE_IMAGE]);
     expect(twitterFor({ title: "t", description: "d" })).toEqual({
+      card: "summary_large_image",
       title: "t",
       description: "d",
       images: [SHARE_IMAGE],

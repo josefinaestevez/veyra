@@ -140,6 +140,7 @@ for (const path of ["/privacy", "/cards", "/cards/the-fool", "/learn", "/learn/w
     const url = new URL(ogImage!);
     // One static image for every page, not one rendered per route (#216).
     expect(url.pathname).toBe("/opengraph-image");
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
     const response = await request.get(url.pathname + url.search);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toBe("image/png");
