@@ -34,7 +34,7 @@ Date: 2026-12-10. Run after the merges (`a242f94..88758f7`), so the changes were
 | T3 | Refused calls are not counted in either window | must | auto (local) | pass |
 | T4 | A refused reading makes no model call and uses no Gemini budget | must | auto (local) | pass |
 | T5 | Store answers 500: per-minute limit holds in memory | must | auto (local) | pass |
-| T6 | Store hangs: 3 requests wait 1 s, then the store is skipped; one probe after 30 s | must | auto (local) | pass |
+| T6 | Store hangs: 3 requests wait 1 s, then the store is skipped; after 30 s the next request tries it again (sent one at a time; a burst would all try) | must | auto (local) | pass |
 | T7 | Store recovers: limits are shared across instances again | must | auto (local) | pass |
 | T8 | Daily limit also holds in memory | should | auto (unit) | pass |
 | T9 | Reading page shows the limit message (EN/ES, 320 and 1280 px), focus on Try again | must | auto (browser, real server) | pass |
