@@ -23,6 +23,8 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  *   Components can't set cookies.
  */
 export async function proxy(request: NextRequest) {
+  // TEMP(#214): count proxy runs per request on the Vercel preview. Removed before merge.
+  console.log("[proxy-run]", request.nextUrl.pathname, request.headers.get(LANGUAGE_HEADER));
   const prefixed = hasLanguagePrefix(request.nextUrl.pathname);
   // Next.js runs the proxy again on the path a rewrite leads to. That second
   // run is unprefixed and carries the header the first one set: keep the
