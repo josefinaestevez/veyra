@@ -15,7 +15,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     // The card browser moved from /the-tarot to /cards (#183); keep old and shared links working.
+    // Redirects run before the proxy, so the Spanish URLs need their own entries: without
+    // them, /es/the-tarot reaches the proxy, which strips /es and the English redirect then
+    // drops the language (#210). They come first so they match before the English ones.
     return [
+      { source: "/es/the-tarot", destination: "/es/cards", permanent: true },
+      { source: "/es/the-tarot/:path*", destination: "/es/cards/:path*", permanent: true },
       { source: "/the-tarot", destination: "/cards", permanent: true },
       { source: "/the-tarot/:path*", destination: "/cards/:path*", permanent: true },
     ];
