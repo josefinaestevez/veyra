@@ -122,10 +122,12 @@ describe("shared limits", () => {
 
   it("counts in memory without calling out when no store is configured", async () => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     const { fetchMock } = fakeStore();
     const take = createSharedCap("gemini", [MINUTE]);
     expect([await take(0), await take(0), await take(0)]).toEqual([0, 0, 60]);
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(console.warn).toHaveBeenCalledWith("Rate limit store half configured, counting in memory");
   });
 
   it.each([

@@ -6,7 +6,9 @@ On top of the per-IP limits, Gemini calls share an app-wide sliding-window cap o
 
 The Gemini cap and the per-IP limits on `/api/reading` and `/api/feedback` are counted in Upstash Redis (`src/lib/shared-limit.ts`), so they hold across serverless instances. Keys are prefixed with `VERCEL_ENV`, so preview and local runs do not spend production's budget. That also means each environment gets its own Gemini cap: give Preview and Development a different `GEMINI_API_KEY` project from Production, or their calls add to production's Google quota without being counted against its cap. IP addresses are stored only as keyed hashes, and every key expires with its window.
 
-Without the store's env vars, or when it fails or takes more than 1 second, each instance counts in memory instead, so requests keep working but the limits are per instance. Failures are logged as "Rate limit store unavailable". The per-account limit on saved readings is always in memory.
+Without the store's env vars, or when it fails or takes more than 1 second, each instance counts in memory instead, so requests keep working but the limits are per instance. Failures are logged as "Rate limit store unavailable", and a URL or token set without its partner as "Rate limit store half configured".
+
+Each instance remembers a refusal until its retry time (up to 24 hours for the daily cap), so after deleting keys in Upstash to lift a block, redeploy too. The per-account limit on saved readings is always in memory.
 
 **Setup:** in Vercel, add the Upstash for Redis integration (Marketplace, free plan) to the project and redeploy. It sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Outside Vercel, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 

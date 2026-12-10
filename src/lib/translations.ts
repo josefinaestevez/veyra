@@ -389,7 +389,7 @@ export const translations: Record<Language, Translations> = {
           heading: "Where data lives",
           paragraphs: [
             "The app is hosted on Vercel and its data is in Supabase. The code of Veyra is public; user data is not.",
-            "To prevent abuse, a scrambled form of your IP address is kept for a few minutes in Upstash to count recent requests.",
+            "To prevent abuse, a code derived from your IP address (not the address itself) is kept for a few minutes in Upstash to count recent requests.",
           ],
         },
       ],

@@ -7,6 +7,8 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Blank, so variables exported in the shell cannot point tests at a real rate limit store.
+    env: { UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "" },
     // Node 25+ has its own localStorage and sessionStorage (undefined without
     // --localstorage-file), which hide jsdom's in the hook tests. Turned off so
     // jsdom's are used; the flag also exists on older Node.

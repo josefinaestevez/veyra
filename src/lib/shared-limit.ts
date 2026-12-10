@@ -48,6 +48,9 @@ function storeConfig(): { url: string; token: string } | null {
   ]) {
     if (url && token) return { url, token };
   }
+  if (env.UPSTASH_REDIS_REST_URL || env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_URL || env.KV_REST_API_TOKEN) {
+    console.warn("Rate limit store half configured, counting in memory");
+  }
   return null;
 }
 
