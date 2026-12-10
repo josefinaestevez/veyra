@@ -97,6 +97,8 @@ export interface Translations {
   };
   /** Footer link to the tip jar, shown when NEXT_PUBLIC_KOFI_URL is set. */
   supportLink: string;
+  /** Read after a link that opens in a new tab, for screen readers only. */
+  opensInNewTab: string;
   privacy: {
     footerLink: string;
     /** The line under the sign-up form that links to the privacy page. */
@@ -352,6 +354,7 @@ export const translations: Record<Language, Translations> = {
       faceDown: "face-down card, press to reveal",
     },
     supportLink: "Support Veyra",
+    opensInNewTab: "(opens in a new tab)",
     privacy: {
       footerLink: "Privacy",
       signUpNote: "How we handle your data is explained in our",
@@ -656,6 +659,7 @@ export const translations: Record<Language, Translations> = {
       faceDown: "carta boca abajo, pulsa para revelarla",
     },
     supportLink: "Apoya Veyra",
+    opensInNewTab: "(se abre en una pestaña nueva)",
     privacy: {
       footerLink: "Privacidad",
       signUpNote: "Cómo tratamos tus datos se explica en nuestra",

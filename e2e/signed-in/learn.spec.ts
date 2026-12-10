@@ -21,17 +21,19 @@ test("a lesson is marked as done, kept across visits and shown in the list, and 
   await signIn(page, account);
 
   await page.goto(`/learn/${first.id}`);
-  const mark = page.getByRole("button", { name: "Mark as done" });
+  // A toggle with one name: only its pressed state changes.
+  const mark = page.getByRole("button", { name: "Mark as done", pressed: false });
   await expect(mark).toBeVisible();
   await expectNoA11yViolations(page, "lesson, signed in");
 
   await mark.click();
-  await expect(page.getByRole("button", { name: "✓ Done" })).toBeVisible();
+  const done = page.getByRole("button", { name: "Mark as done", pressed: true });
+  await expect(done).toBeVisible();
   await expect.poll(() => doneLessons(admin, account.id)).toEqual([first.id]);
 
   // It is still done after a reload, and in the list, with the count.
   await page.reload();
-  await expect(page.getByRole("button", { name: "✓ Done" })).toBeVisible();
+  await expect(done).toBeVisible();
   await page.goto("/learn");
   await expect(page.getByText(`1 of ${LESSONS.length} lessons done`)).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(first.en.title) }).getByText("Done")).toBeVisible();
@@ -45,8 +47,8 @@ test("a lesson is marked as done, kept across visits and shown in the list, and 
 
   // Undo.
   await page.goto(`/learn/${first.id}`);
-  await page.getByRole("button", { name: "✓ Done" }).click();
-  await expect(page.getByRole("button", { name: "Mark as done" })).toBeVisible();
+  await page.getByRole("button", { name: "Mark as done", pressed: true }).click();
+  await expect(page.getByRole("button", { name: "Mark as done", pressed: false })).toBeVisible();
   await expect.poll(() => doneLessons(admin, account.id)).toEqual([]);
 });
 
@@ -76,7 +78,7 @@ test("a change that can't be saved is undone and says so", async ({ page, admin,
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
     "We couldn't save your progress. Please try again."
   );
-  await expect(page.getByRole("button", { name: "Mark as done" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark as done", pressed: false })).toBeVisible();
   expect(await doneLessons(admin, account.id)).toEqual([]);
 
   // The error belongs to that lesson: moving on to the next one (same page session) doesn't show it.
