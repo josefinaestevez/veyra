@@ -157,6 +157,19 @@ test("the old /the-tarot URLs redirect permanently to /cards", async ({ request 
   }
 });
 
+test("the old Spanish /es/the-tarot URLs redirect permanently to /es/cards", async ({ request }) => {
+  for (const [from, to] of [
+    ["/es/the-tarot", "/es/cards"],
+    ["/es/the-tarot?q=fool", "/es/cards?q=fool"],
+    ["/es/the-tarot/the-fool", "/es/cards/the-fool"],
+    ["/es/the-tarot/the-fool/opengraph-image", "/es/cards/the-fool/opengraph-image"],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(308);
+    expect(response.headers()["location"], from).toBe(to);
+  }
+});
+
 const CANONICALS = ["/", "/cards", "/cards/the-fool", "/learn", "/learn/what-tarot-is", "/privacy"];
 
 /** The path of an absolute URL, with a lone "/" for the home page. */
