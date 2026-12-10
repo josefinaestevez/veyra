@@ -1,6 +1,6 @@
 # Codebase audit: Veyra
 
-2026-12-10, `main` at `219cdbe`. Analysis only. Replaces the 2026-12-07 report, whose findings (#142–#145) are all fixed. This pass focuses on what shipped since and had no review yet: the Upstash rate limiter (`lib/shared-limit.ts`), Spanish under `/es` (`proxy.ts`), hreflang and the sitemap, the Content-Security-Policy, lessons with progress, and the Ko-fi link. The rest of the app was re-read for regressions only.
+2026-12-10, `main` at `219cdbe`. Analysis only. Replaces the 2026-12-07 report, whose findings (#142–#145) are all fixed. This pass focuses on what shipped since and had no review yet: the Upstash rate limiter (`lib/shared-limit.ts`), Spanish under `/es` (`proxy.ts`), hreflang and the sitemap, the Content-Security-Policy, lessons with progress, and the Ko-fi link. The rest of the app was re-read for regressions only. Findings are filed as P2 issues #214–#219.
 
 Open issues not repeated here: #210 (`/es/the-tarot` is a 404, being fixed in `src/proxy.ts` now), #211 (redirect signed-out visitors of private pages to sign-in) and #7 (shared auth package).
 
@@ -18,15 +18,15 @@ An interviewer would notice:
 
 ## 2. Findings
 
-| ID  | Area          | Finding                                                                                         | Location                                                                                      | Severity | Effort |
+| ID  | Issue | Area          | Finding                                                                                         | Location                                                                                      | Severity | Effort |
 | --- | ------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------- | ------ |
-| F1  | Correctness   | The proxy trusts a client-sent language header, for a second proxy run that doesn't happen      | `src/proxy.ts:28-31`, `:74`; `README.md:138`; `src/proxy.test.ts:142-188`                     | Low      | S      |
-| F2  | Routing / SEO | `/es/...` serves files that aren't pages (`/es/sitemap.xml`, `/es/robots.txt`, icons) with 200  | `src/proxy.ts:36`, `:91-93`                                                                   | Low      | S      |
-| F3  | Scalability   | Card and lesson share images are rendered again on every request, and are all the same picture | `src/app/cards/[id]/opengraph-image.tsx`, `src/app/learn/[lesson]/opengraph-image.tsx`        | Low      | S      |
-| F4  | Accessibility | "Mark as done" is a toggle without a pressed state; pressing "✓ Done" silently unmarks          | `src/components/lessons/LessonProgressViews.tsx:88-93`                                        | Low      | S      |
-| F5  | Accessibility | The Ko-fi link opens a new tab without saying so                                                | `src/components/ui/Footer.tsx:21-25`                                                          | Low      | S      |
-| F6  | Security      | The CSP has no violation reporting, so a policy that breaks a page in production goes unseen    | `src/lib/csp.ts:27-40`                                                                        | Low      | M      |
-| F7  | Readability   | The proxy's list of "routes that read the session" is out of date since lesson progress         | `src/proxy.ts:95-102`                                                                         | Low      | S      |
+| F1  | #214 | Correctness   | The proxy trusts a client-sent language header, for a second proxy run that doesn't happen      | `src/proxy.ts:28-31`, `:74`; `README.md:138`; `src/proxy.test.ts:142-188`                     | Low      | S      |
+| F2  | #215 | Routing / SEO | `/es/...` serves files that aren't pages (`/es/sitemap.xml`, `/es/robots.txt`, icons) with 200  | `src/proxy.ts:36`, `:91-93`                                                                   | Low      | S      |
+| F3  | #216 | Scalability   | Card and lesson share images are rendered again on every request, and are all the same picture | `src/app/cards/[id]/opengraph-image.tsx`, `src/app/learn/[lesson]/opengraph-image.tsx`        | Low      | S      |
+| F4  | #217 | Accessibility | "Mark as done" is a toggle without a pressed state; pressing "✓ Done" silently unmarks          | `src/components/lessons/LessonProgressViews.tsx:88-93`                                        | Low      | S      |
+| F5  | #217 | Accessibility | The Ko-fi link opens a new tab without saying so                                                | `src/components/ui/Footer.tsx:21-25`                                                          | Low      | S      |
+| F6  | #218 | Security      | The CSP has no violation reporting, so a policy that breaks a page in production goes unseen    | `src/lib/csp.ts:27-40`                                                                        | Low      | M      |
+| F7  | #219 | Readability   | The proxy's list of "routes that read the session" is out of date since lesson progress         | `src/proxy.ts:95-102`                                                                         | Low      | S      |
 
 Checked and not a finding:
 
