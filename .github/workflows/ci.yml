@@ -6,6 +6,9 @@ on:
     paths-ignore: ["**.md", "docs/**"]
   pull_request:
 
+permissions:
+  contents: read
+
 # A newer push to a PR cancels its older run; runs on main always finish.
 concurrency:
   group: ci-${{ github.ref }}
