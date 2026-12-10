@@ -15,7 +15,8 @@ export function createRateLimiter({ windowMs, maxKeys = 10_000 }: { windowMs: nu
     }
   }
 
-  return function check(key: string, limit: number, now = Date.now()): number {
+  /** With `record` false, only asks: the call uses up no budget. */
+  return function check(key: string, limit: number, now = Date.now(), record = true): number {
     sweep(now);
     const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs);
 
@@ -24,6 +25,7 @@ export function createRateLimiter({ windowMs, maxKeys = 10_000 }: { windowMs: nu
       return Math.ceil((recent[0] + windowMs - now) / 1000);
     }
 
+    if (!record) return 0;
     recent.push(now);
     hits.delete(key);
     if (hits.size >= maxKeys) hits.delete(hits.keys().next().value!);

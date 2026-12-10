@@ -69,7 +69,7 @@ describe("shared limits", () => {
 
   it("returns 429 per IP without sending the address to the store", async () => {
     const { commands } = fakeStore();
-    const limit = createIpLimit("reading", MINUTE);
+    const limit = createIpLimit("reading", [MINUTE]);
     expect(await limit(requestFrom("203.0.113.7"))).toBeNull();
     expect(await limit(requestFrom("203.0.113.7"))).toBeNull();
 
@@ -82,7 +82,7 @@ describe("shared limits", () => {
 
   it("gives callers without an IP one tighter bucket", async () => {
     const { commands } = fakeStore();
-    const limit = createIpLimit("reading", MINUTE);
+    const limit = createIpLimit("reading", [MINUTE]);
     expect(await limit(requestFrom())).toBeNull();
     expect((await limit(requestFrom()))?.status).toBe(429);
     expect(commands[0][3]).toBe("veyra:local:reading:unknown:60000");
@@ -108,6 +108,25 @@ describe("shared limits", () => {
     await createSharedCap("gemini", [MINUTE])();
     expect(fetchMock.mock.calls[0][0]).toBe("https://kv.example");
     expect(fetchMock.mock.calls[0][1].headers).toEqual({ Authorization: "Bearer kv-token" });
+  });
+
+  it("applies a daily per-IP limit in memory, without charging it for per-minute refusals", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const limit = createIpLimit("reading", [MINUTE, { windowMs: 86_400_000, limit: 3 }]);
+    const status = async () => (await limit(requestFrom("203.0.113.9")))?.status ?? 200;
+
+    expect([await status(), await status(), await status()]).toEqual([200, 200, 429]);
+    vi.setSystemTime(60_000);
+    expect([await status(), await status()]).toEqual([200, 429]);
+    // Both windows are full now: every refusal reports the longer wait.
+    for (let i = 0; i < 3; i++) {
+      const refused = await limit(requestFrom("203.0.113.9"));
+      expect(refused?.headers.get("Retry-After")).toBe("86340");
+    }
+    vi.useRealTimers();
   });
 
   it("reads the Vercel integration's variable names", async () => {

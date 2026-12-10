@@ -12,6 +12,17 @@ export class BusyError extends Error {
   }
 }
 
+/** Error the app's per-IP limits send with a 429 (lib/shared-limit). */
+export const LIMIT_ERROR = "Too many requests";
+
+/** This caller is over the per-IP reading limit, for a minute or for the day. */
+export class LimitError extends Error {
+  constructor() {
+    super("limit");
+    this.name = "LimitError";
+  }
+}
+
 /** Error code for a request that got no answer within the client timeout. */
 export const TIMEOUT_ERROR = "timeout";
 
@@ -25,12 +36,13 @@ export class TimeoutError extends Error {
 
 async function requestError(response: Response, label: string): Promise<Error> {
   const message = await response.text().catch(() => "Unknown error");
-  if (response.status === 503) {
-    try {
-      if ((JSON.parse(message) as { error?: unknown }).error === BUSY_ERROR) return new BusyError();
-    } catch {
-      // Not our JSON error body; fall through to the generic error.
-    }
+  // Matched on the body too: not every 429 or 503 on the way is the app's own.
+  try {
+    const { error } = JSON.parse(message) as { error?: unknown };
+    if (response.status === 429 && error === LIMIT_ERROR) return new LimitError();
+    if (response.status === 503 && error === BUSY_ERROR) return new BusyError();
+  } catch {
+    // Not our JSON error body; fall through to the generic error.
   }
   return new Error(`${label} request failed (${response.status}): ${message}`);
 }

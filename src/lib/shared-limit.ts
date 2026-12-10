@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { LIMIT_ERROR } from "@/lib/api";
 import { clientIp, createGlobalCap, createRateLimiter } from "@/lib/rate-limit";
 
 /**
@@ -121,22 +122,27 @@ export function createSharedCap(name: string, windows: Window[]) {
  * purpose: malformed requests then count against the caller too, so garbage
  * floods are throttled as well.
  */
-export function createIpLimit(name: string, { windowMs, limit }: Window) {
-  const local = createRateLimiter({ windowMs });
+export function createIpLimit(name: string, windows: Window[]) {
+  // In memory each window has its own limiter.
+  const local = windows.map((window) => ({ ...window, check: createRateLimiter(window) }));
   const blocked: Blocked = new Map();
+
+  // Like the store's script: record only when every window allows the call.
+  function takeLocal(key: string, max: (limit: number) => number): number {
+    const ask = (record: boolean) =>
+      Math.max(...local.map(({ limit, check }) => check(key, max(limit), Date.now(), record)));
+    return ask(false) || ask(true);
+  }
 
   return async (request: Request): Promise<NextResponse | null> => {
     const ip = clientIp(request);
     // Requests without an IP share one bucket, so it gets a tighter budget.
     const key = ip ? hashIp(ip) : "unknown";
-    const max = ip ? limit : Math.ceil(limit / 2);
-    const retryAfter =
-      (await takeFromStore(`${name}:${key}`, [{ windowMs, limit: max }], Date.now(), blocked)) ?? local(key, max);
+    const max = (limit: number) => (ip ? limit : Math.ceil(limit / 2));
+    const scaled = windows.map(({ windowMs, limit }) => ({ windowMs, limit: max(limit) }));
+    const retryAfter = (await takeFromStore(`${name}:${key}`, scaled, Date.now(), blocked)) ?? takeLocal(key, max);
     if (retryAfter === 0) return null;
 
-    return NextResponse.json(
-      { error: "Too many requests" },
-      { status: 429, headers: { "Retry-After": String(retryAfter) } }
-    );
+    return NextResponse.json({ error: LIMIT_ERROR }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
   };
 }

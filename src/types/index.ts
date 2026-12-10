@@ -62,7 +62,7 @@ export type ReadingPhase =
   | "error";
 
 /** Why a reading request failed: out of quota, no answer in time, or anything else. */
-export type ReadingError = "busy" | "timeout" | "failed";
+export type ReadingError = "busy" | "limit" | "timeout" | "failed";
 
 export interface ReadingState {
   phase: ReadingPhase;

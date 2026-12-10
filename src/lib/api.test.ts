@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BusyError, fetchReading } from "./api";
+import { BusyError, LimitError, fetchReading } from "./api";
 import { spreadFromIds } from "./cards";
 
 const spread = spreadFromIds(["the-fool"])!;
@@ -14,6 +14,16 @@ describe("API client errors", () => {
   it("throws BusyError for a 503 busy response", async () => {
     stubFetch(503, '{"error":"busy"}');
     await expect(fetchReading(spread, "en", null)).rejects.toBeInstanceOf(BusyError);
+  });
+
+  it("throws LimitError for a 429", async () => {
+    stubFetch(429, '{"error":"Too many requests"}');
+    await expect(fetchReading(spread, "en", null)).rejects.toBeInstanceOf(LimitError);
+  });
+
+  it("does not treat an unrelated 429 as the reading limit", async () => {
+    stubFetch(429, "Too Many Requests");
+    await expect(fetchReading(spread, "en", null)).rejects.not.toBeInstanceOf(LimitError);
   });
 
   it("throws a generic error for other failures", async () => {

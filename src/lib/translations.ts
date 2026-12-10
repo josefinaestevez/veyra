@@ -41,6 +41,8 @@ export interface Translations {
     loadingSubtext: string;
     errorMessage: string;
     busyMessage: string;
+    /** Shown when this caller is over the per-minute or per-day reading limit. */
+    limitMessage: string;
     /** Shown when a reading request gets no answer in time. */
     timeoutMessage: string;
     tryAgain: string;
@@ -301,6 +303,8 @@ export const translations: Record<Language, Translations> = {
       loadingSubtext: "This may take a few seconds",
       errorMessage: "We couldn't get your reading. Please try again.",
       busyMessage: "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
+      limitMessage:
+        "You've asked for several readings in a short time. Wait a minute and try again; if it still doesn't work, try again in 24 hours.",
       timeoutMessage: "Veyra took too long to answer. Please try again.",
       tryAgain: "Try again",
     },
@@ -389,7 +393,7 @@ export const translations: Record<Language, Translations> = {
           heading: "Where data lives",
           paragraphs: [
             "The app is hosted on Vercel and its data is in Supabase. The code of Veyra is public; user data is not.",
-            "To prevent abuse, a code derived from your IP address (not the address itself) is kept for a few minutes in Upstash to count recent requests.",
+            "To prevent abuse, a code derived from your IP address (not the address itself) is kept for up to a day in Upstash to count recent requests.",
           ],
         },
       ],
@@ -601,6 +605,8 @@ export const translations: Record<Language, Translations> = {
       errorMessage: "No hemos podido obtener tu lectura. Inténtalo de nuevo.",
       busyMessage:
         "Veyra está descansando un momento — hay demasiadas lecturas ahora. Por favor, inténtalo de nuevo en un minuto.",
+      limitMessage:
+        "Has pedido varias lecturas en poco tiempo. Espera un minuto e inténtalo de nuevo; si sigue sin funcionar, vuelve a intentarlo en 24 horas.",
       timeoutMessage: "Veyra ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",
       tryAgain: "Intentar de nuevo",
     },
@@ -689,7 +695,7 @@ export const translations: Record<Language, Translations> = {
           heading: "Dónde están los datos",
           paragraphs: [
             "La aplicación está alojada en Vercel y sus datos están en Supabase. El código de Veyra es público; los datos de las personas usuarias no.",
-            "Para evitar abusos, un código derivado de tu dirección IP (no la dirección en sí) se conserva unos minutos en Upstash para contar las peticiones recientes.",
+            "Para evitar abusos, un código derivado de tu dirección IP (no la dirección en sí) se conserva hasta un día en Upstash para contar las peticiones recientes.",
           ],
         },
       ],
