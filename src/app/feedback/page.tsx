@@ -4,10 +4,11 @@ import { useState } from "react";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
+import { LIMIT_ERROR } from "@/lib/api";
 import { FeedbackRequest } from "@/types";
 
 type FeedbackType = FeedbackRequest["type"];
-type Status = "idle" | "sending" | "success" | "error";
+type Status = "idle" | "sending" | "success" | "limit" | "error";
 
 export default function FeedbackPage() {
   const { t } = useLanguage();
@@ -25,7 +26,10 @@ export default function FeedbackPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type, message, email: email.trim() || undefined }),
       });
-      setStatus(res.ok ? "success" : "error");
+      if (res.ok) return setStatus("success");
+      // Only the app's own 429 means "wait": a proxy can send one too.
+      const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+      setStatus(res.status === 429 && body?.error === LIMIT_ERROR ? "limit" : "error");
     } catch {
       setStatus("error");
     }
@@ -112,9 +116,9 @@ export default function FeedbackPage() {
             inputClassName="rounded-xl"
           />
 
-          {status === "error" && (
+          {(status === "error" || status === "limit") && (
             <p role="alert" className="font-sans text-arcana-danger text-sm">
-              {t.feedback.errorMessage}
+              {status === "limit" ? t.feedback.limitMessage : t.feedback.errorMessage}
             </p>
           )}
 
