@@ -3,9 +3,9 @@ import { generateJson, quotaErrorResponse } from "@/lib/gemini";
 import { parseBody, readingRequestSchema, readingResponseSchema } from "@/lib/schemas";
 import { DrawnCard } from "@/types";
 import { Language } from "@/lib/translations";
-import { createRateLimiter, rateLimit } from "@/lib/rate-limit";
+import { createIpLimit } from "@/lib/shared-limit";
 
-const limiter = createRateLimiter({ windowMs: 60_000 });
+const ipLimit = createIpLimit("reading", { windowMs: 60_000, limit: 10 });
 
 /**
  * Seconds the platform lets this route run. Gemini gets at most
@@ -78,7 +78,7 @@ function buildUserPrompt(cards: DrawnCard[], language: Language, intention: stri
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const limited = rateLimit(request, limiter, 10);
+  const limited = await ipLimit(request);
   if (limited) return limited;
 
   const parsed = await parseBody(request, readingRequestSchema);

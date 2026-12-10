@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 /**
  * Sliding-window rate limiter kept in memory. On serverless each instance
  * has its own window, so this is a best-effort guard rather than a quota.
@@ -46,23 +44,6 @@ export function clientIp(request: Request): string | null {
   const realIp = request.headers.get("x-real-ip")?.trim();
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
   return realIp || forwarded || null;
-}
-
-/**
- * Returns a 429 response when the caller is over `limit`, otherwise null.
- * Routes call this before validating the body on purpose: malformed requests
- * then count against the caller too, so garbage floods are throttled as well.
- */
-export function rateLimit(request: Request, limiter: RateLimiter, limit: number): NextResponse | null {
-  const ip = clientIp(request);
-  // Requests without an IP share one bucket, so it gets a tighter budget.
-  const retryAfter = ip ? limiter(ip, limit) : limiter("unknown", Math.ceil(limit / 2));
-  if (retryAfter === 0) return null;
-
-  return NextResponse.json(
-    { error: "Too many requests" },
-    { status: 429, headers: { "Retry-After": String(retryAfter) } }
-  );
 }
 
 /**

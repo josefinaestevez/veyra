@@ -66,7 +66,7 @@ describe("POST /api/reading", () => {
     expect(JSON.stringify(await response.json())).not.toContain("Payment");
   });
 
-  it("returns 503 busy when the instance-wide budget is spent", async () => {
+  it("returns 503 busy when the app's call budget is spent", async () => {
     rejectWith(new GeminiBusyError(42));
     const response = await POST(request());
     expect(response.status).toBe(503);
