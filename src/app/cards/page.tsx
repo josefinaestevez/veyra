@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { MAJOR_ARCANA } from "@/constants/majorArcana";
 import { WANDS, CUPS, SWORDS, PENTACLES } from "@/constants/minorArcana";
-import { alternatesFor, openGraphFor } from "@/lib/alternates";
+import { alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations } from "@/lib/translations";
 import { CardBrowser } from "./CardBrowser";
@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: cards.metaDescription,
     alternates: alternatesFor("/cards", language),
     openGraph: openGraphFor("/cards", language, { title: cards.title, description: cards.metaDescription }),
+    twitter: twitterFor({ title: cards.title, description: cards.metaDescription }),
   };
 }
 

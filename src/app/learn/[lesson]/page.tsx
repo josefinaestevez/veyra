@@ -5,7 +5,7 @@ import { buttonVariants } from "@josefinaestevez/ui";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";
 import { MarkDone } from "@/components/lessons/LessonProgressViews";
 import { LESSONS, getLesson } from "@/constants/lessons";
-import { absoluteUrl, alternatesFor, openGraphFor } from "@/lib/alternates";
+import { absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { BASE_URL } from "@/lib/site";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lesson: s
     description: summary,
     alternates: alternatesFor(`/learn/${lesson.id}`, language),
     openGraph: openGraphFor(`/learn/${lesson.id}`, language, { title, description: summary }),
-    twitter: { title, description: summary },
+    twitter: twitterFor({ title, description: summary }),
   };
 }
 

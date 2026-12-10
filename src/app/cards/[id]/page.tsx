@@ -3,7 +3,7 @@ import Image from "next/image";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";
-import { absoluteUrl, alternatesFor, openGraphFor } from "@/lib/alternates";
+import { absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { ALL_CARDS, cardKeywords, cardName } from "@/lib/cards";
 import { cardDescription } from "@/lib/cardDescriptions";
 import { getRequestLanguage } from "@/lib/request-language";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description,
     alternates: alternatesFor(`/cards/${card.id}`, language),
     openGraph: openGraphFor(`/cards/${card.id}`, language, { title: shareTitle, description }),
-    twitter: { title: shareTitle, description },
+    twitter: twitterFor({ title: shareTitle, description }),
   };
 }
 

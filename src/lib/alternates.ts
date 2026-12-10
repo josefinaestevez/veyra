@@ -1,7 +1,25 @@
 import type { Metadata } from "next";
+import { alt, contentType, size } from "@/app/opengraph-image";
 import { localizedHref } from "@/lib/localized-href";
 import { BASE_URL } from "@/lib/site";
 import type { Language } from "@/lib/translations";
+
+/**
+ * The one share image (src/app/opengraph-image.tsx), prerendered at build time.
+ * Pages that set their own `openGraph` or `twitter` replace the file-based image,
+ * so they name it here instead of re-exporting the file per route, which made
+ * card and lesson images render again on every request (#216).
+ *
+ * Social sites cache an image by its URL: change SHARE_IMAGE_VERSION whenever the
+ * picture changes, so they fetch the new one.
+ */
+const SHARE_IMAGE_VERSION = "1";
+export const SHARE_IMAGE = {
+  url: `/opengraph-image?v=${SHARE_IMAGE_VERSION}`,
+  ...size,
+  alt,
+  type: contentType,
+};
 
 /** The Open Graph locale of each language. */
 export const OG_LOCALES: Record<Language, string> = { en: "en_US", es: "es_ES" };
@@ -44,5 +62,18 @@ export function openGraphFor(
     locale: OG_LOCALES[language],
     siteName: "Veyra",
     type: "website",
+    images: [SHARE_IMAGE],
   };
+}
+
+/** `twitter` for a page that sets its own title and description, with the share image. */
+export function twitterFor({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}): NonNullable<Metadata["twitter"]> {
+  // A page's `twitter` replaces the layout's, so the card type is repeated here.
+  return { card: "summary_large_image", title, description, images: [SHARE_IMAGE] };
 }

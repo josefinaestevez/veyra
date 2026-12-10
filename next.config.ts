@@ -23,6 +23,12 @@ const nextConfig: NextConfig = {
       { source: "/es/the-tarot/:path*", destination: "/es/cards/:path*", permanent: true },
       { source: "/the-tarot", destination: "/cards", permanent: true },
       { source: "/the-tarot/:path*", destination: "/cards/:path*", permanent: true },
+      // Pages share one static image now (#216); send links to the old per-route images there.
+      ...["/cards", "/cards/:id", "/learn", "/learn/:lesson", "/privacy"].map((page) => ({
+        source: `${page}/opengraph-image`,
+        destination: "/opengraph-image",
+        permanent: true,
+      })),
     ];
   },
   async headers() {
