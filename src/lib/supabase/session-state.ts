@@ -9,7 +9,8 @@ import { isAuthSessionMissingError } from "@supabase/supabase-js";
  *
  * A session whose email isn't confirmed counts as signed out (#224). With
  * "Confirm email" on, Supabase gives such an account no session at all; this
- * keeps private pages and API routes closed if the setting is ever turned off.
+ * keeps the app's private pages and API routes closed if the setting is ever
+ * turned off (row-level security doesn't check it).
  */
 export type SessionState = "signedIn" | "signedOut" | "unknown";
 

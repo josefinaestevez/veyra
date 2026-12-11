@@ -19,7 +19,7 @@ import {
   type AuthModalView,
 } from "@/lib/auth-modal";
 import { forgetPendingReadings } from "@/lib/pending-reading";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { confirmedUser, sessionState } from "@/lib/supabase/session-state";
 
 interface AuthContextValue {
   user: User | null;
@@ -90,7 +90,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // server treats it (#224).
     supabase.auth
       .getUser()
-      .then(({ data }) => setUser(confirmedUser(data.user)))
+      .then(({ data, error }) => {
+        // When Supabase Auth can't answer (offline, 5xx, 429), getUser()
+        // resolves with no user: keep what onAuthStateChange reported.
+        if (sessionState({ user: data.user, error }) !== "unknown") setUser(confirmedUser(data.user));
+      })
       // Keep what onAuthStateChange reported; the page must not wait forever.
       .catch(() => {})
       .finally(() => setIsLoadingAuth(false));

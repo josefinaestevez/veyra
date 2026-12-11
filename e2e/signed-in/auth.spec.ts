@@ -139,9 +139,9 @@ test("a new email account opens private pages only once its email is confirmed (
     await form.getByRole("button", { name: "Send the email again" }).click();
     await expect(form.getByRole("status")).toHaveText(/we've sent the link again/);
 
-    // The newest link (the one sent again) confirms the email, signs the
+    // The newest of the two links (the one sent again) confirms the email, signs the
     // reader in and returns to the journal, in this browser (PKCE).
-    const link = await linkInEmailTo(email, /confirm/i);
+    const link = await linkInEmailTo(email, /confirm/i, { count: 2 });
     await page.goto(link);
     await expect(page).toHaveURL(/\/journal$/);
     await expect(page.getByRole("heading", { level: 1, name: "Your journal" })).toBeVisible();

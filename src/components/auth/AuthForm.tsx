@@ -147,7 +147,11 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
           authReturn.settleSignUp?.(
             !result || result.error || isStandIn(result.data.user)
               ? null
-              : { userId: result.data.user?.id ?? null, signedIn: Boolean(result.data.session) }
+              : {
+                  userId: result.data.user?.id ?? null,
+                  // A session whose email isn't confirmed is no sign-in (see below).
+                  signedIn: Boolean(result.data.session) && isConfirmed(result.data.user),
+                }
           );
         }
         const { data, error } = result;
@@ -159,6 +163,9 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
         // With a confirmed session the reader is signed in (see AuthContext);
         // otherwise the email still has to be confirmed.
         if (!data.session || !isConfirmed(data.user)) {
+          // Only if "Confirm email" is ever off: the server won't accept this
+          // session, so don't keep it (#224).
+          if (data.session) await supabase.auth.signOut({ scope: "local" });
           setMessage(text.authModal.checkEmail);
           setUnconfirmed({ email, returnTo });
         }

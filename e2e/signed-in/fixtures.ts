@@ -127,9 +127,10 @@ interface MailpitSearch {
 
 /**
  * The first link in the newest email Supabase Auth sent to `to`, read from
- * the local mail catcher (Mailpit's API). Waits for the email to arrive.
+ * the local mail catcher (Mailpit's API). Waits for the email to arrive, and
+ * for `count` matching emails when an earlier one is already there.
  */
-export async function linkInEmailTo(to: string, subject: RegExp): Promise<string> {
+export async function linkInEmailTo(to: string, subject: RegExp, { count = 1 } = {}): Promise<string> {
   const { mailUrl } = localSupabase();
   let id: string | undefined;
   await expect
@@ -138,7 +139,9 @@ export async function linkInEmailTo(to: string, subject: RegExp): Promise<string
         const response = await fetch(`${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
         if (!response.ok) return undefined;
         const { messages } = (await response.json()) as MailpitSearch;
-        id = messages.find((message) => subject.test(message.Subject))?.ID;
+        // Newest first.
+        const matching = messages.filter((message) => subject.test(message.Subject));
+        id = matching.length >= count ? matching[0].ID : undefined;
         return id;
       },
       { message: `email to ${to}`, timeout: 15_000 }
