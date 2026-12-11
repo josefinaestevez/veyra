@@ -11,6 +11,9 @@ export const LESSON_ACCESS: Record<string, "open" | "account"> = {
   "reading-three-cards": "open",
   // Phase 2: the Major Arcana.
   "the-major-arcana-journey": "account",
+  "major-arcana-building-a-self": "account",
+  "major-arcana-turning-inward": "account",
+  "major-arcana-letting-go": "account",
   // Phase 3: the Minor Arcana.
   "the-four-suits": "account",
   "the-suit-of-wands": "account",

@@ -1,5 +1,6 @@
 /** The tarot course: curated lessons in phases. Written by hand, in the voice of docs/voice.md. */
 
+import { MAJOR_ARCANA_LESSONS } from "./lessons-major-arcana";
 import { MINOR_ARCANA_LESSONS } from "./lessons-minor-arcana";
 
 export interface LessonText {
@@ -47,7 +48,12 @@ export const PHASES: Phase[] = [
   },
   {
     id: "the-major-arcana",
-    lessons: ["the-major-arcana-journey"],
+    lessons: [
+      "the-major-arcana-journey",
+      "major-arcana-building-a-self",
+      "major-arcana-turning-inward",
+      "major-arcana-letting-go",
+    ],
     en: { title: "The Major Arcana", summary: "The twenty-two cards of the big themes, read as one story." },
     es: {
       title: "Los Arcanos Mayores",
@@ -378,6 +384,7 @@ export const ALL_LESSONS: Lesson[] = [
       ],
     },
   },
+  ...MAJOR_ARCANA_LESSONS,
   ...MINOR_ARCANA_LESSONS,
 ];
 
