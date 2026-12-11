@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { JournalNotice } from "@/components/journal/JournalNotice";
-import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { JournalList } from "@/components/journal/JournalList";
 import { getRequestLanguage } from "@/lib/request-language";
+import { localizedHref } from "@/lib/localized-href";
+import { signInHref } from "@/lib/private-pages";
 import { savedReadingsLabel, translations } from "@/lib/translations";
 import { JOURNAL_LIST_COLUMNS, journalListResult, journalPageRange, parseJournalEntries } from "@/lib/journal";
 
@@ -15,24 +17,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function JournalPage() {
-  const t = translations[await getRequestLanguage()];
+  const language = await getRequestLanguage();
+  const t = translations[language];
   const text = t.journal;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Signed out: ask to sign in here rather than sending the visitor away.
-  if (!user) {
-    return (
-      <HeaderLayout>
-        <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl">{text.title}</h1>
-          <JournalSignIn />
-        </main>
-      </HeaderLayout>
-    );
-  }
+  // Signed out: the proxy sends visitors to the sign-in page (#211). This is
+  // the backstop for requests it skips, such as link prefetches.
+  if (!user) redirect(signInHref(localizedHref("/journal", language), language));
 
   // The first page only, plus the exact total for the count; "Load more" fetches the rest.
   const { data, error, count } = await supabase

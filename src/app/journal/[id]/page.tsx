@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
 import { Card } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { cardName, resolveDrawnCards } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
+import { localizedHref } from "@/lib/localized-href";
+import { signInHref } from "@/lib/private-pages";
 import { translations } from "@/lib/translations";
 import { isReadingId, journalEntryResult, parseSavedReading } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
-import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { ReadingDate } from "@/components/journal/ReadingDate";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
 import { paragraphs } from "@/lib/reading-text";
@@ -35,17 +36,9 @@ export default async function JournalEntryPage({ params }: { params: Promise<{ i
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Signed out: ask to sign in here; the entry shows once the session exists.
-  if (!user) {
-    return (
-      <HeaderLayout>
-        <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
-          <h1 className="font-serif text-arcana-parchment text-4xl">{text.title}</h1>
-          <JournalSignIn />
-        </main>
-      </HeaderLayout>
-    );
-  }
+  // Signed out: the proxy sends visitors to the sign-in page (#211). This is
+  // the backstop for requests it skips, such as link prefetches.
+  if (!user) redirect(signInHref(localizedHref(`/journal/${encodeURIComponent(id)}`, language), language));
 
   // A malformed id can't match a reading, and would make Postgres fail the uuid cast.
   if (!isReadingId(id)) notFound();

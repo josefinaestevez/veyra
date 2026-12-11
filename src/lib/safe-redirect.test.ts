@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { authCallbackUrl, authFailurePath, isResetPasswordPath, safeRedirectPath } from "./safe-redirect";
+import {
+  authCallbackUrl,
+  authFailurePath,
+  isResetPasswordPath,
+  safeRedirectPath,
+  signInReturnPath,
+} from "./safe-redirect";
 
 describe("safeRedirectPath", () => {
   it.each(["/", "/journal", "/journal/abc?tab=1#top", "/es", "/es/journal", "/es/reading?resume=abc#top"])(
@@ -57,7 +63,14 @@ describe("authFailurePath", () => {
     }
   );
 
-  it.each(["/", "/journal", "/cards?x=1", "/auth", "/auth/reset-password/x"])(
+  it.each([
+    ["/journal", "/sign-in?next=%2Fjournal&auth_error=1"],
+    ["/journal/abc?x=1", "/sign-in?next=%2Fjournal%2Fabc%3Fx%3D1&auth_error=1"],
+  ])("sends a failed sign-in for the private page %j back to its sign-in page", (next, target) => {
+    expect(authFailurePath(next)).toBe(target);
+  });
+
+  it.each(["/", "/journalist", "/cards?x=1", "/auth", "/auth/reset-password/x"])(
     "goes home with the error flag from %j",
     (next) => {
       expect(authFailurePath(next)).toBe("/?auth_error=1");
@@ -73,7 +86,8 @@ describe("Spanish pages", () => {
   });
 
   it("keeps a failed sign-in in Spanish", () => {
-    expect(authFailurePath("/es/journal")).toBe("/es?auth_error=1");
+    expect(authFailurePath("/es/journal")).toBe("/es/sign-in?next=%2Fes%2Fjournal&auth_error=1");
+    expect(authFailurePath("/es/cards")).toBe("/es?auth_error=1");
     expect(authFailurePath("/es/auth/reset-password")).toBe("/es/auth/reset-password?auth_error=1");
     expect(authFailurePath("/es/reading?resume=abc")).toBe("/es/reading?resume=abc&auth_error=1");
   });
@@ -83,4 +97,21 @@ describe("Spanish pages", () => {
     expect(isResetPasswordPath("/es/auth/reset-password")).toBe(true);
     expect(isResetPasswordPath("/es/journal")).toBe(false);
   });
+});
+
+describe("signInReturnPath", () => {
+  it.each(["/journal", "/journal/abc?x=1#top", "/es/journal", "/cards"])(
+    "returns to the same-origin path %j",
+    (next) => {
+      expect(signInReturnPath(next, "en")).toBe(next);
+    }
+  );
+
+  it.each([null, "", "//evil.com", "https://evil.com", "/\\evil.com", "/sign-in", "/es/sign-in?next=/journal"])(
+    "goes home in the page's language for %j",
+    (next) => {
+      expect(signInReturnPath(next, "en")).toBe("/");
+      expect(signInReturnPath(next, "es")).toBe("/es");
+    }
+  );
 });

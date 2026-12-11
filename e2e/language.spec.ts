@@ -214,8 +214,9 @@ test.describe("routes that are not language pages", () => {
       maxRedirects: 0,
     });
     expect([302, 307]).toContain(response.status());
-    // No code: the failure page, in the language of next.
-    expect(new URL(response.headers()["location"]).pathname).toBe("/es");
+    // No code: the failure page, in the language of next. For the journal
+    // that is its sign-in page (#211).
+    expect(new URL(response.headers()["location"]).pathname).toBe("/es/sign-in");
   });
 
   test("a sign-in return to an /es page works", async ({ request }) => {

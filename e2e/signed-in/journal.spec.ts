@@ -122,28 +122,57 @@ test("removing a reading deletes it from the database and the journal", async ({
   await expect(page.getByText("This reading isn't in your journal. It may have been deleted.")).toBeVisible();
 });
 
-test("a signed-out visitor to a journal entry signs in from the page and then sees it", async ({
+test("a signed-out visitor to a journal entry is sent to sign in, then lands on the entry", async ({
   page,
   admin,
   account,
 }) => {
   const id = await insertReading(admin, account.id, { title: "Behind The Sign-In", cardIds: ["the-star"] });
 
-  await page.goto(`/journal/${id}`);
-  const main = page.getByRole("main");
-  await expect(main.getByText("Sign in to see your journal.")).toBeVisible();
+  await page.goto(`/journal/${id}?from=email`);
+  await expect(page).toHaveURL((url) => url.pathname === "/sign-in");
   await expect(page.getByText("Behind The Sign-In")).toHaveCount(0);
 
+  const main = page.getByRole("main");
+  await main.getByRole("textbox", { name: "Email" }).fill(account.email);
+  await main.getByLabel("Password").fill(account.password);
   await main.getByRole("button", { name: "Sign in", exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("tab", { name: "Sign in", exact: true }).click();
-  await dialog.getByRole("textbox", { name: "Email" }).fill(account.email);
-  await dialog.getByLabel("Password").fill(account.password);
-  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
 
-  await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL(new RegExp(`/journal/${id}$`));
+  // Back on the page asked for, query included.
+  await expect(page).toHaveURL(new RegExp(`/journal/${id}\\?from=email$`));
   await expect(page.getByRole("heading", { level: 1, name: "Behind The Sign-In" })).toBeVisible();
+});
+
+test("the Spanish journal sends a signed-out visitor to the Spanish sign-in page and back", async ({
+  page,
+  account,
+}) => {
+  await page.goto("/es/journal");
+  await expect(page).toHaveURL((url) => url.pathname === "/es/sign-in");
+
+  const main = page.getByRole("main");
+  await main.getByRole("textbox", { name: "Correo electrónico" }).fill(account.email);
+  await main.getByLabel("Contraseña").fill(account.password);
+  await main.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/es\/journal$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Tu diario" })).toBeVisible();
+});
+
+test("a signed-in reader who opens the sign-in page goes straight to next, or home if next is unsafe", async ({
+  page,
+  account,
+}) => {
+  await page.goto("/");
+  await signIn(page, account);
+
+  await page.goto("/sign-in?next=%2Fjournal");
+  await expect(page).toHaveURL(/\/journal$/);
+
+  for (const next of ["//evil.com", "https://evil.com", "/\\evil.com"]) {
+    await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
+    await expect(page, next).toHaveURL(/^http:\/\/localhost:\d+\/$/);
+  }
 });
 
 test("the journal lists one page of readings and loads the rest on request, with a retry after a failure", async ({
