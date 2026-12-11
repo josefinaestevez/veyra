@@ -75,5 +75,8 @@ describe("buildUserPrompt", () => {
     expect(prompt).toContain('"¿Qué evito?"');
     expect(prompt).toContain("drawn from the full 78-card deck");
     expect(prompt).toContain("Balance of the spread: 1 Major Arcana, 2 Cups.");
+    // The model names cards in Spanish from these, not from the English names.
+    expect(prompt).toContain("- PRESENT: Ace of Cups (As de Copas) — Minor Arcana, Cups");
+    expect(prompt).toContain("Bastos, Copas, Espadas and Oros");
   });
 });

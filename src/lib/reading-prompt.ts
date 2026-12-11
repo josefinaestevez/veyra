@@ -1,4 +1,5 @@
 import type { Language } from "@/lib/translations";
+import { cardName } from "@/lib/cards";
 import { SPREADS, type ReadingType } from "@/lib/spreads";
 import type { Card, DrawnCard, Suit } from "@/types";
 
@@ -54,7 +55,7 @@ Field guidance:
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
 const SPANISH =
-  "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted). Use Spanish from Spain, not Latin American forms. Do not assume the reader's gender: prefer phrasing like 'cuando quieras' over 'cuando estés listo', and avoid gendered adjectives for the reader.\n\n";
+  "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted). Use Spanish from Spain, not Latin American forms. Do not assume the reader's gender: prefer phrasing like 'cuando quieras' over 'cuando estés listo', and avoid gendered adjectives for the reader. Name the cards with the Spanish names given in parentheses, and the suits as Bastos, Copas, Espadas and Oros, never in English.\n\n";
 
 /** What each reading type is for, and how many labels and interpretations to return. */
 const SPREAD_NOTES: Record<ReadingType, string> = {
@@ -119,7 +120,7 @@ export function buildUserPrompt({
   const cardLines = cards
     .map(
       ({ card, position }) =>
-        `- ${position.toUpperCase()}: ${card.name} — ${cardKind(card)} (keywords: ${card.keywords.join(", ")})`
+        `- ${position.toUpperCase()}: ${card.name}${language === "es" ? ` (${cardName(card, "es")})` : ""} — ${cardKind(card)} (keywords: ${card.keywords.join(", ")})`
     )
     .join("\n");
 
