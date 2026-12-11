@@ -247,7 +247,7 @@ export const ALL_LESSONS: Lesson[] = [
   {
     id: "reading-three-cards",
     cards: [],
-    tryReading: true,
+    tryReading: "reflection",
     en: {
       title: "Reading three cards",
       summary: "Past, present and future as threads of one story, not predictions.",
@@ -255,7 +255,8 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Three positions",
           paragraphs: [
-            "A Veyra reading uses three cards. Each sits in a position: past, present or future. The position gives the card a role in the story.",
+            "Veyra has four kinds of reading, from a single daily card to seven cards. Two of them, the reflection and the big picture, use three cards. Each card sits in a position: past, present or future. The position gives the card a role in the story.",
+            "The reflection draws from all 78 cards. The big picture draws only from the 22 Major Arcana, for bigger turning points. The last phase of the course helps you choose between them.",
           ],
         },
         {
@@ -274,7 +275,7 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Try it",
           paragraphs: [
-            "Set an intention and draw your three cards. Read them on your own first. Then compare with the reading Veyra gives you, and see where you agree.",
+            "Start a reflection. Add a question if you have one, or leave it empty for an open reading. Read your three cards on your own first. Then compare with the reading Veyra gives you, and see where you agree.",
           ],
         },
       ],
@@ -287,7 +288,8 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Tres posiciones",
           paragraphs: [
-            "Una lectura de Veyra usa tres cartas. Cada una ocupa una posición: pasado, presente o futuro. La posición le da a la carta un papel en la historia.",
+            "Veyra tiene cuatro tipos de lectura, desde una sola carta del día hasta siete cartas. Dos de ellos, la reflexión y la visión de conjunto, usan tres cartas. Cada una ocupa una posición: pasado, presente o futuro. La posición le da a la carta un papel en la historia.",
+            "La reflexión saca cartas de las 78. La visión de conjunto solo saca cartas de los 22 Arcanos Mayores, para los grandes momentos de cambio. La última fase del curso te ayuda a elegir entre ellas.",
           ],
         },
         {
@@ -306,7 +308,7 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Pruébalo",
           paragraphs: [
-            "Escribe una intención y saca tus tres cartas. Léelas primero por tu cuenta. Después compáralas con la lectura que te da Veyra y mira en qué coincides.",
+            "Empieza una reflexión. Añade una pregunta si tienes una, o déjala vacía para una lectura abierta. Lee primero tus tres cartas por tu cuenta. Después compáralas con la lectura que te da Veyra y mira en qué coincides.",
           ],
         },
       ],
