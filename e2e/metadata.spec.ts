@@ -13,9 +13,8 @@ const TITLES: [path: string, title: string][] = [
   ["/cards/the-magician", "The Magician · The cards · Veyra"],
   ["/feedback", "Feedback · Veyra"],
   ["/privacy", "Privacy · Veyra"],
-  // Signed out, the journal pages show a sign-in prompt under their own titles.
-  ["/journal", "Journal · Veyra"],
-  ["/journal/00000000-0000-4000-8000-000000000000", "Journal entry · Veyra"],
+  // Signed out, the journal pages redirect here (#211); their own titles are checked in e2e/signed-in/.
+  ["/sign-in", "Sign in · Veyra"],
   // Signed out, the reset page says the link is invalid or expired.
   ["/auth/reset-password", "Reset password · Veyra"],
   ["/no-such-page", "Page not found · Veyra"],
@@ -38,7 +37,7 @@ test("page titles follow the chosen language", async ({ page }) => {
   await expect(page).toHaveURL(/\/es$/);
   for (const [path, title] of [
     ["/es/reading", "Tu lectura · Veyra"],
-    ["/es/journal", "Diario · Veyra"],
+    ["/es/sign-in", "Iniciar sesión · Veyra"],
     ["/es/privacy", "Privacidad · Veyra"],
     ["/es/no-such-page", "Página no encontrada · Veyra"],
     ["/es/cards/no-such-card", "Carta no encontrada · Veyra"],
@@ -52,9 +51,11 @@ test("the server doesn't name its framework", async ({ request }) => {
   expect((await request.get("/")).headers()["x-powered-by"]).toBeUndefined();
 });
 
-test("the password reset page is not indexed", async ({ page }) => {
-  await page.goto("/auth/reset-password");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+test("the password reset and sign-in pages are not indexed", async ({ page }) => {
+  for (const path of ["/auth/reset-password", "/sign-in"]) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", /noindex/);
+  }
 });
 
 test("every page has a description", async ({ page }) => {

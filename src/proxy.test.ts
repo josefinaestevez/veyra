@@ -7,10 +7,15 @@ import { LANGUAGE_HEADER } from "@/lib/request-language";
 const runs = (url: string, headers?: Record<string, string>) => unstable_doesMiddlewareMatch({ config, url, headers });
 
 describe("proxy matcher", () => {
-  it.each(["/journal", "/journal/abc", "/auth/reset-password", "/auth/callback", "/api/readings", "/api/readings/abc"])(
-    "runs on %s, which reads the session",
-    (url) => expect(runs(url)).toBe(true)
-  );
+  it.each([
+    "/journal",
+    "/journal/abc",
+    "/auth/reset-password",
+    "/auth/callback",
+    "/sign-in",
+    "/api/readings",
+    "/api/readings/abc",
+  ])("runs on %s, which reads the session", (url) => expect(runs(url)).toBe(true));
 
   it.each(["/", "/reading", "/cards", "/cards/the-fool", "/privacy", "/feedback", "/not-a-page"])(
     "runs on the page %s, for the CSP",
@@ -97,6 +102,44 @@ describe("proxy without Supabase settings", () => {
     const response = await proxy(new NextRequest(`https://veyra.test${path}`));
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
+});
+
+describe("proxy private pages", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  // No session cookie: Supabase answers "no session" without a request.
+  const signedOut = (path: string, headers?: Record<string, string>) => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://proj.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
+    return proxy(new NextRequest(`https://veyra.test${path}`, { headers }));
+  };
+
+  it.each([
+    ["/journal", "/sign-in?next=%2Fjournal"],
+    ["/journal/abc?x=1", "/sign-in?next=%2Fjournal%2Fabc%3Fx%3D1"],
+    ["/es/journal", "/es/sign-in?next=%2Fes%2Fjournal"],
+    ["/es/journal/abc?x=1", "/es/sign-in?next=%2Fes%2Fjournal%2Fabc%3Fx%3D1"],
+  ])("sends a signed-out visitor from %s to %s with a 307", async (path, target) => {
+    const response = await signedOut(path);
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`https://veyra.test${target}`);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  // Next.js can run the proxy again on the path a rewrite leads to (see proxy.ts).
+  it("keeps the run after a Spanish rewrite in Spanish", async () => {
+    const response = await signedOut("/journal", { [LANGUAGE_HEADER]: "es" });
+    expect(response.headers.get("location")).toBe("https://veyra.test/es/sign-in?next=%2Fes%2Fjournal");
+  });
+
+  it.each(["/", "/journalist", "/reading", "/sign-in?next=%2Fjournal", "/auth/reset-password", "/api/readings"])(
+    "lets a signed-out visitor through to %s",
+    async (path) => {
+      const response = await signedOut(path);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("location")).toBeNull();
+    }
+  );
 });
 
 describe("proxy language", () => {

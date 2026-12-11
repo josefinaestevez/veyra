@@ -1,32 +1,39 @@
 import { test, expect } from "./fixtures";
 
-// Signed-out visitors to the journal stay on the page they asked for and are
-// asked to sign in there (signing in from it is covered in e2e/signed-in/).
+// Signed-out visitors to the journal are sent to the sign-in page in the same
+// language, which returns them afterwards (#211). Signing in from it is covered
+// in e2e/signed-in/.
 const ENTRY = "/journal/00000000-0000-4000-8000-000000000000";
 
-for (const path of ["/journal", ENTRY]) {
-  test(`signed out, ${path} asks to sign in instead of redirecting`, async ({ page }) => {
+for (const path of ["/journal", `${ENTRY}?x=1`]) {
+  test(`signed out, ${path} redirects to the sign-in page`, async ({ page }) => {
     await page.goto(path);
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page).toHaveURL((url) => url.pathname === "/sign-in" && url.searchParams.get("next") === path);
 
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 1, name: "Your journal" })).toBeVisible();
-    await expect(main.getByText("Sign in to see your journal.")).toBeVisible();
-
-    await main.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(main.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
+    await expect(main.getByRole("textbox", { name: "Email" })).toBeVisible();
+    await expect(main.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    // A page, not the sign-in window.
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 }
+
+test("a failed sign-in back on the sign-in page says so", async ({ page }) => {
+  await page.goto("/sign-in?next=%2Fjournal&auth_error=1");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("We couldn't sign you in. Please try again.");
+});
 
 test.describe("Spanish browser", () => {
   test.use({ locale: "es-ES" });
 
-  test("the sign-in prompt is in Spanish", async ({ page }) => {
-    await page.goto("/es/journal");
-    await expect(page).toHaveURL(/\/es\/journal$/);
-    const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 1, name: "Tu diario" })).toBeVisible();
-    await expect(main.getByText("Inicia sesión para ver tu diario.")).toBeVisible();
-    await expect(main.getByRole("button", { name: "Iniciar sesión", exact: true })).toBeVisible();
-  });
+  for (const path of ["/es/journal", `/es${ENTRY}`]) {
+    test(`signed out, ${path} redirects to the Spanish sign-in page`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page).toHaveURL((url) => url.pathname === "/es/sign-in" && url.searchParams.get("next") === path);
+      const main = page.getByRole("main");
+      await expect(main.getByRole("heading", { level: 1, name: "Hola de nuevo" })).toBeVisible();
+      await expect(main.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+    });
+  }
 });

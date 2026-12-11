@@ -110,7 +110,7 @@ export interface Translations {
     sections: { heading: string; paragraphs: string[] }[];
   };
   pageMeta: Record<
-    "reading" | "journal" | "journalEntry" | "privacy" | "feedback" | "resetPassword",
+    "reading" | "journal" | "journalEntry" | "privacy" | "feedback" | "resetPassword" | "signIn",
     { title: string; description: string }
   > &
     Record<"notFound" | "cardNotFound" | "lessonNotFound", { title: string }>;
@@ -211,8 +211,6 @@ export interface Translations {
     notFound: string;
   };
   journal: {
-    /** Shown instead of the journal (or an entry) to visitors who are signed out. */
-    signInPrompt: string;
     loadError: string;
     entryLoadError: string;
     entryNotFound: string;
@@ -420,6 +418,7 @@ export const translations: Record<Language, Translations> = {
       },
       feedback: { title: "Feedback", description: "Report a bug, suggest an idea, or tell us how Veyra feels to use." },
       resetPassword: { title: "Reset password", description: "Choose a new password for your Veyra account." },
+      signIn: { title: "Sign in", description: "Sign in to Veyra to see your journal." },
       notFound: { title: "Page not found" },
       cardNotFound: { title: "Card not found" },
       lessonNotFound: { title: "Lesson not found" },
@@ -510,7 +509,6 @@ export const translations: Record<Language, Translations> = {
       notFound: "Card not found.",
     },
     journal: {
-      signInPrompt: "Sign in to see your journal.",
       loadError: "We couldn't load your journal. Please try again.",
       entryLoadError: "We couldn't open this reading. Please try again.",
       entryNotFound: "This reading isn't in your journal. It may have been deleted.",
@@ -728,6 +726,7 @@ export const translations: Record<Language, Translations> = {
         title: "Restablecer contraseña",
         description: "Elige una contraseña nueva para tu cuenta de Veyra.",
       },
+      signIn: { title: "Iniciar sesión", description: "Inicia sesión en Veyra para ver tu diario." },
       notFound: { title: "Página no encontrada" },
       cardNotFound: { title: "Carta no encontrada" },
       lessonNotFound: { title: "Lección no encontrada" },
@@ -818,7 +817,6 @@ export const translations: Record<Language, Translations> = {
       notFound: "Carta no encontrada.",
     },
     journal: {
-      signInPrompt: "Inicia sesión para ver tu diario.",
       loadError: "No hemos podido cargar tu diario. Inténtalo de nuevo.",
       entryLoadError: "No hemos podido abrir esta lectura. Inténtalo de nuevo.",
       entryNotFound: "Esta lectura no está en tu diario. Puede que se haya eliminado.",

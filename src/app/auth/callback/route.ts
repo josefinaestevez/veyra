@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { authFailurePath, isResetPasswordPath, safeRedirectPath } from "@/lib/safe-redirect";
-import { languageOfPath, localizedHref } from "@/lib/localized-href";
+import { languageOfPath, localizedHref, stripLanguagePrefix } from "@/lib/localized-href";
+import { isPrivatePage } from "@/lib/private-pages";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -21,8 +22,11 @@ export async function GET(request: Request) {
     console.error(
       "Auth callback without Supabase settings: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY."
     );
-    // The reset page needs Supabase too, so a reset link goes home instead.
-    const target = isResetPasswordPath(next) ? localizedHref("/", languageOfPath(next)) : next;
+    // The reset page and the sign-in page for a private page need Supabase
+    // too, so those go home instead.
+    const needsSupabase =
+      isResetPasswordPath(next) || isPrivatePage(stripLanguagePrefix(new URL(next, origin).pathname));
+    const target = needsSupabase ? localizedHref("/", languageOfPath(next)) : next;
     return NextResponse.redirect(`${origin}${authFailurePath(target)}`);
   }
 

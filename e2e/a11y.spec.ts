@@ -19,6 +19,8 @@ const UI = {
     send: "Send",
     signIn: "Sign in",
     signInTab: "Sign in",
+    signUpTab: "Sign up",
+    signInTitle: "Welcome back",
     forgotPassword: "Forgot password?",
     resetTitle: "Reset your password",
     linkExpired: "This link is invalid or has expired",
@@ -38,6 +40,8 @@ const UI = {
     send: "Enviar",
     signIn: "Iniciar sesión",
     signInTab: "Iniciar sesión",
+    signUpTab: "Crear cuenta",
+    signInTitle: "Hola de nuevo",
     forgotPassword: "¿Has olvidado tu contraseña?",
     resetTitle: "Restablece tu contraseña",
     linkExpired: "Este enlace no es válido o ha caducado",
@@ -101,12 +105,12 @@ for (const language of ["en", "es"] as const) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectNoA11yViolations(page, "unknown card");
 
-      // Signed out, the journal pages ask the visitor to sign in.
-      for (const path of ["/journal", "/journal/00000000-0000-4000-8000-000000000000"]) {
-        await page.goto(url(path));
-        await expect(page.getByRole("main").getByRole("button")).toBeVisible();
-        await expectNoA11yViolations(page, `${path} signed out`);
-      }
+      // Signed out, the journal sends the visitor to the sign-in page (#211).
+      await page.goto(url("/journal"));
+      await expect(page.getByRole("heading", { level: 1, name: ui.signInTitle })).toBeVisible();
+      await expectNoA11yViolations(page, "sign-in page");
+      await page.getByRole("main").getByRole("tab", { name: ui.signUpTab, exact: true }).click();
+      await expectNoA11yViolations(page, "sign-in page, sign-up tab");
     });
 
     test("the password reset view of the sign-in window and the reset page", async ({ page }) => {

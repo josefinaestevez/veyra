@@ -2,13 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { contentSecurityPolicy, createNonce } from "@/lib/csp";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { sessionState } from "@/lib/supabase/session-state";
 import { requestProtocol, sessionCookieOptions } from "@/lib/supabase/cookie-options";
 import { LANGUAGE_COOKIE, parseLanguage, resolveLanguage } from "@/lib/language";
 import { LANGUAGE_HEADER } from "@/lib/request-language";
 import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/localized-href";
+import { isPrivatePage, signInHref } from "@/lib/private-pages";
 
 /**
- * Three jobs:
+ * Four jobs:
  * - Spanish pages live under `/es` (#191). The prefix is rewritten away, so the
  *   same pages serve both languages, and the language travels to the server
  *   render in a request header (see getRequestLanguage). The URL alone decides
@@ -21,6 +23,9 @@ import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/loc
  *   it is set on the request as well as on the response.
  * - Routes that read the session on the server get it refreshed, since Server
  *   Components can't set cookies.
+ * - Private pages (lib/private-pages) send signed-out visitors to the sign-in
+ *   page in the same language, with the page they asked for in `next` (#211).
+ *   It reuses the session refresh's getUser(), so it costs no extra round trip.
  */
 export async function proxy(request: NextRequest) {
   const prefixed = hasLanguagePrefix(request.nextUrl.pathname);
@@ -73,7 +78,12 @@ export async function proxy(request: NextRequest) {
   };
 
   let response = next();
-  if (readsSession(pathname)) response = await refreshSession(request, protocol, next);
+  if (readsSession(pathname)) {
+    const session = await refreshSession(request, protocol, next);
+    response = session.response;
+    // Signed out (and Supabase configured): sign in first, then come back.
+    if (session.signedOut && isPrivatePage(pathname)) return signInRedirect(request, pathname, spanish, response);
+  }
   if (csp) response.headers.set("Content-Security-Policy", csp);
   // An unprefixed page can redirect on the cookie and Accept-Language, and the
   // header picks the language, so a shared cache must key on all of them.
@@ -115,15 +125,40 @@ function isUnprefixedOnly(pathname: string): boolean {
 // it, so they skip the Supabase round trip (#89). The browser client refreshes
 // its own session either way.
 function readsSession(pathname: string): boolean {
-  return /^\/(journal|auth|api\/readings)(\/|$)/.test(pathname);
+  return isPrivatePage(pathname) || /^\/(auth|sign-in|api\/readings)(\/|$)/.test(pathname);
 }
 
-async function refreshSession(request: NextRequest, protocol: string, next: () => NextResponse) {
+/**
+ * A 307 to the sign-in page in the language of the URL, returning to the page
+ * asked for, query included. The sign-in page checks `next` again (see
+ * signInReturnPath), since anyone can write a link to it. Any cookies the
+ * session refresh set or cleared go along.
+ */
+function signInRedirect(request: NextRequest, pathname: string, spanish: boolean, refreshed: NextResponse) {
+  const language = spanish ? "es" : "en";
+  const returnTo = localizedHref(`${pathname}${request.nextUrl.search}`, language);
+  const redirect = NextResponse.redirect(new URL(signInHref(returnTo, language), request.nextUrl), 307);
+  refreshed.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  // It depends on the session cookie: never cache it.
+  redirect.headers.set("Cache-Control", "private, no-store");
+  return redirect;
+}
+
+/**
+ * Refreshes the session and says whether there is none. `signedOut` is false
+ * when Supabase isn't configured or can't answer (see sessionState): nothing
+ * can be known, so the route decides.
+ */
+async function refreshSession(
+  request: NextRequest,
+  protocol: string,
+  next: () => NextResponse
+): Promise<{ response: NextResponse; signedOut: boolean }> {
   // Without the Supabase settings there is no session to refresh. Let the route
   // run: the auth callback redirects to its failure page, and the pages that
   // need Supabase fail there with an error naming the variables (#152).
   const supabaseConfig = getSupabaseConfig();
-  if (!supabaseConfig) return next();
+  if (!supabaseConfig) return { response: next(), signedOut: false };
   let response = next();
 
   const supabase = createServerClient(supabaseConfig.url, supabaseConfig.key, {
@@ -141,9 +176,12 @@ async function refreshSession(request: NextRequest, protocol: string, next: () =
   });
 
   // Refresh session — do not add any logic between createServerClient and getUser
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
-  return response;
+  return { response, signedOut: sessionState({ user, error }) === "signedOut" };
 }
 
 export const config = {
@@ -151,6 +189,7 @@ export const config = {
     // Session routes, prefetches included.
     "/journal/:path*",
     "/auth/:path*",
+    "/sign-in",
     "/api/readings/:path*",
     // Every Spanish page, prefetches included: the prefix only exists in the
     // URL, so a prefetch the proxy skips would find no page.

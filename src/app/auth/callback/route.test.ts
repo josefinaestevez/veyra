@@ -74,7 +74,8 @@ describe("GET /auth/callback", () => {
   it("redirects to the auth error page without a code and skips the exchange", async () => {
     const response = await callback("?next=/journal");
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
+    // The journal is private: back to its sign-in page, which shows the error (#211).
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/sign-in?next=%2Fjournal&auth_error=1`);
     expect(supabase.codes).toEqual([]);
   });
 
@@ -83,7 +84,7 @@ describe("GET /auth/callback", () => {
     supabase.error = { message: "invalid code" };
     const response = await callback("?code=bad&next=/journal");
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/?auth_error=1`);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/sign-in?next=%2Fjournal&auth_error=1`);
     expect(supabase.codes).toEqual(["bad"]);
     expect(consoleError).toHaveBeenCalled();
   });
