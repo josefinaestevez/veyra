@@ -2,6 +2,8 @@
 
 import { MAJOR_ARCANA_LESSONS } from "./lessons-major-arcana";
 import { MINOR_ARCANA_LESSONS } from "./lessons-minor-arcana";
+import { PRACTICE_LESSONS } from "./lessons-practice";
+import type { ReadingType } from "@/lib/spreads";
 
 export interface LessonText {
   title: string;
@@ -17,8 +19,11 @@ export interface Lesson {
   id: string;
   /** Cards the lesson mentions, linked at its end. Ids from the deck. */
   cards: string[];
-  /** Whether the lesson ends with a link to start a reading. */
-  tryReading?: boolean;
+  /**
+   * Whether the lesson ends with a link to start a reading: `true` opens the
+   * reading menu, a reading type opens that reading (`/reading?type=`).
+   */
+  tryReading?: true | ReadingType;
   en: LessonText;
   es: LessonText;
 }
@@ -77,6 +82,24 @@ export const PHASES: Phase[] = [
     es: {
       title: "Los Arcanos Menores",
       summary: "Los cuatro palos, sus números y sus figuras: las cartas de la vida diaria.",
+    },
+  },
+  {
+    id: "your-own-practice",
+    lessons: [
+      "choosing-a-reading",
+      "asking-a-good-question",
+      "reading-for-patterns",
+      "reading-the-horseshoe",
+      "hard-cards-and-practice",
+    ],
+    en: {
+      title: "Your own practice",
+      summary: "Choosing a reading, asking good questions, spotting patterns and keeping a practice.",
+    },
+    es: {
+      title: "Tu propia práctica",
+      summary: "Elegir una lectura, hacer buenas preguntas, ver patrones y mantener una práctica.",
     },
   },
 ];
@@ -386,6 +409,7 @@ export const ALL_LESSONS: Lesson[] = [
   },
   ...MAJOR_ARCANA_LESSONS,
   ...MINOR_ARCANA_LESSONS,
+  ...PRACTICE_LESSONS,
 ];
 
 /** Every lesson of the course, in the order a reader should take it (phase by phase). */

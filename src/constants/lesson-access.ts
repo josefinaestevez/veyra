@@ -21,6 +21,12 @@ export const LESSON_ACCESS: Record<string, "open" | "account"> = {
   "the-suit-of-swords": "account",
   "the-suit-of-pentacles": "account",
   "the-court-cards": "account",
+  // Phase 4: your own practice.
+  "choosing-a-reading": "account",
+  "asking-a-good-question": "account",
+  "reading-for-patterns": "account",
+  "reading-the-horseshoe": "account",
+  "hard-cards-and-practice": "account",
 };
 
 /** Whether only signed-in readers can open the lesson. Unknown ids are not locked, so they reach the 404. */

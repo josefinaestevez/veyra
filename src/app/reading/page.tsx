@@ -10,6 +10,7 @@ import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
 import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
 import { pendingReadingStores, resumeNonce, resumeReading, withoutResumeParam } from "@/lib/pending-reading";
+import { READING_TYPE_PARAM, SPREADS, readingTypeFromSearch, withoutReadingTypeParam } from "@/lib/spreads";
 
 export default function ReadingPage() {
   const { language, t } = useLanguage();
@@ -18,6 +19,7 @@ export default function ReadingPage() {
     drawnCards,
     reading,
     intention,
+    readingType,
     error,
     resume,
     beginIntention,
@@ -39,6 +41,13 @@ export default function ReadingPage() {
     if (started.current) return;
     started.current = true;
     const { search } = window.location;
+    // `?type=` (a lesson's "Try it" link) is used once and dropped, whatever
+    // its value, so a reload or a new reading opens the menu. A null state lets
+    // the router see the new URL (see Next's "Native History API").
+    const type = readingTypeFromSearch(search);
+    if (new URLSearchParams(search).has(READING_TYPE_PARAM)) {
+      window.history.replaceState(null, "", withoutReadingTypeParam(window.location.href));
+    }
     const resumed = resumeReading(pendingReadingStores(), search, Date.now());
     if (resumed) {
       restore(resumed.pending, resumed.resume);
@@ -46,9 +55,15 @@ export default function ReadingPage() {
     }
     if (resumeNonce(search)) {
       // Nothing kept for this code: drop it from the address bar.
-      window.history.replaceState(window.history.state, "", withoutResumeParam(window.location.href));
+      window.history.replaceState(null, "", withoutResumeParam(window.location.href));
     }
-    beginIntention();
+    // A daily card has no question step: draw it, as the menu does.
+    if (type && !SPREADS[type].asksQuestion) {
+      draw(type, null);
+      return;
+    }
+    // Another type opens its question step; none opens the menu.
+    beginIntention(type ?? undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -91,7 +106,13 @@ export default function ReadingPage() {
       </Suspense>
 
       {/* ── Phase: idle + intention ───────────────────────────────────── */}
-      {(phase === "idle" || phase === "intention") && <IntentionGate onDraw={draw} />}
+      {(phase === "idle" || phase === "intention") && (
+        <IntentionGate
+          key={phase === "intention" ? (readingType ?? "menu") : "idle"}
+          onDraw={draw}
+          initialType={phase === "intention" ? readingType : null}
+        />
+      )}
 
       {/* ── Phase: drawing ──────────────────────────────────────────────── */}
       {phase === "drawing" && <CardSpread cards={drawnCards} onConfirm={submitReading} />}

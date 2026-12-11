@@ -189,6 +189,8 @@ export interface Translations {
     /** Heading of the list of cards a lesson mentions. */
     cardsTitle: string;
     startReading: string;
+    /** A lesson's link to one reading type: "{type}" is replaced with its name ("Try a Daily card"). */
+    tryReadingType: string;
     back: string;
     notFound: string;
     /** Accessible name of the previous/next links. */
@@ -502,7 +504,7 @@ export const translations: Record<Language, Translations> = {
       title: "Learn",
       subtitle: "Read the cards for yourself.",
       metaDescription:
-        "A short tarot course in phases: what tarot is, how to read one card or three, the Major Arcana, and the four suits of the Minor Arcana.",
+        "A short tarot course in phases: what tarot is, how to read one card or three, the Major Arcana, the four suits of the Minor Arcana, and your own practice.",
       lessonLabel: "Lesson",
       phaseLabel: "Phase",
       phaseOpen: "Open to everyone",
@@ -513,6 +515,7 @@ export const translations: Record<Language, Translations> = {
       promptsTitle: "To take with you",
       cardsTitle: "Cards in this lesson",
       startReading: "Start a reading",
+      tryReadingType: "Try it: {type}",
       back: "← All lessons",
       notFound: "Lesson not found.",
       pagerLabel: "Lessons",
@@ -843,7 +846,7 @@ export const translations: Record<Language, Translations> = {
       title: "Aprender",
       subtitle: "Aprende a leer las cartas por tu cuenta.",
       metaDescription:
-        "Un curso breve de tarot por fases: qué es el tarot, cómo leer una carta o tres, los Arcanos Mayores y los cuatro palos de los Arcanos Menores.",
+        "Un curso breve de tarot por fases: qué es el tarot, cómo leer una carta o tres, los Arcanos Mayores, los cuatro palos de los Arcanos Menores y tu propia práctica.",
       lessonLabel: "Lección",
       phaseLabel: "Fase",
       phaseOpen: "Abierta a todo el mundo",
@@ -854,6 +857,7 @@ export const translations: Record<Language, Translations> = {
       promptsTitle: "Para llevarte",
       cardsTitle: "Cartas de esta lección",
       startReading: "Empezar una lectura",
+      tryReadingType: "Pruébalo: {type}",
       back: "← Todas las lecciones",
       notFound: "Lección no encontrada.",
       pagerLabel: "Lecciones",

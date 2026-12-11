@@ -8,6 +8,25 @@ import type { Translations } from "@/lib/translations";
 export const READING_TYPES = ["daily", "reflection", "big-picture", "deeper"] as const;
 export type ReadingType = (typeof READING_TYPES)[number];
 
+/** The query parameter that opens the reading page on a reading type: `/reading?type=daily` (lesson "Try it" links). */
+export const READING_TYPE_PARAM = "type";
+
+/**
+ * The reading type a URL's query asks for, or null. A daily card is drawn
+ * straight away; the other types open on their question step.
+ */
+export function readingTypeFromSearch(search: string): ReadingType | null {
+  const value = new URLSearchParams(search).get(READING_TYPE_PARAM);
+  return (READING_TYPES as readonly string[]).includes(value ?? "") ? (value as ReadingType) : null;
+}
+
+/** `href` without the reading type parameter, so starting a new reading opens the menu. */
+export function withoutReadingTypeParam(href: string): string {
+  const url = new URL(href, "http://localhost");
+  url.searchParams.delete(READING_TYPE_PARAM);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 /** Readings from before reading types existed were 3 cards, so a request without a type is a reflection. */
 export const DEFAULT_READING_TYPE: ReadingType = "reflection";
 

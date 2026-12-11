@@ -8,14 +8,16 @@ import { QuestionStep } from "./QuestionStep";
 interface IntentionGateProps {
   /** Draws the cards: the reading type, and the reader's question or null for an open reading. */
   onDraw: (type: ReadingType, intention: string | null) => void;
+  /** Opens on this type's question step instead of the menu (a "Try it" link). Read on mount only. */
+  initialType?: ReadingType | null;
 }
 
 /**
  * Starts a reading: pick a reading type, then add an optional question. A
  * daily card skips the question and is drawn straight away.
  */
-export function IntentionGate({ onDraw }: IntentionGateProps) {
-  const [type, setType] = useState<ReadingType | null>(null);
+export function IntentionGate({ onDraw, initialType = null }: IntentionGateProps) {
+  const [type, setType] = useState<ReadingType | null>(initialType);
   // Kept here, so going back to change the reading type keeps the question.
   const [question, setQuestion] = useState("");
 

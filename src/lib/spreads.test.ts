@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { READING_TYPES, SPREADS, SPREAD_SIZES, positionLabel, positionsForCount } from "./spreads";
+import {
+  READING_TYPES,
+  SPREADS,
+  SPREAD_SIZES,
+  positionLabel,
+  positionsForCount,
+  readingTypeFromSearch,
+  withoutReadingTypeParam,
+} from "./spreads";
 import { translations } from "./translations";
 
 describe("spreads", () => {
@@ -24,5 +32,30 @@ describe("positionLabel", () => {
 
   it("falls back to the stored position when it isn't one the app knows", () => {
     expect(positionLabel(undefined, "outcome", positions)).toBe("outcome");
+  });
+});
+
+describe("readingTypeFromSearch", () => {
+  it.each([
+    ["?type=daily", "daily"],
+    ["?type=reflection", "reflection"],
+    ["?type=big-picture", "big-picture"],
+    ["?type=deeper&x=1", "deeper"],
+  ] as const)("reads %s as %s", (search, type) => {
+    expect(readingTypeFromSearch(search)).toBe(type);
+  });
+
+  it.each(["", "?type=", "?type=Daily", "?type=constructor", "?type=__proto__", "?kind=daily"])(
+    "ignores %s",
+    (search) => {
+      expect(readingTypeFromSearch(search)).toBeNull();
+    }
+  );
+});
+
+describe("withoutReadingTypeParam", () => {
+  it("drops only the reading type", () => {
+    expect(withoutReadingTypeParam("http://x.test/es/reading?type=daily")).toBe("/es/reading");
+    expect(withoutReadingTypeParam("http://x.test/reading?resume=abc&type=deeper#top")).toBe("/reading?resume=abc#top");
   });
 });
