@@ -4,6 +4,7 @@ import {
   MAX_INPUT_LENGTH,
   MAX_LIST_LENGTH,
   READING_TEXT_LIMITS,
+  truncateAtSentence,
   truncateText,
   feedbackRequestSchema,
   readingRequestSchema,
@@ -201,7 +202,7 @@ describe("readingResponseSchema", () => {
       reading: {
         title: full(l.title),
         summary: full(l.summary),
-        position_labels: list(l.label),
+        position_labels: cardIds.map(() => full(l.label)),
         interpretations: cardIds.map(() => ({ short: full(l.short), long: full(l.long) })),
         reflection_questions: list(l.item),
         actions: list(l.item),
@@ -221,6 +222,28 @@ describe("readingResponseSchema", () => {
     expect(saveReadingRequestSchema.safeParse({ cardIds: SPREAD.slice(0, 2), intention: null, reading }).success).toBe(
       false
     );
+  });
+
+  it("keeps a label for each of 7 cards", () => {
+    const cardIds = [
+      "the-fool",
+      "ace-of-cups",
+      "the-tower",
+      "two-of-swords",
+      "page-of-wands",
+      "the-star",
+      "ten-of-pentacles",
+    ];
+    const labels = ["a", "b", "c", "d", "e", "f", "g"];
+    const interpretations = cardIds.map(() => ({ short: "s", long: "l" }));
+    const result = readingResponseFor(cardIds).parse({ ...reading, position_labels: labels, interpretations });
+    expect(result.position_labels).toEqual(labels);
+  });
+
+  it("cuts a long interpretation at its last sentence, or its last word with an ellipsis", () => {
+    expect(truncateAtSentence("Short enough.", 20)).toBe("Short enough.");
+    expect(truncateAtSentence("One sentence here. Another one that is far too long", 30)).toBe("One sentence here.");
+    expect(truncateAtSentence("no sentence ends anywhere in this text", 20)).toBe("no sentence ends…");
   });
 
   it("saves a deeper reading with its 7 interpretations, each long one shortened", () => {
@@ -249,7 +272,8 @@ describe("readingResponseSchema", () => {
       "advice",
       "direction",
     ]);
-    expect(result.reading.interpretations.map(({ long }) => long.length)).toEqual(Array(7).fill(LONG_LIMIT_MANY_CARDS));
+    for (const { long } of result.reading.interpretations)
+      expect(long.length).toBeLessThanOrEqual(LONG_LIMIT_MANY_CARDS);
   });
 
   it("saves a daily card with its one interpretation", () => {

@@ -71,7 +71,7 @@ const SPREAD_NOTES: Record<ReadingType, string> = {
 - OBSTACLE: what stands in the way.
 - OTHERS: the people and circumstances around the user.
 - ADVICE: an approach worth trying.
-- DIRECTION: where things may be heading if nothing changes. This is a possibility to reflect on, never a prediction.
+- DIRECTION: the direction the current pattern points to, as something to reflect on now. Describe a pattern and a choice, never a prediction or what will happen.
 Let the summary connect the cards rather than repeat them. Keep each "long" interpretation to 3 or 4 sentences. Respond with exactly 7 position_labels and 7 interpretations.`,
 };
 
