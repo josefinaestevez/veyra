@@ -88,7 +88,7 @@ export const MAJOR_ARCANA_LESSONS: Lesson[] = [
         {
           heading: "El Hierofante, Los Enamorados y El Carro: aprender, elegir, avanzar",
           paragraphs: [
-            "El Hierofante (5) representa lo que te enseñaron: tradiciones, maestros, creencias compartidas. Puede ser un apoyo, o algo que cuestionar.",
+            "El Hierofante (5) representa lo que te enseñaron: tradiciones, personas que te guiaron, creencias compartidas. Puede ser un apoyo, o algo que cuestionar.",
             "Los Enamorados (6) es una elección que nace de tus propios valores, no solo de lo que te enseñaron. Después, El Carro (7) avanza y mantiene en su rumbo dos fuerzas distintas.",
           ],
         },
@@ -130,7 +130,7 @@ export const MAJOR_ARCANA_LESSONS: Lesson[] = [
         {
           heading: "Wheel of Fortune and Justice: what you don't control, and what you do",
           paragraphs: [
-            "The Wheel of Fortune (10) turns. Circumstances change, up and down, often without asking you.",
+            "Wheel of Fortune (10) turns. Circumstances change, up and down, often without asking you.",
             "Justice (11) holds scales and a sword: honesty, fairness and the results of choices. Side by side, they ask which part of a situation is chance, and which part is yours.",
           ],
         },
@@ -269,7 +269,7 @@ export const MAJOR_ARCANA_LESSONS: Lesson[] = [
         {
           heading: "La Estrella y La Luna: esperanza e incertidumbre",
           paragraphs: [
-            "La Estrella (17) se arrodilla junto al agua bajo un cielo nocturno despejado y vierte agua. Después de La Torre, llega una esperanza tranquila y tiempo para sanar.",
+            "La Estrella (17) se arrodilla junto al agua, bajo un cielo nocturno despejado, y vierte dos jarras. Después de La Torre, llega una esperanza tranquila y tiempo para sanar.",
             "La Luna (18) ilumina un camino entre dos torres, donde aúllan un perro y un lobo. Las cosas no están claras, y los miedos y los sueños pueden parecerse. Te pide ir despacio y comprobar qué es real.",
           ],
         },
