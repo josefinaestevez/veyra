@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { confirmedUser } from "@/lib/supabase/session-state";
 import { PROGRESS_FULL_ERROR, isLessonId } from "@/lib/lesson-progress";
 
 type Context = { params: Promise<{ lesson: string }> };
@@ -7,9 +8,8 @@ type Context = { params: Promise<{ lesson: string }> };
 /** Signed-in user, or the response to send instead. */
 async function signedIn() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // An account whose email isn't confirmed counts as signed out (#224).
+  const user = confirmedUser((await supabase.auth.getUser()).data.user);
   return user ? { supabase, user } : null;
 }
 

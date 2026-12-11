@@ -20,6 +20,51 @@ async function failAuth(page: Page, path: string, status: number, code: string, 
   );
 }
 
+/**
+ * Supabase's answer to a sign-up with "Confirm email" on: a user but no
+ * session yet. `identities` is empty for an email a confirmed account already
+ * has (a stand-in user, and no email is sent), and has one entry otherwise.
+ */
+function unconfirmedSignUp({ existing = false } = {}) {
+  const id = "00000000-0000-0000-0000-000000000001";
+  return {
+    status: 200,
+    contentType: "application/json",
+    headers: { "x-supabase-api-version": "2024-01-01" },
+    body: JSON.stringify({
+      id,
+      aud: "authenticated",
+      role: "",
+      email: "reader@example.com",
+      app_metadata: { provider: "email", providers: ["email"] },
+      user_metadata: {},
+      identities: existing
+        ? []
+        : [{ id, user_id: id, identity_id: id, provider: "email", identity_data: { email: "reader@example.com" } }],
+      created_at: "2026-01-01T00:00:00Z",
+      confirmation_sent_at: "2026-01-01T00:00:00Z",
+    }),
+  };
+}
+
+/** Answers the "send the email again" request, keeping what was asked for. */
+async function fakeResend(page: Page) {
+  const sent: { body: { email?: string; type?: string }; redirectTo: string | null }[] = [];
+  await page.route(`${AUTH_URL}/resend**`, (route) => {
+    sent.push({
+      body: route.request().postDataJSON(),
+      redirectTo: new URL(route.request().url()).searchParams.get("redirect_to"),
+    });
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "x-supabase-api-version": "2024-01-01" },
+      body: "{}",
+    });
+  });
+  return sent;
+}
+
 async function openSignIn(page: Page, buttonName = "Sign in") {
   await page.getByRole("button", { name: buttonName, exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -94,22 +139,7 @@ test("sign-up asks the reader to confirm by email, through the auth callback", a
   await page.route(`${AUTH_URL}/signup**`, (route) => {
     redirectTo = new URL(route.request().url()).searchParams.get("redirect_to");
     // Email confirmation on: a user but no session yet.
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      headers: { "x-supabase-api-version": "2024-01-01" },
-      body: JSON.stringify({
-        id: "00000000-0000-0000-0000-000000000001",
-        aud: "authenticated",
-        role: "",
-        email: "reader@example.com",
-        app_metadata: { provider: "email", providers: ["email"] },
-        user_metadata: {},
-        identities: [],
-        created_at: "2026-01-01T00:00:00Z",
-        confirmation_sent_at: "2026-01-01T00:00:00Z",
-      }),
-    });
+    return route.fulfill(unconfirmedSignUp());
   });
   await page.goto("/cards?q=fool");
 
@@ -125,6 +155,67 @@ test("sign-up asks the reader to confirm by email, through the auth callback", a
   const callback = new URL(redirectTo!);
   expect(callback.pathname).toBe("/auth/callback");
   expect(callback.searchParams.get("next")).toBe("/cards?q=fool");
+
+  // The email can be sent again, with a link that returns to the same page (#224).
+  const resent = await fakeResend(page);
+  await dialog.getByRole("button", { name: "Send the email again" }).click();
+  await expect(dialog.getByRole("status")).toHaveText(
+    "If this email is waiting to be confirmed, we've sent the link again. It can take a few minutes, so check your spam folder too."
+  );
+  expect(resent).toHaveLength(1);
+  expect(resent[0].body).toMatchObject({ email: "reader@example.com", type: "signup" });
+  const resentCallback = new URL(resent[0].redirectTo!);
+  expect(resentCallback.pathname).toBe("/auth/callback");
+  expect(resentCallback.searchParams.get("next")).toBe("/cards?q=fool");
+
+  // Not for another address: changing the email hides it.
+  await dialog.getByRole("textbox", { name: "Email" }).fill("someone@example.com");
+  await expect(dialog.getByRole("button", { name: "Send the email again" })).toHaveCount(0);
+});
+
+test("signing up with an email that a confirmed account has says so, as Supabase hides it", async ({ page }) => {
+  await page.route(`${AUTH_URL}/signup**`, (route) => route.fulfill(unconfirmedSignUp({ existing: true })));
+  await page.goto("/");
+
+  const dialog = await openSignIn(page);
+  await dialog.getByRole("tab", { name: "Sign up", exact: true }).click();
+  await dialog.getByRole("textbox", { name: "Email" }).fill("reader@example.com");
+  await dialog.getByLabel("Password").fill("a-long-password");
+  await dialog.getByRole("button", { name: "Create account" }).click();
+
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "There's already an account with this email. Try signing in instead."
+  );
+  await expect(dialog.getByRole("status")).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Send the email again" })).toHaveCount(0);
+});
+
+test("signing in before confirming the email says so in Spanish, and sends the link again to the same page", async ({
+  page,
+}) => {
+  await failAuth(page, "token", 400, "email_not_confirmed", "Email not confirmed");
+  const resent = await fakeResend(page);
+  await page.goto("/es/cards?q=fool");
+
+  const dialog = await openSignIn(page, "Iniciar sesión");
+  await dialog.getByRole("tab", { name: "Iniciar sesión", exact: true }).click();
+  await dialog.getByRole("textbox", { name: "Correo electrónico" }).fill("reader@example.com");
+  await dialog.getByLabel("Contraseña").fill("a-long-password");
+  await dialog.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "Primero confirma tu correo: abre el enlace que te hemos enviado."
+  );
+  await dialog.getByRole("button", { name: "Enviar el correo de nuevo" }).click();
+  await expect(dialog.getByRole("status")).toHaveText(
+    "Si este correo está pendiente de confirmar, te hemos enviado el enlace de nuevo. Puede tardar unos minutos, así que revisa también la carpeta de spam."
+  );
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  expect(resent).toHaveLength(1);
+  expect(resent[0].body).toMatchObject({ email: "reader@example.com", type: "signup" });
+  const callback = new URL(resent[0].redirectTo!);
+  expect(callback.pathname).toBe("/auth/callback");
+  expect(callback.searchParams.get("next")).toBe("/es/cards?q=fool");
 });
 
 test("on a Spanish page the confirmation link still goes through /auth/callback and returns to the /es page", async ({
@@ -133,22 +224,7 @@ test("on a Spanish page the confirmation link still goes through /auth/callback 
   let redirectTo: string | null = null;
   await page.route(`${AUTH_URL}/signup**`, (route) => {
     redirectTo = new URL(route.request().url()).searchParams.get("redirect_to");
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      headers: { "x-supabase-api-version": "2024-01-01" },
-      body: JSON.stringify({
-        id: "00000000-0000-0000-0000-000000000001",
-        aud: "authenticated",
-        role: "",
-        email: "reader@example.com",
-        app_metadata: { provider: "email", providers: ["email"] },
-        user_metadata: {},
-        identities: [],
-        created_at: "2026-01-01T00:00:00Z",
-        confirmation_sent_at: "2026-01-01T00:00:00Z",
-      }),
-    });
+    return route.fulfill(unconfirmedSignUp());
   });
   await page.goto("/es/cards?q=fool");
 

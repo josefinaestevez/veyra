@@ -10,7 +10,7 @@ import { JOURNAL_LIST_COLUMNS, JOURNAL_PAGE_SIZE } from "@/lib/journal";
 import { GET, POST } from "./route";
 
 // A new account per test, so the save limiter's window never carries over.
-let USER: { id: string };
+let USER: { id: string; email_confirmed_at: string };
 
 const reading = {
   title: "t",
@@ -35,7 +35,7 @@ function calls(method: string) {
 }
 
 beforeEach(() => {
-  USER = { id: crypto.randomUUID() };
+  USER = { id: crypto.randomUUID(), email_confirmed_at: "2026-01-01T00:00:00Z" };
   resetFakeSupabase();
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -49,6 +49,13 @@ describe("POST /api/readings", () => {
   const validBody = { cardIds, intention: "  What now?  ", reading };
 
   it("returns 401 when signed out, without touching the database", async () => {
+    const response = await POST(post(validBody));
+    expect(response.status).toBe(401);
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
+  it("returns 401 for an account whose email isn't confirmed (#224)", async () => {
+    fakeSupabase.user = { id: USER.id };
     const response = await POST(post(validBody));
     expect(response.status).toBe(401);
     expect(fakeSupabase.calls).toEqual([]);
@@ -137,7 +144,7 @@ describe("POST /api/readings rate limit", () => {
     expect(response.status).toBe(429);
     expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0);
 
-    fakeSupabase.user = { id: crypto.randomUUID() };
+    fakeSupabase.user = { ...USER, id: crypto.randomUUID() };
     expect((await POST(post("{bad"))).status).toBe(400);
   });
 });

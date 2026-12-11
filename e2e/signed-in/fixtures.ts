@@ -8,8 +8,8 @@ import { localSupabase } from "./local-supabase";
 
 /**
  * Fixtures for the signed-in suite. Every test gets its own user in the local
- * Supabase (email confirmation is off in supabase/config.toml), created with
- * the admin API and deleted afterwards; deleting it also deletes its readings
+ * Supabase, created with the admin API with its email already confirmed
+ * ("Confirm email" is on, #224) and deleted afterwards; deleting it also deletes its readings
  * (on delete cascade). Tests check the database through `admin`, a client
  * with the local service role key, which bypasses row-level security.
  */

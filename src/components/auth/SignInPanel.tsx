@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { createClient } from "@/lib/supabase/client";
+import { confirmedUser } from "@/lib/supabase/session-state";
 import type { AuthModalView } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
 import { AuthForm, type AuthFormReturn } from "./AuthForm";
@@ -20,7 +21,7 @@ export function SignInPanel({ returnTo, signInFailed }: { returnTo: string; sign
   const { user, isLoadingAuth } = useAuth();
   const [view, setView] = useState<AuthModalView>("signin");
   const labels = authModalLabels(t, view);
-  const formReturn = useMemo<AuthFormReturn>(() => ({ prepare: () => returnTo }), [returnTo]);
+  const formReturn = useMemo<AuthFormReturn>(() => ({ prepare: () => returnTo, here: () => returnTo }), [returnTo]);
 
   // Move on once the server accepts the session. The session the browser
   // reports first comes from the cookie, unchecked: a revoked one would bounce
@@ -31,7 +32,7 @@ export function SignInPanel({ returnTo, signInFailed }: { returnTo: string; sign
     createClient()
       .auth.getUser()
       .then(({ data }) => {
-        if (!cancelled && data.user) router.replace(returnTo);
+        if (!cancelled && confirmedUser(data.user)) router.replace(returnTo);
       })
       .catch(() => {});
     return () => {

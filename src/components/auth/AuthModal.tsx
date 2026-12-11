@@ -31,6 +31,7 @@ function AuthDialog() {
   // Sign-in that leaves the page comes back to it, with what the pending action kept.
   const [formReturn] = useState<AuthFormReturn>(() => ({
     prepare: (via) => authReturn.prepareReturn(via) ?? `${window.location.pathname}${window.location.search}`,
+    here: () => `${window.location.pathname}${window.location.search}`,
     settleSignUp: authReturn.settleSignUp,
     abandon: authReturn.abandonReturn,
   }));

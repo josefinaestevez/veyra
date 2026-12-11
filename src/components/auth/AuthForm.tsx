@@ -7,6 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { authCallbackUrl, RESET_PASSWORD_PATH } from "@/lib/safe-redirect";
 import { localizedHref } from "@/lib/localized-href";
 import { authErrorKey } from "@/lib/auth-errors";
+import { isConfirmed } from "@/lib/supabase/session-state";
 import type { AuthModalView, AuthReturnVia } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
 import { Button, TextField } from "@josefinaestevez/ui";
@@ -23,6 +24,12 @@ const TABS: Tab[] = ["signup", "signin"];
 export interface AuthFormReturn {
   /** Called right before sign-in leaves the page; returns the path to come back to. */
   prepare: (via: AuthReturnVia) => string;
+  /**
+   * The path a confirmation email sent again from the sign-in tab comes back
+   * to (#224). Nothing is kept for it: the action that sign-up kept, if any,
+   * belongs to the link sent then.
+   */
+  here: () => string;
   /** An email sign-up has answered (see AuthModalController.settleSignUp). */
   settleSignUp?: (result: { userId: string | null; signedIn: boolean } | null) => void;
   /** Google sign-in could not start: nothing kept for the return is needed. */
@@ -60,6 +67,10 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // An account waiting for its email to be confirmed (#224): the email it was
+  // asked for and where its link returns to, so the email can be sent again.
+  const [unconfirmed, setUnconfirmed] = useState<{ email: string; returnTo: string } | null>(null);
+  const [resending, setResending] = useState(false);
 
   // Switching to or from the reset view removes the control that had focus
   // ("Forgot password?" or "Back to sign in"): move it to the email field,
@@ -75,6 +86,7 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
     onViewChange(next);
     setError(null);
     setMessage(null);
+    setUnconfirmed(null);
   }
 
   // Tab pattern: the arrow keys (and Home/End) move between the two tabs and
@@ -101,6 +113,7 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
     e.preventDefault();
     setError(null);
     setMessage(null);
+    setUnconfirmed(null);
     setLoading(true);
 
     try {
@@ -130,26 +143,64 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
           });
         } finally {
           // Ties what was kept to the new account, or drops it if not needed.
+          // A stand-in user (see below) is no account: nothing kept is needed.
           authReturn.settleSignUp?.(
-            !result || result.error
+            !result || result.error || isStandIn(result.data.user)
               ? null
               : { userId: result.data.user?.id ?? null, signedIn: Boolean(result.data.session) }
           );
         }
         const { data, error } = result;
         if (error) throw error;
-        // With a session the reader is signed in (see AuthContext); without
-        // one the email still has to be confirmed.
-        if (!data.session) setMessage(text.authModal.checkEmail);
+        // With "Confirm email" on, Supabase doesn't say that a confirmed
+        // account already has this email: it answers with a stand-in user
+        // with no identities, and sends nothing.
+        if (isStandIn(data.user)) throw { code: "user_already_exists" };
+        // With a confirmed session the reader is signed in (see AuthContext);
+        // otherwise the email still has to be confirmed.
+        if (!data.session || !isConfirmed(data.user)) {
+          setMessage(text.authModal.checkEmail);
+          setUnconfirmed({ email, returnTo });
+        }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        // Only if "Confirm email" is ever off: the server won't accept this
+        // session, so don't keep it (#224).
+        if (!isConfirmed(data.user)) {
+          await supabase.auth.signOut({ scope: "local" });
+          throw { code: "email_not_confirmed" };
+        }
         // onAuthStateChange in AuthContext handles what comes next.
       }
     } catch (err) {
-      setError(text.authFeedback.errors[authErrorKey(err)]);
+      const key = authErrorKey(err);
+      setError(text.authFeedback.errors[key]);
+      if (key === "emailNotConfirmed") setUnconfirmed({ email, returnTo: authReturn.here() });
     } finally {
       setLoading(false);
+    }
+  }
+
+  // Sends the confirmation email again. Supabase answers the same whether or
+  // not the address has an unconfirmed account, and so does this message.
+  async function handleResend() {
+    if (!unconfirmed) return;
+    setError(null);
+    setMessage(null);
+    setResending(true);
+    try {
+      const { error } = await createClient().auth.resend({
+        type: "signup",
+        email: unconfirmed.email,
+        options: { emailRedirectTo: authCallbackUrl(window.location.origin, unconfirmed.returnTo) },
+      });
+      if (error) throw error;
+      setMessage(text.authModal.confirmationResent);
+    } catch (err) {
+      setError(text.authFeedback.errors[authErrorKey(err)]);
+    } finally {
+      setResending(false);
     }
   }
 
@@ -272,6 +323,17 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
           </p>
         )}
 
+        {unconfirmed && unconfirmed.email === email && !isReset && (
+          <button
+            type="button"
+            onClick={handleResend}
+            disabled={resending}
+            className="font-sans text-arcana-muted text-xs underline underline-offset-2 hover:text-arcana-mist transition-colors disabled:opacity-60"
+          >
+            {resending ? "…" : text.authModal.resendConfirmation}
+          </button>
+        )}
+
         <Button type="submit" variant="primary" className="w-full" disabled={loading}>
           {loading ? "…" : authModalLabels(text, view).submit}
         </Button>
@@ -299,6 +361,14 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
       )}
     </div>
   );
+}
+
+/**
+ * With "Confirm email" on, a sign-up for an email that a confirmed account
+ * already has gets a stand-in user with no identities instead of an error.
+ */
+function isStandIn(user: { identities?: unknown[] } | null): boolean {
+  return Boolean(user && user.identities?.length === 0);
 }
 
 function GoogleIcon() {

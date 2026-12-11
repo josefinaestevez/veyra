@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { confirmedUser } from "@/lib/supabase/session-state";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { SignInPanel } from "@/components/auth/SignInPanel";
 import { getRequestLanguage } from "@/lib/request-language";
@@ -30,9 +31,8 @@ export default async function SignInPage({
   const returnTo = signInReturnPath(typeof rawNext === "string" ? rawNext : null, language);
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // An account whose email isn't confirmed counts as signed out (#224).
+  const user = confirmedUser((await supabase.auth.getUser()).data.user);
   if (user) redirect(returnTo);
 
   return (

@@ -132,6 +132,10 @@ export interface Translations {
     createAccount: string;
     signIn: string;
     checkEmail: string;
+    /** Sends the sign-up confirmation email again (#224). */
+    resendConfirmation: string;
+    /** The same whether or not the email has an unconfirmed account, so it reveals neither. */
+    confirmationResent: string;
     /** The sign-in tab's link to the reset view (#30). */
     forgotPassword: string;
     resetTitle: string;
@@ -451,6 +455,9 @@ export const translations: Record<Language, Translations> = {
       createAccount: "Create account",
       signIn: "Sign in",
       checkEmail: "Check your email for a confirmation link.",
+      resendConfirmation: "Send the email again",
+      confirmationResent:
+        "If this email is waiting to be confirmed, we've sent the link again. It can take a few minutes, so check your spam folder too.",
       forgotPassword: "Forgot password?",
       resetTitle: "Reset your password",
       resetSubtitle: "Enter your email and we'll send you a link to choose a new one",
@@ -765,6 +772,9 @@ export const translations: Record<Language, Translations> = {
       createAccount: "Crear cuenta",
       signIn: "Iniciar sesión",
       checkEmail: "Revisa tu correo: te hemos enviado un enlace de confirmación.",
+      resendConfirmation: "Enviar el correo de nuevo",
+      confirmationResent:
+        "Si este correo está pendiente de confirmar, te hemos enviado el enlace de nuevo. Puede tardar unos minutos, así que revisa también la carpeta de spam.",
       forgotPassword: "¿Has olvidado tu contraseña?",
       resetTitle: "Restablece tu contraseña",
       resetSubtitle: "Escribe tu correo y te enviaremos un enlace para elegir una nueva",
