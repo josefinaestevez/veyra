@@ -10,7 +10,7 @@ import { test as base, expect, type Page, type Route } from "@playwright/test";
 type Language = "en" | "es";
 
 interface ReadingRequestBody {
-  readingType?: "daily" | "reflection" | "big-picture";
+  readingType?: "daily" | "reflection" | "big-picture" | "deeper";
   cardIds: string[];
   language: Language;
   intention: string | null;
@@ -40,13 +40,19 @@ export const FAKE_READING = {
   },
 } as const;
 
+/** The fake reading's label for card `i`: the three named ones, then numbered. */
+export function fakeLabel(language: Language, i: number): string {
+  const { labels } = FAKE_READING[language];
+  return labels[i] ?? `${labels[0]} ${i + 1}`;
+}
+
 /** Builds a response matching readingResponseSchema for the requested cards. */
 export function fakeReading({ cardIds, language }: ReadingRequestBody) {
   const text = FAKE_READING[language === "es" ? "es" : "en"];
   return {
     title: text.title,
     summary: text.summary,
-    position_labels: cardIds.map((_, i) => text.labels[i]),
+    position_labels: cardIds.map((_, i) => fakeLabel(language === "es" ? "es" : "en", i)),
     interpretations: cardIds.map((_, i) => ({ short: text.short(i), long: text.long(i) })),
     reflection_questions: [...text.questions],
     actions: [...text.actions],

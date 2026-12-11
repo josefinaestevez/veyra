@@ -43,6 +43,27 @@ describe("buildUserPrompt", () => {
     expect(prompt).not.toContain("Balance");
   });
 
+  it("explains the Horseshoe's positions for a deeper reading", () => {
+    const prompt = buildUserPrompt({
+      readingType: "deeper",
+      cards: spreadFromIds([
+        "the-fool",
+        "ace-of-cups",
+        "the-tower",
+        "two-of-swords",
+        "page-of-wands",
+        "the-star",
+        "ten-of-pentacles",
+      ])!,
+      language: "en",
+      intention: "Should I move?",
+    });
+    expect(prompt).toContain("7-card deeper reading (the Horseshoe spread)");
+    expect(prompt).toContain("never a prediction");
+    expect(prompt).toContain("- DIRECTION: Ten of Pentacles — Minor Arcana, Pentacles (keywords:");
+    expect(prompt).toContain("Balance of the spread: 3 Major Arcana, 1 Cups, 1 Swords, 1 Wands, 1 Pentacles.");
+  });
+
   it("adds the balance, the intention and the Spanish instruction to a reflection", () => {
     const prompt = buildUserPrompt({
       readingType: "reflection",

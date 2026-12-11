@@ -75,6 +75,12 @@ export const READING_TEXT_LIMITS = {
 } as const;
 export const MAX_LIST_LENGTH = 5;
 
+/**
+ * The `long` limit for spreads of more than 3 cards, so a 7-card reading stays
+ * under the 64 KB as well: about 17,300 code units, so about 52 KB.
+ */
+export const LONG_LIMIT_MANY_CARDS = 1200;
+
 // Lone surrogates (Postgres rejects them in JSON) and control characters other
 // than tab and line breaks (it rejects NUL; JSON would write the rest as 6-byte
 // \uXXXX escapes, past the 3 bytes a code unit takes otherwise).
@@ -120,10 +126,13 @@ function fitToSpread(reading: ReadingResponse, cards: DrawnCard[], ctx: z.Refine
     ctx.addIssue({ code: "custom", message: "Missing card interpretations" });
     return z.NEVER;
   }
+  const longLimit = cards.length > 3 ? LONG_LIMIT_MANY_CARDS : READING_TEXT_LIMITS.long;
   return {
     ...reading,
     position_labels: cards.map(({ position }, i) => reading.position_labels[i] || position),
-    interpretations: reading.interpretations.slice(0, cards.length),
+    interpretations: reading.interpretations
+      .slice(0, cards.length)
+      .map(({ short, long }) => ({ short, long: truncateText(long, longLimit) })),
   };
 }
 

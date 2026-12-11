@@ -49,12 +49,7 @@ export interface Translations {
     timeoutMessage: string;
     tryAgain: string;
   };
-  positions: {
-    today: string;
-    past: string;
-    present: string;
-    future: string;
-  };
+  positions: Record<import("@/types").SpreadPosition, string>;
   readingDisplay: {
     tagline: string;
     /** Labels the reading as written by an AI, and as a prompt for reflection (the voice guide). */
@@ -315,7 +310,7 @@ export const translations: Record<Language, Translations> = {
       description: "Tarot as a tool for self-reflection, clarity, and emotional insight.",
       cta: "Start your reading",
       footerNote:
-        "All 78 cards · Daily card, Reflection or Big picture · With or without a question · For self-knowledge, not fortune-telling",
+        "All 78 cards · Daily card, Reflection, Big picture or Deeper reading · With or without a question · For self-knowledge, not fortune-telling",
       privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
       authError: "We couldn't sign you in. Please try again.",
       dismiss: "Dismiss",
@@ -341,6 +336,11 @@ export const translations: Record<Language, Translations> = {
       past: "Past",
       present: "Present",
       future: "Future",
+      hidden: "Hidden influences",
+      obstacle: "Obstacles",
+      others: "Others around you",
+      advice: "Advice",
+      direction: "Possible direction",
     },
     readingDisplay: {
       tagline: "Take what resonates. Leave the rest.",
@@ -581,6 +581,7 @@ export const translations: Record<Language, Translations> = {
           desc: "For a turning point or a new chapter.",
           meta: "3 Major Arcana",
         },
+        deeper: { label: "Deeper reading", desc: "For a question with many sides.", meta: "7 cards" },
       },
       notSure: "Not sure? Start with Reflection.",
       noQuestionTitle: "You don't need a question.",
@@ -645,7 +646,7 @@ export const translations: Record<Language, Translations> = {
       description: "El tarot como herramienta de autoconocimiento, claridad y reflexión emocional.",
       cta: "Iniciar lectura",
       footerNote:
-        "Las 78 cartas · Carta del día, Reflexión o Visión de conjunto · Con o sin pregunta · Para el autoconocimiento, no la adivinación",
+        "Las 78 cartas · Carta del día, Reflexión, Visión de conjunto o Lectura profunda · Con o sin pregunta · Para el autoconocimiento, no la adivinación",
       privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
       authError: "No hemos podido iniciar tu sesión. Por favor, inténtalo de nuevo.",
       dismiss: "Cerrar",
@@ -672,6 +673,11 @@ export const translations: Record<Language, Translations> = {
       past: "Pasado",
       present: "Presente",
       future: "Futuro",
+      hidden: "Lo oculto",
+      obstacle: "Obstáculos",
+      others: "Tu entorno",
+      advice: "Consejo",
+      direction: "Dirección posible",
     },
     readingDisplay: {
       tagline: "Toma lo que resuene. Deja el resto.",
@@ -916,6 +922,7 @@ export const translations: Record<Language, Translations> = {
           desc: "Para un momento de cambio o una nueva etapa.",
           meta: "3 Arcanos Mayores",
         },
+        deeper: { label: "Lectura profunda", desc: "Para una pregunta con muchas caras.", meta: "7 cartas" },
       },
       notSure: "¿No lo tienes claro? Empieza con Reflexión.",
       noQuestionTitle: "No necesitas una pregunta.",

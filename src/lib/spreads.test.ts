@@ -5,7 +5,7 @@ import { translations } from "./translations";
 describe("spreads", () => {
   it("has a spread for every reading type, and every size can be saved", () => {
     for (const type of READING_TYPES) expect(positionsForCount(SPREADS[type].positions.length)).not.toBeNull();
-    expect(SPREAD_SIZES).toEqual([1, 3]);
+    expect(SPREAD_SIZES).toEqual([1, 3, 7]);
   });
 });
 

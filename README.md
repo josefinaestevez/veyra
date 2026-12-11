@@ -10,7 +10,7 @@ Live: https://veyra-one.vercel.app/
 
 ## Features
 
-- **Reading types.** A daily card (one card from the full deck), a reflection (three cards from all 78) or the big picture (three Major Arcana), defined in `src/lib/spreads.ts`. The reading type sets the number of cards and the deck, so there is no separate deck switch.
+- **Reading types.** A daily card (one card from the full deck), a reflection (three cards from all 78), the big picture (three Major Arcana) or a deeper reading (the 7-card Horseshoe, from all 78), defined in `src/lib/spreads.ts`. The reading type sets the number of cards and the deck, so there is no separate deck switch.
 - **An optional question.** After choosing the reading, add a question or leave it empty for an open reading. The daily card skips this step.
 - **AI interpretations.** Gemini interprets the cards with a system prompt (`src/lib/reading-prompt.ts`) that rules out predictions and supernatural claims, explains the suits and court cards, and gets the spread's balance (how many Major Arcana, which suits) counted by the app. The output is structured JSON: title, per-card interpretations, reflection questions, actions and a closing note.
 - **Reading journal.** Sign in with Supabase Auth (email or Google) to save, revisit and delete past readings. Row-level security keeps each user's readings private. A forgotten password can be reset by email from the sign-in window. Signed-out visitors to the journal are sent to a sign-in page and brought back afterwards; actions on public pages, like saving a reading, open the sign-in window instead.

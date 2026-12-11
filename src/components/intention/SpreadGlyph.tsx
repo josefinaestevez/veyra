@@ -14,6 +14,16 @@ const LAYOUTS: Record<ReadingType, { x: number; y: number; r?: number }[]> = {
     { x: 80, y: 48 },
     { x: 106, y: 48 },
   ],
+  // The Horseshoe: six cards along the curve, the seventh in its middle.
+  deeper: [
+    { x: 28, y: 62, r: -14 },
+    { x: 44, y: 36, r: -8 },
+    { x: 67, y: 24, r: -3 },
+    { x: 93, y: 24, r: 3 },
+    { x: 116, y: 36, r: 8 },
+    { x: 132, y: 62, r: 14 },
+    { x: 80, y: 66 },
+  ],
 };
 
 const CARD_WIDTH = 20;

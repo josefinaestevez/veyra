@@ -64,6 +64,15 @@ const SPREAD_NOTES: Record<ReadingType, string> = {
     "This is a 3-card reflection drawn from the full 78-card deck, about what is on the user's mind now. Respond with exactly 3 position_labels and 3 interpretations.",
   "big-picture":
     "This is a 3-card big-picture reading drawn from the 22 Major Arcana only, for a turning point or a new chapter. Stay with broad themes and life lessons rather than day-to-day detail. Respond with exactly 3 position_labels and 3 interpretations.",
+  deeper: `This is a 7-card deeper reading (the Horseshoe spread) drawn from the full 78-card deck, for a question with many sides. The positions are:
+- PAST: what led here.
+- PRESENT: where the user stands now.
+- HIDDEN: what is not obvious yet.
+- OBSTACLE: what stands in the way.
+- OTHERS: the people and circumstances around the user.
+- ADVICE: an approach worth trying.
+- DIRECTION: where things may be heading if nothing changes. This is a possibility to reflect on, never a prediction.
+Let the summary connect the cards rather than repeat them. Keep each "long" interpretation to 3 or 4 sentences. Respond with exactly 7 position_labels and 7 interpretations.`,
 };
 
 const SUIT_NAMES: Record<Suit, string> = { wands: "Wands", cups: "Cups", swords: "Swords", pentacles: "Pentacles" };
