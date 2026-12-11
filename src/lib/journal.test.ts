@@ -136,6 +136,7 @@ describe("stored rows", () => {
     expect(parseSavedReading(row)?.reading).toMatchObject({
       interpretations: [{ short: "s", long: "" }],
       actions: [],
+      together: "",
     });
   });
 

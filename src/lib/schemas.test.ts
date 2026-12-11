@@ -146,6 +146,15 @@ describe("readingResponseSchema", () => {
     expect(result.position_labels).toEqual(["a", "present", "future"]);
   });
 
+  it("keeps the cards together for several cards, defaults it to empty, and drops it for one card", () => {
+    expect(readingResponseSchema.parse({ ...reading, together: "Taken together." }).together).toBe("Taken together.");
+    expect(readingResponseSchema.parse(reading).together).toBe("");
+    expect(readingResponseFor(["the-sun"]).parse({ ...reading, together: "x" }).together).toBe("");
+    expect(readingResponseSchema.parse({ ...reading, together: "x".repeat(5000) }).together).toHaveLength(
+      READING_TEXT_LIMITS.together
+    );
+  });
+
   it("fits a daily card's reading to its one card", () => {
     const result = readingResponseFor(["the-sun"]).parse({ ...reading, position_labels: [""] });
 
@@ -207,6 +216,7 @@ describe("readingResponseSchema", () => {
         reflection_questions: list(l.item),
         actions: list(l.item),
         closing: full(l.closing),
+        together: full(l.together),
       },
     }).reading;
     const asJsonb = JSON.stringify(largest).replace(/[:,]/g, "$& ");

@@ -38,6 +38,7 @@ const SAVE: SaveReadingRequest = {
     reflection_questions: ["What are you holding on to?"],
     actions: ["Take a slow walk."],
     closing: "You already know more than you think.",
+    together: "Taken together, a quiet shift.",
   },
 };
 

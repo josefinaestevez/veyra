@@ -38,7 +38,8 @@ You must respond with valid JSON only, matching this exact structure:
   "interpretations": [{ "short": string, "long": string }],
   "reflection_questions": string[],
   "actions": string[],
-  "closing": string
+  "closing": string,
+  "together": string
 }
 
 Field guidance:
@@ -51,6 +52,7 @@ Field guidance:
 - "reflection_questions": exactly 3 concise questions for journaling or contemplation
 - "actions": exactly 3 gentle and practical next steps
 - "closing": a single short supportive sentence
+- "together": for a reading of more than one card, 1 or 2 short paragraphs (separated by a blank line) on how the cards speak to each other: the arc across the positions, echoes or tensions between cards, the balance of the spread when it adds something, and how it all relates to the user's intention, if there is one. Don't retell each card. For a single card, an empty string.
 
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 

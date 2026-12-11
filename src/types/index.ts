@@ -45,6 +45,8 @@ export interface ReadingResponse {
   summary: string;
   position_labels: string[]; // AI-chosen labels, one per card in spread order
   interpretations: CardInterpretation[]; // one per card, in spread order
+  /** How the cards speak to each other; empty for a single card, missing in older readings. */
+  together?: string;
   reflection_questions: string[];
   actions: string[];
   closing: string;

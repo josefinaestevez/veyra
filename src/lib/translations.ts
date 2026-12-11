@@ -55,6 +55,8 @@ export interface Translations {
     /** Labels the reading as written by an AI, and as a prompt for reflection (the voice guide). */
     aiNote: string;
     reflectionTitle: string;
+    /** Heading of the overall interpretation of a multi-card reading. */
+    togetherTitle: string;
     actionsTitle: string;
     newReading: string;
     saveToJournal: string;
@@ -348,6 +350,7 @@ export const translations: Record<Language, Translations> = {
       tagline: "Take what resonates. Leave the rest.",
       aiNote: "Written by an AI, inspired by your cards. A prompt for reflection, not a prediction.",
       reflectionTitle: "Questions to reflect on",
+      togetherTitle: "The cards together",
       actionsTitle: "Possible next steps",
       newReading: "Start a new reading",
       saveToJournal: "Save to journal",
@@ -686,6 +689,7 @@ export const translations: Record<Language, Translations> = {
       tagline: "Toma lo que resuene. Deja el resto.",
       aiNote: "Escrito por una IA a partir de tus cartas. Una invitación a reflexionar, no una predicción.",
       reflectionTitle: "Preguntas para reflexionar",
+      togetherTitle: "Las cartas en conjunto",
       actionsTitle: "Posibles próximos pasos",
       newReading: "Empezar una nueva lectura",
       saveToJournal: "Guardar en el diario",

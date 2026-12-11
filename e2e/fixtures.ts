@@ -27,6 +27,7 @@ export const FAKE_READING = {
     questions: ["What are you holding on to?", "What would ease look like?", "Who could you ask for help?"],
     actions: ["Take a slow walk.", "Write one honest line.", "Rest without guilt."],
     closing: "You already know more than you think.",
+    together: "Taken together, the cards trace a quiet shift.",
   },
   es: {
     title: "El Umbral Tranquilo",
@@ -37,6 +38,7 @@ export const FAKE_READING = {
     questions: ["¿A qué te estás aferrando?", "¿Cómo se vería la calma?", "¿A quién podrías pedir ayuda?"],
     actions: ["Da un paseo lento.", "Escribe una línea honesta.", "Descansa sin culpa."],
     closing: "Ya sabes más de lo que crees.",
+    together: "En conjunto, las cartas dibujan un cambio tranquilo.",
   },
 } as const;
 
@@ -57,6 +59,7 @@ export function fakeReading({ cardIds, language }: ReadingRequestBody) {
     reflection_questions: [...text.questions],
     actions: [...text.actions],
     closing: text.closing,
+    together: cardIds.length > 1 ? text.together : "",
   };
 }
 

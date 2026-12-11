@@ -16,6 +16,7 @@ import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
 import { JournalBackLink, JournalNotice } from "@/components/journal/JournalNotice";
 import { ReadingDate } from "@/components/journal/ReadingDate";
 import { LongInterpretations } from "@/components/reading/LongInterpretations";
+import { CardsTogether } from "@/components/reading/CardsTogether";
 import { paragraphs } from "@/lib/reading-text";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -150,6 +151,8 @@ export default async function JournalEntryPage({
             interpretations={reading.interpretations}
             gridClassName={spreadGrid}
           />
+
+          <CardsTogether title={translations[language].readingDisplay.togetherTitle} text={reading.together} />
 
           {/* Reflection + Actions */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
