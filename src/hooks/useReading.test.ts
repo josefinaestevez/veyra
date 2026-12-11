@@ -91,6 +91,15 @@ describe("readingReducer transitions", () => {
     });
   });
 
+  it("BEGIN_INTENTION with a reading type keeps only that type, for its question step", () => {
+    const previous = run([{ type: "START_DRAW", readingType: "daily", intention: null, cards }]);
+    expect(run([{ type: "BEGIN_INTENTION", readingType: "deeper" }], previous)).toEqual({
+      ...initialState,
+      phase: "intention",
+      readingType: "deeper",
+    });
+  });
+
   it("START_DRAW moves to drawing with the reading type, cards and intention", () => {
     const state = run([
       { type: "BEGIN_INTENTION" },

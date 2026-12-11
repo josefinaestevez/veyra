@@ -188,6 +188,32 @@ for (const language of ["en", "es"] as const) {
       expect(request.readingType).toBe("deeper");
     });
 
+    test("a lesson's link opens a reading type: the question step, or a daily card drawn at once", async ({
+      page,
+      gemini,
+    }) => {
+      const ui = UI[language];
+      const reading = language === "es" ? "/es/reading" : "/reading";
+
+      await page.goto(`${reading}?type=deeper`);
+      await expect(page.getByRole("heading", { level: 1, name: ui.types.deeper })).toBeVisible();
+      await expect(page.getByLabel(ui.question)).toBeVisible();
+      // Used once: the address no longer asks for it.
+      await expect(page).toHaveURL((url) => url.pathname === reading && url.search === "");
+      // Back goes to the menu, as from a type chosen there.
+      await page.getByRole("button", { name: ui.back }).click();
+      await expect(page.getByRole("heading", { name: ui.menuTitle })).toBeVisible();
+
+      await page.goto(`${reading}?type=daily`);
+      await expect(page).toHaveURL((url) => url.pathname === reading && url.search === "");
+      const request = await revealAndRead(page, gemini, language, 1);
+      expect(request.readingType).toBe("daily");
+
+      // An unknown type opens the menu.
+      await page.goto(`${reading}?type=nonsense`);
+      await expect(page.getByRole("heading", { name: ui.menuTitle })).toBeVisible();
+    });
+
     test("a starter chip begins the question without losing what was typed, and back keeps it", async ({ page }) => {
       const ui = UI[language];
       await startReading(page, language);

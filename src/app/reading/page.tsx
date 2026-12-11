@@ -10,6 +10,7 @@ import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
 import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
 import { pendingReadingStores, resumeNonce, resumeReading, withoutResumeParam } from "@/lib/pending-reading";
+import { SPREADS, readingTypeFromSearch, withoutReadingTypeParam } from "@/lib/spreads";
 
 export default function ReadingPage() {
   const { language, t } = useLanguage();
@@ -18,6 +19,7 @@ export default function ReadingPage() {
     drawnCards,
     reading,
     intention,
+    readingType,
     error,
     resume,
     beginIntention,
@@ -48,7 +50,18 @@ export default function ReadingPage() {
       // Nothing kept for this code: drop it from the address bar.
       window.history.replaceState(window.history.state, "", withoutResumeParam(window.location.href));
     }
-    beginIntention();
+    // `?type=` is used once and dropped, so a reload or a new reading opens the menu.
+    const type = readingTypeFromSearch(search);
+    if (type) {
+      window.history.replaceState(window.history.state, "", withoutReadingTypeParam(window.location.href));
+      // A daily card has no question step: draw it, as the menu does.
+      if (!SPREADS[type].asksQuestion) {
+        draw(type, null);
+        return;
+      }
+    }
+    // A "Try it" link from a lesson (`?type=`) opens that reading type's question step.
+    beginIntention(type ?? undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -91,7 +104,13 @@ export default function ReadingPage() {
       </Suspense>
 
       {/* ── Phase: idle + intention ───────────────────────────────────── */}
-      {(phase === "idle" || phase === "intention") && <IntentionGate onDraw={draw} />}
+      {(phase === "idle" || phase === "intention") && (
+        <IntentionGate
+          key={phase === "intention" ? (readingType ?? "menu") : "idle"}
+          onDraw={draw}
+          initialType={phase === "intention" ? readingType : null}
+        />
+      )}
 
       {/* ── Phase: drawing ──────────────────────────────────────────────── */}
       {phase === "drawing" && <CardSpread cards={drawnCards} onConfirm={submitReading} />}

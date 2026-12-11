@@ -16,7 +16,8 @@ import { DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } f
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
 export type Action =
-  | { type: "BEGIN_INTENTION" }
+  /** `readingType`: open on that type's question step (a lesson's link), not the menu. */
+  | { type: "BEGIN_INTENTION"; readingType?: ReadingType }
   | { type: "START_DRAW"; readingType: ReadingType; intention: string | null; cards: DrawnCard[] }
   | { type: "FETCH_START" }
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
@@ -39,7 +40,7 @@ export const initialState: ReadingState = {
 export function readingReducer(state: ReadingState, action: Action): ReadingState {
   switch (action.type) {
     case "BEGIN_INTENTION":
-      return { ...initialState, phase: "intention" };
+      return { ...initialState, phase: "intention", readingType: action.readingType ?? null };
 
     case "START_DRAW":
       return {
@@ -181,7 +182,8 @@ export function retryStep(state: Pick<ReadingState, "drawnCards">): "resubmit" |
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export interface UseReadingReturn extends ReadingState {
-  beginIntention: () => void;
+  /** Opens the menu, or a reading type's question step when one is given. */
+  beginIntention: (readingType?: ReadingType) => void;
   /** Draws the cards of a reading type, with the reader's question or null for an open reading. */
   draw: (readingType: ReadingType, intention: string | null) => void;
   submitReading: () => Promise<void>;
@@ -210,10 +212,13 @@ export function useReading(language: Language): UseReadingReturn {
   useEffect(() => cancelRequest, [cancelRequest]);
 
   /** Transition from idle → intention selection screen */
-  const beginIntention = useCallback(() => {
-    cancelRequest();
-    dispatch({ type: "BEGIN_INTENTION" });
-  }, [cancelRequest]);
+  const beginIntention = useCallback(
+    (readingType?: ReadingType) => {
+      cancelRequest();
+      dispatch({ type: "BEGIN_INTENTION", readingType });
+    },
+    [cancelRequest]
+  );
 
   const draw = useCallback((readingType: ReadingType, intention: string | null) => {
     dispatch({ type: "START_DRAW", readingType, intention, cards: drawCards(readingType) });

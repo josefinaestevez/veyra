@@ -10,6 +10,7 @@ import { SignedOutGuard } from "@/components/lessons/SignedOutGuard";
 import { localizedHref } from "@/lib/localized-href";
 import { signInHref } from "@/lib/private-pages";
 import { createClient } from "@/lib/supabase/server";
+import { READING_TYPE_PARAM } from "@/lib/spreads";
 import { sessionState } from "@/lib/supabase/session-state";
 import { absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { cardName, getCard } from "@/lib/cards";
@@ -162,9 +163,14 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
 
         <MarkDone lessonId={lesson.id} />
 
-        {lesson.tryReading && (
+        {lesson.tryReading === true && (
           <Link href="/reading" className={buttonVariants({ size: "lg" })}>
             {text.startReading}
+          </Link>
+        )}
+        {typeof lesson.tryReading === "string" && (
+          <Link href={`/reading?${READING_TYPE_PARAM}=${lesson.tryReading}`} className={buttonVariants({ size: "lg" })}>
+            {text.tryReadingType.replaceAll("{type}", translations[language].intention.types[lesson.tryReading].label)}
           </Link>
         )}
       </div>
