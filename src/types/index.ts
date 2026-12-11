@@ -13,8 +13,12 @@ export interface Card {
 
 // ─── Spread / Draw ────────────────────────────────────────────────────────────
 
-/** "today" is the one card of a daily reading; the others are the 3-card spread. */
-export type SpreadPosition = "today" | "past" | "present" | "future";
+/**
+ * "today" is the one card of a daily reading; past, present and future the
+ * 3-card spread; the Horseshoe adds hidden, obstacle, others, advice and direction.
+ */
+export type SpreadPosition =
+  "today" | "past" | "present" | "future" | "hidden" | "obstacle" | "others" | "advice" | "direction";
 
 export interface DrawnCard {
   card: Card;

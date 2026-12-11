@@ -61,9 +61,10 @@ export const readingRequestSchema = z
 //
 // The limits are well above what the prompt asks for (a sentence, a
 // paragraph, three items), and they bound a saved reading: at most 15,500
-// UTF-16 code units, at most 3 bytes each once `savableText` has run, so about
-// 47 KB. The database rejects readings over 64 KB (#164), so keep the sum
-// under that if a limit grows.
+// UTF-16 code units for 3 cards, and 17,300 for 7 (with LONG_LIMIT_MANY_CARDS),
+// at most 3 bytes each once `savableText` has run, so about 47 KB and 52 KB.
+// The database rejects readings over 64 KB (#164), so keep both sums under
+// that if a limit grows (schemas.test.ts checks them).
 export const READING_TEXT_LIMITS = {
   title: 200,
   summary: 1000,
@@ -74,6 +75,14 @@ export const READING_TEXT_LIMITS = {
   closing: 500,
 } as const;
 export const MAX_LIST_LENGTH = 5;
+/** One label per card: as many as the largest spread has cards. */
+export const MAX_LABELS = Math.max(...SPREAD_SIZES);
+
+/**
+ * The `long` limit for spreads of more than 3 cards, so a 7-card reading stays
+ * under the 64 KB as well: about 17,300 code units, so about 52 KB.
+ */
+export const LONG_LIMIT_MANY_CARDS = 1200;
 
 // Lone surrogates (Postgres rejects them in JSON) and control characters other
 // than tab and line breaks (it rejects NUL; JSON would write the rest as 6-byte
@@ -93,18 +102,32 @@ export function truncateText(value: string, max: number): string {
   return cut;
 }
 
+/**
+ * Like `truncateText`, but a text that is too long ends at its last full
+ * sentence that fits, or else its last word, with an ellipsis, not mid-word.
+ */
+export function truncateAtSentence(value: string, max: number): string {
+  const clean = savableText(value);
+  if (clean.length <= max) return clean;
+  const cut = truncateText(clean, max - 1);
+  const sentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  if (sentenceEnd > max / 2) return cut.slice(0, sentenceEnd + 1);
+  const wordEnd = cut.lastIndexOf(" ");
+  return `${(wordEnd > 0 ? cut.slice(0, wordEnd) : cut).trimEnd()}…`;
+}
+
 const text = (max: number) => z.string().transform((value) => truncateText(value, max));
-const textList = (max: number) =>
+const textList = (max: number, length = MAX_LIST_LENGTH) =>
   z
     .array(text(max))
     .default([])
-    .transform((list) => list.slice(0, MAX_LIST_LENGTH));
+    .transform((list) => list.slice(0, length));
 
 const limits = READING_TEXT_LIMITS;
 const readingShape = z.object({
   title: text(limits.title),
   summary: text(limits.summary),
-  position_labels: textList(limits.label),
+  position_labels: textList(limits.label, MAX_LABELS),
   interpretations: z.array(z.object({ short: text(limits.short), long: text(limits.long) })),
   reflection_questions: textList(limits.item),
   actions: textList(limits.item),
@@ -120,10 +143,13 @@ function fitToSpread(reading: ReadingResponse, cards: DrawnCard[], ctx: z.Refine
     ctx.addIssue({ code: "custom", message: "Missing card interpretations" });
     return z.NEVER;
   }
+  const longLimit = cards.length > 3 ? LONG_LIMIT_MANY_CARDS : READING_TEXT_LIMITS.long;
   return {
     ...reading,
     position_labels: cards.map(({ position }, i) => reading.position_labels[i] || position),
-    interpretations: reading.interpretations.slice(0, cards.length),
+    interpretations: reading.interpretations
+      .slice(0, cards.length)
+      .map(({ short, long }) => ({ short, long: truncateAtSentence(long, longLimit) })),
   };
 }
 

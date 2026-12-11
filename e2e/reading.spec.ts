@@ -1,14 +1,19 @@
 import type { Page } from "@playwright/test";
 import { cardName, getCard } from "@/lib/cards";
 import { REQUEST_TIMEOUT_MS } from "@/hooks/useReading";
-import { test, expect, FAKE_READING, type GeminiFake } from "./fixtures";
+import { test, expect, FAKE_READING, fakeLabel, type GeminiFake } from "./fixtures";
 import { revealAllCards } from "./helpers";
 
 const UI = {
   en: {
     cta: "Start your reading",
     menuTitle: "What would you like to explore?",
-    types: { daily: /^Daily card/, reflection: /^Reflection/, "big-picture": /^Big picture/ },
+    types: {
+      daily: /^Daily card/,
+      reflection: /^Reflection/,
+      "big-picture": /^Big picture/,
+      deeper: /^Deeper reading/,
+    },
     question: /If something is on your mind/,
     noQuestion: "You don't need a question.",
     starter: "A decision",
@@ -30,7 +35,12 @@ const UI = {
   es: {
     cta: "Iniciar lectura",
     menuTitle: "¿Qué te gustaría explorar?",
-    types: { daily: /^Carta del día/, reflection: /^Reflexión/, "big-picture": /^Visión de conjunto/ },
+    types: {
+      daily: /^Carta del día/,
+      reflection: /^Reflexión/,
+      "big-picture": /^Visión de conjunto/,
+      deeper: /^Lectura profunda/,
+    },
     question: /Si algo te ronda la cabeza/,
     noQuestion: "No necesitas una pregunta.",
     starter: "Una decisión",
@@ -102,7 +112,7 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language,
     const card = getCard(id);
     expect(card, `drawn card ${id} exists`).toBeDefined();
     await expect(page.getByRole("img", { name: cardName(card!, language), exact: true })).toBeVisible();
-    await expect(page.getByText(text.labels[i], { exact: true })).toBeVisible();
+    await expect(page.getByText(fakeLabel(language, i), { exact: true })).toBeVisible();
     await expect(page.getByText(text.short(i))).toBeVisible();
   }
 
@@ -168,6 +178,14 @@ for (const language of ["en", "es"] as const) {
       const request = await revealAndRead(page, gemini, language);
       expect(request.readingType).toBe("big-picture");
       for (const id of request.cardIds) expect(getCard(id)?.suit, id).toBeUndefined();
+    });
+
+    test("deeper reading: seven cards from the full deck", async ({ page, gemini }) => {
+      await startReading(page, language);
+      await askOwnQuestion(page, language, language === "es" ? "¿Me mudo?" : "Should I move?", "deeper");
+
+      const request = await revealAndRead(page, gemini, language, 7);
+      expect(request.readingType).toBe("deeper");
     });
 
     test("a starter chip begins the question without losing what was typed, and back keeps it", async ({ page }) => {

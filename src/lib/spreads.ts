@@ -5,7 +5,7 @@ import type { Translations } from "@/lib/translations";
  * The kinds of reading a reader can choose. Each one sets how many cards are
  * drawn and from which deck, so there is no separate deck switch.
  */
-export const READING_TYPES = ["daily", "reflection", "big-picture"] as const;
+export const READING_TYPES = ["daily", "reflection", "big-picture", "deeper"] as const;
 export type ReadingType = (typeof READING_TYPES)[number];
 
 /** Readings from before reading types existed were 3 cards, so a request without a type is a reflection. */
@@ -22,20 +22,33 @@ export interface Spread {
 
 const THREE_CARDS = ["past", "present", "future"] as const satisfies readonly SpreadPosition[];
 
+/** The Horseshoe, read left to right along the curve. */
+const HORSESHOE = [
+  "past",
+  "present",
+  "hidden",
+  "obstacle",
+  "others",
+  "advice",
+  "direction",
+] as const satisfies readonly SpreadPosition[];
+
 export const SPREADS: Record<ReadingType, Spread> = {
   daily: { deck: "full", positions: ["today"], asksQuestion: false },
   reflection: { deck: "full", positions: THREE_CARDS, asksQuestion: true },
   "big-picture": { deck: "major", positions: THREE_CARDS, asksQuestion: true },
+  deeper: { deck: "full", positions: HORSESHOE, asksQuestion: true },
 };
 
 /**
  * The positions of a saved spread with `count` cards. Saving doesn't need the
  * reading type: a 1-card spread is a daily card, a 3-card one past, present
- * and future. Null for any other size.
+ * and future, a 7-card one the Horseshoe. Null for any other size.
  */
 export function positionsForCount(count: number): readonly SpreadPosition[] | null {
   if (count === 1) return SPREADS.daily.positions;
   if (count === 3) return THREE_CARDS;
+  if (count === 7) return HORSESHOE;
   return null;
 }
 
@@ -48,6 +61,7 @@ export const SPREAD_SIZES = [...new Set(READING_TYPES.map((type) => SPREADS[type
 export function spreadGridClass(count: number): string {
   if (count === 1) return "grid gap-8 grid-cols-1 max-w-sm mx-auto w-full";
   if (count === 2) return "grid gap-8 grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto w-full";
+  if (count > 3) return "grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 w-full";
   return "grid gap-8 grid-cols-1 md:grid-cols-3 w-full";
 }
 

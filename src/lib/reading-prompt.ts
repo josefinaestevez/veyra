@@ -1,4 +1,5 @@
 import type { Language } from "@/lib/translations";
+import { cardName } from "@/lib/cards";
 import { SPREADS, type ReadingType } from "@/lib/spreads";
 import type { Card, DrawnCard, Suit } from "@/types";
 
@@ -54,7 +55,7 @@ Field guidance:
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
 const SPANISH =
-  "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted). Use Spanish from Spain, not Latin American forms. Do not assume the reader's gender: prefer phrasing like 'cuando quieras' over 'cuando estés listo', and avoid gendered adjectives for the reader.\n\n";
+  "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted). Use Spanish from Spain, not Latin American forms. Do not assume the reader's gender: prefer phrasing like 'cuando quieras' over 'cuando estés listo', and avoid gendered adjectives for the reader. Name the cards with the Spanish names given in parentheses, and the suits as Bastos, Copas, Espadas and Oros, never in English.\n\n";
 
 /** What each reading type is for, and how many labels and interpretations to return. */
 const SPREAD_NOTES: Record<ReadingType, string> = {
@@ -64,6 +65,15 @@ const SPREAD_NOTES: Record<ReadingType, string> = {
     "This is a 3-card reflection drawn from the full 78-card deck, about what is on the user's mind now. Respond with exactly 3 position_labels and 3 interpretations.",
   "big-picture":
     "This is a 3-card big-picture reading drawn from the 22 Major Arcana only, for a turning point or a new chapter. Stay with broad themes and life lessons rather than day-to-day detail. Respond with exactly 3 position_labels and 3 interpretations.",
+  deeper: `This is a 7-card deeper reading (the Horseshoe spread) drawn from the full 78-card deck, for a question with many sides. The positions are:
+- PAST: what led here.
+- PRESENT: where the user stands now.
+- HIDDEN: what is not obvious yet.
+- OBSTACLE: what stands in the way.
+- OTHERS: the people and circumstances around the user.
+- ADVICE: an approach worth trying.
+- DIRECTION: the direction the current pattern points to, as something to reflect on now. Describe a pattern and a choice, never a prediction or what will happen.
+Let the summary connect the cards rather than repeat them. Keep each "long" interpretation to 3 or 4 sentences. Respond with exactly 7 position_labels and 7 interpretations.`,
 };
 
 const SUIT_NAMES: Record<Suit, string> = { wands: "Wands", cups: "Cups", swords: "Swords", pentacles: "Pentacles" };
@@ -110,7 +120,7 @@ export function buildUserPrompt({
   const cardLines = cards
     .map(
       ({ card, position }) =>
-        `- ${position.toUpperCase()}: ${card.name} — ${cardKind(card)} (keywords: ${card.keywords.join(", ")})`
+        `- ${position.toUpperCase()}: ${card.name}${language === "es" ? ` (${cardName(card, "es")})` : ""} — ${cardKind(card)} (keywords: ${card.keywords.join(", ")})`
     )
     .join("\n");
 

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  LONG_LIMIT_MANY_CARDS,
   MAX_INPUT_LENGTH,
   MAX_LIST_LENGTH,
   READING_TEXT_LIMITS,
+  truncateAtSentence,
   truncateText,
   feedbackRequestSchema,
   readingRequestSchema,
@@ -184,7 +186,10 @@ describe("readingResponseSchema", () => {
     expect(truncateText("🌙ok", 10)).toBe("🌙ok");
   });
 
-  it("keeps the largest reading under the database's 64 KB limit (#142)", () => {
+  it.each([
+    ["3", SPREAD],
+    ["7", ["the-fool", "the-magician", "the-high-priestess", "the-empress", "the-emperor", "the-lovers", "the-sun"]],
+  ])("keeps the largest %s-card reading under the database's 64 KB limit (#142)", (_, cardIds) => {
     // 3 bytes per code unit is the most once control characters are dropped
     // (4 bytes for 2 units; '"' and '\\' escape to 2). Measured like the
     // database, which adds a space after each ':' and ','.
@@ -192,13 +197,13 @@ describe("readingResponseSchema", () => {
     const list = (max: number) => Array.from({ length: MAX_LIST_LENGTH }, () => full(max));
     const l = READING_TEXT_LIMITS;
     const largest = saveReadingRequestSchema.parse({
-      cardIds: SPREAD,
+      cardIds,
       intention: null,
       reading: {
         title: full(l.title),
         summary: full(l.summary),
-        position_labels: list(l.label),
-        interpretations: Array.from({ length: 3 }, () => ({ short: full(l.short), long: full(l.long) })),
+        position_labels: cardIds.map(() => full(l.label)),
+        interpretations: cardIds.map(() => ({ short: full(l.short), long: full(l.long) })),
         reflection_questions: list(l.item),
         actions: list(l.item),
         closing: full(l.closing),
@@ -217,6 +222,58 @@ describe("readingResponseSchema", () => {
     expect(saveReadingRequestSchema.safeParse({ cardIds: SPREAD.slice(0, 2), intention: null, reading }).success).toBe(
       false
     );
+  });
+
+  it("keeps a label for each of 7 cards", () => {
+    const cardIds = [
+      "the-fool",
+      "ace-of-cups",
+      "the-tower",
+      "two-of-swords",
+      "page-of-wands",
+      "the-star",
+      "ten-of-pentacles",
+    ];
+    const labels = ["a", "b", "c", "d", "e", "f", "g"];
+    const interpretations = cardIds.map(() => ({ short: "s", long: "l" }));
+    const result = readingResponseFor(cardIds).parse({ ...reading, position_labels: labels, interpretations });
+    expect(result.position_labels).toEqual(labels);
+  });
+
+  it("cuts a long interpretation at its last sentence, or its last word with an ellipsis", () => {
+    expect(truncateAtSentence("Short enough.", 20)).toBe("Short enough.");
+    expect(truncateAtSentence("One sentence here. Another one that is far too long", 30)).toBe("One sentence here.");
+    expect(truncateAtSentence("no sentence ends anywhere in this text", 20)).toBe("no sentence ends…");
+  });
+
+  it("saves a deeper reading with its 7 interpretations, each long one shortened", () => {
+    const cardIds = [
+      "the-fool",
+      "ace-of-cups",
+      "the-tower",
+      "two-of-swords",
+      "page-of-wands",
+      "the-star",
+      "ten-of-pentacles",
+    ];
+    const interpretations = cardIds.map(() => ({ short: "s", long: "x".repeat(3000) }));
+    const result = saveReadingRequestSchema.parse({
+      cardIds,
+      intention: null,
+      reading: { ...reading, interpretations },
+    });
+
+    expect(result.cardIds.map(({ position }) => position)).toEqual([
+      "past",
+      "present",
+      "hidden",
+      "obstacle",
+      "others",
+      "advice",
+      "direction",
+    ]);
+    for (const { long } of result.reading.interpretations)
+      expect(long.length).toBeLessThanOrEqual(LONG_LIMIT_MANY_CARDS);
   });
 
   it("saves a daily card with its one interpretation", () => {
