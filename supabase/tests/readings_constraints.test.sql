@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(36);
+select plan(37);
 
 insert into auth.users (id, email, aud, role)
 values
@@ -50,6 +50,7 @@ select lives_ok($$ select pg_temp.save('[{"card":{"id":"the-fool"},"position":"p
 select throws_ok($$ select pg_temp.save('[]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$, '23514', null, 'a reading without cards is rejected');
 select lives_ok($$ select pg_temp.save('[{"card":{"id":"c1"},"position":"p1"},{"card":{"id":"c2"},"position":"p2"},{"card":{"id":"c3"},"position":"p3"},{"card":{"id":"c4"},"position":"p4"},{"card":{"id":"c5"},"position":"p5"},{"card":{"id":"c6"},"position":"p6"},{"card":{"id":"c7"},"position":"p7"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$, 'a 7-card reading is saved');
 select throws_ok($$ select pg_temp.save('[{"card":{"id":"c1"},"position":"p1"},{"card":{"id":"c2"},"position":"p2"},{"card":{"id":"c3"},"position":"p3"},{"card":{"id":"c4"},"position":"p4"},{"card":{"id":"c5"},"position":"p5"},{"card":{"id":"c6"},"position":"p6"},{"card":{"id":"c7"},"position":"p7"},{"card":{"id":"c8"},"position":"p8"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$, '23514', null, 'a reading with 8 cards is rejected');
+select throws_ok($$ select pg_temp.save('[{"card":{"id":"c1"},"position":"p1"},{"card":{"id":"c2"},"position":"p2"},{"card":{"id":"c3"},"position":"p3"},{"card":{"id":"c4"},"position":"p4"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$, '23514', null, 'a reading with 4 cards, no spread size, is rejected');
 select throws_ok($$ select pg_temp.save('{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$, '23514', null, 'cards that are not a list are rejected');
 select throws_ok($$ select pg_temp.save('"card"', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$, '23514', null, 'cards that are a string are rejected');
 select throws_ok($$ select pg_temp.save('[{}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$, '23514', null, 'a card without an id or position is rejected');

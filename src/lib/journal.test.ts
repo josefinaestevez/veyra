@@ -139,7 +139,14 @@ describe("stored rows", () => {
     });
   });
 
+  it("accepts a 7-card reading", () => {
+    const ids = ["the-fool", "the-sun", "the-moon", "the-star", "the-tower", "the-hermit", "the-lovers"];
+    const drawn_cards = ids.map((id) => ({ card: { id }, position: "past" }));
+    expect(parseSavedReading({ ...row, drawn_cards })?.drawn_cards).toHaveLength(7);
+  });
+
   it.each([
+    ["more cards than any spread", { drawn_cards: Array(8).fill({ card: { id: "the-fool" }, position: "past" }) }],
     ["an empty card object", { drawn_cards: [{}] }],
     ["cards that are not a list", { drawn_cards: {} }],
     ["no cards", { drawn_cards: [] }],
