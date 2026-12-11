@@ -172,6 +172,17 @@ export interface Translations {
     metaDescription: string;
     /** Before a lesson's number on the list: "Lesson 1". */
     lessonLabel: string;
+    /** Before a phase's number: "Phase 1". */
+    phaseLabel: string;
+    /** Under a phase anyone can open, and under one for signed-in readers. */
+    phaseOpen: string;
+    phaseAccount: string;
+    /** On a locked lesson in the list, for signed-out readers. */
+    signInToOpen: string;
+    /** A phase's progress: "{done}" and "{total}" are replaced with its lessons marked and all its lessons. */
+    phaseProgress: string;
+    /** A lesson for signed-in readers, when Supabase Auth couldn't say who the reader is. */
+    accessError: string;
     /** Heading of the questions at the end of a lesson. */
     promptsTitle: string;
     /** Heading of the list of cards a lesson mentions. */
@@ -475,8 +486,14 @@ export const translations: Record<Language, Translations> = {
       title: "Learn",
       subtitle: "Read the cards for yourself.",
       metaDescription:
-        "Short lessons on how to read tarot: what it is, the Major Arcana as a journey, and how to read one card or three.",
+        "A short tarot course in phases: what tarot is, how to read one card or three, the Major Arcana, and the four suits of the Minor Arcana.",
       lessonLabel: "Lesson",
+      phaseLabel: "Phase",
+      phaseOpen: "Open to everyone",
+      phaseAccount: "With an account",
+      signInToOpen: "Sign in to open",
+      phaseProgress: "{done} of {total} done",
+      accessError: "We couldn't check that you're signed in. Please try again.",
       promptsTitle: "To take with you",
       cardsTitle: "Cards in this lesson",
       startReading: "Start a reading",
@@ -783,8 +800,14 @@ export const translations: Record<Language, Translations> = {
       title: "Aprender",
       subtitle: "Aprende a leer las cartas por tu cuenta.",
       metaDescription:
-        "Lecciones breves para leer el tarot: qué es, los Arcanos Mayores como un viaje y cómo leer una carta o tres.",
+        "Un curso breve de tarot por fases: qué es el tarot, cómo leer una carta o tres, los Arcanos Mayores y los cuatro palos de los Arcanos Menores.",
       lessonLabel: "Lección",
+      phaseLabel: "Fase",
+      phaseOpen: "Abierta a todo el mundo",
+      phaseAccount: "Con una cuenta",
+      signInToOpen: "Inicia sesión para abrirla",
+      phaseProgress: "{done} de {total} hechas",
+      accessError: "No hemos podido comprobar tu sesión. Inténtalo de nuevo.",
       promptsTitle: "Para llevarte",
       cardsTitle: "Cartas de esta lección",
       startReading: "Empezar una lectura",
@@ -915,6 +938,11 @@ export function authModalLabels(
 /** "2 of 4 lessons done" / "2 de 4 lecciones hechas". */
 export function progressLabel(t: Translations, done: number, total: number): string {
   return t.lessons.progressSummary.replaceAll("{done}", String(done)).replaceAll("{total}", String(total));
+}
+
+/** A phase's progress: "2 of 6 done" / "2 de 6 hechas". */
+export function phaseProgressLabel(t: Translations, done: number, total: number): string {
+  return t.lessons.phaseProgress.replaceAll("{done}", String(done)).replaceAll("{total}", String(total));
 }
 
 /** "Showing 20 of 45" / "Mostrando 20 de 45". */

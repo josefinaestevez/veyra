@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { LESSONS } from "@/constants/lessons";
+import { isLockedLesson } from "@/constants/lesson-access";
 import { ALL_CARDS } from "@/lib/cards";
 import { absoluteUrl, alternatesFor } from "@/lib/alternates";
 
@@ -22,7 +23,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/cards", changeFrequency: "monthly", priority: 0.9 },
     { path: "/learn", changeFrequency: "monthly", priority: 0.9 },
     { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
-    ...LESSONS.map((lesson) => ({ path: `/learn/${lesson.id}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    // Lessons for signed-in readers send crawlers to the sign-in page: leave them out.
+    ...LESSONS.filter((lesson) => !isLockedLesson(lesson.id)).map((lesson) => ({
+      path: `/learn/${lesson.id}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...ALL_CARDS.map((card) => ({ path: `/cards/${card.id}`, changeFrequency: "monthly" as const, priority: 0.8 })),
   ];
   return pages.flatMap(entries);

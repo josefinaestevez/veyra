@@ -1,10 +1,12 @@
 import type { Language } from "@/lib/translations";
 import { localizedHref, stripLanguagePrefix } from "@/lib/localized-href";
+import { isLockedLesson } from "@/constants/lesson-access";
 
 /**
  * Pages only a signed-in reader can open, as path prefixes without the `/es`
  * prefix. A signed-out visitor is sent to the sign-in page by the proxy and
  * comes back after signing in (#211). Adding a private page is one line here.
+ * Lessons of the course for signed-in readers are private too (isPrivatePage).
  *
  * Actions on public pages (saving a reading, marking a lesson as done) are not
  * listed: they keep the sign-in window, so the visitor stays where they are.
@@ -17,9 +19,24 @@ export const SIGN_IN_PATH = "/sign-in";
 /** Query parameter of the sign-in page that carries the page to return to. */
 export const NEXT_PARAM = "next";
 
-/** Whether `pathname` (no `/es` prefix, no query) is a private page or below one. */
+/** A lesson page, `/learn/{id}` with an optional trailing slash. */
+const LESSON_PAGE = /^\/learn\/([^/]+)\/?$/;
+
+/**
+ * Whether `pathname` (no `/es` prefix, no query) is a private page or below
+ * one, or a lesson of the course for signed-in readers (constants/lesson-access).
+ */
 export function isPrivatePage(pathname: string): boolean {
-  return PRIVATE_PAGES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  if (PRIVATE_PAGES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return true;
+  const segment = LESSON_PAGE.exec(pathname)?.[1];
+  if (segment === undefined) return false;
+  // The page decodes its id (`%2D` is `-`), so check the decoded one. A
+  // segment that doesn't decode is no lesson: the page answers 404.
+  try {
+    return isLockedLesson(decodeURIComponent(segment));
+  } catch {
+    return false;
+  }
 }
 
 /**

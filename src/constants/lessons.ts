@@ -1,4 +1,6 @@
-/** Curated lessons on reading tarot. Written by hand, in the voice of docs/voice.md. */
+/** The tarot course: curated lessons in phases. Written by hand, in the voice of docs/voice.md. */
+
+import { MINOR_ARCANA_LESSONS } from "./lessons-minor-arcana";
 
 export interface LessonText {
   title: string;
@@ -20,8 +22,61 @@ export interface Lesson {
   es: LessonText;
 }
 
-/** The Major Arcana path, in the order a reader should take it. */
-export const LESSONS: Lesson[] = [
+export interface PhaseText {
+  title: string;
+  /** One line under the phase's title on the lesson list. */
+  summary: string;
+}
+
+/** A step of the course: a few lessons on one theme. Who can open them is in lesson-access.ts. */
+export interface Phase {
+  id: string;
+  /** Lesson ids, in order. */
+  lessons: string[];
+  en: PhaseText;
+  es: PhaseText;
+}
+
+/** The course, phase by phase. */
+export const PHASES: Phase[] = [
+  {
+    id: "first-steps",
+    lessons: ["what-tarot-is", "reading-one-card", "reading-three-cards"],
+    en: { title: "First steps", summary: "What tarot is, and how to read one card or three." },
+    es: { title: "Primeros pasos", summary: "Qué es el tarot y cómo leer una carta o tres." },
+  },
+  {
+    id: "the-major-arcana",
+    lessons: ["the-major-arcana-journey"],
+    en: { title: "The Major Arcana", summary: "The twenty-two cards of the big themes, read as one story." },
+    es: {
+      title: "Los Arcanos Mayores",
+      summary: "Las veintidós cartas de los grandes temas, leídas como una sola historia.",
+    },
+  },
+  {
+    id: "the-minor-arcana",
+    lessons: [
+      "the-four-suits",
+      "the-suit-of-wands",
+      "the-suit-of-cups",
+      "the-suit-of-swords",
+      "the-suit-of-pentacles",
+      "the-court-cards",
+    ],
+    en: {
+      title: "The Minor Arcana",
+      summary: "The four suits, their numbers and their court cards: the cards of everyday life.",
+    },
+    es: {
+      title: "Los Arcanos Menores",
+      summary: "Los cuatro palos, sus números y sus figuras: las cartas de la vida diaria.",
+    },
+  },
+];
+
+/** Every lesson, in no particular order: the course order is the phases'. */
+export const ALL_LESSONS: Lesson[] = [
   {
     id: "what-tarot-is",
     cards: ["the-fool", "death", "the-world"],
@@ -82,100 +137,6 @@ export const LESSONS: Lesson[] = [
         },
       ],
       prompts: ["¿Qué te gustaría sacar de una lectura?", "¿Cuándo te ha ayudado más una pregunta que una respuesta?"],
-    },
-  },
-  {
-    id: "the-major-arcana-journey",
-    cards: ["the-fool", "the-magician", "strength", "the-hermit", "death", "the-tower", "the-star", "the-world"],
-    en: {
-      title: "The Major Arcana as a journey",
-      summary: "Twenty-two cards read as one story, from The Fool to The World.",
-      sections: [
-        {
-          heading: "One story, three stages",
-          paragraphs: [
-            "The Major Arcana are numbered 0 to 21. Many people read them as a path: The Fool sets out, and The World closes a cycle.",
-            "It is one way to read them, not the only one. Think of it as a map you can use or put down.",
-          ],
-        },
-        {
-          heading: "0 to 7: building a self",
-          paragraphs: [
-            "The Fool starts with openness. Then come The Magician, The High Priestess, The Empress, The Emperor, The Hierophant, The Lovers and The Chariot.",
-            "Their themes are skill, intuition, care, structure, tradition, choice and drive: how we learn to act in the world.",
-          ],
-        },
-        {
-          heading: "8 to 14: turning inward",
-          paragraphs: [
-            "Strength, The Hermit, Wheel of Fortune, Justice, The Hanged Man, Death and Temperance are quieter.",
-            "Their themes are patience, solitude, change you don't control, honesty, a new point of view, endings and balance.",
-          ],
-        },
-        {
-          heading: "15 to 21: letting go and integrating",
-          paragraphs: [
-            "The Devil, The Tower, The Star, The Moon, The Sun, Judgement and The World begin with what binds us and what falls apart. They move on to hope, doubt, clarity, a reckoning and completion.",
-            "The Tower and Death can look alarming. In this story they are about what no longer holds, not about disaster.",
-          ],
-        },
-        {
-          heading: "How to use the map",
-          paragraphs: [
-            "When a card appears, you can ask where it sits in the story and what that stage might be asking of you now.",
-            "You don't live in one stage at a time. Most of us are in a few at once.",
-          ],
-        },
-      ],
-      prompts: [
-        "Which stage feels closest to where you are now?",
-        "Which card in the story is hardest for you to look at, and why?",
-      ],
-    },
-    es: {
-      title: "Los Arcanos Mayores como un viaje",
-      summary: "Veintidós cartas leídas como una sola historia, de El Loco a El Mundo.",
-      sections: [
-        {
-          heading: "Una historia, tres etapas",
-          paragraphs: [
-            "Los Arcanos Mayores están numerados del 0 al 21. Mucha gente los lee como un camino: El Loco se pone en marcha y El Mundo cierra un ciclo.",
-            "Es una forma de leerlos, no la única. Piénsalo como un mapa que puedes usar o dejar a un lado.",
-          ],
-        },
-        {
-          heading: "Del 0 al 7: construir quién eres",
-          paragraphs: [
-            "El Loco empieza con apertura. Después llegan El Mago, La Sacerdotisa, La Emperatriz, El Emperador, El Hierofante, Los Enamorados y El Carro.",
-            "Sus temas son la habilidad, la intuición, el cuidado, la estructura, la tradición, la elección y el impulso: cómo aprendemos a actuar en el mundo.",
-          ],
-        },
-        {
-          heading: "Del 8 al 14: mirar hacia dentro",
-          paragraphs: [
-            "La Fuerza, El Ermitaño, La Rueda de la Fortuna, La Justicia, El Colgado, La Muerte y La Templanza son más silenciosos.",
-            "Sus temas son la paciencia, la soledad, el cambio que no controlas, la honestidad, un punto de vista nuevo, los finales y el equilibrio.",
-          ],
-        },
-        {
-          heading: "Del 15 al 21: soltar e integrar",
-          paragraphs: [
-            "El Diablo, La Torre, La Estrella, La Luna, El Sol, El Juicio y El Mundo empiezan con lo que nos ata y lo que se derrumba. Siguen con la esperanza, la duda, la claridad, un repaso y la plenitud.",
-            "La Torre y La Muerte pueden asustar. En esta historia hablan de lo que ya no se sostiene, no de un desastre.",
-          ],
-        },
-        {
-          heading: "Cómo usar el mapa",
-          paragraphs: [
-            "Cuando aparece una carta, puedes preguntarte en qué parte de la historia está y qué te estaría pidiendo esa etapa ahora.",
-            "No vives en una sola etapa a la vez. La mayoría estamos en varias a la vez.",
-          ],
-        },
-      ],
-      prompts: [
-        "¿Qué etapa sientes más cerca de donde estás ahora?",
-        "¿Qué carta de la historia te cuesta más mirar y por qué?",
-      ],
     },
   },
   {
@@ -323,8 +284,119 @@ export const LESSONS: Lesson[] = [
       prompts: ["¿Qué carta te ha sorprendido más en su posición?", "¿Qué frase conecta tus tres cartas?"],
     },
   },
+  {
+    id: "the-major-arcana-journey",
+    cards: ["the-fool", "the-magician", "strength", "the-hermit", "death", "the-tower", "the-star", "the-world"],
+    en: {
+      title: "The Major Arcana as a journey",
+      summary: "Twenty-two cards read as one story, from The Fool to The World.",
+      sections: [
+        {
+          heading: "One story, three stages",
+          paragraphs: [
+            "The Major Arcana are numbered 0 to 21. Many people read them as a path: The Fool sets out, and The World closes a cycle.",
+            "It is one way to read them, not the only one. Think of it as a map you can use or put down.",
+          ],
+        },
+        {
+          heading: "0 to 7: building a self",
+          paragraphs: [
+            "The Fool starts with openness. Then come The Magician, The High Priestess, The Empress, The Emperor, The Hierophant, The Lovers and The Chariot.",
+            "Their themes are skill, intuition, care, structure, tradition, choice and drive: how we learn to act in the world.",
+          ],
+        },
+        {
+          heading: "8 to 14: turning inward",
+          paragraphs: [
+            "Strength, The Hermit, Wheel of Fortune, Justice, The Hanged Man, Death and Temperance are quieter.",
+            "Their themes are patience, solitude, change you don't control, honesty, a new point of view, endings and balance.",
+          ],
+        },
+        {
+          heading: "15 to 21: letting go and integrating",
+          paragraphs: [
+            "The Devil, The Tower, The Star, The Moon, The Sun, Judgement and The World begin with what binds us and what falls apart. They move on to hope, doubt, clarity, a reckoning and completion.",
+            "The Tower and Death can look alarming. In this story they are about what no longer holds, not about disaster.",
+          ],
+        },
+        {
+          heading: "How to use the map",
+          paragraphs: [
+            "When a card appears, you can ask where it sits in the story and what that stage might be asking of you now.",
+            "You don't live in one stage at a time. Most of us are in a few at once.",
+          ],
+        },
+      ],
+      prompts: [
+        "Which stage feels closest to where you are now?",
+        "Which card in the story is hardest for you to look at, and why?",
+      ],
+    },
+    es: {
+      title: "Los Arcanos Mayores como un viaje",
+      summary: "Veintidós cartas leídas como una sola historia, de El Loco a El Mundo.",
+      sections: [
+        {
+          heading: "Una historia, tres etapas",
+          paragraphs: [
+            "Los Arcanos Mayores están numerados del 0 al 21. Mucha gente los lee como un camino: El Loco se pone en marcha y El Mundo cierra un ciclo.",
+            "Es una forma de leerlos, no la única. Piénsalo como un mapa que puedes usar o dejar a un lado.",
+          ],
+        },
+        {
+          heading: "Del 0 al 7: construir quién eres",
+          paragraphs: [
+            "El Loco empieza con apertura. Después llegan El Mago, La Sacerdotisa, La Emperatriz, El Emperador, El Hierofante, Los Enamorados y El Carro.",
+            "Sus temas son la habilidad, la intuición, el cuidado, la estructura, la tradición, la elección y el impulso: cómo aprendemos a actuar en el mundo.",
+          ],
+        },
+        {
+          heading: "Del 8 al 14: mirar hacia dentro",
+          paragraphs: [
+            "La Fuerza, El Ermitaño, La Rueda de la Fortuna, La Justicia, El Colgado, La Muerte y La Templanza son más silenciosos.",
+            "Sus temas son la paciencia, la soledad, el cambio que no controlas, la honestidad, un punto de vista nuevo, los finales y el equilibrio.",
+          ],
+        },
+        {
+          heading: "Del 15 al 21: soltar e integrar",
+          paragraphs: [
+            "El Diablo, La Torre, La Estrella, La Luna, El Sol, El Juicio y El Mundo empiezan con lo que nos ata y lo que se derrumba. Siguen con la esperanza, la duda, la claridad, un repaso y la plenitud.",
+            "La Torre y La Muerte pueden asustar. En esta historia hablan de lo que ya no se sostiene, no de un desastre.",
+          ],
+        },
+        {
+          heading: "Cómo usar el mapa",
+          paragraphs: [
+            "Cuando aparece una carta, puedes preguntarte en qué parte de la historia está y qué te estaría pidiendo esa etapa ahora.",
+            "No vives en una sola etapa a la vez. La mayoría estamos en varias a la vez.",
+          ],
+        },
+      ],
+      prompts: [
+        "¿Qué etapa sientes más cerca de donde estás ahora?",
+        "¿Qué carta de la historia te cuesta más mirar y por qué?",
+      ],
+    },
+  },
+  ...MINOR_ARCANA_LESSONS,
 ];
+
+/** Every lesson of the course, in the order a reader should take it (phase by phase). */
+export const LESSONS: Lesson[] = PHASES.flatMap((phase) =>
+  phase.lessons.map((id) => {
+    const lesson = ALL_LESSONS.find((candidate) => candidate.id === id);
+    if (!lesson) throw new Error(`Phase "${phase.id}" lists an unknown lesson "${id}"`);
+    return lesson;
+  })
+);
 
 export function getLesson(id: string): Lesson | undefined {
   return LESSONS.find((lesson) => lesson.id === id);
+}
+
+/** The phase a lesson belongs to. */
+export function phaseOf(lesson: Lesson): Phase {
+  const phase = PHASES.find((candidate) => candidate.lessons.includes(lesson.id));
+  if (!phase) throw new Error(`Lesson "${lesson.id}" is in no phase`);
+  return phase;
 }

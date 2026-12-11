@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";
 import { MarkDone } from "@/components/lessons/LessonProgressViews";
-import { LESSONS, getLesson } from "@/constants/lessons";
+import { LESSONS, PHASES, getLesson, phaseOf } from "@/constants/lessons";
+import { isLockedLesson } from "@/constants/lesson-access";
+import { SignedOutGuard } from "@/components/lessons/SignedOutGuard";
+import { localizedHref } from "@/lib/localized-href";
+import { signInHref } from "@/lib/private-pages";
+import { createClient } from "@/lib/supabase/server";
+import { sessionState } from "@/lib/supabase/session-state";
 import { absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { BASE_URL } from "@/lib/site";
 import { translations } from "@/lib/translations";
 
-/** The lesson at this address and its place in the path, or a 404. */
+/** The lesson at this address and its place in the course, or a 404. */
 function findLesson(id: string) {
   const lesson = getLesson(id);
   if (!lesson) notFound();
@@ -32,19 +38,52 @@ export async function generateMetadata({ params }: { params: Promise<{ lesson: s
   };
 }
 
-// Rendered on each request, in the reader's language (no static params).
+// Rendered on each request, in the reader's language (no static params). The
+// lessons for signed-in readers are private pages: the proxy sends signed-out
+// visitors to the sign-in page before this runs (lib/private-pages).
 export default async function LessonPage({ params }: { params: Promise<{ lesson: string }> }) {
   const { lesson, index } = findLesson((await params).lesson);
 
   const language = await getRequestLanguage();
   const text = translations[language].lessons;
+  const locked = isLockedLesson(lesson.id);
+
+  if (locked) {
+    // Signed out: the proxy has already sent visitors to the sign-in page.
+    // This is the backstop in case it didn't run or couldn't tell, as on the
+    // journal pages. When Supabase Auth can't answer, say so rather than show
+    // the lesson or ask a reader who may be signed in to sign in again.
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+    if (sessionState({ user, error }) === "signedOut") {
+      redirect(signInHref(localizedHref(`/learn/${lesson.id}`, language), language));
+    }
+    if (!user) {
+      return (
+        <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto text-center space-y-6">
+          <h1 className="font-serif text-4xl text-arcana-parchment">{lesson[language].title}</h1>
+          <p role="alert" className="font-sans text-arcana-muted text-sm">
+            {text.accessError}
+          </p>
+          <Link href="/learn" className="font-sans text-arcana-accent text-sm underline underline-offset-4">
+            {text.back}
+          </Link>
+        </main>
+      );
+    }
+  }
   const content = lesson[language];
   const prev = index > 0 ? LESSONS[index - 1] : null;
   const next = index < LESSONS.length - 1 ? LESSONS[index + 1] : null;
   const cards = lesson.cards.flatMap((cardId) => getCard(cardId) ?? []);
+  const phase = phaseOf(lesson);
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
+      {locked && <SignedOutGuard />}
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -74,7 +113,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
 
       <header className="space-y-2 mb-10">
         <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-          {text.lessonLabel} {index + 1}
+          {text.phaseLabel} {PHASES.indexOf(phase) + 1} · {phase[language].title} · {text.lessonLabel} {index + 1}
         </p>
         <h1 className="font-serif text-4xl text-arcana-parchment">{content.title}</h1>
         <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">{content.summary}</p>
@@ -134,6 +173,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         {prev ? (
           <Link
             href={`/learn/${prev.id}`}
+            prefetch={isLockedLesson(prev.id) ? false : undefined}
             className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
             ← {prev[language].title}
@@ -144,6 +184,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         {next ? (
           <Link
             href={`/learn/${next.id}`}
+            prefetch={isLockedLesson(next.id) ? false : undefined}
             className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
           >
             {next[language].title} →

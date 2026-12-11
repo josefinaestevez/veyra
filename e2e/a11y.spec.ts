@@ -1,3 +1,4 @@
+import { LESSONS, getLesson } from "@/constants/lessons";
 import { test, expect } from "./fixtures";
 import { faceDownCards, revealAllCards } from "./helpers";
 import { expectNoA11yViolations } from "./axe";
@@ -62,11 +63,13 @@ for (const language of ["en", "es"] as const) {
       await expectNoA11yViolations(page, "home");
 
       await page.goto(url("/learn"));
-      await expect(page.locator(`main a[href^="${url("/learn/")}"]`)).toHaveCount(4);
+      await expect(page.locator(`main a[href^="${url("/learn/")}"]`)).toHaveCount(LESSONS.length);
       await expectNoA11yViolations(page, "lessons");
 
-      await page.goto(url("/learn/the-major-arcana-journey"));
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // An open lesson: the others send signed-out visitors to the sign-in page.
+      const lesson = getLesson("reading-three-cards")!;
+      await page.goto(url(`/learn/${lesson.id}`));
+      await expect(page.getByRole("heading", { level: 1, name: lesson[language].title })).toBeVisible();
       await expectNoA11yViolations(page, "lesson");
 
       await page.goto(url("/learn/no-such-lesson"));

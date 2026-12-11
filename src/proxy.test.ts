@@ -53,6 +53,8 @@ describe("proxy matcher", () => {
     const prefetch = { "next-router-prefetch": "1" };
     expect(runs("/cards", prefetch)).toBe(false);
     expect(runs("/journal", prefetch)).toBe(true);
+    // Some lessons are private: a prefetch must not skip the check.
+    expect(runs("/learn/the-suit-of-cups", prefetch)).toBe(true);
     // A browser prefetch or prerender is a document the reader may see.
     expect(runs("/cards", { purpose: "prefetch" })).toBe(true);
   });
@@ -119,6 +121,8 @@ describe("proxy private pages", () => {
     ["/journal/abc?x=1", "/sign-in?next=%2Fjournal%2Fabc%3Fx%3D1"],
     ["/es/journal", "/es/sign-in?next=%2Fes%2Fjournal"],
     ["/es/journal/abc?x=1", "/es/sign-in?next=%2Fes%2Fjournal%2Fabc%3Fx%3D1"],
+    ["/learn/the-suit-of-cups", "/sign-in?next=%2Flearn%2Fthe-suit-of-cups"],
+    ["/es/learn/the-court-cards", "/es/sign-in?next=%2Fes%2Flearn%2Fthe-court-cards"],
   ])("sends a signed-out visitor from %s to %s with a 307", async (path, target) => {
     const response = await signedOut(path);
     expect(response.status).toBe(307);
@@ -132,14 +136,22 @@ describe("proxy private pages", () => {
     expect(response.headers.get("location")).toBe("https://veyra.test/es/sign-in?next=%2Fes%2Fjournal");
   });
 
-  it.each(["/", "/journalist", "/reading", "/sign-in?next=%2Fjournal", "/auth/reset-password", "/api/readings"])(
-    "lets a signed-out visitor through to %s",
-    async (path) => {
-      const response = await signedOut(path);
-      expect(response.status).toBe(200);
-      expect(response.headers.get("location")).toBeNull();
-    }
-  );
+  it.each([
+    "/",
+    "/journalist",
+    "/reading",
+    "/sign-in?next=%2Fjournal",
+    "/auth/reset-password",
+    "/api/readings",
+    "/learn",
+    "/learn/what-tarot-is",
+    "/es/learn/reading-three-cards",
+    "/learn/no-such-lesson",
+  ])("lets a signed-out visitor through to %s", async (path) => {
+    const response = await signedOut(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+  });
 });
 
 describe("proxy language", () => {

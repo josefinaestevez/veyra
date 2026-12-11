@@ -118,7 +118,8 @@ function isUnprefixedOnly(pathname: string): boolean {
 }
 
 // The proxy refreshes the session for the Server Components that read it, since
-// they can't set cookies: the journal pages and the auth pages (reset-password),
+// they can't set cookies, and for the private pages it guards: the journal pages,
+// the lessons for signed-in readers, and the auth pages (reset-password),
 // plus /api/readings. Route handlers can set the refreshed cookies themselves
 // through the server client, which is how /api/lesson-progress works, and the
 // auth callback sets its own when it exchanges the code. Public pages never read
@@ -186,8 +187,10 @@ async function refreshSession(
 
 export const config = {
   matcher: [
-    // Session routes, prefetches included.
+    // Session routes, prefetches included. Lessons for signed-in readers are
+    // private pages (lib/private-pages), so a prefetch can't skip the check.
     "/journal/:path*",
+    "/learn/:path*",
     "/auth/:path*",
     "/sign-in",
     "/api/readings/:path*",
