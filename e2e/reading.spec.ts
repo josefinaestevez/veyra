@@ -170,18 +170,23 @@ for (const language of ["en", "es"] as const) {
       for (const id of request.cardIds) expect(getCard(id)?.suit, id).toBeUndefined();
     });
 
-    test("a starter chip begins the question, and back returns to the reading types", async ({ page }) => {
+    test("a starter chip begins the question without losing what was typed, and back keeps it", async ({ page }) => {
       const ui = UI[language];
       await startReading(page, language);
       await chooseType(page, language, "reflection");
+      // The heading of the new step takes focus from the menu button that is gone.
+      await expect(page.getByRole("heading", { level: 1, name: ui.types.reflection })).toBeFocused();
 
-      await page.getByRole("button", { name: ui.starter, exact: true }).click();
       const question = page.getByLabel(ui.question);
-      await expect(question).toHaveValue(ui.starterText);
+      await question.fill("Madrid?");
+      await page.getByRole("button", { name: ui.starter, exact: true }).click();
+      await expect(question).toHaveValue(`${ui.starterText}Madrid?`);
       await expect(question).toBeFocused();
 
       await page.getByRole("button", { name: ui.back }).click();
       await expect(page.getByRole("heading", { name: ui.menuTitle })).toBeVisible();
+      await chooseType(page, language, "big-picture");
+      await expect(page.getByLabel(ui.question)).toHaveValue(`${ui.starterText}Madrid?`);
     });
   });
 }

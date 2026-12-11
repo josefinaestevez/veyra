@@ -27,7 +27,7 @@ export function ReadingTypeMenu({ onChoose }: ReadingTypeMenuProps) {
               key={type}
               type="button"
               onClick={() => onChoose(type)}
-              className="group flex flex-col gap-3 rounded-2xl border border-arcana-accent/20 bg-white/[0.025] p-3 pb-4 text-left transition-colors hover:border-arcana-accent/50 hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arcana-accent"
+              className="group flex flex-col gap-3 max-sm:last:odd:col-span-2 rounded-2xl border border-arcana-accent/20 bg-white/[0.025] p-3 pb-4 text-left transition-colors hover:border-arcana-accent/50 hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arcana-accent"
             >
               <SpreadGlyph type={type} />
               <span className="flex flex-col gap-1 px-1">

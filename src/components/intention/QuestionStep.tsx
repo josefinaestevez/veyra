@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button, inputVariants } from "@josefinaestevez/ui";
 import type { ReadingType } from "@/lib/spreads";
@@ -8,6 +8,9 @@ import { SpreadGlyph } from "./SpreadGlyph";
 
 interface QuestionStepProps {
   type: ReadingType;
+  /** The question typed so far. */
+  value: string;
+  onChange: (value: string) => void;
   /** The reader's question, or null for an open reading. */
   onSubmit: (intention: string | null) => void;
   onBack: () => void;
@@ -16,19 +19,23 @@ interface QuestionStepProps {
 const STARTERS = ["decision", "feeling", "relationship"] as const;
 
 /** The second step: an optional question. Left empty, the reading is an open one. */
-export function QuestionStep({ type, onSubmit, onBack }: QuestionStepProps) {
+export function QuestionStep({ type, value, onChange, onSubmit, onBack }: QuestionStepProps) {
   const { t } = useLanguage();
-  const [value, setValue] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // The menu button that was pressed is gone: start keyboard and screen reader users here.
+  useEffect(() => headingRef.current?.focus(), []);
   const { label, desc } = t.intention.types[type];
 
-  function start(text: string) {
-    setValue(text);
+  /** Puts a starter in front of what is typed, never over it, with the caret after the starter. */
+  function start(starter: string) {
+    const rest = value.trimStart();
+    onChange(rest.startsWith(starter.trim()) ? value : starter + rest);
     const textarea = textareaRef.current;
     if (!textarea) return;
     textarea.focus();
-    // The caret goes after the starter, ready to finish the sentence.
-    requestAnimationFrame(() => textarea.setSelectionRange(text.length, text.length));
+    requestAnimationFrame(() => textarea.setSelectionRange(starter.length, starter.length));
   }
 
   return (
@@ -45,7 +52,9 @@ export function QuestionStep({ type, onSubmit, onBack }: QuestionStepProps) {
         <div className="mx-auto max-w-xs">
           <SpreadGlyph type={type} />
         </div>
-        <h1 className="font-serif text-3xl text-arcana-parchment">{label}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="font-serif text-3xl text-arcana-parchment outline-none">
+          {label}
+        </h1>
         <p className="font-sans text-arcana-mist text-sm">{desc}</p>
       </div>
 
@@ -62,7 +71,7 @@ export function QuestionStep({ type, onSubmit, onBack }: QuestionStepProps) {
           ref={textareaRef}
           id="reading-question"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           placeholder={t.intention.questionPlaceholder}
           maxLength={280}
           rows={3}

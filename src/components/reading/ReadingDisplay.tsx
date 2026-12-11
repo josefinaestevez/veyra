@@ -10,7 +10,7 @@ import { Button, Card, buttonVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardName } from "@/lib/cards";
 import { useSaveReading } from "@/hooks/useSaveReading";
-import { spreadGridClass } from "@/lib/spreads";
+import { positionLabel, spreadGridClass } from "@/lib/spreads";
 
 interface ReadingDisplayProps {
   reading: ReadingResponse;
@@ -57,7 +57,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
 
             <div className="text-center space-y-1">
               <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
-                {reading.position_labels[i] ?? drawnCard.position}
+                {positionLabel(reading.position_labels[i], drawnCard.position, t.positions)}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(drawnCard.card, language)}</p>
             </div>

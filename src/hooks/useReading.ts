@@ -5,6 +5,11 @@ import { drawCards } from "@/lib/cards";
 import { BusyError, LimitError, TimeoutError, fetchReading } from "@/lib/api";
 import { Language } from "@/lib/translations";
 import { DEFAULT_READING_TYPE, type ReadingType } from "@/lib/spreads";
+
+/** A reading restored after sign-in has no type: a single card can only be a daily card. */
+function typeOf(state: Pick<ReadingState, "drawnCards" | "readingType">): ReadingType {
+  return state.readingType ?? (state.drawnCards.length === 1 ? "daily" : DEFAULT_READING_TYPE);
+}
 import type { PendingReading } from "@/lib/pending-reading";
 import { DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } from "@/types";
 
@@ -155,8 +160,7 @@ export async function loadReading(
   dispatch({ type: "FETCH_START" });
   try {
     const reading = await withTimeout(
-      (signal) =>
-        fetcher(state.readingType ?? DEFAULT_READING_TYPE, state.drawnCards, language, state.intention, signal),
+      (signal) => fetcher(typeOf(state), state.drawnCards, language, state.intention, signal),
       options
     );
     if (!options.signal?.aborted) dispatch({ type: "FETCH_SUCCESS", reading });

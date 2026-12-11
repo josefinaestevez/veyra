@@ -1,4 +1,4 @@
-import { spreadGridClass } from "@/lib/spreads";
+import { positionLabel, spreadGridClass } from "@/lib/spreads";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
@@ -23,7 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...pageMeta.journalEntry, robots: { index: false } };
 }
 
-/** Layouts for readings saved before every reading had 3 cards (#140). */
 export default async function JournalEntryPage({
   params,
   searchParams,
@@ -128,7 +127,7 @@ export default async function JournalEntryPage({
                 </div>
                 <div className="text-center space-y-1">
                   <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
-                    {reading.position_labels[i] ?? dc.position}
+                    {positionLabel(reading.position_labels[i], dc.position, translations[language].positions)}
                   </p>
                   <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(dc.card, language)}</p>
                 </div>

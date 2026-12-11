@@ -16,6 +16,8 @@ interface IntentionGateProps {
  */
 export function IntentionGate({ onDraw }: IntentionGateProps) {
   const [type, setType] = useState<ReadingType | null>(null);
+  // Kept here, so going back to change the reading type keeps the question.
+  const [question, setQuestion] = useState("");
 
   function choose(chosen: ReadingType) {
     if (SPREADS[chosen].asksQuestion) setType(chosen);
@@ -27,7 +29,13 @@ export function IntentionGate({ onDraw }: IntentionGateProps) {
       {type === null ? (
         <ReadingTypeMenu onChoose={choose} />
       ) : (
-        <QuestionStep type={type} onSubmit={(intention) => onDraw(type, intention)} onBack={() => setType(null)} />
+        <QuestionStep
+          type={type}
+          value={question}
+          onChange={setQuestion}
+          onSubmit={(intention) => onDraw(type, intention)}
+          onBack={() => setType(null)}
+        />
       )}
     </div>
   );

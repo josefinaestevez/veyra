@@ -1,4 +1,5 @@
 import type { SpreadPosition } from "@/types";
+import type { Translations } from "@/lib/translations";
 
 /**
  * The kinds of reading a reader can choose. Each one sets how many cards are
@@ -48,4 +49,18 @@ export function spreadGridClass(count: number): string {
   if (count === 1) return "grid gap-8 grid-cols-1 max-w-sm mx-auto w-full";
   if (count === 2) return "grid gap-8 grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto w-full";
   return "grid gap-8 grid-cols-1 md:grid-cols-3 w-full";
+}
+
+/**
+ * The label shown above a card: Gemini's, unless it is missing or was filled
+ * with the position's key (lib/schemas), which is shown in the reader's language.
+ */
+export function positionLabel(
+  label: string | undefined,
+  position: string,
+  positions: Translations["positions"]
+): string {
+  const translated = (positions as Record<string, string>)[position];
+  if (!label || label === position) return translated ?? position;
+  return label;
 }

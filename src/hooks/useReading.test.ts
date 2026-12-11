@@ -206,6 +206,16 @@ describe("loadReading", () => {
     expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_SUCCESS", reading }]);
   });
 
+  it("sends a restored single card, which has no type, as a daily card", async () => {
+    const { dispatch } = recorder();
+    const fetcher = vi.fn().mockResolvedValue(reading);
+    const daily = spreadFromIds(["the-sun"])!;
+
+    await loadReading(dispatch, { drawnCards: daily, intention: null, readingType: null }, "en", fetcher);
+
+    expect(fetcher).toHaveBeenCalledWith("daily", daily, "en", null, expect.any(AbortSignal));
+  });
+
   it("dispatches the failed error on any other failure", async () => {
     const { actions, dispatch } = recorder();
 
