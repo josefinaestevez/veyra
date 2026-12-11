@@ -9,8 +9,14 @@ import {
   readingResponseSchema,
   saveReadingRequestSchema,
 } from "./schemas";
+import { spreadFromIds } from "./cards";
 
 const SPREAD = ["the-fool", "the-magician", "the-high-priestess"];
+
+/** The response schema for a spread of these card ids. */
+function readingResponseFor(ids: string[]) {
+  return readingResponseSchema(spreadFromIds(ids)!);
+}
 
 describe("readingRequestSchema", () => {
   it("accepts card ids and rebuilds the spread", () => {
@@ -34,6 +40,33 @@ describe("readingRequestSchema", () => {
 
     expect(result.intention).toBeNull();
     expect(result.language).toBe("en");
+  });
+
+  it("treats a request without a reading type as a reflection", () => {
+    expect(readingRequestSchema.parse({ cardIds: SPREAD, language: "en" }).readingType).toBe("reflection");
+  });
+
+  it("accepts a daily card: one card from the full deck, at today's position", () => {
+    const result = readingRequestSchema.parse({ readingType: "daily", cardIds: ["queen-of-cups"], language: "en" });
+
+    expect(result.cardIds.map(({ card, position }) => [card.name, position])).toEqual([["Queen of Cups", "today"]]);
+  });
+
+  it("accepts Minor Arcana in a reflection", () => {
+    const cardIds = ["ace-of-wands", "the-tower", "ten-of-pentacles"];
+    expect(readingRequestSchema.safeParse({ readingType: "reflection", cardIds, language: "en" }).success).toBe(true);
+  });
+
+  it.each([
+    [
+      "a big picture with a Minor Arcana card",
+      { readingType: "big-picture", cardIds: ["the-fool", "ace-of-cups", "the-tower"] },
+    ],
+    ["a daily card with three cards", { readingType: "daily", cardIds: SPREAD }],
+    ["a reflection with one card", { readingType: "reflection", cardIds: ["the-fool"] }],
+    ["an unknown reading type", { readingType: "celtic-cross", cardIds: SPREAD }],
+  ])("rejects %s", (_, body) => {
+    expect(readingRequestSchema.safeParse(body).success).toBe(false);
   });
 
   it.each([
@@ -69,6 +102,7 @@ describe("feedbackRequestSchema", () => {
 });
 
 describe("readingResponseSchema", () => {
+  const readingResponseSchema = readingResponseFor(SPREAD);
   const interpretation = { short: "s", long: "l" };
   const reading = {
     title: "t",
@@ -108,6 +142,13 @@ describe("readingResponseSchema", () => {
     const result = readingResponseSchema.parse({ ...reading, position_labels: ["a", ""] });
 
     expect(result.position_labels).toEqual(["a", "present", "future"]);
+  });
+
+  it("fits a daily card's reading to its one card", () => {
+    const result = readingResponseFor(["the-sun"]).parse({ ...reading, position_labels: [""] });
+
+    expect(result.position_labels).toEqual(["today"]);
+    expect(result.interpretations).toEqual([interpretation]);
   });
 
   it("rejects fewer interpretations than cards", () => {
@@ -173,6 +214,16 @@ describe("readingResponseSchema", () => {
 
     const missing = { cardIds: SPREAD, reading: { ...reading, interpretations: [interpretation] } };
     expect(saveReadingRequestSchema.safeParse(missing).success).toBe(false);
-    expect(saveReadingRequestSchema.safeParse({ cardIds: ["the-fool"], intention: null, reading }).success).toBe(false);
+    expect(saveReadingRequestSchema.safeParse({ cardIds: SPREAD.slice(0, 2), intention: null, reading }).success).toBe(
+      false
+    );
+  });
+
+  it("saves a daily card with its one interpretation", () => {
+    const result = saveReadingRequestSchema.parse({ cardIds: ["the-sun"], intention: null, reading });
+
+    expect(result.cardIds.map(({ position }) => position)).toEqual(["today"]);
+    expect(result.reading.interpretations).toHaveLength(1);
+    expect(result.reading.position_labels).toEqual(["a"]);
   });
 });

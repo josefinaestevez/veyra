@@ -7,10 +7,13 @@ import { revealAllCards } from "./helpers";
 const UI = {
   en: {
     cta: "Start your reading",
-    menuTitle: "How would you like to begin?",
-    withQuestion: /With a question/,
-    openReading: /Open reading/,
-    questionPlaceholder: "What question do you want to sit with?",
+    menuTitle: "What would you like to explore?",
+    types: { daily: /^Daily card/, reflection: /^Reflection/, "big-picture": /^Big picture/ },
+    question: /If something is on your mind/,
+    noQuestion: "You don't need a question.",
+    starter: "A decision",
+    starterText: "A decision I'm facing: ",
+    back: "← Reading types",
     drawMyCards: "Draw my cards",
     getReading: "Get my reading",
     reflectDeeper: "Reflect deeper",
@@ -26,10 +29,13 @@ const UI = {
   },
   es: {
     cta: "Iniciar lectura",
-    menuTitle: "¿Cómo quieres empezar?",
-    withQuestion: /Con una pregunta/,
-    openReading: /Lectura abierta/,
-    questionPlaceholder: "¿Qué pregunta quieres explorar?",
+    menuTitle: "¿Qué te gustaría explorar?",
+    types: { daily: /^Carta del día/, reflection: /^Reflexión/, "big-picture": /^Visión de conjunto/ },
+    question: /Si algo te ronda la cabeza/,
+    noQuestion: "No necesitas una pregunta.",
+    starter: "Una decisión",
+    starterText: "Una decisión que tengo delante: ",
+    back: "← Tipos de lectura",
     drawMyCards: "Sacar mis cartas",
     getReading: "Obtener mi lectura",
     reflectDeeper: "Reflexionar con más profundidad",
@@ -55,28 +61,41 @@ async function startReading(page: Page, language: Language) {
   await expect(page.getByRole("heading", { name: UI[language].menuTitle })).toBeVisible();
 }
 
-async function askOwnQuestion(page: Page, language: Language, question: string) {
+type ReadingType = keyof (typeof UI)["en"]["types"];
+
+/** Picks a reading type on the menu. */
+async function chooseType(page: Page, language: Language, type: ReadingType) {
+  await page.getByRole("button", { name: UI[language].types[type] }).click();
+}
+
+/** A reflection with the reader's question, or an open one when `question` is null. */
+async function askOwnQuestion(
+  page: Page,
+  language: Language,
+  question: string | null,
+  type: ReadingType = "reflection"
+) {
   const ui = UI[language];
-  await page.getByRole("button", { name: ui.withQuestion }).click();
-  const draw = page.getByRole("button", { name: ui.drawMyCards });
-  await expect(draw).toBeDisabled();
-  await page.getByPlaceholder(ui.questionPlaceholder).fill(question);
-  await draw.click();
+  await chooseType(page, language, type);
+  // Saying a question isn't needed comes first.
+  await expect(page.getByText(ui.noQuestion)).toBeVisible();
+  if (question !== null) await page.getByLabel(ui.question).fill(question);
+  await page.getByRole("button", { name: ui.drawMyCards }).click();
 }
 
 /** Reveals the spread, asks for the reading and checks the displayed result. */
-async function revealAndRead(page: Page, gemini: GeminiFake, language: Language) {
+async function revealAndRead(page: Page, gemini: GeminiFake, language: Language, cardCount = 3) {
   const ui = UI[language];
   const text = FAKE_READING[language];
 
-  await revealAllCards(page, 3);
+  await revealAllCards(page, cardCount);
   await page.getByRole("button", { name: ui.getReading }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeVisible();
   expect(gemini.readingRequests).toHaveLength(1);
   const request = gemini.readingRequests[0];
   expect(request.language).toBe(language);
-  expect(request.cardIds).toHaveLength(3);
+  expect(request.cardIds).toHaveLength(cardCount);
 
   await expect(page.getByText(text.summary)).toBeVisible();
   for (const [i, id] of request.cardIds.entries()) {
@@ -120,10 +139,49 @@ for (const language of ["en", "es"] as const) {
 
     test("open reading without a question", async ({ page, gemini }) => {
       await startReading(page, language);
-      await page.getByRole("button", { name: UI[language].openReading }).click();
+      await askOwnQuestion(page, language, null);
 
       const request = await revealAndRead(page, gemini, language);
       expect(request.intention).toBeNull();
+      expect(request.readingType).toBe("reflection");
+    });
+
+    test("daily card: one card, drawn without the question step", async ({ page, gemini }) => {
+      await startReading(page, language);
+      await chooseType(page, language, "daily");
+      await expect(page.getByLabel(UI[language].question)).toHaveCount(0);
+
+      const request = await revealAndRead(page, gemini, language, 1);
+      expect(request.readingType).toBe("daily");
+      expect(request.intention).toBeNull();
+    });
+
+    test("big picture: three Major Arcana, with a question", async ({ page, gemini }) => {
+      await startReading(page, language);
+      await askOwnQuestion(
+        page,
+        language,
+        language === "es" ? "¿Qué etapa empieza?" : "What chapter is starting?",
+        "big-picture"
+      );
+
+      const request = await revealAndRead(page, gemini, language);
+      expect(request.readingType).toBe("big-picture");
+      for (const id of request.cardIds) expect(getCard(id)?.suit, id).toBeUndefined();
+    });
+
+    test("a starter chip begins the question, and back returns to the reading types", async ({ page }) => {
+      const ui = UI[language];
+      await startReading(page, language);
+      await chooseType(page, language, "reflection");
+
+      await page.getByRole("button", { name: ui.starter, exact: true }).click();
+      const question = page.getByLabel(ui.question);
+      await expect(question).toHaveValue(ui.starterText);
+      await expect(question).toBeFocused();
+
+      await page.getByRole("button", { name: ui.back }).click();
+      await expect(page.getByRole("heading", { name: ui.menuTitle })).toBeVisible();
     });
   });
 }
@@ -182,7 +240,7 @@ test.describe("Gemini failures", () => {
     await page.route("**/api/reading", () => void hung++, { times: 1 });
 
     await startReading(page, "en");
-    await page.getByRole("button", { name: UI.en.openReading }).click();
+    await askOwnQuestion(page, "en", null);
     await revealAllCards(page, 3);
     await page.getByRole("button", { name: UI.en.getReading }).click();
 
@@ -199,7 +257,7 @@ test.describe("Gemini failures", () => {
   test("an out-of-quota answer shows the busy message in Spanish", async ({ page, gemini }) => {
     await gemini.failReading(503, { error: "busy" });
     await startReading(page, "es");
-    await page.getByRole("button", { name: UI.es.openReading }).click();
+    await askOwnQuestion(page, "es", null);
     await revealAllCards(page, 3);
     await page.getByRole("button", { name: UI.es.getReading }).click();
 
@@ -261,7 +319,7 @@ test.describe("Google sign-in from Save to journal", () => {
 
 test("leaving an unsaved reading by a link asks first", async ({ page }) => {
   await page.goto("/reading");
-  await page.getByRole("button", { name: /Open reading/ }).click();
+  await askOwnQuestion(page, "en", null);
   await revealAllCards(page, 3);
   await page.getByRole("button", { name: "Get my reading" }).click();
   const title = page.getByRole("heading", { level: 1, name: FAKE_READING.en.title });

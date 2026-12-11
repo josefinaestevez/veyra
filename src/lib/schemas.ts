@@ -1,7 +1,7 @@
 import { z } from "@/lib/zod";
-import { SPREAD_POSITIONS } from "@/constants/majorArcana";
 import { spreadFromIds } from "@/lib/cards";
-import { FeedbackRequest, ReadingResponse } from "@/types";
+import { DEFAULT_READING_TYPE, READING_TYPES, SPREADS, SPREAD_SIZES } from "@/lib/spreads";
+import { DrawnCard, FeedbackRequest, ReadingResponse } from "@/types";
 
 export const MAX_INPUT_LENGTH = 500;
 
@@ -15,12 +15,13 @@ const intention = z
   .nullish()
   .transform((value) => value || null);
 
-/** Every reading is a full spread: one card per position (past, present, future). */
-const SPREAD_SIZE = SPREAD_POSITIONS.length;
-
+/**
+ * Every reading is a full spread of one of the sizes in lib/spreads: one card
+ * per position.
+ */
 const spread = z
   .array(z.string())
-  .length(SPREAD_SIZE)
+  .refine((ids) => SPREAD_SIZES.includes(ids.length), "Not a spread size")
   .refine((ids) => new Set(ids).size === ids.length, "Duplicate card ids")
   .transform((ids, ctx) => {
     const cards = spreadFromIds(ids);
@@ -31,11 +32,28 @@ const spread = z
     return cards;
   });
 
-export const readingRequestSchema = z.object({
-  cardIds: spread,
-  language,
-  intention,
-});
+// Pages loaded before reading types existed send no type, and always 3 cards.
+const readingType = z.enum(READING_TYPES).default(DEFAULT_READING_TYPE);
+
+/** The issue, if any, with `cards` as a spread of the given type: its size, and its deck. */
+function spreadIssue(cards: DrawnCard[], type: (typeof READING_TYPES)[number]): string | null {
+  const { positions, deck } = SPREADS[type];
+  if (cards.length !== positions.length) return "Wrong number of cards for the reading type";
+  if (deck === "major" && cards.some(({ card }) => card.suit)) return "Card not in the reading type's deck";
+  return null;
+}
+
+export const readingRequestSchema = z
+  .object({
+    readingType,
+    cardIds: spread,
+    language,
+    intention,
+  })
+  .superRefine(({ cardIds, readingType }, ctx) => {
+    const issue = spreadIssue(cardIds, readingType);
+    if (issue) ctx.addIssue({ code: "custom", path: ["cardIds"], message: issue });
+  });
 
 // Model output is shaped leniently: overlong text is truncated, overlong
 // lists are trimmed and missing lists default to empty, so a slightly-off
@@ -97,19 +115,22 @@ const readingShape = z.object({
  * Fits per-card fields to the spread, filling missing labels with the spread
  * position; fails only if cards are missing an interpretation.
  */
-function fitToSpread(reading: ReadingResponse, ctx: z.RefinementCtx): ReadingResponse {
-  if (reading.interpretations.length < SPREAD_SIZE) {
+function fitToSpread(reading: ReadingResponse, cards: DrawnCard[], ctx: z.RefinementCtx): ReadingResponse {
+  if (reading.interpretations.length < cards.length) {
     ctx.addIssue({ code: "custom", message: "Missing card interpretations" });
     return z.NEVER;
   }
   return {
     ...reading,
-    position_labels: SPREAD_POSITIONS.map((position, i) => reading.position_labels[i] || position),
-    interpretations: reading.interpretations.slice(0, SPREAD_SIZE),
+    position_labels: cards.map(({ position }, i) => reading.position_labels[i] || position),
+    interpretations: reading.interpretations.slice(0, cards.length),
   };
 }
 
-export const readingResponseSchema: z.ZodType<ReadingResponse> = readingShape.transform(fitToSpread);
+/** The model's reading for `cards`, with one label and one interpretation per card. */
+export function readingResponseSchema(cards: DrawnCard[]): z.ZodType<ReadingResponse> {
+  return readingShape.transform((reading, ctx) => fitToSpread(reading, cards, ctx));
+}
 
 export const saveReadingRequestSchema = z
   .object({
@@ -119,7 +140,7 @@ export const saveReadingRequestSchema = z
   })
   .transform(({ reading, ...rest }, ctx) => ({
     ...rest,
-    reading: fitToSpread(reading, ctx),
+    reading: fitToSpread(reading, rest.cardIds, ctx),
   }));
 
 export const feedbackRequestSchema: z.ZodType<FeedbackRequest> = z.object({

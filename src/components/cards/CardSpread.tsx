@@ -5,6 +5,7 @@ import { DrawnCard } from "@/types";
 import { CardReveal } from "./CardReveal";
 import { Button, Card } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { spreadGridClass } from "@/lib/spreads";
 
 interface CardSpreadProps {
   cards: DrawnCard[];
@@ -19,7 +20,7 @@ export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
 
   return (
     <div className="flex flex-col items-center gap-10 w-full max-w-6xl px-4">
-      <div className="grid gap-8 w-full grid-cols-1 md:grid-cols-3">
+      <div className={spreadGridClass(cards.length)}>
         {cards.map((drawnCard, index) => (
           <Card key={drawnCard.card.id} variant="muted" className="flex flex-col items-center gap-4">
             <CardReveal drawnCard={drawnCard} delay={index * 200} onFlipped={() => setFlippedCount((n) => n + 1)} />

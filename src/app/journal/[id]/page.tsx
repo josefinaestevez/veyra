@@ -1,3 +1,4 @@
+import { spreadGridClass } from "@/lib/spreads";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Image from "next/image";
@@ -23,11 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Layouts for readings saved before every reading had 3 cards (#140). */
-const OLD_SPREAD_GRIDS: Record<number, string> = {
-  1: "max-w-sm mx-auto",
-  2: "grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto",
-};
-
 export default async function JournalEntryPage({
   params,
   searchParams,
@@ -97,8 +93,8 @@ export default async function JournalEntryPage({
 
   const { reading, intention, created_at } = entry;
   const drawn_cards = resolveDrawnCards(entry.drawn_cards);
-  // New readings are always 3 cards (#140); readings saved earlier can have 1 or 2.
-  const spreadGrid = `grid gap-8 ${OLD_SPREAD_GRIDS[drawn_cards.length] ?? "grid-cols-1 md:grid-cols-3"}`;
+  // A daily card has 1 card and the other readings 3; readings saved before #140 can also have 2.
+  const spreadGrid = spreadGridClass(drawn_cards.length);
 
   return (
     <HeaderLayout>

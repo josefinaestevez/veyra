@@ -1,8 +1,9 @@
-import { MAJOR_ARCANA, SPREAD_POSITIONS } from "@/constants/majorArcana";
+import { MAJOR_ARCANA } from "@/constants/majorArcana";
 import { MINOR_ARCANA } from "@/constants/minorArcana";
 import { KEYWORDS_ES, MAJOR_NAMES_ES, RANKS_ES, SUITS_ES } from "@/constants/cardNamesEs";
 import type { Language } from "@/lib/translations";
-import { Card, DrawnCard } from "@/types";
+import { SPREADS, positionsForCount, type ReadingType, type Spread } from "@/lib/spreads";
+import { Card, DrawnCard, SpreadPosition } from "@/types";
 
 export const ALL_CARDS: Card[] = [...MAJOR_ARCANA, ...MINOR_ARCANA];
 
@@ -36,18 +37,25 @@ export function searchText(value: string): string {
     .toLowerCase();
 }
 
-function toSpread(cards: Card[]): DrawnCard[] {
-  return cards.map((card, index) => ({ card, position: SPREAD_POSITIONS[index] }));
+function toSpread(cards: Card[], positions: readonly SpreadPosition[]): DrawnCard[] {
+  return cards.map((card, index) => ({ card, position: positions[index] }));
+}
+
+/** The cards a spread is drawn from. */
+export function deckFor(spread: Spread): Card[] {
+  return spread.deck === "major" ? MAJOR_ARCANA : ALL_CARDS;
 }
 
 /**
  * Rebuilds a spread from card ids using the server-side deck, so card names
- * and keywords never come from the client. Returns null if any id is unknown.
+ * and keywords never come from the client. Returns null if any id is unknown
+ * or no spread has that many cards (lib/spreads).
  */
 export function spreadFromIds(ids: readonly string[]): DrawnCard[] | null {
+  const positions = positionsForCount(ids.length);
   const cards = ids.map(getCard);
-  if (cards.some((card) => card === undefined)) return null;
-  return toSpread(cards as Card[]);
+  if (!positions || cards.some((card) => card === undefined)) return null;
+  return toSpread(cards as Card[], positions);
 }
 
 /**
@@ -74,7 +82,8 @@ function shuffle<T>(array: T[]): T[] {
   return result;
 }
 
-/** Draws a spread: one unique major arcana card for each position. */
-export function drawCards(): DrawnCard[] {
-  return toSpread(shuffle(MAJOR_ARCANA).slice(0, SPREAD_POSITIONS.length));
+/** Draws a spread of the given type: one unique card from its deck for each position. */
+export function drawCards(type: ReadingType): DrawnCard[] {
+  const spread = SPREADS[type];
+  return toSpread(shuffle(deckFor(spread)).slice(0, spread.positions.length), spread.positions);
 }

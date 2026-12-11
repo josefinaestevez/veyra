@@ -156,5 +156,3 @@ export const MAJOR_ARCANA: Card[] = [
     imageUrl: "/images/cards/major/the-world.jpg",
   },
 ];
-
-export const SPREAD_POSITIONS = ["past", "present", "future"] as const;

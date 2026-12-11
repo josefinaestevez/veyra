@@ -13,7 +13,8 @@ export interface Card {
 
 // ─── Spread / Draw ────────────────────────────────────────────────────────────
 
-export type SpreadPosition = "past" | "present" | "future";
+/** "today" is the one card of a daily reading; the others are the 3-card spread. */
+export type SpreadPosition = "today" | "past" | "present" | "future";
 
 export interface DrawnCard {
   card: Card;
@@ -23,6 +24,7 @@ export interface DrawnCard {
 // ─── API Contract ─────────────────────────────────────────────────────────────
 
 export interface ReadingRequest {
+  readingType: import("@/lib/spreads").ReadingType;
   cardIds: string[];
   language: import("@/lib/translations").Language;
   intention: string | null;
@@ -70,6 +72,8 @@ export interface ReadingState {
   reading: ReadingResponse | null;
   error: ReadingError | null;
   intention: string | null;
+  /** The kind of reading chosen (lib/spreads); null until one is chosen. */
+  readingType: import("@/lib/spreads").ReadingType | null;
   /** The reading was restored after sign-in left the page, with a save pending. */
   resume: ResumedSave | null;
 }

@@ -10,15 +10,16 @@ Live: https://veyra-one.vercel.app/
 
 ## Features
 
-- **Intention first.** Start an open reading with no question, or write your own question.
-- **Three-card readings.** Cards are drawn from the 22 Major Arcana and interpreted by Gemini with a system prompt that rules out predictions and supernatural claims. The output is structured JSON: title, per-card interpretations, reflection questions, actions and a closing note.
+- **Reading types.** A daily card (one card from the full deck), a reflection (three cards from all 78) or the big picture (three Major Arcana), defined in `src/lib/spreads.ts`. The reading type sets the number of cards and the deck, so there is no separate deck switch.
+- **An optional question.** After choosing the reading, add a question or leave it empty for an open reading. The daily card skips this step.
+- **AI interpretations.** Gemini interprets the cards with a system prompt (`src/lib/reading-prompt.ts`) that rules out predictions and supernatural claims, explains the suits and court cards, and gets the spread's balance (how many Major Arcana, which suits) counted by the app. The output is structured JSON: title, per-card interpretations, reflection questions, actions and a closing note.
 - **Reading journal.** Sign in with Supabase Auth (email or Google) to save, revisit and delete past readings. Row-level security keeps each user's readings private. A forgotten password can be reset by email from the sign-in window. Signed-out visitors to the journal are sent to a sign-in page and brought back afterwards; actions on public pages, like saving a reading, open the sign-in window instead.
 - **Learn.** A short tarot course in phases, written by hand rather than generated: first steps (what tarot is, one card, three cards), the Major Arcana (the journey and its three stages), and the Minor Arcana (the four suits and their numbers, one lesson per suit, the court cards). The first phase is open to everyone; the rest is for signed-in readers, and a signed-out visitor is sent to sign in and back (`src/constants/lesson-access.ts`). Signed-in readers can mark lessons as done, and the progress is saved with row-level security like the journal.
 - **Card library.** Browse all 78 cards with extended descriptions.
 - **Bilingual UI.** Switch between English and Spanish at any time using the footer. Spanish pages live under `/es` (`/es/cards/the-fool`); English keeps the unprefixed URLs.
 - **Feedback form.** Open it from the footer to send feedback through Resend.
 - **Abuse limits.** API routes validate input with zod, cap free-text length and rate-limit the Gemini and feedback endpoints per IP and saves per account. Stored readings are parsed before they are shown. Gemini calls also share an app-wide cap sized for the free tier; see [docs/ai-quota.md](docs/ai-quota.md).
-- **Removed for now.** Readings draw from the 22 major arcana only. The reading from the full 78-card deck, the one-card quick read, curated questions and AI-suggested questions were hidden in [#23](https://github.com/josefinaestevez/veyra/issues/23) and removed in [#81](https://github.com/josefinaestevez/veyra/issues/81). Recover them from the git tag `pre-remove-hidden-features`.
+- **Removed for now.** Curated questions and AI-suggested questions were hidden in [#23](https://github.com/josefinaestevez/veyra/issues/23) and removed in [#81](https://github.com/josefinaestevez/veyra/issues/81). Recover them from the git tag `pre-remove-hidden-features`. The full deck and one-card reading came back as reading types.
 
 ## Stack
 

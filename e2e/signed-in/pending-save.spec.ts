@@ -9,7 +9,7 @@ import {
 } from "@/lib/pending-reading";
 import type { SaveReadingRequest } from "@/types";
 import { FAKE_READING, fakeReading } from "../fixtures";
-import { revealAllCards } from "../helpers";
+import { reflectionButton, revealAllCards, startOpenReading } from "../helpers";
 import { expect, readingsOf, signIn, submitSignIn, test } from "./fixtures";
 
 /**
@@ -81,7 +81,7 @@ test("save while signed out, then sign in with email and password: saved once, f
 }) => {
   const saves = countSaves(page);
   await page.goto("/reading");
-  await page.getByRole("button", { name: /Open reading/ }).click();
+  await startOpenReading(page);
   await revealAllCards(page, 3);
   await page.getByRole("button", { name: "Get my reading" }).click();
   await expect(readingHeading(page)).toBeVisible();
@@ -125,7 +125,7 @@ test("back from a sign-in that left the page, the kept reading is saved once and
   expect(await keptEntries(page)).toEqual([]);
 
   await page.reload();
-  await expect(page.getByRole("button", { name: /Open reading/ })).toBeVisible();
+  await expect(reflectionButton(page)).toBeVisible();
   const rows = await readingsOf(admin, account.id);
   expect(rows).toHaveLength(1);
   expect(rows[0].intention).toBe(SAVE.intention);
@@ -233,7 +233,7 @@ test("signing out forgets any kept reading", async ({ page, account }) => {
   await submitSignIn(page, account.email, account.password);
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.goto("/reading?resume=code-b");
-  await expect(page.getByRole("button", { name: /Open reading/ })).toBeVisible();
+  await expect(reflectionButton(page)).toBeVisible();
   await expect(page).toHaveURL(/\/reading$/);
 });
 

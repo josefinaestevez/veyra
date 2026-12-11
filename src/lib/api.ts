@@ -1,5 +1,6 @@
 import { DrawnCard, ReadingRequest, ReadingResponse } from "@/types";
 import { Language } from "@/lib/translations";
+import type { ReadingType } from "@/lib/spreads";
 
 /** Error code the Gemini routes send (with a 503) when the model is out of quota. */
 export const BUSY_ERROR = "busy";
@@ -48,12 +49,14 @@ async function requestError(response: Response, label: string): Promise<Error> {
 }
 
 export async function fetchReading(
+  readingType: ReadingType,
   cards: DrawnCard[],
   language: Language,
   intention: string | null,
   signal?: AbortSignal
 ): Promise<ReadingResponse> {
   const body: ReadingRequest = {
+    readingType,
     cardIds: cards.map(({ card }) => card.id),
     language,
     intention,

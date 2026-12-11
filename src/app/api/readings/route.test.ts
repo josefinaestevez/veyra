@@ -64,7 +64,7 @@ describe("POST /api/readings", () => {
   it.each([
     ["malformed JSON", "{not json"],
     ["a missing reading", { cardIds, intention: null }],
-    ["a single card", { cardIds: ["the-fool"], intention: null, reading }],
+    ["two cards", { cardIds: ["the-fool", "the-magician"], intention: null, reading }],
     ["an unknown card id", { cardIds: ["the-fool", "the-magician", "not-a-card"], intention: null, reading }],
     ["duplicate card ids", { cardIds: ["the-fool", "the-fool", "the-magician"], intention: null, reading }],
     ["an intention that is too long", { cardIds, intention: "x".repeat(501), reading }],

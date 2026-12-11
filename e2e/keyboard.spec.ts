@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { getCard } from "@/lib/cards";
 import { test, expect, FAKE_READING } from "./fixtures";
-import { faceDownCards, switchLanguage } from "./helpers";
+import { faceDownCards, reflectionButton, startOpenReading, switchLanguage } from "./helpers";
 
 /** Presses Tab until `target` has focus, failing after `max` presses. */
 async function tabTo(page: Page, target: Locator, max = 30) {
@@ -31,7 +31,10 @@ test("a full reading can be done with the keyboard only", async ({ page, gemini 
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/reading$/);
 
-  await tabTo(page, page.getByRole("button", { name: /Open reading/ }));
+  await tabTo(page, reflectionButton(page));
+  await page.keyboard.press("Enter");
+  // The question is optional: leave it empty for an open reading.
+  await tabTo(page, page.getByRole("button", { name: "Draw my cards" }));
   await page.keyboard.press("Enter");
 
   const faceDown = faceDownCards(page);
@@ -68,7 +71,7 @@ test("face-down cards are labelled in Spanish", async ({ page }) => {
   await page.goto("/");
   await switchLanguage(page, "es");
   await page.getByRole("link", { name: "Iniciar lectura" }).click();
-  await page.getByRole("button", { name: /Lectura abierta/ }).click();
+  await startOpenReading(page);
   await expect(page.getByRole("button", { name: "Pasado: carta boca abajo, pulsa para revelarla" })).toBeVisible();
 });
 

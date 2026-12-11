@@ -4,6 +4,7 @@ import { useReducer, useCallback, useEffect, useRef, type Dispatch } from "react
 import { drawCards } from "@/lib/cards";
 import { BusyError, LimitError, TimeoutError, fetchReading } from "@/lib/api";
 import { Language } from "@/lib/translations";
+import { DEFAULT_READING_TYPE, type ReadingType } from "@/lib/spreads";
 import type { PendingReading } from "@/lib/pending-reading";
 import { DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } from "@/types";
 
@@ -11,8 +12,7 @@ import { DrawnCard, ReadingError, ReadingResponse, ReadingState, ResumedSave } f
 
 export type Action =
   | { type: "BEGIN_INTENTION" }
-  | { type: "SET_INTENTION"; intention: string }
-  | { type: "START_DRAW"; cards: DrawnCard[] }
+  | { type: "START_DRAW"; readingType: ReadingType; intention: string | null; cards: DrawnCard[] }
   | { type: "FETCH_START" }
   | { type: "FETCH_SUCCESS"; reading: ReadingResponse }
   | { type: "FETCH_ERROR"; error: ReadingError }
@@ -27,6 +27,7 @@ export const initialState: ReadingState = {
   reading: null,
   error: null,
   intention: null,
+  readingType: null,
   resume: null,
 };
 
@@ -35,12 +36,14 @@ export function readingReducer(state: ReadingState, action: Action): ReadingStat
     case "BEGIN_INTENTION":
       return { ...initialState, phase: "intention" };
 
-    case "SET_INTENTION":
-      return { ...state, intention: action.intention };
-
-    // Preserve intention when moving to drawing
     case "START_DRAW":
-      return { ...state, phase: "drawing", drawnCards: action.cards };
+      return {
+        ...state,
+        phase: "drawing",
+        readingType: action.readingType,
+        intention: action.intention,
+        drawnCards: action.cards,
+      };
 
     case "FETCH_START":
       return { ...state, phase: "loading", error: null };
@@ -143,7 +146,7 @@ export async function withTimeout<T>(
  */
 export async function loadReading(
   dispatch: Dispatch<Action>,
-  state: Pick<ReadingState, "drawnCards" | "intention">,
+  state: Pick<ReadingState, "drawnCards" | "intention" | "readingType">,
   language: Language,
   fetcher: typeof fetchReading = fetchReading,
   options: RequestOptions = {}
@@ -152,7 +155,8 @@ export async function loadReading(
   dispatch({ type: "FETCH_START" });
   try {
     const reading = await withTimeout(
-      (signal) => fetcher(state.drawnCards, language, state.intention, signal),
+      (signal) =>
+        fetcher(state.readingType ?? DEFAULT_READING_TYPE, state.drawnCards, language, state.intention, signal),
       options
     );
     if (!options.signal?.aborted) dispatch({ type: "FETCH_SUCCESS", reading });
@@ -174,8 +178,8 @@ export function retryStep(state: Pick<ReadingState, "drawnCards">): "resubmit" |
 
 export interface UseReadingReturn extends ReadingState {
   beginIntention: () => void;
-  commitIntention: (intention: string) => void;
-  proceedBlind: () => void;
+  /** Draws the cards of a reading type, with the reader's question or null for an open reading. */
+  draw: (readingType: ReadingType, intention: string | null) => void;
   submitReading: () => Promise<void>;
   /** After an error: asks again for the same cards and intention, if any were drawn. */
   retry: () => void;
@@ -207,15 +211,8 @@ export function useReading(language: Language): UseReadingReturn {
     dispatch({ type: "BEGIN_INTENTION" });
   }, [cancelRequest]);
 
-  /** "I have a question" path — store intention then draw cards */
-  const commitIntention = useCallback((intention: string) => {
-    dispatch({ type: "SET_INTENTION", intention });
-    dispatch({ type: "START_DRAW", cards: drawCards() });
-  }, []);
-
-  /** "Blind reading" path — draw cards with no intention */
-  const proceedBlind = useCallback(() => {
-    dispatch({ type: "START_DRAW", cards: drawCards() });
+  const draw = useCallback((readingType: ReadingType, intention: string | null) => {
+    dispatch({ type: "START_DRAW", readingType, intention, cards: drawCards(readingType) });
   }, []);
 
   /** Submit drawn cards + intention to the reading API */
@@ -223,12 +220,12 @@ export function useReading(language: Language): UseReadingReturn {
     () =>
       loadReading(
         dispatch,
-        { drawnCards: state.drawnCards, intention: state.intention },
+        { drawnCards: state.drawnCards, intention: state.intention, readingType: state.readingType },
         language,
         fetchReading,
         nextRequest()
       ),
-    [state.drawnCards, state.intention, language, nextRequest]
+    [state.drawnCards, state.intention, state.readingType, language, nextRequest]
   );
 
   const retry = useCallback(() => {
@@ -251,8 +248,7 @@ export function useReading(language: Language): UseReadingReturn {
   return {
     ...state,
     beginIntention,
-    commitIntention,
-    proceedBlind,
+    draw,
     submitReading,
     retry,
     restore,

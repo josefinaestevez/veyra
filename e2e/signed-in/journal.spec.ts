@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { FAKE_READING } from "../fixtures";
-import { revealAllCards } from "../helpers";
+import { reflectionButton, revealAllCards, startOpenReading } from "../helpers";
 import { expect, insertReading, readingsOf, signIn, test } from "./fixtures";
 
 const text = FAKE_READING.en;
@@ -16,8 +16,8 @@ test("a saved reading is stored, listed in the journal and opens with its long i
   await signIn(page, account);
 
   await page.getByRole("link", { name: "Start your reading" }).click();
-  await page.getByRole("button", { name: /With a question/ }).click();
-  await page.getByPlaceholder("What question do you want to sit with?").fill(question);
+  await reflectionButton(page).click();
+  await page.getByLabel(/If something is on your mind/).fill(question);
   await page.getByRole("button", { name: "Draw my cards" }).click();
   await revealAllCards(page, 3);
   await page.getByRole("button", { name: "Get my reading" }).click();
@@ -286,7 +286,7 @@ test("saving after the session is gone asks to sign in again, then saves", async
   await page.goto("/");
   await signIn(page, account);
   await page.getByRole("link", { name: "Start your reading" }).click();
-  await page.getByRole("button", { name: /Open reading/ }).click();
+  await startOpenReading(page);
   await revealAllCards(page, 3);
   await page.getByRole("button", { name: "Get my reading" }).click();
   await context.clearCookies();

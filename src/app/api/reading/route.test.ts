@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const gemini = vi.hoisted(() => ({
   calls: 0,
+  prompt: "",
   impl: async (): Promise<unknown> => ({}),
 }));
 
@@ -9,8 +10,9 @@ const gemini = vi.hoisted(() => ({
 // promise makes Vitest report that rejection as a test failure.
 vi.mock("@/lib/gemini", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/gemini")>()),
-  generateJson: () => {
+  generateJson: (options: { prompt: string }) => {
     gemini.calls++;
+    gemini.prompt = options.prompt;
     return gemini.impl();
   },
 }));
@@ -29,11 +31,11 @@ import { GeminiBusyError } from "@/lib/gemini";
 import { POST } from "./route";
 
 let ip = 0;
-function request(cardIds = ["the-fool", "the-magician", "the-high-priestess"]) {
+function request(cardIds = ["the-fool", "the-magician", "the-high-priestess"], readingType?: string) {
   return new Request("http://localhost/api/reading", {
     method: "POST",
     headers: { "content-type": "application/json", "x-real-ip": `10.0.0.${++ip}` },
-    body: JSON.stringify({ cardIds, language: "en", intention: null }),
+    body: JSON.stringify({ readingType, cardIds, language: "en", intention: null }),
   });
 }
 
@@ -110,6 +112,29 @@ describe("POST /api/reading", () => {
     const response = await POST(request());
     expect(response.status).toBe(200);
     expect((await response.json()).title).toBe("t");
+  });
+
+  it("asks for a daily card's reading with its one card", async () => {
+    resolveWith({
+      title: "t",
+      summary: "s",
+      position_labels: ["Today"],
+      interpretations: [{ short: "a", long: "b" }],
+      reflection_questions: [],
+      actions: [],
+      closing: "c",
+    });
+    const response = await POST(request(["queen-of-swords"], "daily"));
+    expect(response.status).toBe(200);
+    expect((await response.json()).interpretations).toHaveLength(1);
+    expect(gemini.prompt).toContain("This is a daily card");
+    expect(gemini.prompt).toContain("- TODAY: Queen of Swords — Minor Arcana, Swords, court card (Queen)");
+  });
+
+  it("returns 400 for a Minor Arcana card in a big picture, without calling Gemini", async () => {
+    const response = await POST(request(["the-fool", "ace-of-cups", "the-tower"], "big-picture"));
+    expect(response.status).toBe(400);
+    expect(gemini.calls).toBe(0);
   });
 
   it.each([[["the-fool"]], [["the-fool", "the-magician"]]])("returns 400 for a short spread (%j)", async (cardIds) => {
