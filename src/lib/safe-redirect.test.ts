@@ -70,6 +70,11 @@ describe("authFailurePath", () => {
     expect(authFailurePath(next)).toBe(target);
   });
 
+  it("keeps a failed sign-in from the sign-in page on it, with its return path", () => {
+    expect(authFailurePath("/sign-in?next=%2Fjournal")).toBe("/sign-in?next=%2Fjournal&auth_error=1");
+    expect(authFailurePath("/es/sign-in?next=%2Fes%2Fjournal")).toBe("/es/sign-in?next=%2Fes%2Fjournal&auth_error=1");
+  });
+
   it.each(["/", "/journalist", "/cards?x=1", "/auth", "/auth/reset-password/x"])(
     "goes home with the error flag from %j",
     (next) => {

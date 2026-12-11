@@ -62,8 +62,8 @@ export function authCallbackUrl(origin: string, returnTo: string | null): string
  * sign-in (`?resume=` in `next`) gets the reader back, with `auth_error=1` so
  * it shows the error and doesn't save the reading on its own. A password reset
  * link that failed or expired goes to the reset page, which says so and offers
- * a new link. A private page goes back to the sign-in page for it, which shows
- * the error and lets the reader try again (#211). Anywhere else goes home,
+ * a new link. A private page, or the sign-in page itself, goes back to the
+ * sign-in page with its return path, which shows the error (#211). Anywhere else goes home,
  * which shows the error. All of it stays in the language of `next`, which
  * must already be safe (see safeRedirectPath).
  */
@@ -71,8 +71,14 @@ export function authFailurePath(next: string): string {
   const url = new URL(next, "http://localhost");
   const language = languageOfPath(url.pathname);
   if (isResetPasswordPath(next)) return localizedHref(`${RESET_PASSWORD_PATH}?${AUTH_ERROR_PARAM}=1`, language);
-  if (isPrivatePage(stripLanguagePrefix(url.pathname))) {
-    const signIn = new URL(signInHref(next, language), "http://localhost");
+  // The sign-in page itself (the header's window, opened there), or a private
+  // page: back to the sign-in page with its return path kept.
+  const signIn = isSignInPath(next)
+    ? url
+    : isPrivatePage(stripLanguagePrefix(url.pathname))
+      ? new URL(signInHref(next, language), "http://localhost")
+      : null;
+  if (signIn) {
     signIn.searchParams.set(AUTH_ERROR_PARAM, "1");
     return `${signIn.pathname}${signIn.search}`;
   }

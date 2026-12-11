@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { contentSecurityPolicy, createNonce } from "@/lib/csp";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import { sessionState } from "@/lib/supabase/session-state";
 import { requestProtocol, sessionCookieOptions } from "@/lib/supabase/cookie-options";
 import { LANGUAGE_COOKIE, parseLanguage, resolveLanguage } from "@/lib/language";
 import { LANGUAGE_HEADER } from "@/lib/request-language";
@@ -145,20 +145,9 @@ function signInRedirect(request: NextRequest, pathname: string, spanish: boolean
 }
 
 /**
- * Supabase Auth couldn't be reached or failed: whether the visitor is signed in
- * is unknown, so the page decides rather than sending a reader to sign in.
- */
-function authUnavailable(error: unknown): boolean {
-  if (!error) return false;
-  if (isAuthRetryableFetchError(error)) return true;
-  const status = (error as { status?: unknown }).status;
-  return typeof status === "number" && status >= 500;
-}
-
-/**
  * Refreshes the session and says whether there is none. `signedOut` is false
- * when Supabase isn't configured or can't answer: nothing can be known, so the
- * route decides.
+ * when Supabase isn't configured or can't answer (see sessionState): nothing
+ * can be known, so the route decides.
  */
 async function refreshSession(
   request: NextRequest,
@@ -192,7 +181,7 @@ async function refreshSession(
     error,
   } = await supabase.auth.getUser();
 
-  return { response, signedOut: !user && !authUnavailable(error) };
+  return { response, signedOut: sessionState({ user, error }) === "signedOut" };
 }
 
 export const config = {

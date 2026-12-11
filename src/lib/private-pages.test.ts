@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPrivatePage, isSignInPath, PRIVATE_PAGES, signInHref } from "./private-pages";
+import { isPrivatePage, isSignInPath, PRIVATE_PAGES, signInHref, withQuery } from "./private-pages";
 
 describe("private pages", () => {
   // The list itself: adding a private page is one line there, and one here.
@@ -35,5 +35,14 @@ describe("isSignInPath", () => {
 
   it.each(["/", "/sign-in/x", "/journal"])("%s is not", (path) => {
     expect(isSignInPath(path)).toBe(false);
+  });
+});
+
+describe("withQuery", () => {
+  it("rebuilds the query from a page's search params", () => {
+    expect(withQuery("/journal", {})).toBe("/journal");
+    expect(withQuery("/journal", { from: "email", tag: ["a", "b"], skip: undefined })).toBe(
+      "/journal?from=email&tag=a&tag=b"
+    );
   });
 });

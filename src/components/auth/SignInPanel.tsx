@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { createClient } from "@/lib/supabase/client";
 import type { AuthModalView } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
 import { AuthForm, type AuthFormReturn } from "./AuthForm";
@@ -16,14 +17,27 @@ import { AuthForm, type AuthFormReturn } from "./AuthForm";
 export function SignInPanel({ returnTo, signInFailed }: { returnTo: string; signInFailed: boolean }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoadingAuth } = useAuth();
   const [view, setView] = useState<AuthModalView>("signin");
   const labels = authModalLabels(t, view);
-  const [formReturn] = useState<AuthFormReturn>(() => ({ prepare: () => returnTo }));
+  const formReturn = useMemo<AuthFormReturn>(() => ({ prepare: () => returnTo }), [returnTo]);
 
+  // Move on once the server accepts the session. The session the browser
+  // reports first comes from the cookie, unchecked: a revoked one would bounce
+  // the reader between the private page and this one.
   useEffect(() => {
-    if (user) router.replace(returnTo);
-  }, [user, router, returnTo]);
+    if (!user || isLoadingAuth) return;
+    let cancelled = false;
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        if (!cancelled && data.user) router.replace(returnTo);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user, isLoadingAuth, router, returnTo]);
 
   return (
     <div className="space-y-8 text-center">

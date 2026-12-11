@@ -7,7 +7,8 @@ import { JournalNotice } from "@/components/journal/JournalNotice";
 import { JournalList } from "@/components/journal/JournalList";
 import { getRequestLanguage } from "@/lib/request-language";
 import { localizedHref } from "@/lib/localized-href";
-import { signInHref } from "@/lib/private-pages";
+import { signInHref, withQuery } from "@/lib/private-pages";
+import { sessionState } from "@/lib/supabase/session-state";
 import { savedReadingsLabel, translations } from "@/lib/translations";
 import { JOURNAL_LIST_COLUMNS, journalListResult, journalPageRange, parseJournalEntries } from "@/lib/journal";
 
@@ -16,18 +17,38 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...pageMeta.journal, robots: { index: false } };
 }
 
-export default async function JournalPage() {
+export default async function JournalPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const language = await getRequestLanguage();
   const t = translations[language];
   const text = t.journal;
   const supabase = await createClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  // Signed out: the proxy sends visitors to the sign-in page (#211). This is
-  // the backstop for requests it skips, such as link prefetches.
-  if (!user) redirect(signInHref(localizedHref("/journal", language), language));
+  // Signed out: the proxy has already sent visitors to the sign-in page (#211).
+  // This is the backstop in case it didn't run or couldn't tell. When Supabase
+  // Auth can't answer, say the journal couldn't load rather than ask a reader
+  // who may be signed in to sign in again.
+  const session = sessionState({ user, error: authError });
+  if (session === "signedOut") {
+    redirect(signInHref(localizedHref(withQuery("/journal", await searchParams), language), language));
+  }
+  if (!user) {
+    return (
+      <HeaderLayout>
+        <main className="max-w-2xl mx-auto px-6 py-16 space-y-10">
+          <h1 className="font-serif text-arcana-parchment text-4xl">{text.title}</h1>
+          <JournalNotice kind="loadError" />
+        </main>
+      </HeaderLayout>
+    );
+  }
 
   // The first page only, plus the exact total for the count; "Load more" fetches the rest.
   const { data, error, count } = await supabase

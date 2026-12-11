@@ -7,7 +7,8 @@ import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { cardName, resolveDrawnCards } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { localizedHref } from "@/lib/localized-href";
-import { signInHref } from "@/lib/private-pages";
+import { signInHref, withQuery } from "@/lib/private-pages";
+import { sessionState } from "@/lib/supabase/session-state";
 import { translations } from "@/lib/translations";
 import { isReadingId, journalEntryResult, parseSavedReading } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";
@@ -27,18 +28,40 @@ const OLD_SPREAD_GRIDS: Record<number, string> = {
   2: "grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto",
 };
 
-export default async function JournalEntryPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function JournalEntryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { id } = await params;
   const language = await getRequestLanguage();
   const text = translations[language].journal;
   const supabase = await createClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  // Signed out: the proxy sends visitors to the sign-in page (#211). This is
-  // the backstop for requests it skips, such as link prefetches.
-  if (!user) redirect(signInHref(localizedHref(`/journal/${encodeURIComponent(id)}`, language), language));
+  // Signed out: the proxy has already sent visitors to the sign-in page (#211).
+  // This is the backstop in case it didn't run or couldn't tell. When Supabase
+  // Auth can't answer, say the journal couldn't load rather than ask a reader
+  // who may be signed in to sign in again.
+  const session = sessionState({ user, error: authError });
+  if (session === "signedOut") {
+    const path = withQuery(`/journal/${encodeURIComponent(id)}`, await searchParams);
+    redirect(signInHref(localizedHref(path, language), language));
+  }
+  if (!user) {
+    return (
+      <HeaderLayout>
+        <main className="max-w-2xl mx-auto px-6 py-16">
+          <JournalNotice kind="entryLoadError" showBackLink isPageTitle />
+        </main>
+      </HeaderLayout>
+    );
+  }
 
   // A malformed id can't match a reading, and would make Postgres fail the uuid cast.
   if (!isReadingId(id)) notFound();

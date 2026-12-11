@@ -211,7 +211,6 @@ export interface Translations {
     notFound: string;
   };
   journal: {
-    /** Shown instead of the journal (or an entry) to visitors who are signed out. */
     loadError: string;
     entryLoadError: string;
     entryNotFound: string;

@@ -35,3 +35,13 @@ export function signInHref(returnTo: string, language: Language): string {
 export function isSignInPath(path: string): boolean {
   return stripLanguagePrefix(new URL(path, "http://localhost").pathname) === SIGN_IN_PATH;
 }
+
+/** `path` with a page's search params as its query, the way the URL had them. */
+export function withQuery(path: string, searchParams: Record<string, string | string[] | undefined>): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchParams)) {
+    for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) query.append(key, item);
+  }
+  const search = query.toString();
+  return search ? `${path}?${search}` : path;
+}
