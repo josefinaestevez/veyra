@@ -10,6 +10,7 @@ import { test as base, expect, type Page, type Route } from "@playwright/test";
 type Language = "en" | "es";
 
 interface ReadingRequestBody {
+  readingType?: "daily" | "reflection" | "big-picture";
   cardIds: string[];
   language: Language;
   intention: string | null;

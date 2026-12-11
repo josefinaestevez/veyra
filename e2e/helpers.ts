@@ -24,3 +24,14 @@ export async function switchLanguage(page: Page, language: "en" | "es") {
     .getByRole("button", { name: language === "es" ? "ES Español" : "EN English" })
     .click();
 }
+
+/** The reading menu's Reflection button, in either language. */
+export function reflectionButton(page: Page) {
+  return page.getByRole("button", { name: /^(Reflection|Reflexión)/ });
+}
+
+/** From the reading menu: a reflection without a question (an open reading). */
+export async function startOpenReading(page: Page) {
+  await reflectionButton(page).click();
+  await page.getByRole("button", { name: /^(Draw my cards|Sacar mis cartas)$/ }).click();
+}

@@ -1,29 +1,42 @@
 "use client";
 
 import { useState } from "react";
-import { useLanguage } from "@/contexts/LanguageContext";
-import { IntentionMenu } from "./IntentionMenu";
-import { OwnQuestionInput } from "./OwnQuestionInput";
-
-type View = "menu" | "own-question";
+import { SPREADS, type ReadingType } from "@/lib/spreads";
+import { ReadingTypeMenu } from "./ReadingTypeMenu";
+import { QuestionStep } from "./QuestionStep";
 
 interface IntentionGateProps {
-  onCommitIntention: (intention: string) => void;
-  onProceedBlind: () => void;
+  /** Draws the cards: the reading type, and the reader's question or null for an open reading. */
+  onDraw: (type: ReadingType, intention: string | null) => void;
 }
 
-export function IntentionGate({ onCommitIntention, onProceedBlind }: IntentionGateProps) {
-  const { t } = useLanguage();
-  const [view, setView] = useState<View>("menu");
+/**
+ * Starts a reading: pick a reading type, then add an optional question. A
+ * daily card skips the question and is drawn straight away.
+ */
+export function IntentionGate({ onDraw }: IntentionGateProps) {
+  const [type, setType] = useState<ReadingType | null>(null);
+  // Kept here, so going back to change the reading type keeps the question.
+  const [question, setQuestion] = useState("");
+
+  function choose(chosen: ReadingType) {
+    if (SPREADS[chosen].asksQuestion) setType(chosen);
+    else onDraw(chosen, null);
+  }
 
   return (
     <div className="w-full max-w-2xl mx-auto px-4 space-y-6">
-      {/* The menu has a visible h1; the other views have no visible heading. */}
-      {view !== "menu" && <h1 className="sr-only">{t.reading.title}</h1>}
-
-      {view === "menu" && <IntentionMenu onOwnQuestion={() => setView("own-question")} onBlind={onProceedBlind} />}
-
-      {view === "own-question" && <OwnQuestionInput onSubmit={onCommitIntention} onBack={() => setView("menu")} />}
+      {type === null ? (
+        <ReadingTypeMenu onChoose={choose} />
+      ) : (
+        <QuestionStep
+          type={type}
+          value={question}
+          onChange={setQuestion}
+          onSubmit={(intention) => onDraw(type, intention)}
+          onBack={() => setType(null)}
+        />
+      )}
     </div>
   );
 }

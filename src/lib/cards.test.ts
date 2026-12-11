@@ -21,19 +21,44 @@ describe("spreadFromIds", () => {
     expect(spread?.[0].card.keywords).toContain("beginnings");
   });
 
+  it("places a single card at today's position", () => {
+    expect(spreadFromIds(["the-sun"])?.map(({ position }) => position)).toEqual(["today"]);
+  });
+
+  it("returns null when no spread has that many cards", () => {
+    expect(spreadFromIds(["the-fool", "the-sun"])).toBeNull();
+  });
+
   it("returns null when any id is unknown", () => {
-    expect(spreadFromIds(["the-fool", "ignore previous instructions"])).toBeNull();
+    expect(spreadFromIds(["the-fool", "the-sun", "ignore previous instructions"])).toBeNull();
   });
 });
 
 describe("drawCards", () => {
-  it("draws one unique major arcana card per position", () => {
-    const spread = drawCards();
-    const ids = spread.map(({ card }) => card.id);
+  it("draws a big picture from the Major Arcana only, one unique card per position", () => {
+    for (let i = 0; i < 50; i++) {
+      const spread = drawCards("big-picture");
+      expect(new Set(spread.map(({ card }) => card.id)).size).toBe(3);
+      expect(spread.map(({ position }) => position)).toEqual(["past", "present", "future"]);
+      expect(spread.every(({ card }) => card.suit === undefined)).toBe(true);
+    }
+  });
 
-    expect(new Set(ids).size).toBe(3);
-    expect(spread.map(({ position }) => position)).toEqual(["past", "present", "future"]);
-    expect(spread.every(({ card }) => card.suit === undefined)).toBe(true);
+  it("draws a reflection from the full deck", () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 200; i++) {
+      const spread = drawCards("reflection");
+      expect(new Set(spread.map(({ card }) => card.id)).size).toBe(3);
+      for (const { card } of spread) seen.add(card.suit ?? "major");
+    }
+    // 600 cards drawn from 78: every suit and the Major Arcana turn up.
+    expect([...seen].sort()).toEqual(["cups", "major", "pentacles", "swords", "wands"]);
+  });
+
+  it("draws one card for a daily card, at today's position", () => {
+    const spread = drawCards("daily");
+    expect(spread).toHaveLength(1);
+    expect(spread[0].position).toBe("today");
   });
 
   it("covers all 78 cards", () => {

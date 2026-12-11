@@ -1,4 +1,5 @@
 import type { AuthErrorKey } from "./auth-errors";
+import type { ReadingType } from "./spreads";
 
 export type Language = "en" | "es";
 
@@ -49,6 +50,7 @@ export interface Translations {
     tryAgain: string;
   };
   positions: {
+    today: string;
     past: string;
     present: string;
     future: string;
@@ -262,12 +264,19 @@ export interface Translations {
     introLine1: string;
     introLine2: string;
     title: string;
-    ownQuestionLabel: string;
-    ownQuestionDesc: string;
-    blindLabel: string;
-    blindDesc: string;
-    ownQuestionPlaceholder: string;
-    ownQuestionSubmit: string;
+    /** One entry per reading type (lib/spreads): its name, a line on what it's for, and its cards. */
+    types: Record<ReadingType, { label: string; desc: string; meta: string }>;
+    notSure: string;
+    noQuestionTitle: string;
+    noQuestionBody: string;
+    questionLabel: string;
+    optional: string;
+    questionPlaceholder: string;
+    startersLabel: string;
+    /** Chips that start the question: `label` on the chip, `text` put in the box. */
+    starters: Record<"decision" | "feeling" | "relationship", { label: string; text: string }>;
+    emptyNote: string;
+    submit: string;
     back: string;
     privacyNote: string;
   };
@@ -306,7 +315,7 @@ export const translations: Record<Language, Translations> = {
       description: "Tarot as a tool for self-reflection, clarity, and emotional insight.",
       cta: "Start your reading",
       footerNote:
-        "The 22 Major Arcana · 3-card spread · Open reading or your own question · For self-knowledge, not fortune-telling",
+        "All 78 cards · Daily card, Reflection or Big picture · With or without a question · For self-knowledge, not fortune-telling",
       privacyNote: "Readings are generated with Google Gemini. Avoid sharing sensitive personal details.",
       authError: "We couldn't sign you in. Please try again.",
       dismiss: "Dismiss",
@@ -328,6 +337,7 @@ export const translations: Record<Language, Translations> = {
       tryAgain: "Try again",
     },
     positions: {
+      today: "Today",
       past: "Past",
       present: "Present",
       future: "Future",
@@ -422,8 +432,7 @@ export const translations: Record<Language, Translations> = {
     pageMeta: {
       reading: {
         title: "Your reading",
-        description:
-          "Set an intention, draw three cards, and receive a reflective reading about your past, present, and future.",
+        description: "Choose a reading, add a question if you like, draw your cards, and receive a reflective reading.",
       },
       journal: { title: "Journal", description: "Your saved tarot readings." },
       journalEntry: { title: "Journal entry", description: "A saved tarot reading from your journal." },
@@ -563,14 +572,31 @@ export const translations: Record<Language, Translations> = {
     intention: {
       introLine1: "Take a moment.",
       introLine2: "This isn't about prediction — it's about seeing more clearly.",
-      title: "How would you like to begin?",
-      ownQuestionLabel: "With a question",
-      ownQuestionDesc: "Start from something on your mind and explore it through the cards.",
-      blindLabel: "Open reading",
-      blindDesc: "Let the cards speak without a question. A simple, open reflection.",
-      ownQuestionPlaceholder: "What question do you want to sit with?",
-      ownQuestionSubmit: "Draw my cards",
-      back: "← Back",
+      title: "What would you like to explore?",
+      types: {
+        daily: { label: "Daily card", desc: "A single card for today.", meta: "1 card" },
+        reflection: { label: "Reflection", desc: "Three cards for what's on your mind.", meta: "3 cards" },
+        "big-picture": {
+          label: "Big picture",
+          desc: "For a turning point or a new chapter.",
+          meta: "3 Major Arcana",
+        },
+      },
+      notSure: "Not sure? Start with Reflection.",
+      noQuestionTitle: "You don't need a question.",
+      noQuestionBody: "Many readings start without one. The cards will reflect whatever is present for you today.",
+      questionLabel: "If something is on your mind, add it here",
+      optional: "(optional)",
+      questionPlaceholder: "A question, a situation, or just a feeling",
+      startersLabel: "Ideas to start from",
+      starters: {
+        decision: { label: "A decision", text: "A decision I'm facing: " },
+        feeling: { label: "How I feel lately", text: "How I've been feeling lately" },
+        relationship: { label: "A relationship", text: "A relationship in my life: " },
+      },
+      emptyNote: "Left empty, you'll get an open reading.",
+      submit: "Draw my cards",
+      back: "← Reading types",
       privacyNote:
         "The intention you type and the cards drawn are sent to Google Gemini. On the free tier we use, Google may use prompts and responses to improve its products, and human reviewers may read them. Avoid sharing sensitive personal details.",
     },
@@ -619,7 +645,7 @@ export const translations: Record<Language, Translations> = {
       description: "El tarot como herramienta de autoconocimiento, claridad y reflexión emocional.",
       cta: "Iniciar lectura",
       footerNote:
-        "Los 22 Arcanos Mayores · Tirada de 3 cartas · Lectura abierta o con tu propia pregunta · Para el autoconocimiento, no la adivinación",
+        "Las 78 cartas · Carta del día, Reflexión o Visión de conjunto · Con o sin pregunta · Para el autoconocimiento, no la adivinación",
       privacyNote: "Las lecturas se generan con Google Gemini. Evita compartir datos personales sensibles.",
       authError: "No hemos podido iniciar tu sesión. Por favor, inténtalo de nuevo.",
       dismiss: "Cerrar",
@@ -642,6 +668,7 @@ export const translations: Record<Language, Translations> = {
       tryAgain: "Intentar de nuevo",
     },
     positions: {
+      today: "Hoy",
       past: "Pasado",
       present: "Presente",
       future: "Futuro",
@@ -737,7 +764,7 @@ export const translations: Record<Language, Translations> = {
       reading: {
         title: "Tu lectura",
         description:
-          "Elige una intención, saca tres cartas y recibe una lectura para reflexionar sobre tu pasado, presente y futuro.",
+          "Elige una lectura, añade una pregunta si quieres, saca tus cartas y recibe una lectura para reflexionar.",
       },
       journal: { title: "Diario", description: "Tus lecturas de tarot guardadas." },
       journalEntry: { title: "Entrada del diario", description: "Una lectura de tarot guardada en tu diario." },
@@ -880,14 +907,31 @@ export const translations: Record<Language, Translations> = {
     intention: {
       introLine1: "Tómate un momento.",
       introLine2: "No se trata de predecir, sino de ver con más claridad.",
-      title: "¿Cómo quieres empezar?",
-      ownQuestionLabel: "Con una pregunta",
-      ownQuestionDesc: "Parte de algo que tengas en mente y explóralo a través de las cartas.",
-      blindLabel: "Lectura abierta",
-      blindDesc: "Deja que las cartas hablen sin una pregunta previa. Una reflexión simple y abierta.",
-      ownQuestionPlaceholder: "¿Qué pregunta quieres explorar?",
-      ownQuestionSubmit: "Sacar mis cartas",
-      back: "← Volver",
+      title: "¿Qué te gustaría explorar?",
+      types: {
+        daily: { label: "Carta del día", desc: "Una sola carta para hoy.", meta: "1 carta" },
+        reflection: { label: "Reflexión", desc: "Tres cartas para lo que tienes en mente.", meta: "3 cartas" },
+        "big-picture": {
+          label: "Visión de conjunto",
+          desc: "Para un momento de cambio o una nueva etapa.",
+          meta: "3 Arcanos Mayores",
+        },
+      },
+      notSure: "¿No lo tienes claro? Empieza con Reflexión.",
+      noQuestionTitle: "No necesitas una pregunta.",
+      noQuestionBody: "Muchas lecturas empiezan sin ella. Las cartas reflejarán lo que esté presente para ti hoy.",
+      questionLabel: "Si algo te ronda la cabeza, añádelo aquí",
+      optional: "(opcional)",
+      questionPlaceholder: "Una pregunta, una situación o solo una sensación",
+      startersLabel: "Ideas para empezar",
+      starters: {
+        decision: { label: "Una decisión", text: "Una decisión que tengo delante: " },
+        feeling: { label: "Cómo me siento", text: "Cómo me he sentido últimamente" },
+        relationship: { label: "Una relación", text: "Una relación en mi vida: " },
+      },
+      emptyNote: "Si lo dejas vacío, tendrás una lectura abierta.",
+      submit: "Sacar mis cartas",
+      back: "← Tipos de lectura",
       privacyNote:
         "La intención que escribes y las cartas sacadas se envían a Google Gemini. En el plan gratuito que usamos, Google puede utilizar las consultas y respuestas para mejorar sus productos, y personas revisoras pueden leerlas. Evita compartir datos personales sensibles.",
     },

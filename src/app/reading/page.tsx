@@ -21,8 +21,7 @@ export default function ReadingPage() {
     error,
     resume,
     beginIntention,
-    commitIntention,
-    proceedBlind,
+    draw,
     submitReading,
     retry,
     restore,
@@ -92,9 +91,7 @@ export default function ReadingPage() {
       </Suspense>
 
       {/* ── Phase: idle + intention ───────────────────────────────────── */}
-      {(phase === "idle" || phase === "intention") && (
-        <IntentionGate onCommitIntention={commitIntention} onProceedBlind={proceedBlind} />
-      )}
+      {(phase === "idle" || phase === "intention") && <IntentionGate onDraw={draw} />}
 
       {/* ── Phase: drawing ──────────────────────────────────────────────── */}
       {phase === "drawing" && <CardSpread cards={drawnCards} onConfirm={submitReading} />}

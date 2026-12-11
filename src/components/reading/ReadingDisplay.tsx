@@ -10,6 +10,7 @@ import { Button, Card, buttonVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardName } from "@/lib/cards";
 import { useSaveReading } from "@/hooks/useSaveReading";
+import { positionLabel, spreadGridClass } from "@/lib/spreads";
 
 interface ReadingDisplayProps {
   reading: ReadingResponse;
@@ -20,11 +21,10 @@ interface ReadingDisplayProps {
   onReset: () => void;
 }
 
-const SPREAD_GRID = "grid gap-8 grid-cols-1 md:grid-cols-3";
-
 export function ReadingDisplay({ reading, drawnCards, intention, resume = null, onReset }: ReadingDisplayProps) {
   const { t, language } = useLanguage();
   const { interpretations } = reading;
+  const spreadGrid = spreadGridClass(drawnCards.length);
   const { saveState, savedRef, save, abandon } = useSaveReading({ reading, drawnCards, intention, resume });
 
   function handleReset() {
@@ -41,8 +41,8 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
         <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
       </header>
 
-      {/* Card interpretations: one column on small screens, three from md up */}
-      <section className={SPREAD_GRID}>
+      {/* Card interpretations: one column on small screens, one per card from md up */}
+      <section className={spreadGrid}>
         {drawnCards.map((drawnCard, i) => (
           <Card key={drawnCard.card.id} variant="muted" className="flex flex-col items-center gap-4">
             <div className="relative h-48 w-32 rounded-lg overflow-hidden shrink-0">
@@ -57,7 +57,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
 
             <div className="text-center space-y-1">
               <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
-                {reading.position_labels[i] ?? drawnCard.position}
+                {positionLabel(reading.position_labels[i], drawnCard.position, t.positions)}
               </p>
               <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(drawnCard.card, language)}</p>
             </div>
@@ -76,7 +76,7 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
       </section>
 
       {/* Single expand toggle for all interpretations */}
-      <LongInterpretations drawnCards={drawnCards} interpretations={interpretations} gridClassName={SPREAD_GRID} />
+      <LongInterpretations drawnCards={drawnCards} interpretations={interpretations} gridClassName={spreadGrid} />
 
       {/* Reflection + Actions */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">

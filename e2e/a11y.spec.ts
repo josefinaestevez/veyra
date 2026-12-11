@@ -1,15 +1,14 @@
 import { LESSONS, getLesson } from "@/constants/lessons";
 import { test, expect } from "./fixtures";
-import { faceDownCards, revealAllCards } from "./helpers";
+import { faceDownCards, reflectionButton, revealAllCards } from "./helpers";
 import { expectNoA11yViolations } from "./axe";
 
 /** axe-core checks for the guest pages and every step of a reading (#53), in both languages. */
 
 const UI = {
   en: {
-    withQuestion: /With a question/,
-    menuTitle: "How would you like to begin?",
-    questionPlaceholder: "What question do you want to sit with?",
+    menuTitle: "What would you like to explore?",
+    question: /If something is on your mind/,
     drawMyCards: "Draw my cards",
     getReading: "Get my reading",
     tryAgain: "Try again",
@@ -28,9 +27,8 @@ const UI = {
     requestNewLink: "Send a new link",
   },
   es: {
-    withQuestion: /Con una pregunta/,
-    menuTitle: "¿Cómo quieres empezar?",
-    questionPlaceholder: "¿Qué pregunta quieres explorar?",
+    menuTitle: "¿Qué te gustaría explorar?",
+    question: /Si algo te ronda la cabeza/,
     drawMyCards: "Sacar mis cartas",
     getReading: "Obtener mi lectura",
     tryAgain: "Intentar de nuevo",
@@ -143,11 +141,11 @@ for (const language of ["en", "es"] as const) {
       await expect(page.getByRole("heading", { name: ui.menuTitle })).toBeVisible();
       await expectNoA11yViolations(page, "reading menu");
 
-      await page.getByRole("button", { name: ui.withQuestion }).click();
-      await expect(page.getByPlaceholder(ui.questionPlaceholder)).toBeVisible();
-      await expectNoA11yViolations(page, "own question");
+      await reflectionButton(page).click();
+      await expect(page.getByLabel(ui.question)).toBeVisible();
+      await expectNoA11yViolations(page, "optional question");
 
-      await page.getByPlaceholder(ui.questionPlaceholder).fill("What do I need to let go of?");
+      await page.getByLabel(ui.question).fill("What do I need to let go of?");
       await page.getByRole("button", { name: ui.drawMyCards }).click();
       await expect(faceDownCards(page)).toHaveCount(3);
       await expectNoA11yViolations(page, "card selection");

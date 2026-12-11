@@ -34,8 +34,7 @@ describe("readingReducer", () => {
   it("keeps the drawn cards and intention when the reading request fails", () => {
     const state = run([
       { type: "BEGIN_INTENTION" },
-      { type: "SET_INTENTION", intention: "What now?" },
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: "What now?", cards },
       { type: "FETCH_START" },
       { type: "FETCH_ERROR", error: "failed" },
     ]);
@@ -74,14 +73,14 @@ describe("readingReducer transitions", () => {
       reading: null,
       error: null,
       intention: null,
+      readingType: null,
       resume: null,
     });
   });
 
   it("BEGIN_INTENTION clears the previous reading", () => {
     const previous = run([
-      { type: "SET_INTENTION", intention: "Old?" },
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: "Old?", cards },
       { type: "FETCH_START" },
       { type: "FETCH_SUCCESS", reading },
     ]);
@@ -92,29 +91,26 @@ describe("readingReducer transitions", () => {
     });
   });
 
-  it("SET_INTENTION stores the question without changing phase", () => {
-    const state = run([{ type: "BEGIN_INTENTION" }, { type: "SET_INTENTION", intention: "Where to?" }]);
-    expect(state).toMatchObject({ phase: "intention", intention: "Where to?" });
-  });
-
-  it("START_DRAW moves to drawing with the cards and keeps the intention", () => {
+  it("START_DRAW moves to drawing with the reading type, cards and intention", () => {
     const state = run([
       { type: "BEGIN_INTENTION" },
-      { type: "SET_INTENTION", intention: "Q?" },
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: "Q?", cards },
     ]);
-    expect(state).toMatchObject({ phase: "drawing", drawnCards: cards, intention: "Q?" });
+    expect(state).toMatchObject({ phase: "drawing", readingType: "reflection", drawnCards: cards, intention: "Q?" });
   });
 
-  it("START_DRAW without an intention is a blind reading", () => {
-    const drawn = drawCards();
-    const state = run([{ type: "BEGIN_INTENTION" }, { type: "START_DRAW", cards: drawn }]);
-    expect(state).toMatchObject({ phase: "drawing", drawnCards: drawn, intention: null });
+  it("START_DRAW without an intention is an open reading", () => {
+    const drawn = drawCards("daily");
+    const state = run([
+      { type: "BEGIN_INTENTION" },
+      { type: "START_DRAW", readingType: "daily", intention: null, cards: drawn },
+    ]);
+    expect(state).toMatchObject({ phase: "drawing", readingType: "daily", drawnCards: drawn, intention: null });
   });
 
   it("FETCH_START moves to loading and clears an earlier error", () => {
     const failed = run([
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: null, cards },
       { type: "FETCH_START" },
       { type: "FETCH_ERROR", error: "failed" },
     ]);
@@ -122,13 +118,17 @@ describe("readingReducer transitions", () => {
   });
 
   it("FETCH_SUCCESS shows the reading", () => {
-    const state = run([{ type: "START_DRAW", cards }, { type: "FETCH_START" }, { type: "FETCH_SUCCESS", reading }]);
+    const state = run([
+      { type: "START_DRAW", readingType: "reflection", intention: null, cards },
+      { type: "FETCH_START" },
+      { type: "FETCH_SUCCESS", reading },
+    ]);
     expect(state).toMatchObject({ phase: "result", reading, drawnCards: cards, error: null, resume: null });
   });
 
   it("FETCH_ERROR moves to error with the message", () => {
     const state = run([
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: null, cards },
       { type: "FETCH_START" },
       { type: "FETCH_ERROR", error: "failed" },
     ]);
@@ -137,7 +137,7 @@ describe("readingReducer transitions", () => {
 
   it("RESTORE replaces any state in progress", () => {
     const busy = run([
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: null, cards },
       { type: "FETCH_START" },
       { type: "FETCH_ERROR", error: "failed" },
     ]);
@@ -147,7 +147,7 @@ describe("readingReducer transitions", () => {
 
   it("RESET returns to the initial state", () => {
     const state = run([
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: null, cards },
       { type: "FETCH_START" },
       { type: "FETCH_SUCCESS", reading },
       { type: "RESET" },
@@ -158,7 +158,7 @@ describe("readingReducer transitions", () => {
   it("does not mutate the previous state", () => {
     const before = run([{ type: "BEGIN_INTENTION" }]);
     const snapshot = structuredClone(before);
-    readingReducer(before, { type: "START_DRAW", cards });
+    readingReducer(before, { type: "START_DRAW", readingType: "reflection", intention: null, cards });
     expect(before).toEqual(snapshot);
   });
 });
@@ -190,20 +190,30 @@ describe("loadReading", () => {
     const { actions, dispatch } = recorder();
     const fetcher = vi.fn();
 
-    await loadReading(dispatch, { drawnCards: [], intention: "Q?" }, "en", fetcher);
+    await loadReading(dispatch, { drawnCards: [], intention: "Q?", readingType: "reflection" }, "en", fetcher);
 
     expect(fetcher).not.toHaveBeenCalled();
     expect(actions).toEqual([]);
   });
 
-  it("sends the cards and intention and dispatches the reading", async () => {
+  it("sends the reading type, cards and intention and dispatches the reading", async () => {
     const { actions, dispatch } = recorder();
     const fetcher = vi.fn().mockResolvedValue(reading);
 
-    await loadReading(dispatch, { drawnCards: cards, intention: "Q?" }, "es", fetcher);
+    await loadReading(dispatch, { drawnCards: cards, intention: "Q?", readingType: "big-picture" }, "es", fetcher);
 
-    expect(fetcher).toHaveBeenCalledWith(cards, "es", "Q?", expect.any(AbortSignal));
+    expect(fetcher).toHaveBeenCalledWith("big-picture", cards, "es", "Q?", expect.any(AbortSignal));
     expect(actions).toEqual([{ type: "FETCH_START" }, { type: "FETCH_SUCCESS", reading }]);
+  });
+
+  it("sends a restored single card, which has no type, as a daily card", async () => {
+    const { dispatch } = recorder();
+    const fetcher = vi.fn().mockResolvedValue(reading);
+    const daily = spreadFromIds(["the-sun"])!;
+
+    await loadReading(dispatch, { drawnCards: daily, intention: null, readingType: null }, "en", fetcher);
+
+    expect(fetcher).toHaveBeenCalledWith("daily", daily, "en", null, expect.any(AbortSignal));
   });
 
   it("dispatches the failed error on any other failure", async () => {
@@ -211,7 +221,7 @@ describe("loadReading", () => {
 
     await loadReading(
       dispatch,
-      { drawnCards: cards, intention: null },
+      { drawnCards: cards, intention: null, readingType: "reflection" },
       "en",
       vi.fn().mockRejectedValue(new Error("down"))
     );
@@ -224,7 +234,7 @@ describe("loadReading", () => {
 
     await loadReading(
       dispatch,
-      { drawnCards: cards, intention: null },
+      { drawnCards: cards, intention: null, readingType: "reflection" },
       "en",
       vi.fn().mockRejectedValue(new BusyError())
     );
@@ -233,7 +243,7 @@ describe("loadReading", () => {
   });
 
   it("ends in the result phase when driven through the reducer", async () => {
-    let state = run([{ type: "START_DRAW", cards }]);
+    let state = run([{ type: "START_DRAW", readingType: "reflection", intention: null, cards }]);
     const dispatch = (action: Action) => void (state = readingReducer(state, action));
 
     await loadReading(dispatch, state, "en", vi.fn().mockResolvedValue(reading));
@@ -245,7 +255,7 @@ describe("loadReading", () => {
 describe("retryStep", () => {
   it("asks for the same reading again after a failed reading", () => {
     const failed = run([
-      { type: "START_DRAW", cards },
+      { type: "START_DRAW", readingType: "reflection", intention: null, cards },
       { type: "FETCH_START" },
       { type: "FETCH_ERROR", error: "failed" },
     ]);
@@ -310,7 +320,7 @@ describe("request timeouts", () => {
 
   it("a reading that never answers ends in a timeout error after REQUEST_TIMEOUT_MS", async () => {
     vi.useFakeTimers();
-    let state = run([{ type: "START_DRAW", cards }]);
+    let state = run([{ type: "START_DRAW", readingType: "reflection", intention: null, cards }]);
     const dispatch = (action: Action) => void (state = readingReducer(state, action));
 
     const done = loadReading(dispatch, state, "en", hangingFetcher());
@@ -332,9 +342,15 @@ describe("aborting a request", () => {
     const controller = new AbortController();
     const fetcher = hangingFetcher();
 
-    const done = loadReading(dispatch, { drawnCards: cards, intention: null }, "en", fetcher, {
-      signal: controller.signal,
-    });
+    const done = loadReading(
+      dispatch,
+      { drawnCards: cards, intention: null, readingType: "reflection" },
+      "en",
+      fetcher,
+      {
+        signal: controller.signal,
+      }
+    );
     controller.abort();
     await done;
 
@@ -349,9 +365,15 @@ describe("aborting a request", () => {
     let answer!: (r: ReadingResponse) => void;
     const fetcher = vi.fn(() => new Promise<ReadingResponse>((resolve) => (answer = resolve)));
 
-    const done = loadReading(dispatch, { drawnCards: cards, intention: null }, "en", fetcher, {
-      signal: controller.signal,
-    });
+    const done = loadReading(
+      dispatch,
+      { drawnCards: cards, intention: null, readingType: "reflection" },
+      "en",
+      fetcher,
+      {
+        signal: controller.signal,
+      }
+    );
     answer(reading);
     controller.abort();
     await done;
