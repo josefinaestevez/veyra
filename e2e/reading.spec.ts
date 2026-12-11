@@ -209,9 +209,10 @@ for (const language of ["en", "es"] as const) {
       const request = await revealAndRead(page, gemini, language, 1);
       expect(request.readingType).toBe("daily");
 
-      // An unknown type opens the menu.
+      // An unknown type opens the menu, and is dropped too.
       await page.goto(`${reading}?type=nonsense`);
       await expect(page.getByRole("heading", { name: ui.menuTitle })).toBeVisible();
+      await expect(page).toHaveURL((url) => url.pathname === reading && url.search === "");
     });
 
     test("a starter chip begins the question without losing what was typed, and back keeps it", async ({ page }) => {
