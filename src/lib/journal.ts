@@ -103,7 +103,7 @@ const storedCards = z
     })
   )
   .min(1)
-  .max(3)
+  .max(7)
   .refine((cards) => cards.every(({ card }) => getCard(card.id) || (card.name && card.imageUrl)), "Unknown card")
   .transform((cards) => cards as unknown as DrawnCard[]);
 
