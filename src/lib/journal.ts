@@ -117,7 +117,8 @@ const savedReadingSchema = z.object({
     summary: storedText,
     position_labels: storedTextList,
     interpretations: z.array(z.object({ short: storedText, long: storedText })).default([]),
-    together: storedText,
+    // Optional extra: a bad value shouldn't make the whole entry unreadable.
+    together: storedText.catch(""),
     reflection_questions: storedTextList,
     actions: storedTextList,
     closing: storedText,

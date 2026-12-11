@@ -150,9 +150,15 @@ describe("readingResponseSchema", () => {
     expect(readingResponseSchema.parse({ ...reading, together: "Taken together." }).together).toBe("Taken together.");
     expect(readingResponseSchema.parse(reading).together).toBe("");
     expect(readingResponseFor(["the-sun"]).parse({ ...reading, together: "x" }).together).toBe("");
-    expect(readingResponseSchema.parse({ ...reading, together: "x".repeat(5000) }).together).toHaveLength(
-      READING_TEXT_LIMITS.together
-    );
+    expect(readingResponseSchema.parse({ ...reading, together: null }).together).toBe("");
+    expect(readingResponseSchema.parse({ ...reading, together: 5 }).together).toBe("");
+  });
+
+  it("ends an over-long cards together at a full sentence", () => {
+    const together = "The cards lean toward rest. ".repeat(100);
+    const result = readingResponseSchema.parse({ ...reading, together }).together ?? "";
+    expect(result.length).toBeLessThanOrEqual(READING_TEXT_LIMITS.together);
+    expect(result).toMatch(/rest\.$/);
   });
 
   it("fits a daily card's reading to its one card", () => {

@@ -140,6 +140,10 @@ describe("stored rows", () => {
     });
   });
 
+  it("reads an entry whose cards together is not text", () => {
+    expect(parseSavedReading({ ...row, reading: { ...row.reading, together: null } })?.reading.together).toBe("");
+  });
+
   it("accepts a 7-card reading", () => {
     const ids = ["the-fool", "the-sun", "the-moon", "the-star", "the-tower", "the-hermit", "the-lovers"];
     const drawn_cards = ids.map((id) => ({ card: { id }, position: "past" }));

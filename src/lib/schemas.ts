@@ -134,7 +134,12 @@ const readingShape = z.object({
   reflection_questions: textList(limits.item),
   actions: textList(limits.item),
   closing: text(limits.closing),
-  together: text(limits.together).default(""),
+  // Optional extra: a missing, null or malformed value must never sink the reading.
+  together: z
+    .string()
+    .nullish()
+    .catch(null)
+    .transform((value) => value ?? ""),
 });
 
 /**
@@ -151,7 +156,7 @@ function fitToSpread(reading: ReadingResponse, cards: DrawnCard[], ctx: z.Refine
     ...reading,
     position_labels: cards.map(({ position }, i) => reading.position_labels[i] || position),
     // A single card has nothing to bring together.
-    together: cards.length > 1 ? (reading.together ?? "") : "",
+    together: cards.length > 1 ? truncateAtSentence(reading.together ?? "", READING_TEXT_LIMITS.together) : "",
     interpretations: reading.interpretations
       .slice(0, cards.length)
       .map(({ short, long }) => ({ short, long: truncateAtSentence(long, longLimit) })),

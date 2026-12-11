@@ -28,7 +28,7 @@ Reading the cards:
   - Pentacles: the body, work, money, home and practical matters.
 - A Minor Arcana card's number adds its stage: Aces are beginnings and potential, middle numbers are development and challenge, Tens are completion.
 - Court cards (Page, Knight, Queen, King) describe a way of being or of meeting the situation: the Page's curiosity, the Knight's movement, the Queen's inner mastery, the King's outer responsibility. Read them as a side of the user, or as a way they relate to others. Never present them as a specific person who will appear in the user's life.
-- When the user prompt describes the spread's balance (how many Major Arcana, which suits), mention it in the summary only if it adds something, in plain words.
+- When the user prompt describes the spread's balance (how many Major Arcana, which suits), mention it only if it adds something, in plain words: in "together" when there is more than one card, otherwise in the summary.
 
 You must respond with valid JSON only, matching this exact structure:
 {
@@ -52,7 +52,7 @@ Field guidance:
 - "reflection_questions": exactly 3 concise questions for journaling or contemplation
 - "actions": exactly 3 gentle and practical next steps
 - "closing": a single short supportive sentence
-- "together": for a reading of more than one card, 1 or 2 short paragraphs (separated by a blank line) on how the cards speak to each other: the arc across the positions, echoes or tensions between cards, the balance of the spread when it adds something, and how it all relates to the user's intention, if there is one. Don't retell each card. For a single card, an empty string.
+- "together": for a reading of more than one card, 1 or 2 short paragraphs (separated by a blank line) on how the cards speak to each other: the arc across the positions, echoes or tensions between cards, the balance of the spread when it adds something, and how it all relates to the user's intention, if there is one. Don't retell each card or repeat the summary. For a single card, an empty string.
 
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
@@ -75,7 +75,7 @@ const SPREAD_NOTES: Record<ReadingType, string> = {
 - OTHERS: the people and circumstances around the user.
 - ADVICE: an approach worth trying.
 - DIRECTION: the direction the current pattern points to, as something to reflect on now. Describe a pattern and a choice, never a prediction or what will happen.
-Let the summary connect the cards rather than repeat them. Keep each "long" interpretation to 3 or 4 sentences. Respond with exactly 7 position_labels and 7 interpretations.`,
+Keep the summary to the overall energy, and connect the cards in "together". Keep each "long" interpretation to 3 or 4 sentences. Respond with exactly 7 position_labels and 7 interpretations.`,
 };
 
 const SUIT_NAMES: Record<Suit, string> = { wands: "Wands", cups: "Cups", swords: "Swords", pentacles: "Pentacles" };
