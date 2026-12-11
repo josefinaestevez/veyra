@@ -256,7 +256,7 @@ export const ALL_LESSONS: Lesson[] = [
           heading: "Three positions",
           paragraphs: [
             "Veyra has four kinds of reading, from a single daily card to seven cards. Two of them, the reflection and the big picture, use three cards. Each card sits in a position: past, present or future. The position gives the card a role in the story.",
-            "The reflection draws from all 78 cards. The big picture draws only from the 22 Major Arcana, for bigger turning points. The last phase of the course helps you choose between them.",
+            "The reflection draws from all 78 cards. The big picture draws only from the 22 Major Arcana, for bigger turning points. If you're not sure, start with a reflection.",
           ],
         },
         {
@@ -289,7 +289,7 @@ export const ALL_LESSONS: Lesson[] = [
           heading: "Tres posiciones",
           paragraphs: [
             "Veyra tiene cuatro tipos de lectura, desde una sola carta del día hasta siete cartas. Dos de ellos, la reflexión y la visión de conjunto, usan tres cartas. Cada una ocupa una posición: pasado, presente o futuro. La posición le da a la carta un papel en la historia.",
-            "La reflexión saca cartas de las 78. La visión de conjunto solo saca cartas de los 22 Arcanos Mayores, para los grandes momentos de cambio. La última fase del curso te ayuda a elegir entre ellas.",
+            "La reflexión saca cartas de las 78. La visión de conjunto solo saca cartas de los 22 Arcanos Mayores, para los grandes momentos de cambio. Si no lo tienes claro, empieza con una reflexión.",
           ],
         },
         {
