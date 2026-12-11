@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { confirmedUser } from "@/lib/supabase/session-state";
 import {
   JOURNAL_FULL_ERROR,
   JOURNAL_LIST_COLUMNS,
@@ -17,9 +18,8 @@ const SAVES_PER_MINUTE = 10;
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // An account whose email isn't confirmed counts as signed out (#224).
+  const user = confirmedUser((await supabase.auth.getUser()).data.user);
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -69,9 +69,8 @@ export async function POST(request: Request) {
  */
 export async function GET(request: Request) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // An account whose email isn't confirmed counts as signed out (#224).
+  const user = confirmedUser((await supabase.auth.getUser()).data.user);
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -19,6 +19,7 @@ import {
   type AuthModalView,
 } from "@/lib/auth-modal";
 import { forgetPendingReadings } from "@/lib/pending-reading";
+import { confirmedUser, sessionState } from "@/lib/supabase/session-state";
 
 interface AuthContextValue {
   user: User | null;
@@ -85,9 +86,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return () => modal.dispose();
     }
     const supabase = createClient();
+    // An account whose email isn't confirmed is shown as signed out, as the
+    // server treats it (#224).
     supabase.auth
       .getUser()
-      .then(({ data }) => setUser(data.user ?? null))
+      .then(({ data, error }) => {
+        // When Supabase Auth can't answer (offline, 5xx, 429), getUser()
+        // resolves with no user: keep what onAuthStateChange reported.
+        if (sessionState({ user: data.user, error }) !== "unknown") setUser(confirmedUser(data.user));
+      })
       // Keep what onAuthStateChange reported; the page must not wait forever.
       .catch(() => {})
       .finally(() => setIsLoadingAuth(false));
@@ -95,10 +102,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
+      const sessionUser = confirmedUser(session?.user);
+      setUser(sessionUser);
       // A kept reading must never be saved for whoever signs in next.
       if (event === "SIGNED_OUT") forgetPendingReadings();
-      modal.handleAuthStateChange(session?.user?.id ?? null);
+      modal.handleAuthStateChange(sessionUser?.id ?? null);
     });
 
     return () => {

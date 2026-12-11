@@ -4,12 +4,18 @@
  * `from(table)` returns a chainable query builder that records every call
  * (`insert`, `select`, `eq`, ...) and resolves to `result` when awaited.
  */
+/** `email_confirmed_at` unset is an account whose email isn't confirmed (#224). */
+export interface FakeUser {
+  id: string;
+  email_confirmed_at?: string | null;
+}
+
 export interface FakeSupabase {
-  user: { id: string } | null;
+  user: FakeUser | null;
   result: { data: unknown; error: unknown };
   calls: { method: string; args: unknown[] }[];
   client: {
-    auth: { getUser: () => Promise<{ data: { user: { id: string } | null } }> };
+    auth: { getUser: () => Promise<{ data: { user: FakeUser | null } }> };
     from: (table: string) => unknown;
   };
 }

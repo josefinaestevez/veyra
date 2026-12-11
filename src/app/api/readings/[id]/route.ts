@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { confirmedUser } from "@/lib/supabase/session-state";
 import { isReadingId } from "@/lib/journal";
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // An account whose email isn't confirmed counts as signed out (#224).
+  const user = confirmedUser((await supabase.auth.getUser()).data.user);
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

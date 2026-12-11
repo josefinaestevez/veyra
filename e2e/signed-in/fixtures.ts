@@ -8,8 +8,8 @@ import { localSupabase } from "./local-supabase";
 
 /**
  * Fixtures for the signed-in suite. Every test gets its own user in the local
- * Supabase (email confirmation is off in supabase/config.toml), created with
- * the admin API and deleted afterwards; deleting it also deletes its readings
+ * Supabase, created with the admin API with its email already confirmed
+ * ("Confirm email" is on, #224) and deleted afterwards; deleting it also deletes its readings
  * (on delete cascade). Tests check the database through `admin`, a client
  * with the local service role key, which bypasses row-level security.
  */
@@ -127,9 +127,10 @@ interface MailpitSearch {
 
 /**
  * The first link in the newest email Supabase Auth sent to `to`, read from
- * the local mail catcher (Mailpit's API). Waits for the email to arrive.
+ * the local mail catcher (Mailpit's API). Waits for the email to arrive, and
+ * for `count` matching emails when an earlier one is already there.
  */
-export async function linkInEmailTo(to: string, subject: RegExp): Promise<string> {
+export async function linkInEmailTo(to: string, subject: RegExp, { count = 1 } = {}): Promise<string> {
   const { mailUrl } = localSupabase();
   let id: string | undefined;
   await expect
@@ -138,7 +139,9 @@ export async function linkInEmailTo(to: string, subject: RegExp): Promise<string
         const response = await fetch(`${mailUrl}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
         if (!response.ok) return undefined;
         const { messages } = (await response.json()) as MailpitSearch;
-        id = messages.find((message) => subject.test(message.Subject))?.ID;
+        // Newest first.
+        const matching = messages.filter((message) => subject.test(message.Subject));
+        id = matching.length >= count ? matching[0].ID : undefined;
         return id;
       },
       { message: `email to ${to}`, timeout: 15_000 }

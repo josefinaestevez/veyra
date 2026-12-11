@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase/server", async () => {
 
 import { DELETE } from "./route";
 
-const USER = { id: "11111111-1111-4111-8111-111111111111" };
+const USER = { id: "11111111-1111-4111-8111-111111111111", email_confirmed_at: "2026-01-01T00:00:00Z" };
 const READING_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 function remove(id: string) {
@@ -32,6 +32,13 @@ afterEach(() => {
 
 describe("DELETE /api/readings/[id]", () => {
   it("returns 401 when signed out, without touching the database", async () => {
+    const response = await remove(READING_ID);
+    expect(response.status).toBe(401);
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
+  it("returns 401 for an account whose email isn't confirmed (#224)", async () => {
+    fakeSupabase.user = { id: USER.id };
     const response = await remove(READING_ID);
     expect(response.status).toBe(401);
     expect(fakeSupabase.calls).toEqual([]);
