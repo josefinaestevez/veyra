@@ -136,7 +136,12 @@ describe("stored rows", () => {
     expect(parseSavedReading(row)?.reading).toMatchObject({
       interpretations: [{ short: "s", long: "" }],
       actions: [],
+      together: "",
     });
+  });
+
+  it("reads an entry whose cards together is not text", () => {
+    expect(parseSavedReading({ ...row, reading: { ...row.reading, together: null } })?.reading.together).toBe("");
   });
 
   it("accepts a 7-card reading", () => {

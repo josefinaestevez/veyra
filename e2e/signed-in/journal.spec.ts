@@ -35,6 +35,7 @@ test("a saved reading is stored, listed in the journal and opens with its long i
   expect(row.drawn_cards.map(({ card }) => card.id)).toEqual(cardIds);
   expect(row.reading.title).toBe(text.title);
   expect(row.reading.interpretations.map(({ long }) => long)).toEqual(cardIds.map((_, i) => text.long(i)));
+  expect(row.reading.together).toBe(text.together);
 
   // The journal lists it and opens it.
   await page.getByRole("link", { name: "Journal", exact: true }).click();
@@ -47,6 +48,8 @@ test("a saved reading is stored, listed in the journal and opens with its long i
   await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeVisible();
   await expect(page.getByText(`“${question}”`)).toBeVisible();
   await expect(page.getByText(text.summary)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The cards together" })).toBeVisible();
+  await expect(page.getByText(text.together)).toBeVisible();
   await expect(page.getByText(text.long(0))).toBeHidden();
   await page.getByText("Reflect deeper").click();
   for (const i of cardIds.keys()) await expect(page.getByText(text.long(i))).toBeVisible();

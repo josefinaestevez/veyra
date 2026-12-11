@@ -5,6 +5,7 @@ import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { DrawnCard, ReadingResponse, ResumedSave } from "@/types";
 import { ReflectionQuestions } from "./ReflectionQuestions";
 import { LongInterpretations } from "./LongInterpretations";
+import { CardsTogether } from "./CardsTogether";
 import { paragraphs } from "@/lib/reading-text";
 import { Button, Card, buttonVariants } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -77,6 +78,8 @@ export function ReadingDisplay({ reading, drawnCards, intention, resume = null, 
 
       {/* Single expand toggle for all interpretations */}
       <LongInterpretations drawnCards={drawnCards} interpretations={interpretations} gridClassName={spreadGrid} />
+
+      <CardsTogether title={t.readingDisplay.togetherTitle} text={reading.together} />
 
       {/* Reflection + Actions */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto">

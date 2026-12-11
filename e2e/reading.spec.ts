@@ -127,6 +127,16 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language,
   for (const question of text.questions) await expect(page.getByText(question)).toBeVisible();
   for (const action of text.actions) await expect(page.getByText(action)).toBeVisible();
   await expect(page.getByText(text.closing)).toBeVisible();
+  // The cards together: only when there is more than one card.
+  const together = page.getByRole("heading", {
+    name: language === "es" ? "Las cartas en conjunto" : "The cards together",
+  });
+  if (cardCount > 1) {
+    await expect(together).toBeVisible();
+    await expect(page.getByText(text.together)).toBeVisible();
+  } else {
+    await expect(together).toHaveCount(0);
+  }
   await expect(page.getByRole("button", { name: ui.saveToJournal })).toBeVisible();
 
   return request;

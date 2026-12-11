@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildUserPrompt, cardKind, spreadBalance } from "./reading-prompt";
+import { SYSTEM_PROMPT, buildUserPrompt, cardKind, spreadBalance } from "./reading-prompt";
 import { getCard, spreadFromIds } from "./cards";
+
+describe("SYSTEM_PROMPT", () => {
+  it("asks for the cards together, empty for a single card", () => {
+    expect(SYSTEM_PROMPT).toContain('"together": string');
+    expect(SYSTEM_PROMPT).toContain("For a single card, an empty string.");
+  });
+});
 
 describe("cardKind", () => {
   it.each([

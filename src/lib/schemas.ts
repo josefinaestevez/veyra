@@ -62,7 +62,8 @@ export const readingRequestSchema = z
 // The limits are well above what the prompt asks for (a sentence, a
 // paragraph, three items), and they bound a saved reading: at most 15,500
 // UTF-16 code units for 3 cards, and 17,300 for 7 (with LONG_LIMIT_MANY_CARDS),
-// at most 3 bytes each once `savableText` has run, so about 47 KB and 52 KB.
+// plus 2,000 for `together`, at most 3 bytes each once `savableText` has run,
+// so about 53 KB and 58 KB.
 // The database rejects readings over 64 KB (#164), so keep both sums under
 // that if a limit grows (schemas.test.ts checks them).
 export const READING_TEXT_LIMITS = {
@@ -73,6 +74,7 @@ export const READING_TEXT_LIMITS = {
   long: 3000,
   item: 300,
   closing: 500,
+  together: 2000,
 } as const;
 export const MAX_LIST_LENGTH = 5;
 /** One label per card: as many as the largest spread has cards. */
@@ -132,6 +134,12 @@ const readingShape = z.object({
   reflection_questions: textList(limits.item),
   actions: textList(limits.item),
   closing: text(limits.closing),
+  // Optional extra: a missing, null or malformed value must never sink the reading.
+  together: z
+    .string()
+    .nullish()
+    .catch(null)
+    .transform((value) => value ?? ""),
 });
 
 /**
@@ -147,6 +155,8 @@ function fitToSpread(reading: ReadingResponse, cards: DrawnCard[], ctx: z.Refine
   return {
     ...reading,
     position_labels: cards.map(({ position }, i) => reading.position_labels[i] || position),
+    // A single card has nothing to bring together.
+    together: cards.length > 1 ? truncateAtSentence(reading.together ?? "", READING_TEXT_LIMITS.together) : "",
     interpretations: reading.interpretations
       .slice(0, cards.length)
       .map(({ short, long }) => ({ short, long: truncateAtSentence(long, longLimit) })),

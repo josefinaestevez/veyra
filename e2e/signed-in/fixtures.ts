@@ -28,6 +28,7 @@ export interface SavedReadingRow {
   reading: {
     title: string;
     interpretations: { short: string; long?: string }[];
+    together?: string;
   };
 }
 
