@@ -140,6 +140,10 @@ test("a signed-out visitor sees the locked lessons, is sent to sign in, then lan
   await expect(page.getByText(`0 of ${LESSONS.length} lessons done`)).toBeVisible();
   await expect(page.getByText("Sign in to open")).toHaveCount(0);
 
+  // A lesson whose Try it opens the reading menu, not one reading type.
+  await page.goto("/learn/choosing-a-reading");
+  await expect(page.getByRole("link", { name: "Start a reading" })).toHaveAttribute("href", "/reading");
+
   // Signing out on a locked lesson leaves it for the sign-in page.
   await page.goto(`/learn/${locked.id}`);
   await expect(page.getByRole("heading", { level: 1, name: locked.en.title })).toBeVisible();

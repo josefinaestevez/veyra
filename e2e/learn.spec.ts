@@ -42,13 +42,20 @@ test("browse the lessons, read one and move between them", async ({ page }) => {
 test("the lessons follow the selected language", async ({ page }) => {
   await page.goto(`/learn/${threeCards.id}`);
   await expect(page.getByRole("heading", { level: 1, name: threeCards.en.title })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Start a reading" })).toHaveAttribute("href", "/reading");
+  // Its "Try it" link opens a three-card reflection.
+  await expect(page.getByRole("link", { name: "Try it: Reflection" })).toHaveAttribute(
+    "href",
+    "/reading?type=reflection"
+  );
 
   await switchLanguage(page, "es");
   await expect(page.getByRole("heading", { level: 1, name: threeCards.es.title })).toBeVisible();
   await expect(page.getByText("Fase 1 · Primeros pasos · Lección 3")).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Para llevarte" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Empezar una lectura" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Pruébalo: Reflexión" })).toHaveAttribute(
+    "href",
+    "/es/reading?type=reflection"
+  );
   await expect(page).toHaveTitle(`${threeCards.es.title} · Aprender · Veyra`);
 
   await page.getByRole("link", { name: "← Todas las lecciones" }).click();
