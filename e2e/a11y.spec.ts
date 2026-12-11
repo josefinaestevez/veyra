@@ -1,6 +1,6 @@
 import { LESSONS, getLesson } from "@/constants/lessons";
 import { test, expect } from "./fixtures";
-import { faceDownCards, reflectionButton, revealAllCards } from "./helpers";
+import { faceDownCards, reflectionButton } from "./helpers";
 import { expectNoA11yViolations } from "./axe";
 
 /** axe-core checks for the guest pages and every step of a reading (#53), in both languages. */
@@ -11,6 +11,12 @@ const UI = {
     question: /If something is on your mind/,
     drawMyCards: "Draw my cards",
     getReading: "Get my reading",
+    begin: "Begin",
+    turnOver: "Turn over",
+    nextCard: "Next card",
+    toTogether: "See them together",
+    together: "The cards together",
+    wholeReading: "See the whole reading",
     tryAgain: "Try again",
     reflectDeeper: "Reflect deeper",
     resultTitle: "The Quiet Threshold",
@@ -31,6 +37,12 @@ const UI = {
     question: /Si algo te ronda la cabeza/,
     drawMyCards: "Sacar mis cartas",
     getReading: "Obtener mi lectura",
+    begin: "Comenzar",
+    turnOver: "Dar la vuelta",
+    nextCard: "Siguiente carta",
+    toTogether: "Verlas en conjunto",
+    together: "Las cartas en conjunto",
+    wholeReading: "Ver la lectura completa",
     tryAgain: "Intentar de nuevo",
     reflectDeeper: "Reflexionar con más profundidad",
     resultTitle: "El Umbral Tranquilo",
@@ -145,17 +157,8 @@ for (const language of ["en", "es"] as const) {
       await expect(page.getByLabel(ui.question)).toBeVisible();
       await expectNoA11yViolations(page, "optional question");
 
-      await page.getByLabel(ui.question).fill("What do I need to let go of?");
-      await page.getByRole("button", { name: ui.drawMyCards }).click();
-      await expect(faceDownCards(page)).toHaveCount(3);
-      await expectNoA11yViolations(page, "card selection");
-
-      await revealAllCards(page, 3);
-      await expect(page.getByRole("button", { name: ui.getReading })).toBeVisible();
-      await expectNoA11yViolations(page, "cards revealed");
-
-      // Hold the first answer to check the loading step, then fail it once to
-      // check the error step.
+      // Hold the first answer to check the opening while the reading is
+      // written, then fail it once to check the error step.
       let release!: () => void;
       const held = new Promise<void>((resolve) => {
         release = resolve;
@@ -168,9 +171,10 @@ for (const language of ["en", "es"] as const) {
         },
         { times: 1 }
       );
-      await page.getByRole("button", { name: ui.getReading }).click();
-      await expect(page.getByRole("button", { name: ui.getReading })).toHaveCount(0);
-      await expectNoA11yViolations(page, "loading");
+      await page.getByLabel(ui.question).fill("What do I need to let go of?");
+      await page.getByRole("button", { name: ui.drawMyCards }).click();
+      await expect(page.getByRole("button", { name: ui.begin })).toBeDisabled();
+      await expectNoA11yViolations(page, "opening, loading");
 
       release();
       await expect(page.getByRole("button", { name: ui.tryAgain })).toBeVisible();
@@ -179,10 +183,38 @@ for (const language of ["en", "es"] as const) {
       await page.getByRole("button", { name: ui.tryAgain }).click();
       await expect(page.getByRole("heading", { level: 1, name: ui.resultTitle })).toBeVisible();
       expect(gemini.readingRequests.length).toBeGreaterThan(0);
-      await expectNoA11yViolations(page, "result");
+      await expectNoA11yViolations(page, "opening, ready");
+
+      await page.getByRole("button", { name: ui.begin }).click();
+      await expect(faceDownCards(page)).toHaveCount(1);
+      await expectNoA11yViolations(page, "card step, face down");
+      await page.getByRole("button", { name: ui.turnOver }).click();
+      await expect(faceDownCards(page)).toHaveCount(0);
+      await expectNoA11yViolations(page, "card step, turned over");
+
+      for (const next of [ui.nextCard, ui.turnOver, ui.nextCard, ui.turnOver, ui.toTogether]) {
+        await page.getByRole("button", { name: next }).click();
+      }
+      await expect(page.getByRole("heading", { level: 1, name: ui.together })).toBeVisible();
+      await expectNoA11yViolations(page, "the cards together");
+
+      await page.getByRole("button", { name: ui.wholeReading }).click();
+      await expect(page.getByRole("heading", { level: 1, name: ui.resultTitle })).toBeVisible();
+      await expectNoA11yViolations(page, "whole reading");
 
       await page.getByText(ui.reflectDeeper).click();
       await expectNoA11yViolations(page, "result, long interpretations open");
+    });
+
+    test("a daily card, turned over before it is read", async ({ page }) => {
+      await page.goto(url("/reading"));
+      await page.getByRole("button", { name: language === "es" ? /^Carta del día/ : /^Daily card/ }).click();
+      await expect(faceDownCards(page)).toHaveCount(1);
+      await expectNoA11yViolations(page, "card selection");
+
+      await faceDownCards(page).click();
+      await expect(page.getByRole("button", { name: ui.getReading })).toBeVisible();
+      await expectNoA11yViolations(page, "card revealed");
     });
   });
 }

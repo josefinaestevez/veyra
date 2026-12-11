@@ -72,6 +72,27 @@ export interface Translations {
     openJournal: string;
     savedToJournal: string;
   };
+  /** A reading of several cards, read one card at a time (#236). */
+  readingSteps: {
+    /** Shown on the opening while the reading is written. */
+    preparing: string;
+    /** Announced to screen readers when the reading arrives. */
+    ready: string;
+    yourQuestion: string;
+    /** Under the face-down cards on the opening. */
+    intro: string;
+    begin: string;
+    /** "{current}" and "{total}" are replaced with the card shown and the number of cards ("Card 2 of 7"). */
+    progress: string;
+    tapHint: string;
+    turnOver: string;
+    next: string;
+    /** On the last card: on to "The cards together". */
+    toTogether: string;
+    back: string;
+    wholeReading: string;
+    stepByStep: string;
+  };
   expandable: {
     more: string;
     less: string;
@@ -361,6 +382,21 @@ export const translations: Record<Language, Translations> = {
       journalFull: "Your journal is full. Delete some readings to save new ones.",
       openJournal: "Open your journal",
       savedToJournal: "✦ Saved to your journal",
+    },
+    readingSteps: {
+      preparing: "Preparing your reading…",
+      ready: "Your reading is ready.",
+      yourQuestion: "Your question",
+      intro: "Your cards are waiting, face down. Turn them over one at a time.",
+      begin: "Begin",
+      progress: "Card {current} of {total}",
+      tapHint: "Tap the card to turn it over",
+      turnOver: "Turn over",
+      next: "Next card",
+      toTogether: "See them together",
+      back: "Back",
+      wholeReading: "See the whole reading",
+      stepByStep: "Read one card at a time",
     },
     expandable: {
       more: "Reflect deeper",
@@ -701,6 +737,21 @@ export const translations: Record<Language, Translations> = {
       openJournal: "Abrir tu diario",
       savedToJournal: "✦ Guardada en tu diario",
     },
+    readingSteps: {
+      preparing: "Preparando tu lectura…",
+      ready: "Tu lectura está lista.",
+      yourQuestion: "Tu pregunta",
+      intro: "Tus cartas esperan boca abajo. Dales la vuelta una a una.",
+      begin: "Comenzar",
+      progress: "Carta {current} de {total}",
+      tapHint: "Toca la carta para darle la vuelta",
+      turnOver: "Dar la vuelta",
+      next: "Siguiente carta",
+      toTogether: "Verlas en conjunto",
+      back: "Atrás",
+      wholeReading: "Ver la lectura completa",
+      stepByStep: "Leer carta a carta",
+    },
     expandable: {
       more: "Reflexionar con más profundidad",
       less: "Dar un paso atrás",
@@ -1022,4 +1073,9 @@ export function showingLabel(t: Translations, shown: number, total: number): str
 /** "Single card" or "3-card spread", in the reader's language. */
 export function spreadLabel(t: Translations, count: number): string {
   return count === 1 ? t.journal.singleCard : withCount(t.journal.spread, count);
+}
+
+/** Where the reader is in a step-by-step reading: "Card 2 of 7". */
+export function stepProgress(t: Translations, current: number, total: number): string {
+  return t.readingSteps.progress.replaceAll("{current}", String(current)).replaceAll("{total}", String(total));
 }
