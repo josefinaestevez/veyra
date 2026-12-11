@@ -478,6 +478,8 @@ test("step by step: Back keeps cards turned, and the whole reading switches back
   await openWholeReading(page);
   await expect(page.getByText(text.summary)).toBeVisible();
   await page.getByRole("button", { name: ui.stepByStep }).click();
+  // Back to the opening, with focus on its heading.
+  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
   await expect(page.getByRole("button", { name: ui.begin })).toBeVisible();
   expect(gemini.readingRequests).toHaveLength(1);
 });

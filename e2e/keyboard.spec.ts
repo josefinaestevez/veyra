@@ -64,6 +64,28 @@ test("a full reading can be done with the keyboard only", async ({ page, gemini 
   expect(getCard(request.cardIds[0])).toBeDefined();
 });
 
+test("a daily card is turned over before Get my reading can take focus", async ({ page, gemini }) => {
+  await page.goto("/reading");
+  await tabTo(page, page.getByRole("button", { name: /^Daily card/ }));
+  await page.keyboard.press("Enter");
+
+  // Inert (not focusable or announced) until the card is revealed.
+  const getReading = page.getByRole("button", { name: "Get my reading" });
+  expect(await getReading.evaluate((el) => el.closest("[inert]") !== null)).toBe(true);
+  await getReading.evaluate((el) => (el as HTMLElement).focus());
+  await expect(getReading).not.toBeFocused();
+
+  await tabTo(page, page.getByRole("button", { name: "Today: face-down card, press to reveal" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("img", { name: /^Today: / })).toBeFocused();
+  // The next Tab reaches Get my reading.
+  await page.keyboard.press("Tab");
+  await expect(getReading).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
+  expect(gemini.readingRequests).toHaveLength(1);
+});
+
 test("face-down cards are labelled in Spanish", async ({ page }) => {
   await page.goto("/");
   await switchLanguage(page, "es");

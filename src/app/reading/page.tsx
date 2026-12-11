@@ -69,7 +69,7 @@ export default function ReadingPage() {
 
   // Several cards are turned over one at a time while the reading is written,
   // so ask for it as soon as they are drawn. A single card is turned over
-  // first, and asked for with "Receive your reading".
+  // first, and asked for with "Get my reading".
   const stepByStep = drawnCards.length > 1;
   useEffect(() => {
     if (phase === "drawing" && stepByStep) void submitReading();

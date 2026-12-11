@@ -7,6 +7,9 @@ import { useSaveReading } from "@/hooks/useSaveReading";
 import { ReadingDisplay } from "./ReadingDisplay";
 import { CardStep, StepsEnding, StepsOpening } from "./ReadingSteps";
 
+/** How long the "ready" announcement stays in its live region. */
+const ANNOUNCEMENT_MS = 5000;
+
 interface ReadingFlowProps {
   /** Null while the reading is being written: only the opening shows. */
   reading: ReadingResponse | null;
@@ -25,11 +28,25 @@ interface ReadingFlowProps {
  */
 export function ReadingFlow({ reading, drawnCards, intention, resume = null, onReset }: ReadingFlowProps) {
   const { t } = useLanguage();
+  // "Your reading is ready", announced once when the opening's Begin starts
+  // to work, and cleared soon after so nothing else (a language switch)
+  // repeats it. A reading shown at once (restored, or a daily card) has none.
+  const [shownReading, setShownReading] = useState(reading);
+  const [arrived, setArrived] = useState(false);
+  if (reading !== shownReading) {
+    setShownReading(reading);
+    setArrived(shownReading === null && reading !== null && drawnCards.length > 1);
+  }
+  useEffect(() => {
+    if (!arrived) return;
+    const timer = setTimeout(() => setArrived(false), ANNOUNCEMENT_MS);
+    return () => clearTimeout(timer);
+  }, [arrived]);
+
   return (
     <>
-      {/* Announced once the opening's Begin can be pressed. */}
       <p aria-live="polite" className="sr-only">
-        {reading && drawnCards.length > 1 ? t.readingSteps.ready : ""}
+        {arrived ? t.readingSteps.ready : ""}
       </p>
       {reading ? (
         <ReadingResult
@@ -63,15 +80,13 @@ function ReadingResult({
   const saveControls = { saveState, savedRef, save };
 
   // Each new step or view starts at the top, with focus on its heading so
-  // keyboard and screen reader users start there too. Not on the first
-  // render: the opening has just replaced the one shown while loading.
+  // keyboard and screen reader users start there too. Not for the first one
+  // shown: the opening has just replaced the one shown while loading.
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
+  const shown = useRef({ view, step });
   useEffect(() => {
-    if (!moved.current) {
-      moved.current = true;
-      return;
-    }
+    if (shown.current.view === view && shown.current.step === step) return;
+    shown.current = { view, step };
     window.scrollTo({ top: 0 });
     headingRef.current?.focus();
   }, [view, step]);
@@ -91,7 +106,14 @@ function ReadingResult({
         drawnCards={drawnCards}
         save={saveControls}
         onNewReading={newReading}
-        onStepByStep={stepByStep ? () => setView("steps") : undefined}
+        onStepByStep={
+          stepByStep
+            ? () => {
+                setStep(0);
+                setView("steps");
+              }
+            : undefined
+        }
         headingRef={headingRef}
       />
     );
