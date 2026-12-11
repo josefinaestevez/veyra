@@ -4,7 +4,7 @@ import { Button } from "@josefinaestevez/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useLessonProgress } from "@/components/lessons/LessonProgressProvider";
-import { progressLabel } from "@/lib/translations";
+import { phaseProgressLabel, progressLabel } from "@/lib/translations";
 
 /** The "Sign in to save your progress" line with its button, for readers who are signed out. */
 function SignInToSave() {
@@ -101,5 +101,28 @@ export function MarkDone({ lessonId }: { lessonId: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+/** Next to a phase's title: how many of its lessons are done, once progress has loaded. */
+export function PhaseProgress({ lessonIds }: { lessonIds: string[] }) {
+  const { t } = useLanguage();
+  const { status, done } = useLessonProgress();
+  if (status !== "ready") return null;
+  const count = lessonIds.filter((id) => done.has(id)).length;
+  return <span className="font-sans text-arcana-muted text-xs">{phaseProgressLabel(t, count, lessonIds.length)}</span>;
+}
+
+/**
+ * On a lesson for signed-in readers in the list, while the reader is signed
+ * out: opening it goes through the sign-in page (lib/private-pages).
+ */
+export function SignInToOpenMark() {
+  const { t } = useLanguage();
+  const { isLoadingAuth } = useAuth();
+  const { status } = useLessonProgress();
+  if (status !== "signed-out" || isLoadingAuth) return null;
+  return (
+    <span className="font-sans text-arcana-muted text-[10px] uppercase tracking-widest">{t.lessons.signInToOpen}</span>
   );
 }

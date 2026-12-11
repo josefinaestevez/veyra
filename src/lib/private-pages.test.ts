@@ -14,6 +14,30 @@ describe("private pages", () => {
   it.each(["/", "/journalist", "/reading", "/cards/the-fool", "/sign-in", "/api/readings"])("%s is public", (path) => {
     expect(isPrivatePage(path)).toBe(false);
   });
+
+  // Course lessons: phase 1 is open, the rest is for signed-in readers.
+  it.each([
+    "/learn/the-major-arcana-journey",
+    "/learn/the-suit-of-cups",
+    "/learn/the-court-cards/",
+    "/learn/the%2Dsuit-of-cups",
+  ])("the lesson %s is private", (path) => {
+    expect(isPrivatePage(path)).toBe(true);
+  });
+
+  it.each([
+    "/learn",
+    "/learn/",
+    "/learn/what-tarot-is",
+    "/learn/reading-three-cards",
+    "/learn/no-such-lesson",
+    "/learn/%E0%A4%A",
+    "/learn/the-suit-of-cups/extra",
+    "/learn/constructor",
+    "/learn/__proto__",
+  ])("%s is public", (path) => {
+    expect(isPrivatePage(path)).toBe(false);
+  });
 });
 
 describe("signInHref", () => {

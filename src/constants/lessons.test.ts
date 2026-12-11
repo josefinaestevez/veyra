@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LESSONS, getLesson, type LessonText } from "./lessons";
+import { ALL_LESSONS, LESSONS, PHASES, getLesson, phaseOf, type LessonText } from "./lessons";
+import { LESSON_ACCESS, isLockedLesson } from "./lesson-access";
 import { getCard } from "@/lib/cards";
 
 const LANGUAGES = ["en", "es"] as const;
@@ -59,5 +60,37 @@ describe("lessons", () => {
       expect(new Set(lesson.cards).size, lesson.id).toBe(lesson.cards.length);
       for (const id of lesson.cards) expect(getCard(id), `${lesson.id}: ${id}`).toBeDefined();
     }
+  });
+});
+
+describe("course", () => {
+  it("puts every lesson in exactly one phase", () => {
+    const inPhases = PHASES.flatMap((phase) => phase.lessons);
+    expect(new Set(inPhases).size).toBe(inPhases.length);
+    expect([...inPhases].sort()).toEqual(ALL_LESSONS.map((lesson) => lesson.id).sort());
+    expect(LESSONS.map((lesson) => lesson.id)).toEqual(inPhases);
+    for (const lesson of LESSONS) expect(phaseOf(lesson).lessons).toContain(lesson.id);
+  });
+
+  it("has phases with unique ids, lessons and text in both languages", () => {
+    expect(new Set(PHASES.map((phase) => phase.id)).size).toBe(PHASES.length);
+    for (const phase of PHASES) {
+      expect(phase.lessons.length, phase.id).toBeGreaterThan(0);
+      for (const language of LANGUAGES) {
+        expect(phase[language].title.trim(), `${phase.id} ${language}`).not.toBe("");
+        expect(phase[language].summary.trim(), `${phase.id} ${language}`).not.toBe("");
+      }
+    }
+  });
+
+  it("says who can open every lesson, and nothing else", () => {
+    expect(Object.keys(LESSON_ACCESS).sort()).toEqual(LESSONS.map((lesson) => lesson.id).sort());
+  });
+
+  // A short part for everyone, the rest for signed-in readers: one phase is all open or all locked.
+  it("opens the first phase to everyone and locks the rest, whole phases at a time", () => {
+    const [first, ...rest] = PHASES;
+    expect(first.lessons.every((id) => !isLockedLesson(id))).toBe(true);
+    for (const phase of rest) expect(phase.lessons.every(isLockedLesson), phase.id).toBe(true);
   });
 });

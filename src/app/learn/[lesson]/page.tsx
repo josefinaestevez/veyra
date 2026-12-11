@@ -4,14 +4,14 @@ import { notFound } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
 import { JsonLd, breadcrumbs } from "@/components/JsonLd";
 import { MarkDone } from "@/components/lessons/LessonProgressViews";
-import { LESSONS, getLesson } from "@/constants/lessons";
+import { LESSONS, PHASES, getLesson, phaseOf } from "@/constants/lessons";
 import { absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { BASE_URL } from "@/lib/site";
 import { translations } from "@/lib/translations";
 
-/** The lesson at this address and its place in the path, or a 404. */
+/** The lesson at this address and its place in the course, or a 404. */
 function findLesson(id: string) {
   const lesson = getLesson(id);
   if (!lesson) notFound();
@@ -32,7 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lesson: s
   };
 }
 
-// Rendered on each request, in the reader's language (no static params).
+// Rendered on each request, in the reader's language (no static params). The
+// lessons for signed-in readers are private pages: the proxy sends signed-out
+// visitors to the sign-in page before this runs (lib/private-pages).
 export default async function LessonPage({ params }: { params: Promise<{ lesson: string }> }) {
   const { lesson, index } = findLesson((await params).lesson);
 
@@ -42,6 +44,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
   const prev = index > 0 ? LESSONS[index - 1] : null;
   const next = index < LESSONS.length - 1 ? LESSONS[index + 1] : null;
   const cards = lesson.cards.flatMap((cardId) => getCard(cardId) ?? []);
+  const phase = phaseOf(lesson);
 
   return (
     <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
@@ -74,7 +77,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
 
       <header className="space-y-2 mb-10">
         <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-          {text.lessonLabel} {index + 1}
+          {text.phaseLabel} {PHASES.indexOf(phase) + 1} · {phase[language].title} · {text.lessonLabel} {index + 1}
         </p>
         <h1 className="font-serif text-4xl text-arcana-parchment">{content.title}</h1>
         <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">{content.summary}</p>

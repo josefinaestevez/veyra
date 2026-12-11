@@ -1,3 +1,4 @@
+import { LESSONS } from "@/constants/lessons";
 import { test, expect } from "./fixtures";
 import { faceDownCards, revealAllCards } from "./helpers";
 import { expectNoA11yViolations } from "./axe";
@@ -62,7 +63,7 @@ for (const language of ["en", "es"] as const) {
       await expectNoA11yViolations(page, "home");
 
       await page.goto(url("/learn"));
-      await expect(page.locator(`main a[href^="${url("/learn/")}"]`)).toHaveCount(4);
+      await expect(page.locator(`main a[href^="${url("/learn/")}"]`)).toHaveCount(LESSONS.length);
       await expectNoA11yViolations(page, "lessons");
 
       await page.goto(url("/learn/the-major-arcana-journey"));

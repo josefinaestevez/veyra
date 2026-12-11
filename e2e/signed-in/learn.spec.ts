@@ -1,4 +1,4 @@
-import { LESSONS } from "@/constants/lessons";
+import { LESSONS, getLesson } from "@/constants/lessons";
 import { expectNoA11yViolations } from "../axe";
 import { switchLanguage } from "../helpers";
 import { expect, signIn, test } from "./fixtures";
@@ -107,4 +107,44 @@ test("when the progress can't be loaded, the reader can try again", async ({ pag
   fail = false;
   await alert.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("button", { name: "Mark as done" })).toBeVisible();
+});
+
+test("a signed-out visitor sees the locked lessons, is sent to sign in, then lands on the lesson", async ({
+  page,
+  account,
+}) => {
+  const locked = getLesson("the-suit-of-cups")!;
+
+  // The list shows every lesson; locked ones say so while signed out.
+  await page.goto("/learn");
+  const link = page.getByRole("link", { name: new RegExp(locked.en.title) });
+  await expect(link.getByText("Sign in to open")).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(first.en.title) }).getByText("Sign in to open")).toHaveCount(
+    0
+  );
+
+  await link.click();
+  await expect(page).toHaveURL((url) => url.pathname === "/sign-in");
+  await expect(page.getByText(locked.en.sections[0].paragraphs[0])).toHaveCount(0);
+
+  const main = page.getByRole("main");
+  await main.getByRole("textbox", { name: "Email" }).fill(account.email);
+  await main.getByLabel("Password").fill(account.password);
+  await main.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/learn/${locked.id}$`));
+  await expect(page.getByRole("heading", { level: 1, name: locked.en.title })).toBeVisible();
+
+  // Signed in, the list no longer asks.
+  await page.goto("/learn");
+  await expect(page.getByText(`0 of ${LESSONS.length} lessons done`)).toBeVisible();
+  await expect(page.getByText("Sign in to open")).toHaveCount(0);
+});
+
+test("a signed-out visitor to a Spanish locked lesson goes to the Spanish sign-in page", async ({ page }) => {
+  await page.goto("/es/learn/the-court-cards");
+  await expect(page).toHaveURL((url) => url.pathname === "/es/sign-in");
+  // The open phase stays open.
+  await page.goto("/es/learn/what-tarot-is");
+  await expect(page.getByRole("heading", { level: 1, name: getLesson("what-tarot-is")!.es.title })).toBeVisible();
 });
