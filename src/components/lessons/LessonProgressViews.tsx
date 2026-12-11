@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useLessonProgress } from "@/components/lessons/LessonProgressProvider";
 import { phaseProgressLabel, progressLabel } from "@/lib/translations";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 
 /** The "Sign in to save your progress" line with its button, for readers who are signed out. */
 function SignInToSave() {
@@ -121,7 +122,8 @@ export function SignInToOpenMark() {
   const { t } = useLanguage();
   const { isLoadingAuth } = useAuth();
   const { status } = useLessonProgress();
-  if (status !== "signed-out" || isLoadingAuth) return null;
+  // Without Supabase nobody can sign in, and the lesson page says it can't check.
+  if (status !== "signed-out" || isLoadingAuth || !getSupabaseConfig()) return null;
   return (
     <span className="font-sans text-arcana-muted text-[10px] uppercase tracking-widest">{t.lessons.signInToOpen}</span>
   );

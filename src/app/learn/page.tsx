@@ -82,6 +82,9 @@ function LessonItem({ lesson, language }: { lesson: Lesson; language: Language }
     <li>
       <Link
         href={`/learn/${lesson.id}`}
+        // A prefetch made while signed out would cache the sign-in redirect,
+        // and signing in from the header doesn't reload the page.
+        prefetch={isLockedLesson(lesson.id) ? false : undefined}
         className={cardVariants({
           variant: "muted",
           className:

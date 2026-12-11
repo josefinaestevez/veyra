@@ -139,6 +139,12 @@ test("a signed-out visitor sees the locked lessons, is sent to sign in, then lan
   await page.goto("/learn");
   await expect(page.getByText(`0 of ${LESSONS.length} lessons done`)).toBeVisible();
   await expect(page.getByText("Sign in to open")).toHaveCount(0);
+
+  // Signing out on a locked lesson leaves it for the sign-in page.
+  await page.goto(`/learn/${locked.id}`);
+  await expect(page.getByRole("heading", { level: 1, name: locked.en.title })).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL((url) => url.pathname === "/sign-in");
 });
 
 test("a signed-out visitor to a Spanish locked lesson goes to the Spanish sign-in page", async ({ page }) => {

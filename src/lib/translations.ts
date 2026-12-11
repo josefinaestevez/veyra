@@ -181,6 +181,8 @@ export interface Translations {
     signInToOpen: string;
     /** A phase's progress: "{done}" and "{total}" are replaced with its lessons marked and all its lessons. */
     phaseProgress: string;
+    /** A lesson for signed-in readers, when Supabase Auth couldn't say who the reader is. */
+    accessError: string;
     /** Heading of the questions at the end of a lesson. */
     promptsTitle: string;
     /** Heading of the list of cards a lesson mentions. */
@@ -491,6 +493,7 @@ export const translations: Record<Language, Translations> = {
       phaseAccount: "With an account",
       signInToOpen: "Sign in to open",
       phaseProgress: "{done} of {total} done",
+      accessError: "We couldn't check that you're signed in. Please try again.",
       promptsTitle: "To take with you",
       cardsTitle: "Cards in this lesson",
       startReading: "Start a reading",
@@ -804,6 +807,7 @@ export const translations: Record<Language, Translations> = {
       phaseAccount: "Con una cuenta",
       signInToOpen: "Inicia sesión para abrirla",
       phaseProgress: "{done} de {total} hechas",
+      accessError: "No hemos podido comprobar tu sesión. Inténtalo de nuevo.",
       promptsTitle: "Para llevarte",
       cardsTitle: "Cartas de esta lección",
       startReading: "Empezar una lectura",

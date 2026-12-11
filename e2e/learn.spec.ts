@@ -78,3 +78,21 @@ test("signed out, the lessons offer to save progress with a sign-in button", asy
   await switchLanguage(page, "es");
   await expect(page.getByText("Inicia sesión para guardar tu progreso.")).toBeVisible();
 });
+
+test("signed out, locked lessons say so in the list and send the visitor to sign in", async ({ page }) => {
+  const locked = getLesson("the-suit-of-wands")!;
+  await page.goto("/learn");
+  const link = page.getByRole("link", { name: new RegExp(locked.en.title) });
+  await expect(link.getByText("Sign in to open")).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(first.en.title) }).getByText("Sign in to open")).toHaveCount(
+    0
+  );
+
+  await link.click();
+  await expect(page).toHaveURL((url) => url.pathname === "/sign-in");
+  expect(new URL(page.url()).searchParams.get("next")).toBe(`/learn/${locked.id}`);
+  await expect(page.getByText(locked.en.sections[0].paragraphs[0])).toHaveCount(0);
+
+  await page.goto(`/es/learn/${locked.id}`);
+  await expect(page).toHaveURL((url) => url.pathname === "/es/sign-in");
+});
