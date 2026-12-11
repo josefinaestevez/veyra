@@ -1,6 +1,6 @@
 import { expectNoA11yViolations } from "../axe";
 import { FAKE_READING } from "../fixtures";
-import { revealAllCards, startOpenReading } from "../helpers";
+import { openWholeReading, startOpenReading } from "../helpers";
 import { expect, insertReading, signIn, test } from "./fixtures";
 
 /** Accessibility of the signed-in pages, and where focus lands after signing in (#53). */
@@ -52,8 +52,7 @@ test("after signing in from the header, focus stays on the button that opened th
 test("signing in from Save to journal moves focus to the saved message", async ({ page, account }) => {
   await page.goto("/reading");
   await startOpenReading(page);
-  await revealAllCards(page, 3);
-  await page.getByRole("button", { name: "Get my reading" }).click();
+  await openWholeReading(page);
   await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
 
   await page.getByRole("button", { name: "Save to journal" }).click();

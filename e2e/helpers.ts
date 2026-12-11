@@ -35,3 +35,8 @@ export async function startOpenReading(page: Page) {
   await reflectionButton(page).click();
   await page.getByRole("button", { name: /^(Draw my cards|Sacar mis cartas)$/ }).click();
 }
+
+/** A reading of several cards opens step by step: once it is ready, show it whole. */
+export async function openWholeReading(page: Page) {
+  await page.getByRole("button", { name: /^(See the whole reading|Ver la lectura completa)$/ }).click();
+}

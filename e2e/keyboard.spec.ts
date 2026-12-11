@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { getCard } from "@/lib/cards";
-import { test, expect, FAKE_READING } from "./fixtures";
-import { faceDownCards, reflectionButton, startOpenReading, switchLanguage } from "./helpers";
+import { test, expect, FAKE_READING, fakeLabel } from "./fixtures";
+import { reflectionButton, startOpenReading, switchLanguage } from "./helpers";
 
 /** Presses Tab until `target` has focus, failing after `max` presses. */
 async function tabTo(page: Page, target: Locator, max = 30) {
@@ -37,34 +37,53 @@ test("a full reading can be done with the keyboard only", async ({ page, gemini 
   await tabTo(page, page.getByRole("button", { name: "Draw my cards" }));
   await page.keyboard.press("Enter");
 
-  const faceDown = faceDownCards(page);
-  await expect(faceDown).toHaveCount(3);
-  // Inert (not focusable or announced) until every card is revealed.
+  // The cards are asked for at once; Begin works once the reading is ready.
+  const begin = page.getByRole("button", { name: "Begin" });
+  await expect(begin).toBeEnabled();
+  await tabTo(page, begin);
+  await page.keyboard.press("Enter");
+
+  const keys = ["Enter", "Space", "Enter"];
+  for (const [i, key] of keys.entries()) {
+    // Each step starts on its heading.
+    await expect(page.getByRole("heading", { level: 1, name: `Card ${i + 1} of 3` })).toBeFocused();
+    const card = page.getByRole("button", { name: /: face-down card, press to reveal$/ });
+    await tabTo(page, card);
+    await page.keyboard.press(key);
+    // Focus stays on the revealed card, which now names the card.
+    await expect(page.getByRole("img", { name: new RegExp(`^${fakeLabel("en", i)}: `) })).toBeFocused();
+    await expect(page.getByText(FAKE_READING.en.long(i))).toBeVisible();
+    await tabTo(page, page.getByRole("button", { name: i === 2 ? "See them together" : "Next card" }));
+    await page.keyboard.press("Enter");
+  }
+
+  await expect(page.getByRole("heading", { level: 1, name: "The cards together" })).toBeFocused();
+  await tabTo(page, page.getByRole("button", { name: "Save to journal" }));
+  const request = gemini.readingRequests[0];
+  expect(request.cardIds).toHaveLength(3);
+  expect(getCard(request.cardIds[0])).toBeDefined();
+});
+
+test("a daily card is turned over before Get my reading can take focus", async ({ page, gemini }) => {
+  await page.goto("/reading");
+  await tabTo(page, page.getByRole("button", { name: /^Daily card/ }));
+  await page.keyboard.press("Enter");
+
+  // Inert (not focusable or announced) until the card is revealed.
   const getReading = page.getByRole("button", { name: "Get my reading" });
   expect(await getReading.evaluate((el) => el.closest("[inert]") !== null)).toBe(true);
   await getReading.evaluate((el) => (el as HTMLElement).focus());
   await expect(getReading).not.toBeFocused();
 
-  const positions = ["Past", "Present", "Future"];
-  const keys = ["Enter", "Space", "Enter"];
-  for (const [i, position] of positions.entries()) {
-    const card = page.getByRole("button", { name: `${position}: face-down card, press to reveal` });
-    await tabTo(page, card);
-    await page.keyboard.press(keys[i]);
-    await expect(faceDown).toHaveCount(2 - i);
-    // Focus stays on the revealed card, which now names the card.
-    await expect(page.getByRole("img", { name: new RegExp(`^${position}: `) })).toBeFocused();
-  }
-
-  // The next Tab after the last card reaches Get My Reading.
+  await tabTo(page, page.getByRole("button", { name: "Today: face-down card, press to reveal" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("img", { name: /^Today: / })).toBeFocused();
+  // The next Tab reaches Get my reading.
   await page.keyboard.press("Tab");
   await expect(getReading).toBeFocused();
   await page.keyboard.press("Enter");
-
   await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
-  const request = gemini.readingRequests[0];
-  expect(request.cardIds).toHaveLength(3);
-  expect(getCard(request.cardIds[0])).toBeDefined();
+  expect(gemini.readingRequests).toHaveLength(1);
 });
 
 test("face-down cards are labelled in Spanish", async ({ page }) => {
@@ -72,7 +91,9 @@ test("face-down cards are labelled in Spanish", async ({ page }) => {
   await switchLanguage(page, "es");
   await page.getByRole("link", { name: "Iniciar lectura" }).click();
   await startOpenReading(page);
-  await expect(page.getByRole("button", { name: "Pasado: carta boca abajo, pulsa para revelarla" })).toBeVisible();
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Carta 1 de 3" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "La Raíz: carta boca abajo, pulsa para revelarla" })).toBeVisible();
 });
 
 test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }) => {

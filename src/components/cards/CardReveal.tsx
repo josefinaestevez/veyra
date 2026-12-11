@@ -12,10 +12,13 @@ interface CardRevealProps {
   delay?: number;
   positionLabel?: string;
   onFlipped?: () => void;
+  /** Set to control the card from outside (a step's Turn over button); otherwise it turns itself over when pressed. */
+  revealed?: boolean;
 }
 
-export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped }: CardRevealProps) {
-  const [revealed, setRevealed] = useState(false);
+export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, revealed: controlled }: CardRevealProps) {
+  const [ownRevealed, setRevealed] = useState(false);
+  const revealed = controlled ?? ownRevealed;
   const [imgError, setImgError] = useState(false);
   const { t, language } = useLanguage();
   const { card, position } = drawnCard;

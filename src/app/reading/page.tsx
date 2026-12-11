@@ -5,7 +5,7 @@ import { useReading } from "@/hooks/useReading";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IntentionGate } from "@/components/intention/IntentionGate";
 import { CardSpread } from "@/components/cards/CardSpread";
-import { ReadingDisplay } from "@/components/reading/ReadingDisplay";
+import { ReadingFlow } from "@/components/reading/ReadingFlow";
 import { ReadingLoader } from "@/components/ui/ReadingLoader";
 import { Button } from "@josefinaestevez/ui";
 import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
@@ -67,6 +67,14 @@ export default function ReadingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Several cards are turned over one at a time while the reading is written,
+  // so ask for it as soon as they are drawn. A single card is turned over
+  // first, and asked for with "Get my reading".
+  const stepByStep = drawnCards.length > 1;
+  useEffect(() => {
+    if (phase === "drawing" && stepByStep) void submitReading();
+  }, [phase, stepByStep, submitReading]);
+
   useEffect(() => {
     if (phase === "loading" || phase === "result") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -90,10 +98,12 @@ export default function ReadingPage() {
     failed: t.reading.errorMessage,
   };
 
-  const isCentered = phase !== "result";
-  // The intention menu and the result have a visible h1. The other steps have
+  // From the draw on, a reading of several cards shows its opening.
+  const showsFlow = phase === "result" || (stepByStep && (phase === "drawing" || phase === "loading"));
+  const isCentered = !showsFlow;
+  // The intention menu and the reading have a visible h1. The other steps have
   // no visible heading, so they get a visually hidden one.
-  const needsHiddenHeading = phase === "drawing" || phase === "loading" || phase === "error";
+  const needsHiddenHeading = !showsFlow && (phase === "drawing" || phase === "loading" || phase === "error");
 
   return (
     <main className={`flex flex-1 flex-col items-center px-6 py-8 ${isCentered ? "justify-center" : ""}`}>
@@ -115,15 +125,15 @@ export default function ReadingPage() {
       )}
 
       {/* ── Phase: drawing ──────────────────────────────────────────────── */}
-      {phase === "drawing" && <CardSpread cards={drawnCards} onConfirm={submitReading} />}
+      {phase === "drawing" && !stepByStep && <CardSpread cards={drawnCards} onConfirm={submitReading} />}
 
       {/* ── Phase: loading ──────────────────────────────────────────────── */}
-      {phase === "loading" && <ReadingLoader />}
+      {phase === "loading" && !stepByStep && <ReadingLoader />}
 
-      {/* ── Phase: result ───────────────────────────────────────────────── */}
-      {phase === "result" && reading && (
-        <ReadingDisplay
-          reading={reading}
+      {/* ── Phase: result (and, for several cards, the draw and loading) ── */}
+      {showsFlow && (
+        <ReadingFlow
+          reading={phase === "result" ? reading : null}
           drawnCards={drawnCards}
           intention={intention}
           resume={resume}
