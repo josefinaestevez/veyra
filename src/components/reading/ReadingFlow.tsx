@@ -23,8 +23,8 @@ interface ReadingFlowProps {
 /**
  * A reading, from the moment its cards are drawn. A reading of several cards
  * is read one card at a time (an opening, one step per card, then the cards
- * together), with the whole reading a click away; a single card, or a reading
- * restored to be saved, shows whole.
+ * together). A single card, or a reading restored to be saved, shows whole
+ * on one page; the journal shows saved readings whole too.
  */
 export function ReadingFlow({ reading, drawnCards, intention, resume = null, onReset }: ReadingFlowProps) {
   const { t } = useLanguage();
@@ -72,51 +72,35 @@ function ReadingResult({
   onReset,
 }: ReadingFlowProps & { reading: ReadingResponse; resume: ResumedSave | null }) {
   const stepByStep = drawnCards.length > 1;
-  const [view, setView] = useState<"steps" | "whole">(stepByStep && !resume ? "steps" : "whole");
+  // A single card, or a reading restored after sign-in to be saved, is shown whole.
+  const whole = !stepByStep || resume !== null;
   const [step, setStep] = useState(0);
   // Cards turned over so far: they stay turned when the reader goes back.
   const [turned, setTurned] = useState(0);
   const { saveState, savedRef, save, abandon } = useSaveReading({ reading, drawnCards, intention, resume });
   const saveControls = { saveState, savedRef, save };
 
-  // Each new step or view starts at the top, with focus on its heading so
-  // keyboard and screen reader users start there too. Not for the first one
-  // shown: the opening has just replaced the one shown while loading.
+  // Each new step starts at the top, with focus on its heading so keyboard
+  // and screen reader users start there too. Not for the first one shown:
+  // the opening has just replaced the one shown while loading.
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const shown = useRef({ view, step });
+  const shownStep = useRef(step);
   useEffect(() => {
-    if (shown.current.view === view && shown.current.step === step) return;
-    shown.current = { view, step };
+    if (shownStep.current === step) return;
+    shownStep.current = step;
     window.scrollTo({ top: 0 });
     headingRef.current?.focus();
-  }, [view, step]);
+  }, [step]);
 
   function newReading() {
     abandon();
     onReset();
   }
 
-  const showWhole = () => setView("whole");
   const goTo = (next: number) => setStep(next);
 
-  if (view === "whole") {
-    return (
-      <ReadingDisplay
-        reading={reading}
-        drawnCards={drawnCards}
-        save={saveControls}
-        onNewReading={newReading}
-        onStepByStep={
-          stepByStep
-            ? () => {
-                setStep(0);
-                setView("steps");
-              }
-            : undefined
-        }
-        headingRef={headingRef}
-      />
-    );
+  if (whole) {
+    return <ReadingDisplay reading={reading} drawnCards={drawnCards} save={saveControls} onNewReading={newReading} />;
   }
 
   if (step === 0) {
@@ -126,7 +110,6 @@ function ReadingResult({
         drawnCards={drawnCards}
         intention={intention}
         onBegin={() => goTo(1)}
-        onWholeReading={showWhole}
         headingRef={headingRef}
       />
     );
@@ -143,7 +126,6 @@ function ReadingResult({
         onTurn={() => setTurned((n) => Math.max(n, index + 1))}
         onBack={() => goTo(step - 1)}
         onNext={() => goTo(step + 1)}
-        onWholeReading={showWhole}
         headingRef={headingRef}
       />
     );
@@ -156,7 +138,6 @@ function ReadingResult({
       save={saveControls}
       onBack={() => goTo(drawnCards.length)}
       onNewReading={newReading}
-      onWholeReading={showWhole}
       headingRef={headingRef}
     />
   );

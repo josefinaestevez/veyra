@@ -15,7 +15,7 @@ interface ReadingClosingProps {
   reading: ReadingResponse;
   save: SaveControls;
   onNewReading: () => void;
-  /** Shown first among the buttons (Back, on the last step). */
+  /** Shown first in the row of buttons (Back, on the last step). */
   extraAction?: ReactNode;
 }
 
@@ -56,7 +56,7 @@ export function ReadingClosing({
         <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
         <p className="font-sans text-arcana-muted text-xs">{t.readingDisplay.aiNote}</p>
 
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-4">
           {(saveState === "error" || saveState === "limited" || saveState === "full") && (
             <p role="alert" className="font-sans text-arcana-mist text-sm">
               {saveState === "limited"
@@ -66,26 +66,29 @@ export function ReadingClosing({
                   : t.readingDisplay.saveError}
             </p>
           )}
-          {/* A full journal won't take this reading until some are deleted there. */}
-          {saveState === "full" && (
-            <Link href="/journal" className={buttonVariants({ variant: "primary" })}>
-              {t.readingDisplay.openJournal}
-            </Link>
-          )}
-          {saveState !== "saved" && saveState !== "full" && (
-            <Button variant="primary" onClick={save} isLoading={saveState === "saving"}>
-              {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}
+          {/* One row where there is room; on a phone, Start a new reading wraps below. */}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            {extraAction}
+            {/* A full journal won't take this reading until some are deleted there. */}
+            {saveState === "full" && (
+              <Link href="/journal" className={buttonVariants({ variant: "primary" })}>
+                {t.readingDisplay.openJournal}
+              </Link>
+            )}
+            {saveState !== "saved" && saveState !== "full" && (
+              <Button variant="primary" onClick={save} isLoading={saveState === "saving"}>
+                {saveState === "error" ? t.readingDisplay.saveRetry : t.readingDisplay.saveToJournal}
+              </Button>
+            )}
+            {saveState === "saved" && (
+              <p ref={savedRef} tabIndex={-1} className="font-sans text-arcana-accent text-sm outline-none px-2">
+                {t.readingDisplay.savedToJournal}
+              </p>
+            )}
+            <Button variant="ghost" onClick={onNewReading}>
+              {t.readingDisplay.newReading}
             </Button>
-          )}
-          {saveState === "saved" && (
-            <p ref={savedRef} tabIndex={-1} className="font-sans text-arcana-accent text-sm outline-none">
-              {t.readingDisplay.savedToJournal}
-            </p>
-          )}
-          {extraAction}
-          <Button variant="ghost" onClick={onNewReading}>
-            {t.readingDisplay.newReading}
-          </Button>
+          </div>
         </div>
       </footer>
     </>

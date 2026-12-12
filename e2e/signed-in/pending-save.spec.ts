@@ -9,7 +9,7 @@ import {
 } from "@/lib/pending-reading";
 import type { SaveReadingRequest } from "@/types";
 import { FAKE_READING, fakeReading } from "../fixtures";
-import { reflectionButton, openWholeReading, startOpenReading } from "../helpers";
+import { reflectionButton, readToTheEnd, startOpenReading } from "../helpers";
 import { expect, readingsOf, signIn, submitSignIn, test } from "./fixtures";
 
 /**
@@ -82,8 +82,8 @@ test("save while signed out, then sign in with email and password: saved once, f
   const saves = countSaves(page);
   await page.goto("/reading");
   await startOpenReading(page);
-  await openWholeReading(page);
   await expect(readingHeading(page)).toBeVisible();
+  await readToTheEnd(page);
   const { cardIds } = gemini.readingRequests[0];
 
   await page.getByRole("button", { name: "Save to journal" }).click();

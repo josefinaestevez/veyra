@@ -2,7 +2,8 @@ import type { Page } from "@playwright/test";
 import { cardName, getCard } from "@/lib/cards";
 import { REQUEST_TIMEOUT_MS } from "@/hooks/useReading";
 import { test, expect, FAKE_READING, fakeLabel, type GeminiFake } from "./fixtures";
-import { openWholeReading, revealAllCards } from "./helpers";
+import { readToTheEnd, revealAllCards } from "./helpers";
+import { expectNoA11yViolations } from "./axe";
 
 const UI = {
   en: {
@@ -25,8 +26,6 @@ const UI = {
     turnOver: "Turn over",
     nextCard: "Next card",
     toTogether: "See them together",
-    wholeReading: "See the whole reading",
-    stepByStep: "Read one card at a time",
     progress: (n: number, total: number) => `Card ${n} of ${total}`,
     together: "The cards together",
     preparing: "Preparing your reading…",
@@ -61,8 +60,6 @@ const UI = {
     turnOver: "Dar la vuelta",
     nextCard: "Siguiente carta",
     toTogether: "Verlas en conjunto",
-    wholeReading: "Ver la lectura completa",
-    stepByStep: "Leer carta a carta",
     progress: (n: number, total: number) => `Carta ${n} de ${total}`,
     together: "Las cartas en conjunto",
     preparing: "Preparando tu lectura…",
@@ -112,9 +109,9 @@ async function askOwnQuestion(
 }
 
 /**
- * Reads the drawn cards and checks the result. A single card is turned over
- * and then asked for. Several cards are asked for at once and read one card
- * at a time; the whole reading is then shown, as the reader can at any step.
+ * Reads the drawn cards and checks the result. A single card is turned over,
+ * then asked for and shown on one page. Several cards are asked for at once
+ * and read one card at a time, ending on the cards together.
  */
 async function revealAndRead(page: Page, gemini: GeminiFake, language: Language, cardCount = 3) {
   const ui = UI[language];
@@ -131,21 +128,21 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language,
   expect(request.language).toBe(language);
   expect(request.cardIds).toHaveLength(cardCount);
 
-  if (cardCount > 1) await readStepByStep(page, language, request.cardIds);
-
-  await expect(page.getByText(text.summary)).toBeVisible();
-  for (const [i, id] of request.cardIds.entries()) {
-    const card = getCard(id);
-    expect(card, `drawn card ${id} exists`).toBeDefined();
+  if (cardCount > 1) {
+    await readStepByStep(page, language, request.cardIds);
+  } else {
+    await expect(page.getByText(text.summary)).toBeVisible();
+    const card = getCard(request.cardIds[0]);
+    expect(card, `drawn card ${request.cardIds[0]} exists`).toBeDefined();
     await expect(page.getByRole("img", { name: cardName(card!, language), exact: true })).toBeVisible();
-    await expect(page.getByText(fakeLabel(language, i), { exact: true })).toBeVisible();
-    await expect(page.getByText(text.short(i))).toBeVisible();
-  }
+    await expect(page.getByText(fakeLabel(language, 0), { exact: true })).toBeVisible();
+    await expect(page.getByText(text.short(0))).toBeVisible();
 
-  // The long interpretations sit behind a disclosure.
-  await expect(page.getByText(text.long(0))).toBeHidden();
-  await page.getByText(ui.reflectDeeper).click();
-  await expect(page.getByText(text.long(0))).toBeVisible();
+    // The long interpretation sits behind a disclosure.
+    await expect(page.getByText(text.long(0))).toBeHidden();
+    await page.getByText(ui.reflectDeeper).click();
+    await expect(page.getByText(text.long(0))).toBeVisible();
+  }
 
   await expect(page.getByRole("heading", { name: ui.reflectionTitle })).toBeVisible();
   await expect(page.getByText(ui.aiNote, { exact: true })).toBeVisible();
@@ -168,7 +165,7 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language,
   return request;
 }
 
-/** From the opening of a reading of several cards: each card, the cards together, then the whole reading. */
+/** From the opening of a reading of several cards: each card, then the cards together. */
 async function readStepByStep(page: Page, language: Language, cardIds: string[]) {
   const ui = UI[language];
   const text = FAKE_READING[language];
@@ -197,11 +194,6 @@ async function readStepByStep(page: Page, language: Language, cardIds: string[])
   for (const id of cardIds) {
     await expect(page.getByRole("img", { name: cardName(getCard(id)!, language), exact: true })).toBeVisible();
   }
-  for (const question of text.questions) await expect(page.getByText(question)).toBeVisible();
-  await expect(page.getByRole("button", { name: ui.saveToJournal })).toBeVisible();
-
-  await openWholeReading(page);
-  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
 }
 
 for (const language of ["en", "es"] as const) {
@@ -343,7 +335,7 @@ test.describe("Gemini failures", () => {
     const [failed, retried] = gemini.readingRequests;
     expect(retried.cardIds).toEqual(failed.cardIds);
     expect(retried.intention).toBe(question);
-    await openWholeReading(page);
+    await readToTheEnd(page);
     for (const id of failed.cardIds) {
       await expect(page.getByRole("img", { name: getCard(id)!.name, exact: true })).toBeVisible();
     }
@@ -412,9 +404,15 @@ test.describe("Google sign-in from Save to journal", () => {
     // the reader starts a new one, so a reload doesn't lose it.
     await expect(page).toHaveURL(/\/reading\?resume=[\w-]+$/);
     await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
-    for (const id of request.cardIds) {
+    // A restored reading of several cards shows whole on one page, to be saved.
+    for (const [i, id] of request.cardIds.entries()) {
       await expect(page.getByRole("img", { name: getCard(id)!.name, exact: true })).toBeVisible();
+      await expect(page.getByText(fakeLabel("en", i), { exact: true })).toBeVisible();
+      await expect(page.getByText(FAKE_READING.en.short(i))).toBeVisible();
     }
+    await page.getByText(UI.en.reflectDeeper).click();
+    await expect(page.getByText(FAKE_READING.en.long(2))).toBeVisible();
+    await expectNoA11yViolations(page, "restored reading of several cards");
     // Restored from storage, not fetched again.
     expect(gemini.readingRequests).toHaveLength(1);
     await expect(page.getByRole("button", { name: "Save to journal" })).toBeVisible();
@@ -450,10 +448,7 @@ test("leaving an unsaved reading by a link asks first", async ({ page }) => {
   await expect(page).toHaveURL(/\/cards$/);
 });
 
-test("step by step: Back keeps cards turned, and the whole reading switches back to the steps", async ({
-  page,
-  gemini,
-}) => {
+test("step by step: Back keeps cards turned and returns to the opening", async ({ page, gemini }) => {
   const ui = UI.en;
   const text = FAKE_READING.en;
   await page.goto("/reading");
@@ -474,12 +469,5 @@ test("step by step: Back keeps cards turned, and the whole reading switches back
 
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
-
-  await openWholeReading(page);
-  await expect(page.getByText(text.summary)).toBeVisible();
-  await page.getByRole("button", { name: ui.stepByStep }).click();
-  // Back to the opening, with focus on its heading.
-  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
-  await expect(page.getByRole("button", { name: ui.begin })).toBeVisible();
   expect(gemini.readingRequests).toHaveLength(1);
 });

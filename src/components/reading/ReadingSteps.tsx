@@ -18,20 +18,6 @@ import { ReadingClosing, type SaveControls } from "./ReadingClosing";
 
 const STEP_CLASS = "w-full max-w-xl mx-auto flex flex-col gap-8";
 
-/** "See the whole reading", at the top of every step once the reading is ready. */
-function StepsTopBar({ onWholeReading }: { onWholeReading?: () => void }) {
-  const { t } = useLanguage();
-  return (
-    <div className="flex justify-end min-h-10">
-      {onWholeReading && (
-        <Button variant="ghost" onClick={onWholeReading}>
-          {t.readingSteps.wholeReading}
-        </Button>
-      )}
-    </div>
-  );
-}
-
 /** Back and the step's main action, side by side within thumb reach. */
 function StepsNav({ back, next }: { back: ReactNode; next: ReactNode }) {
   return (
@@ -48,16 +34,14 @@ interface OpeningProps {
   drawnCards: DrawnCard[];
   intention: string | null;
   onBegin: () => void;
-  onWholeReading?: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /** The title, the reader's question and the cards face down, with Begin. */
-export function StepsOpening({ reading, drawnCards, intention, onBegin, onWholeReading, headingRef }: OpeningProps) {
+export function StepsOpening({ reading, drawnCards, intention, onBegin, headingRef }: OpeningProps) {
   const { t } = useLanguage();
   return (
     <section className={STEP_CLASS}>
-      <StepsTopBar onWholeReading={reading ? onWholeReading : undefined} />
       <div className="flex flex-col items-center gap-7 text-center">
         <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
           {spreadLabel(t, drawnCards.length)}
@@ -123,22 +107,11 @@ interface CardStepProps {
   onTurn: () => void;
   onBack: () => void;
   onNext: () => void;
-  onWholeReading: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /** One card: turned over here, then its meaning, short and deep. */
-export function CardStep({
-  reading,
-  drawnCards,
-  index,
-  turned,
-  onTurn,
-  onBack,
-  onNext,
-  onWholeReading,
-  headingRef,
-}: CardStepProps) {
+export function CardStep({ reading, drawnCards, index, turned, onTurn, onBack, onNext, headingRef }: CardStepProps) {
   const { t } = useLanguage();
   const drawnCard = drawnCards[index];
   const revealed = index < turned;
@@ -148,7 +121,6 @@ export function CardStep({
 
   return (
     <section className={STEP_CLASS}>
-      <StepsTopBar onWholeReading={onWholeReading} />
       <div className="flex flex-col items-center gap-2">
         <SpreadProgress total={drawnCards.length} current={index} turned={turned} />
         <h1 ref={headingRef} tabIndex={-1} className="font-sans text-xs text-arcana-mist outline-none">
@@ -204,25 +176,15 @@ interface EndingProps {
   save: SaveControls;
   onBack: () => void;
   onNewReading: () => void;
-  onWholeReading: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /** The last step: the summary and the cards together, then the reading's end. */
-export function StepsEnding({
-  reading,
-  drawnCards,
-  save,
-  onBack,
-  onNewReading,
-  onWholeReading,
-  headingRef,
-}: EndingProps) {
+export function StepsEnding({ reading, drawnCards, save, onBack, onNewReading, headingRef }: EndingProps) {
   const { t, language } = useLanguage();
   return (
     <section className="w-full max-w-4xl mx-auto flex flex-col gap-12">
       <div className={STEP_CLASS}>
-        <StepsTopBar onWholeReading={onWholeReading} />
         <ul className="flex flex-wrap justify-center gap-2">
           {drawnCards.map(({ card }) => (
             <li key={card.id} className="relative h-24 w-14 rounded-md overflow-hidden bg-arcana-parchment">

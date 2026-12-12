@@ -36,7 +36,20 @@ export async function startOpenReading(page: Page) {
   await page.getByRole("button", { name: /^(Draw my cards|Sacar mis cartas)$/ }).click();
 }
 
-/** A reading of several cards opens step by step: once it is ready, show it whole. */
-export async function openWholeReading(page: Page) {
-  await page.getByRole("button", { name: /^(See the whole reading|Ver la lectura completa)$/ }).click();
+/** From the opening of a reading of several cards: turns over every card, up to the cards together. */
+export async function readToTheEnd(page: Page) {
+  await page.getByRole("button", { name: /^(Begin|Comenzar)$/ }).click();
+  const first = await page.getByRole("heading", { level: 1, name: /^(Card|Carta) 1 (of|de) \d+$/ }).textContent();
+  const total = Number(first?.match(/\d+$/)?.[0]);
+  for (let i = 1; i <= total; i++) {
+    await page.getByRole("button", { name: /^(Turn over|Dar la vuelta)$/ }).click();
+    await page
+      .getByRole("button", {
+        name: i < total ? /^(Next card|Siguiente carta)$/ : /^(See them together|Verlas en conjunto)$/,
+      })
+      .click();
+  }
+  await expect(
+    page.getByRole("heading", { level: 1, name: /^(The cards together|Las cartas en conjunto)$/ })
+  ).toBeVisible();
 }

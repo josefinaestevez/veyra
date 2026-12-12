@@ -90,8 +90,6 @@ export interface Translations {
     /** On the last card: on to "The cards together". */
     toTogether: string;
     back: string;
-    wholeReading: string;
-    stepByStep: string;
   };
   expandable: {
     more: string;
@@ -395,8 +393,6 @@ export const translations: Record<Language, Translations> = {
       next: "Next card",
       toTogether: "See them together",
       back: "Back",
-      wholeReading: "See the whole reading",
-      stepByStep: "Read one card at a time",
     },
     expandable: {
       more: "Reflect deeper",
@@ -749,8 +745,6 @@ export const translations: Record<Language, Translations> = {
       next: "Siguiente carta",
       toTogether: "Verlas en conjunto",
       back: "Atrás",
-      wholeReading: "Ver la lectura completa",
-      stepByStep: "Leer carta a carta",
     },
     expandable: {
       more: "Reflexionar con más profundidad",
