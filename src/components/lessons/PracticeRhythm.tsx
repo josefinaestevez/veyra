@@ -14,7 +14,7 @@ import { rhythmLabel } from "@/lib/translations";
  */
 export function PracticeRhythm({ className }: { className?: string }) {
   const { t } = useLanguage();
-  const { user } = useAuth();
+  const { user, expireSession } = useAuth();
   const userId = user?.id ?? null;
   const [weeks, setWeeks] = useState<{ userId: string; count: number } | null>(null);
 
@@ -23,6 +23,8 @@ export function PracticeRhythm({ className }: { className?: string }) {
     let cancelled = false;
     fetch("/api/practice")
       .then(async (response) => {
+        // The server no longer accepts the session: show the reader as signed out.
+        if (response.status === 401 && !cancelled) void expireSession();
         if (!response.ok) return;
         const { times } = (await response.json()) as { times: string[] };
         if (!cancelled) setWeeks({ userId, count: practicedWeeks(times, new Date()) });
@@ -32,7 +34,7 @@ export function PracticeRhythm({ className }: { className?: string }) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, expireSession]);
 
   // An answer for whoever was signed in before doesn't show for the next reader.
   if (!weeks || weeks.userId !== userId || weeks.count === 0) return null;

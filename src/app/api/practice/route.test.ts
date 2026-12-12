@@ -42,10 +42,16 @@ describe("GET /api/practice", () => {
     expect(fakeSupabase.calls).toEqual([]);
   });
 
-  it("returns the times of the reader's done lessons and saved readings", async () => {
+  it("returns the times of the reader's done lessons and saved readings, leaving out ids that aren't lessons", async () => {
     fakeSupabase.user = USER;
     fakeSupabase.resultsByTable = {
-      lesson_progress: { data: [{ completed_at: "2026-12-10T08:00:00Z" }], error: null },
+      lesson_progress: {
+        data: [
+          { lesson_id: "what-tarot-is", completed_at: "2026-12-10T08:00:00Z" },
+          { lesson_id: "removed-lesson", completed_at: "2026-12-11T08:00:00Z" },
+        ],
+        error: null,
+      },
       readings: { data: [{ created_at: "2026-12-01T20:00:00Z" }, { created_at: "2026-11-20T10:00:00Z" }], error: null },
     };
     const response = await GET();
@@ -62,12 +68,12 @@ describe("GET /api/practice", () => {
     await GET();
 
     const since = new Date(NOW.getTime() - RHYTHM_LOOKBACK_DAYS * 86_400_000).toISOString();
-    for (const [table, column] of [
-      ["lesson_progress", "completed_at"],
-      ["readings", "created_at"],
+    for (const [table, column, selected] of [
+      ["lesson_progress", "completed_at", "lesson_id, completed_at"],
+      ["readings", "created_at", "created_at"],
     ]) {
       const calls = callsAfter(table);
-      expect(calls).toContainEqual({ method: "select", args: [column] });
+      expect(calls).toContainEqual({ method: "select", args: [selected] });
       expect(calls).toContainEqual({ method: "eq", args: ["user_id", USER.id] });
       expect(calls).toContainEqual({ method: "gte", args: [column, since] });
       expect(calls).toContainEqual({ method: "limit", args: [RHYTHM_MAX_TIMES] });

@@ -146,7 +146,6 @@ export function MarkDone({
   course: CourseLesson[];
 }) {
   const { t } = useLanguage();
-  const { isLoadingAuth } = useAuth();
   const { status, done, saving, saveFailedFor, toggle } = useLessonProgress();
   const phaseDone = status === "ready" && allDone(phase.lessonIds, done);
   const courseDone =
@@ -155,10 +154,15 @@ export function MarkDone({
       course.map((lesson) => lesson.id),
       done
     );
-  // Whether the phase was already finished when the progress loaded: the note
-  // is for the moment the reader finishes it here, not for every later visit.
-  const [phaseDoneOnLoad, setPhaseDoneOnLoad] = useState<boolean | null>(null);
-  if (status === "ready" && phaseDoneOnLoad === null) setPhaseDoneOnLoad(phaseDone);
+  // Whether the phase was already finished when this reader's progress loaded:
+  // the note is for the moment the reader finishes it here, not for every later
+  // visit. Kept per reader, since this view stays mounted across a sign-out and
+  // sign-in on the same page while the provider starts over.
+  const { user, isLoadingAuth } = useAuth();
+  const userId = user?.id ?? null;
+  const [onLoad, setOnLoad] = useState<{ userId: string | null; phaseDone: boolean } | null>(null);
+  if (status === "ready" && onLoad?.userId !== userId) setOnLoad({ userId, phaseDone });
+  const phaseDoneOnLoad = onLoad?.userId === userId ? onLoad.phaseDone : null;
 
   if (status === "signed-out") return isLoadingAuth ? null : <SignInToSave />;
   if (status === "loading") return null;
