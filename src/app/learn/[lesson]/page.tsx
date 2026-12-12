@@ -161,7 +161,11 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           </section>
         )}
 
-        <MarkDone lessonId={lesson.id} />
+        <MarkDone
+          lessonId={lesson.id}
+          phase={{ title: phase[language].title, lessonIds: phase.lessons }}
+          course={LESSONS.map((item) => ({ id: item.id, title: item[language].title }))}
+        />
 
         {lesson.tryReading === true && (
           <Link href="/reading" className={buttonVariants({ size: "lg" })}>
