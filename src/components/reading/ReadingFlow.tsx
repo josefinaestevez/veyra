@@ -72,25 +72,25 @@ function ReadingResult({
   onReset,
 }: ReadingFlowProps & { reading: ReadingResponse; resume: ResumedSave | null }) {
   const stepByStep = drawnCards.length > 1;
-  // A reading restored after sign-in is shown whole, to be saved.
-  const [view] = useState<"steps" | "whole">(stepByStep && !resume ? "steps" : "whole");
+  // A single card, or a reading restored after sign-in to be saved, is shown whole.
+  const whole = !stepByStep || resume !== null;
   const [step, setStep] = useState(0);
   // Cards turned over so far: they stay turned when the reader goes back.
   const [turned, setTurned] = useState(0);
   const { saveState, savedRef, save, abandon } = useSaveReading({ reading, drawnCards, intention, resume });
   const saveControls = { saveState, savedRef, save };
 
-  // Each new step or view starts at the top, with focus on its heading so
-  // keyboard and screen reader users start there too. Not for the first one
-  // shown: the opening has just replaced the one shown while loading.
+  // Each new step starts at the top, with focus on its heading so keyboard
+  // and screen reader users start there too. Not for the first one shown:
+  // the opening has just replaced the one shown while loading.
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const shown = useRef({ view, step });
+  const shownStep = useRef(step);
   useEffect(() => {
-    if (shown.current.view === view && shown.current.step === step) return;
-    shown.current = { view, step };
+    if (shownStep.current === step) return;
+    shownStep.current = step;
     window.scrollTo({ top: 0 });
     headingRef.current?.focus();
-  }, [view, step]);
+  }, [step]);
 
   function newReading() {
     abandon();
@@ -99,16 +99,8 @@ function ReadingResult({
 
   const goTo = (next: number) => setStep(next);
 
-  if (view === "whole") {
-    return (
-      <ReadingDisplay
-        reading={reading}
-        drawnCards={drawnCards}
-        save={saveControls}
-        onNewReading={newReading}
-        headingRef={headingRef}
-      />
-    );
+  if (whole) {
+    return <ReadingDisplay reading={reading} drawnCards={drawnCards} save={saveControls} onNewReading={newReading} />;
   }
 
   if (step === 0) {

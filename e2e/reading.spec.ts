@@ -3,6 +3,7 @@ import { cardName, getCard } from "@/lib/cards";
 import { REQUEST_TIMEOUT_MS } from "@/hooks/useReading";
 import { test, expect, FAKE_READING, fakeLabel, type GeminiFake } from "./fixtures";
 import { readToTheEnd, revealAllCards } from "./helpers";
+import { expectNoA11yViolations } from "./axe";
 
 const UI = {
   en: {
@@ -403,9 +404,15 @@ test.describe("Google sign-in from Save to journal", () => {
     // the reader starts a new one, so a reload doesn't lose it.
     await expect(page).toHaveURL(/\/reading\?resume=[\w-]+$/);
     await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
-    for (const id of request.cardIds) {
+    // A restored reading of several cards shows whole on one page, to be saved.
+    for (const [i, id] of request.cardIds.entries()) {
       await expect(page.getByRole("img", { name: getCard(id)!.name, exact: true })).toBeVisible();
+      await expect(page.getByText(fakeLabel("en", i), { exact: true })).toBeVisible();
+      await expect(page.getByText(FAKE_READING.en.short(i))).toBeVisible();
     }
+    await page.getByText(UI.en.reflectDeeper).click();
+    await expect(page.getByText(FAKE_READING.en.long(2))).toBeVisible();
+    await expectNoA11yViolations(page, "restored reading of several cards");
     // Restored from storage, not fetched again.
     expect(gemini.readingRequests).toHaveLength(1);
     await expect(page.getByRole("button", { name: "Save to journal" })).toBeVisible();

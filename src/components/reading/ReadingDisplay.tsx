@@ -16,11 +16,9 @@ interface ReadingDisplayProps {
   drawnCards: DrawnCard[];
   save: SaveControls;
   onNewReading: () => void;
-  /** Focused when the reader switches to this view. */
-  headingRef?: React.Ref<HTMLHeadingElement>;
 }
 
-export function ReadingDisplay({ reading, drawnCards, save, onNewReading, headingRef }: ReadingDisplayProps) {
+export function ReadingDisplay({ reading, drawnCards, save, onNewReading }: ReadingDisplayProps) {
   const { t, language } = useLanguage();
   const { interpretations } = reading;
   const spreadGrid = spreadGridClass(drawnCards.length);
@@ -30,9 +28,7 @@ export function ReadingDisplay({ reading, drawnCards, save, onNewReading, headin
       {/* Title + summary */}
       <header className="text-center space-y-4 max-w-2xl mx-auto">
         <p className="font-sans text-arcana-muted text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
-        <h1 ref={headingRef} tabIndex={-1} className="font-serif text-4xl text-arcana-parchment outline-none">
-          {reading.title}
-        </h1>
+        <h1 className="font-serif text-4xl text-arcana-parchment">{reading.title}</h1>
         <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
       </header>
 
