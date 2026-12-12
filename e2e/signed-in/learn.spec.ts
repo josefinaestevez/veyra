@@ -1,7 +1,7 @@
-import { LESSONS, getLesson } from "@/constants/lessons";
+import { LESSONS, PHASES, getLesson } from "@/constants/lessons";
 import { expectNoA11yViolations } from "../axe";
 import { switchLanguage } from "../helpers";
-import { expect, signIn, test } from "./fixtures";
+import { expect, insertReading, signIn, test } from "./fixtures";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const [first, second] = LESSONS;
@@ -157,4 +157,97 @@ test("a signed-out visitor to a Spanish locked lesson goes to the Spanish sign-i
   // The open phase stays open.
   await page.goto("/es/learn/what-tarot-is");
   await expect(page.getByRole("heading", { level: 1, name: getLesson("what-tarot-is")!.es.title })).toBeVisible();
+});
+
+test("finishing a phase says so, marks it in the list and points to the next lesson (#223)", async ({
+  page,
+  admin,
+  account,
+}) => {
+  const phase = PHASES[0];
+  const [lastOfPhase] = phase.lessons.slice(-1);
+  const firstOfNextPhase = getLesson(PHASES[1].lessons[0])!;
+  const { error } = await admin
+    .from("lesson_progress")
+    .insert(phase.lessons.slice(0, -1).map((lesson_id) => ({ user_id: account.id, lesson_id })));
+  if (error) throw error;
+
+  await page.goto("/");
+  await signIn(page, account);
+  await page.goto(`/learn/${lastOfPhase}`);
+  const main = page.getByRole("main");
+  // Not finished yet: no note, and no next lesson until this one is done.
+  await expect(page.getByRole("button", { name: "Mark as done", pressed: false })).toBeVisible();
+  await expect(main.getByText(/You've finished/)).toHaveCount(0);
+  await expect(main.getByRole("link", { name: /^Continue with / })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Mark as done", pressed: false }).click();
+  await expect(main.getByText(`You've finished this phase: ${phase.en.title}.`)).toBeVisible();
+  const next = main.getByRole("link", { name: `Continue with ${firstOfNextPhase.en.title}` });
+  await expect(next).toHaveAttribute("href", `/learn/${firstOfNextPhase.id}`);
+  await expectNoA11yViolations(page, "lesson that finished a phase");
+
+  // On a later visit the lesson is simply done: the note was for the moment it happened.
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Mark as done", pressed: true })).toBeVisible();
+  await expect(next).toBeVisible();
+  await expect(main.getByText(/You've finished/)).toHaveCount(0);
+
+  // The list marks the phase, links to the next lesson and shows the week's practice.
+  await page.goto("/learn");
+  const region = page.getByRole("region", { name: phase.en.title });
+  await expect(region.getByText(/Finished$/)).toBeVisible();
+  await expect(page.getByRole("region", { name: PHASES[1].en.title }).getByText(/Finished$/)).toHaveCount(0);
+  await expect(main.getByRole("link", { name: `Continue with ${firstOfNextPhase.en.title}` })).toBeVisible();
+  await expect(page.getByText("You've practiced in 1 of the last 4 weeks.")).toBeVisible();
+  await expectNoA11yViolations(page, "lessons with a finished phase");
+
+  await switchLanguage(page, "es");
+  await expect(page.getByRole("region", { name: phase.es.title }).getByText(/Terminada$/)).toBeVisible();
+  await expect(page.getByText("Has practicado en 1 de las últimas 4 semanas.")).toBeVisible();
+  await expect(page.getByRole("link", { name: `Continúa con ${firstOfNextPhase.es.title}` })).toBeVisible();
+});
+
+test("the practice rhythm counts weeks, and a reader with no recent practice sees none (#223)", async ({
+  page,
+  admin,
+  account,
+}) => {
+  await page.goto("/");
+  await signIn(page, account);
+  await page.goto("/learn");
+  await expect(page.getByText(`0 of ${LESSONS.length} lessons done`)).toBeVisible();
+  await expect(page.getByText(/You've practiced/)).toHaveCount(0);
+
+  // A lesson done two weeks ago and a reading saved this week. The service
+  // role isn't held to "now" for completed_at, so the past can be set up.
+  const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
+  const lessons = await admin
+    .from("lesson_progress")
+    .insert({ user_id: account.id, lesson_id: first.id, completed_at: twoWeeksAgo });
+  if (lessons.error) throw lessons.error;
+  await insertReading(admin, account.id, { title: "This Week's Reading", cardIds: ["the-fool"] });
+
+  await page.reload();
+  await expect(page.getByText("You've practiced in 2 of the last 4 weeks.")).toBeVisible();
+  await expect(
+    page.getByText("A lesson marked as done or a reading saved to your journal counts as practice.")
+  ).toBeVisible();
+
+  // The journal shows it too.
+  await page.goto("/journal");
+  await expect(page.getByText("You've practiced in 2 of the last 4 weeks.")).toBeVisible();
+});
+
+test("finishing every lesson shows the course as finished (#223)", async ({ page, admin, account }) => {
+  const { error } = await admin
+    .from("lesson_progress")
+    .insert(LESSONS.map((lesson) => ({ user_id: account.id, lesson_id: lesson.id })));
+  if (error) throw error;
+
+  await page.goto("/");
+  await signIn(page, account);
+  await page.goto("/learn");
+  await expect(page.getByText("✦ You've finished the course.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Continue with / })).toHaveCount(0);
 });

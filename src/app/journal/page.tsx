@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { JournalNotice } from "@/components/journal/JournalNotice";
 import { JournalList } from "@/components/journal/JournalList";
+import { PracticeRhythm } from "@/components/lessons/PracticeRhythm";
 import { getRequestLanguage } from "@/lib/request-language";
 import { localizedHref } from "@/lib/localized-href";
 import { signInHref, withQuery } from "@/lib/private-pages";
@@ -81,6 +82,7 @@ export default async function JournalPage({
           <p className="font-sans text-arcana-muted text-sm">
             {total === 0 ? text.empty : savedReadingsLabel(t, total)}
           </p>
+          <PracticeRhythm className="space-y-1" />
         </header>
 
         {entries.length === 0 ? (

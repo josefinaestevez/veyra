@@ -226,6 +226,18 @@ export interface Translations {
     saveError: string;
     loadError: string;
     retry: string;
+    /** Next to a phase's title once all its lessons are done. */
+    phaseFinished: string;
+    /** Above the lesson list once every lesson is done. */
+    courseFinished: string;
+    /** At the end of a lesson whose "Mark as done" just finished its phase: "{phase}" is the phase's title. */
+    phaseFinishedNote: string;
+    /** A link to the first lesson not done yet: "{lesson}" is its title ("Continue with …"). */
+    nextLesson: string;
+    /** The weekly rhythm (#223): "{count}" weeks with practice of the last "{weeks}". Only shown when "{count}" is 1 or more. */
+    rhythm: string;
+    /** What counts as practice, under the rhythm. */
+    rhythmHint: string;
   };
   cards: {
     title: string;
@@ -561,6 +573,12 @@ export const translations: Record<Language, Translations> = {
       saveError: "We couldn't save your progress. Please try again.",
       loadError: "We couldn't load your progress.",
       retry: "Try again",
+      phaseFinished: "Finished",
+      courseFinished: "You've finished the course.",
+      phaseFinishedNote: "You've finished this phase: {phase}.",
+      nextLesson: "Continue with {lesson}",
+      rhythm: "You've practiced in {count} of the last {weeks} weeks.",
+      rhythmHint: "A lesson marked as done or a reading saved to your journal counts as practice.",
     },
     cards: {
       title: "The cards",
@@ -917,6 +935,12 @@ export const translations: Record<Language, Translations> = {
       saveError: "No hemos podido guardar tu progreso. Inténtalo de nuevo.",
       loadError: "No hemos podido cargar tu progreso.",
       retry: "Intentar de nuevo",
+      phaseFinished: "Terminada",
+      courseFinished: "Has terminado el curso.",
+      phaseFinishedNote: "Has terminado esta fase: {phase}.",
+      nextLesson: "Continúa con {lesson}",
+      rhythm: "Has practicado en {count} de las últimas {weeks} semanas.",
+      rhythmHint: "Cuenta como práctica una lección marcada como hecha o una lectura guardada en tu diario.",
     },
     cards: {
       title: "Las cartas",
@@ -1057,6 +1081,11 @@ export function progressLabel(t: Translations, done: number, total: number): str
 /** A phase's progress: "2 of 6 done" / "2 de 6 hechas". */
 export function phaseProgressLabel(t: Translations, done: number, total: number): string {
   return t.lessons.phaseProgress.replaceAll("{done}", String(done)).replaceAll("{total}", String(total));
+}
+
+/** The weekly rhythm: "You've practiced in 3 of the last 4 weeks." */
+export function rhythmLabel(t: Translations, count: number, weeks: number): string {
+  return t.lessons.rhythm.replaceAll("{count}", String(count)).replaceAll("{weeks}", String(weeks));
 }
 
 /** "Showing 20 of 45" / "Mostrando 20 de 45". */

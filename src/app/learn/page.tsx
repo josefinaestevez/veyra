@@ -9,6 +9,7 @@ import {
   ProgressSummary,
   SignInToOpenMark,
 } from "@/components/lessons/LessonProgressViews";
+import { PracticeRhythm } from "@/components/lessons/PracticeRhythm";
 import { alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { getRequestLanguage } from "@/lib/request-language";
 import { translations, type Language } from "@/lib/translations";
@@ -38,8 +39,9 @@ export default async function LearnPage() {
       </div>
 
       <div className="mb-6 text-center empty:hidden">
-        <ProgressSummary lessonIds={LESSONS.map((lesson) => lesson.id)} />
+        <ProgressSummary course={LESSONS.map((lesson) => ({ id: lesson.id, title: lesson[language].title }))} />
       </div>
+      <PracticeRhythm className="mb-10 text-center space-y-1" />
 
       <ol className="space-y-14">
         {PHASES.map((phase, phaseIndex) => {

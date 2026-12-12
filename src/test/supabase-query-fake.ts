@@ -2,7 +2,7 @@
  * A minimal in-memory stand-in for the server Supabase client, for route tests.
  *
  * `from(table)` returns a chainable query builder that records every call
- * (`insert`, `select`, `eq`, ...) and resolves to `result` when awaited.
+ * (`insert`, `select`, `eq`, ...) and resolves to `resultsByTable[table]`, or else `result`, when awaited.
  */
 /** `email_confirmed_at` unset is an account whose email isn't confirmed (#224). */
 export interface FakeUser {
@@ -13,6 +13,8 @@ export interface FakeUser {
 export interface FakeSupabase {
   user: FakeUser | null;
   result: { data: unknown; error: unknown };
+  /** A result for one table, in place of `result`, for routes that query more than one. */
+  resultsByTable: Record<string, { data: unknown; error: unknown }>;
   calls: { method: string; args: unknown[] }[];
   client: {
     auth: { getUser: () => Promise<{ data: { user: FakeUser | null } }> };
@@ -20,12 +22,25 @@ export interface FakeSupabase {
   };
 }
 
-const QUERY_METHODS = ["insert", "upsert", "select", "delete", "update", "eq", "order", "range", "single"];
+const QUERY_METHODS = [
+  "insert",
+  "upsert",
+  "select",
+  "delete",
+  "update",
+  "eq",
+  "order",
+  "range",
+  "single",
+  "gte",
+  "limit",
+];
 
 export function createFakeSupabase(): FakeSupabase {
   const fake: FakeSupabase = {
     user: null,
     result: { data: null, error: null },
+    resultsByTable: {},
     calls: [],
     client: {
       auth: { getUser: async () => ({ data: { user: fake.user } }) },
@@ -33,7 +48,7 @@ export function createFakeSupabase(): FakeSupabase {
         fake.calls.push({ method: "from", args: [table] });
         const builder: Record<string, unknown> = {
           then(resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) {
-            return Promise.resolve(fake.result).then(resolve, reject);
+            return Promise.resolve(fake.resultsByTable[table] ?? fake.result).then(resolve, reject);
           },
         };
         for (const method of QUERY_METHODS) {
@@ -59,5 +74,6 @@ export const fakeSupabase = createFakeSupabase();
 export function resetFakeSupabase(fake: FakeSupabase = fakeSupabase) {
   fake.user = null;
   fake.result = { data: null, error: null };
+  fake.resultsByTable = {};
   fake.calls = [];
 }

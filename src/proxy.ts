@@ -121,7 +121,7 @@ function isUnprefixedOnly(pathname: string): boolean {
 // they can't set cookies, and for the private pages it guards: the journal pages,
 // the lessons for signed-in readers, and the auth pages (reset-password),
 // plus /api/readings. Route handlers can set the refreshed cookies themselves
-// through the server client, which is how /api/lesson-progress works, and the
+// through the server client, which is how /api/lesson-progress and /api/practice work, and the
 // auth callback sets its own when it exchanges the code. Public pages never read
 // it, so they skip the Supabase round trip (#89). The browser client refreshes
 // its own session either way.
