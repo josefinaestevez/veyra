@@ -16,7 +16,6 @@ const UI = {
     nextCard: "Next card",
     toTogether: "See them together",
     together: "The cards together",
-    wholeReading: "See the whole reading",
     tryAgain: "Try again",
     reflectDeeper: "Reflect deeper",
     resultTitle: "The Quiet Threshold",
@@ -42,7 +41,6 @@ const UI = {
     nextCard: "Siguiente carta",
     toTogether: "Verlas en conjunto",
     together: "Las cartas en conjunto",
-    wholeReading: "Ver la lectura completa",
     tryAgain: "Intentar de nuevo",
     reflectDeeper: "Reflexionar con más profundidad",
     resultTitle: "El Umbral Tranquilo",
@@ -197,13 +195,6 @@ for (const language of ["en", "es"] as const) {
       }
       await expect(page.getByRole("heading", { level: 1, name: ui.together })).toBeVisible();
       await expectNoA11yViolations(page, "the cards together");
-
-      await page.getByRole("button", { name: ui.wholeReading }).click();
-      await expect(page.getByRole("heading", { level: 1, name: ui.resultTitle })).toBeVisible();
-      await expectNoA11yViolations(page, "whole reading");
-
-      await page.getByText(ui.reflectDeeper).click();
-      await expectNoA11yViolations(page, "result, long interpretations open");
     });
 
     test("a daily card, turned over before it is read", async ({ page }) => {
@@ -215,6 +206,13 @@ for (const language of ["en", "es"] as const) {
       await faceDownCards(page).click();
       await expect(page.getByRole("button", { name: ui.getReading })).toBeVisible();
       await expectNoA11yViolations(page, "card revealed");
+
+      await page.getByRole("button", { name: ui.getReading }).click();
+      await expect(page.getByRole("heading", { level: 1, name: ui.resultTitle })).toBeVisible();
+      await expectNoA11yViolations(page, "daily card reading");
+
+      await page.getByText(ui.reflectDeeper).click();
+      await expectNoA11yViolations(page, "daily card reading, long interpretation open");
     });
   });
 }

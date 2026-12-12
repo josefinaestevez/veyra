@@ -6,7 +6,7 @@ import { ReadingClosing, type SaveControls } from "./ReadingClosing";
 import { LongInterpretations } from "./LongInterpretations";
 import { CardsTogether } from "./CardsTogether";
 import { paragraphs } from "@/lib/reading-text";
-import { Button, Card } from "@josefinaestevez/ui";
+import { Card } from "@josefinaestevez/ui";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardName } from "@/lib/cards";
 import { positionLabel, spreadGridClass } from "@/lib/spreads";
@@ -16,20 +16,11 @@ interface ReadingDisplayProps {
   drawnCards: DrawnCard[];
   save: SaveControls;
   onNewReading: () => void;
-  /** Offered on a reading of several cards: switch to reading it one card at a time. */
-  onStepByStep?: () => void;
   /** Focused when the reader switches to this view. */
   headingRef?: React.Ref<HTMLHeadingElement>;
 }
 
-export function ReadingDisplay({
-  reading,
-  drawnCards,
-  save,
-  onNewReading,
-  onStepByStep,
-  headingRef,
-}: ReadingDisplayProps) {
+export function ReadingDisplay({ reading, drawnCards, save, onNewReading, headingRef }: ReadingDisplayProps) {
   const { t, language } = useLanguage();
   const { interpretations } = reading;
   const spreadGrid = spreadGridClass(drawnCards.length);
@@ -43,11 +34,6 @@ export function ReadingDisplay({
           {reading.title}
         </h1>
         <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
-        {onStepByStep && (
-          <Button variant="ghost" onClick={onStepByStep}>
-            {t.readingSteps.stepByStep}
-          </Button>
-        )}
       </header>
 
       {/* Card interpretations: one column on small screens, one per card from md up */}

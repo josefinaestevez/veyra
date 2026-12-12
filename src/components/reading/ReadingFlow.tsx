@@ -23,8 +23,8 @@ interface ReadingFlowProps {
 /**
  * A reading, from the moment its cards are drawn. A reading of several cards
  * is read one card at a time (an opening, one step per card, then the cards
- * together), with the whole reading a click away; a single card, or a reading
- * restored to be saved, shows whole.
+ * together). A single card, or a reading restored to be saved, shows whole
+ * on one page; the journal shows saved readings whole too.
  */
 export function ReadingFlow({ reading, drawnCards, intention, resume = null, onReset }: ReadingFlowProps) {
   const { t } = useLanguage();
@@ -72,7 +72,8 @@ function ReadingResult({
   onReset,
 }: ReadingFlowProps & { reading: ReadingResponse; resume: ResumedSave | null }) {
   const stepByStep = drawnCards.length > 1;
-  const [view, setView] = useState<"steps" | "whole">(stepByStep && !resume ? "steps" : "whole");
+  // A reading restored after sign-in is shown whole, to be saved.
+  const [view] = useState<"steps" | "whole">(stepByStep && !resume ? "steps" : "whole");
   const [step, setStep] = useState(0);
   // Cards turned over so far: they stay turned when the reader goes back.
   const [turned, setTurned] = useState(0);
@@ -96,7 +97,6 @@ function ReadingResult({
     onReset();
   }
 
-  const showWhole = () => setView("whole");
   const goTo = (next: number) => setStep(next);
 
   if (view === "whole") {
@@ -106,14 +106,6 @@ function ReadingResult({
         drawnCards={drawnCards}
         save={saveControls}
         onNewReading={newReading}
-        onStepByStep={
-          stepByStep
-            ? () => {
-                setStep(0);
-                setView("steps");
-              }
-            : undefined
-        }
         headingRef={headingRef}
       />
     );
@@ -126,7 +118,6 @@ function ReadingResult({
         drawnCards={drawnCards}
         intention={intention}
         onBegin={() => goTo(1)}
-        onWholeReading={showWhole}
         headingRef={headingRef}
       />
     );
@@ -143,7 +134,6 @@ function ReadingResult({
         onTurn={() => setTurned((n) => Math.max(n, index + 1))}
         onBack={() => goTo(step - 1)}
         onNext={() => goTo(step + 1)}
-        onWholeReading={showWhole}
         headingRef={headingRef}
       />
     );
@@ -156,7 +146,6 @@ function ReadingResult({
       save={saveControls}
       onBack={() => goTo(drawnCards.length)}
       onNewReading={newReading}
-      onWholeReading={showWhole}
       headingRef={headingRef}
     />
   );

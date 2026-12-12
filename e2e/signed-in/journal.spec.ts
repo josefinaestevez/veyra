@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { FAKE_READING } from "../fixtures";
-import { reflectionButton, openWholeReading, startOpenReading } from "../helpers";
+import { reflectionButton, readToTheEnd, startOpenReading } from "../helpers";
 import { expect, insertReading, readingsOf, signIn, test } from "./fixtures";
 
 const text = FAKE_READING.en;
@@ -19,8 +19,8 @@ test("a saved reading is stored, listed in the journal and opens with its long i
   await reflectionButton(page).click();
   await page.getByLabel(/If something is on your mind/).fill(question);
   await page.getByRole("button", { name: "Draw my cards" }).click();
-  await openWholeReading(page);
   await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeVisible();
+  await readToTheEnd(page);
   const { cardIds } = gemini.readingRequests[0];
 
   await page.getByRole("button", { name: "Save to journal" }).click();
@@ -289,7 +289,7 @@ test("saving after the session is gone asks to sign in again, then saves", async
   await signIn(page, account);
   await page.getByRole("link", { name: "Start your reading" }).click();
   await startOpenReading(page);
-  await openWholeReading(page);
+  await readToTheEnd(page);
   await context.clearCookies();
   await page.getByRole("button", { name: "Save to journal" }).click();
 
