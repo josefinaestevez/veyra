@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(21);
 
 -- Fixtures, created as the postgres superuser (bypasses RLS and the limit).
 insert into auth.users (id, email, aud, role)
@@ -35,6 +35,13 @@ select is(
      where table_schema = 'public' and table_name = 'lesson_progress' and grantee = 'authenticated'),
   'DELETE,INSERT,SELECT',
   'authenticated can select, insert and delete lesson_progress rows, and nothing else'
+);
+select is(
+  (select string_agg(privilege_type, ',' order by privilege_type)
+     from information_schema.role_table_grants
+     where table_schema = 'public' and table_name = 'lesson_progress' and grantee = 'service_role'),
+  'DELETE,INSERT,SELECT',
+  'service_role (e2e fixtures) can select, insert and delete lesson_progress rows, and nothing else'
 );
 select is_empty(
   $$ select privilege_type from information_schema.role_table_grants
@@ -76,7 +83,8 @@ select lives_ok(
 -- Signed-out visitor (anon role, no JWT subject).
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select is_empty($$ select lesson_id from public.lesson_progress $$, 'anon sees no progress');
+-- anon holds no privileges on the table, so a read is refused outright.
+select throws_ok($$ select lesson_id from public.lesson_progress $$, '42501', null, 'anon cannot read progress');
 select throws_ok(
   $$ insert into public.lesson_progress (user_id, lesson_id) values ('11111111-1111-1111-1111-111111111111', 'reading-one-card') $$,
   '42501', null, 'anon cannot mark a lesson'
@@ -109,9 +117,10 @@ select throws_ok(
   $$ insert into public.lesson_progress (user_id, lesson_id) values ('22222222-2222-2222-2222-222222222222', 'reading-one-card') $$,
   '42501', null, 'A cannot mark a lesson as B'
 );
-select is_empty(
-  $$ update public.lesson_progress set lesson_id = 'changed' returning lesson_id $$,
-  'A cannot update any row'
+-- authenticated has no UPDATE privilege, so an update is refused before RLS.
+select throws_ok(
+  $$ update public.lesson_progress set lesson_id = 'changed' $$,
+  '42501', null, 'A cannot update any row'
 );
 select is_empty(
   $$ delete from public.lesson_progress where user_id = '22222222-2222-2222-2222-222222222222' returning lesson_id $$,
