@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(20);
 
 -- Fixtures, created as the postgres superuser (bypasses RLS and the limit).
 insert into auth.users (id, email, aud, role)
@@ -26,6 +26,20 @@ select is_empty(
   $$ select policyname from pg_policies
      where schemaname = 'public' and tablename = 'lesson_progress' and cmd in ('UPDATE', 'ALL') $$,
   'lesson_progress has no update or catch-all policy'
+);
+-- Table privileges: the hosted project does not grant them by default, so
+-- without these grants every request failed before reaching the policies.
+select is(
+  (select string_agg(privilege_type, ',' order by privilege_type)
+     from information_schema.role_table_grants
+     where table_schema = 'public' and table_name = 'lesson_progress' and grantee = 'authenticated'),
+  'DELETE,INSERT,SELECT',
+  'authenticated can select, insert and delete lesson_progress rows, and nothing else'
+);
+select is_empty(
+  $$ select privilege_type from information_schema.role_table_grants
+     where table_schema = 'public' and table_name = 'lesson_progress' and grantee = 'anon' $$,
+  'anon has no privileges on lesson_progress'
 );
 -- Compares the text Postgres prints for each policy on purpose: it pins the
 -- exact rule. A Postgres upgrade that prints it differently needs this updated.
