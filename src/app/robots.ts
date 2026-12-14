@@ -10,8 +10,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/cards", "/learn"].flatMap(bothLanguages),
-      // The API has no Spanish version.
-      disallow: [...["/reading", "/feedback"].flatMap(bothLanguages), "/api/"],
+      // Only the API is blocked. Pages that shouldn't be in search results
+      // (reading, feedback, sign-in, journal) say `noindex` instead: a blocked
+      // page can still be listed as a bare URL, since crawlers never read its
+      // noindex (#269). The API has no Spanish version.
+      disallow: ["/api/"],
     },
     sitemap: `${BASE_URL}/sitemap.xml`,
   };

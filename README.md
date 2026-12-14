@@ -33,7 +33,7 @@ Live: https://veyra-one.vercel.app/ (moving to lucerotarot.com, see [#265](https
 
 ## Built with my libraries
 
-- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the Tailwind theme and the shared components: header, footer, language switcher, buttons, cards, text fields, the sign-in dialog, disclosure and not-found page. `src/app/globals.css` overrides the theme's violet palette with Lucero's own (ink, indigo, bone, brass and slate), for this app only. The app supplies the typefaces (Cormorant Garamond and Inter) in `src/app/fonts.ts`.
+- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the Tailwind theme and the shared components: header, footer, language switcher, buttons, cards, text fields, alerts, the sign-in dialog, the confirm dialog for deleting an account, disclosure and not-found page. `src/app/globals.css` overrides the theme's violet palette with Lucero's own (ink, indigo, bone, brass and slate), for this app only. The app supplies the typefaces (Cormorant Garamond and Inter) in `src/app/fonts.ts`.
 
 ## Getting started
 
@@ -122,7 +122,7 @@ src/
   components/   Cards, intention flow, reading display, journal, sign-in, UI
   constants/    Card data, descriptions and lessons
   contexts/     Auth and language providers
-  hooks/        The reading flow, saving, the leave warning
+  hooks/        The reading flow, saving, Back between a reading's steps, the leave warning
   lib/          Supabase and Gemini clients, validation, rate limiting, translations
   proxy.ts      Content-Security-Policy, Supabase session refresh and the private-page guard
 supabase/
@@ -141,7 +141,7 @@ docs/           Quota handling, Supabase Auth setup, testing, QA and audit repor
 - **A nonce-based Content-Security-Policy.** Supabase keeps the session in cookies that JavaScript can read, so `src/proxy.ts` gives every page a policy with a fresh nonce. The cost is that pages are rendered on each request instead of served static. Every end-to-end test fails if the policy blocks anything.
 - **One guard for private pages.** `src/proxy.ts` sends signed-out visitors of the pages listed in `src/lib/private-pages.ts` (today `/journal`) to `/sign-in?next=<page>` (or `/es/sign-in`) with a 307, reusing the session refresh's `getUser()`. Making a page private is one line in that list. `next` is checked again on the sign-in page, which only returns to same-origin paths. The pages keep their own check as a backstop, and row-level security protects the data either way.
 - **The URL decides the language.** Every page exists at `/path` (English) and `/es/path` (Spanish), so one URL is always one language. `src/proxy.ts` rewrites `/es/...` to the same page and passes the language to the render in the `x-veyra-language` request header (`getRequestLanguage()` reads it), and `localizedHref()` / `LocalizedLink` keep the prefix on internal links. A first visit to an unprefixed page from a browser that asks for Spanish, with no saved choice, gets a temporary redirect to `/es`; the footer switcher saves the choice in a cookie, which only stops that redirect, and goes to the same page under the other prefix. API routes, `/auth/callback`, files and metadata routes have no prefix (`/es/sitemap.xml` is a 404). The trade-off: the language header can be forged by a client, which only changes that client's own response. The proxy accepts it because Next.js can run the proxy a second time on the rewritten path, with the header the first run set: on Vercel it runs once, but on a server started with an explicit hostname (`next start -H 127.0.0.1`, as the end-to-end tests do) Next.js sends the rewrite as a second request.
-- **SEO per language.** Each public page's canonical URL is its own language's URL (`/cards/the-fool` or `/es/cards/the-fool`, no query string), with `hreflang` alternates for `en`, `es` and `x-default` (English). `src/lib/alternates.ts` builds these, plus `og:url`/`og:locale`; the JSON-LD (`inLanguage`, breadcrumb and article URLs) uses the same localized URLs. `src/app/sitemap.ts` lists both languages for every page with their alternates, and `src/app/robots.ts` allows and disallows the same paths under `/es`.
+- **SEO per language.** Each public page's canonical URL is its own language's URL (`/cards/the-fool` or `/es/cards/the-fool`, no query string), with `hreflang` alternates for `en`, `es` and `x-default` (English). `src/lib/alternates.ts` builds these, plus `og:url`/`og:locale`; the JSON-LD (`inLanguage`, breadcrumb and article URLs) uses the same localized URLs. `src/app/sitemap.ts` lists both languages for every page with their alternates, and `src/app/robots.ts` allows the same paths under `/es` and blocks only `/api/`. Pages that shouldn't be in search results (reading, feedback, sign-in, journal) say `noindex` instead of being blocked, because a blocked page can still be listed as a bare URL.
 - **A reducer for the reading flow.** `src/hooks/useReading.ts` models it as phases (intention, drawing, loading, result, error). The async steps live outside the reducer, so each branch is tested with a plain `dispatch`; the wiring between them is mostly covered by the end-to-end tests.
 
 ## Card images

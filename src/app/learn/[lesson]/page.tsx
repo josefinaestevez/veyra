@@ -12,7 +12,7 @@ import { signInHref } from "@/lib/private-pages";
 import { createClient } from "@/lib/supabase/server";
 import { READING_TYPE_PARAM } from "@/lib/spreads";
 import { sessionState } from "@/lib/supabase/session-state";
-import { absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
+import { SHARE_IMAGE, absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { BASE_URL } from "@/lib/site";
@@ -94,6 +94,8 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           inLanguage: language,
           url: absoluteUrl(`/learn/${lesson.id}`, language),
           mainEntityOfPage: absoluteUrl(`/learn/${lesson.id}`, language),
+          // The share card, and the square icon for results that want 1:1 (#268).
+          image: [new URL(SHARE_IMAGE.url, BASE_URL).href, `${BASE_URL}/icons/icon-512.png`],
           author: { "@type": "Organization", name: "Lucero Tarot", url: BASE_URL },
           publisher: { "@type": "Organization", name: "Lucero Tarot", url: BASE_URL },
         }}

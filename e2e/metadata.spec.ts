@@ -51,8 +51,8 @@ test("the server doesn't name its framework", async ({ request }) => {
   expect((await request.get("/")).headers()["x-powered-by"]).toBeUndefined();
 });
 
-test("the password reset and sign-in pages are not indexed", async ({ page }) => {
-  for (const path of ["/auth/reset-password", "/sign-in"]) {
+test("the password reset, sign-in, reading and feedback pages are not indexed", async ({ page }) => {
+  for (const path of ["/auth/reset-password", "/sign-in", "/reading", "/es/reading", "/feedback", "/es/feedback"]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", /noindex/);
   }
@@ -237,20 +237,23 @@ async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
   return blocks.map((block) => JSON.parse(block));
 }
 
-test("the home page describes the site as a WebSite, in each language", async ({ page }) => {
+test("the home page describes the site as a WebSite and an Organization, in each language", async ({ page }) => {
   for (const [path, language] of [
     ["/", "en"],
     ["/es", "es"],
   ]) {
     await page.goto(path);
-    const [site, ...rest] = await jsonLd(page);
+    const [site, organization, ...rest] = await jsonLd(page);
     expect(rest).toEqual([]);
     expect(site).toMatchObject({
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: "Lucero Tarot",
+      alternateName: ["Lucero"],
       inLanguage: language,
     });
+    expect(organization).toMatchObject({ "@type": "Organization", name: "Lucero Tarot" });
+    expect(new URL(organization.logo as string).pathname).toBe("/icons/icon-512.png");
     expect(pathOf(site.url as string), path).toBe(path);
   }
 });
@@ -262,6 +265,10 @@ test("a lesson has Article and breadcrumb data with localized URLs", async ({ pa
   expect(data[0]).toMatchObject({ headline: "What tarot is, and isn't", inLanguage: "en" });
   expect(pathOf(data[0].url as string)).toBe("/learn/what-tarot-is");
   expect(pathOf(data[0].mainEntityOfPage as string)).toBe("/learn/what-tarot-is");
+  expect((data[0].image as string[]).map((url) => new URL(url).pathname)).toEqual([
+    "/opengraph-image",
+    "/icons/icon-512.png",
+  ]);
   let items = data[1].itemListElement as { position: number; name: string; item: string }[];
   expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
   expect(items.map((i) => pathOf(i.item))).toEqual(["/", "/learn", "/learn/what-tarot-is"]);
@@ -317,14 +324,12 @@ test("the sitemap lists both languages of every page, each with alternates", asy
   }
 });
 
-test("robots.txt allows and disallows the same paths under /es", async ({ request }) => {
+test("robots.txt allows the same paths under /es and blocks only the API", async ({ request }) => {
   const text = await (await request.get("/robots.txt")).text();
   const lines = text.split("\n").map((l) => l.trim());
   for (const path of ["/", "/es", "/cards", "/es/cards", "/learn", "/es/learn"]) {
     expect(lines, path).toContain(`Allow: ${path}`);
   }
-  for (const path of ["/reading", "/es/reading", "/feedback", "/es/feedback", "/api/"]) {
-    expect(lines, path).toContain(`Disallow: ${path}`);
-  }
+  expect(lines.filter((l) => l.startsWith("Disallow:"))).toEqual(["Disallow: /api/"]);
   expect(lines.some((l) => l.startsWith("Sitemap: "))).toBe(true);
 });

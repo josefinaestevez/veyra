@@ -5,7 +5,8 @@ import { HeaderLayout } from "@/components/ui/HeaderLayout";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { pageMeta } = translations[await getRequestLanguage()];
-  return { ...pageMeta.reading };
+  // Kept out of search results, but crawlable so the noindex is read (#269).
+  return { ...pageMeta.reading, robots: { index: false, follow: true } };
 }
 
 export default function ReadingLayout({ children }: { children: React.ReactNode }) {
