@@ -21,6 +21,8 @@ const supabase = localSupabase();
 const appEnv = {
   NEXT_PUBLIC_SUPABASE_URL: supabase.url,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase.anonKey,
+  // The local stack's service role key, for deleting an account (#245).
+  SUPABASE_SECRET_KEY: supabase.serviceRoleKey,
   GEMINI_API_KEY: "e2e-fake-key",
   RESEND_API_KEY: "",
   // Blank, so a local .env file cannot point the run at a real rate limit store.
