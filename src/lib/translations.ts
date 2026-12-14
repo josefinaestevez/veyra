@@ -38,6 +38,8 @@ export interface Translations {
     drawPrompt: string;
     drawCards: string;
     spreadConfirm: string;
+    /** The same line for a single card. */
+    spreadConfirmOne: string;
     getReading: string;
     loadingLabel: string;
     loadingSubtext: string;
@@ -377,6 +379,7 @@ export const translations: Record<Language, Translations> = {
       drawPrompt: "Take a breath. When you feel ready, draw your three cards.",
       drawCards: "Draw cards",
       spreadConfirm: "These are your cards. When you're ready, receive your reading.",
+      spreadConfirmOne: "This is your card. When you're ready, receive your reading.",
       getReading: "Get my reading",
       loadingLabel: "Reading what's present\u2026",
       loadingSubtext: "This may take a few seconds",
@@ -756,6 +759,7 @@ export const translations: Record<Language, Translations> = {
       drawPrompt: "Respira hondo. Cuando quieras, saca tus tres cartas.",
       drawCards: "Sacar cartas",
       spreadConfirm: "Estas son tus cartas. Cuando quieras, recibe tu lectura.",
+      spreadConfirmOne: "Esta es tu carta. Cuando quieras, recibe tu lectura.",
       getReading: "Obtener mi lectura",
       loadingLabel: "Leyendo lo que está presente\u2026",
       loadingSubtext: "Esto puede tardar unos segundos",

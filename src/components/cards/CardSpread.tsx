@@ -34,7 +34,9 @@ export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
         style={{ opacity: allFlipped ? 1 : 0 }}
         inert={!allFlipped}
       >
-        <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.reading.spreadConfirm}</p>
+        <p className="font-sans text-arcana-mist text-sm max-w-xs">
+          {cards.length === 1 ? t.reading.spreadConfirmOne : t.reading.spreadConfirm}
+        </p>
         <Button onClick={onConfirm}>{t.reading.getReading}</Button>
       </div>
     </div>
