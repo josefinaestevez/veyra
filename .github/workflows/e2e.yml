@@ -86,14 +86,15 @@ jobs:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
         with:
           version: ${{ steps.supabase.outputs.version }}
-      # Local Supabase in Docker with the migrations applied, started in the
-      # background so its image pulls overlap `npm ci` and the browser
+      # Local Supabase in Docker with the migrations applied (`npm run
+      # supabase:start`, which uses the CLI above as node_modules isn't
+      # installed yet), started in the background so its image pulls overlap `npm ci` and the browser
       # install; "Wait for Supabase" below waits for it. Only Postgres, Auth,
       # PostgREST, the API gateway and Mailpit (the password reset test reads
       # its email there) are needed. Default local keys, no secrets.
       - name: Start local Supabase (background)
         run: |
-          (supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/supabase.log" 2>&1; echo $? > "$RUNNER_TEMP/supabase.code"; mv "$RUNNER_TEMP/supabase.code" "$RUNNER_TEMP/supabase.exit") &
+          (npm run supabase:start > "$RUNNER_TEMP/supabase.log" 2>&1; echo $? > "$RUNNER_TEMP/supabase.code"; mv "$RUNNER_TEMP/supabase.code" "$RUNNER_TEMP/supabase.exit") &
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
