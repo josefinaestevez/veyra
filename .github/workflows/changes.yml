@@ -35,14 +35,17 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: |
-          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/files.txt"
+          # Both names of a renamed file, so moving a file into docs/ still counts where it came from.
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files.txt"
           cat "$RUNNER_TEMP/files.txt"
           if [ ! -s "$RUNNER_TEMP/files.txt" ]; then
             echo "No files listed; running everything."
             exit 0
           fi
-          # Files the app never reads: Markdown, docs/, Claude's settings and skills, the licence.
-          if grep -qvE '\.md$|^docs/|^\.claude/|^LICENSE$' "$RUNNER_TEMP/files.txt"; then
+          # Files the app and `check` never read: Markdown, docs/ and the licence
+          # (as ci.yml's push paths-ignore). Not the rest of .claude/: Prettier
+          # and ESLint check it.
+          if grep -qvE '\.md$|^docs/|^LICENSE$' "$RUNNER_TEMP/files.txt"; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
             echo "app=false" >> "$GITHUB_OUTPUT"
