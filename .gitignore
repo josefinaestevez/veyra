@@ -27,6 +27,8 @@
 # misc
 .DS_Store
 *.pem
+# Apple Sign in keys (AuthKey_<KEY_ID>.p8): keep them out of the repo, see docs/supabase-auth.md
+*.p8
 
 # debug
 npm-debug.log*
