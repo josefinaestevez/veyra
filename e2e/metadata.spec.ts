@@ -237,13 +237,13 @@ async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
   return blocks.map((block) => JSON.parse(block));
 }
 
-test("the home page describes the site as a WebSite, in each language", async ({ page }) => {
+test("the home page describes the site as a WebSite and an Organization, in each language", async ({ page }) => {
   for (const [path, language] of [
     ["/", "en"],
     ["/es", "es"],
   ]) {
     await page.goto(path);
-    const [site, ...rest] = await jsonLd(page);
+    const [site, organization, ...rest] = await jsonLd(page);
     expect(rest).toEqual([]);
     expect(site).toMatchObject({
       "@context": "https://schema.org",
@@ -251,9 +251,9 @@ test("the home page describes the site as a WebSite, in each language", async ({
       name: "Lucero Tarot",
       alternateName: ["Lucero"],
       inLanguage: language,
-      publisher: { "@type": "Organization", name: "Lucero Tarot" },
     });
-    expect(new URL((site.publisher as { logo: string }).logo).pathname).toBe("/icons/icon-512.png");
+    expect(organization).toMatchObject({ "@type": "Organization", name: "Lucero Tarot" });
+    expect(new URL(organization.logo as string).pathname).toBe("/icons/icon-512.png");
     expect(pathOf(site.url as string), path).toBe(path);
   }
 });
@@ -265,7 +265,10 @@ test("a lesson has Article and breadcrumb data with localized URLs", async ({ pa
   expect(data[0]).toMatchObject({ headline: "What tarot is, and isn't", inLanguage: "en" });
   expect(pathOf(data[0].url as string)).toBe("/learn/what-tarot-is");
   expect(pathOf(data[0].mainEntityOfPage as string)).toBe("/learn/what-tarot-is");
-  expect(new URL(data[0].image as string).pathname).toBe("/opengraph-image");
+  expect((data[0].image as string[]).map((url) => new URL(url).pathname)).toEqual([
+    "/opengraph-image",
+    "/icons/icon-512.png",
+  ]);
   let items = data[1].itemListElement as { position: number; name: string; item: string }[];
   expect(items.map((i) => i.position)).toEqual([1, 2, 3]);
   expect(items.map((i) => pathOf(i.item))).toEqual(["/", "/learn", "/learn/what-tarot-is"]);

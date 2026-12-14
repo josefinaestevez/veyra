@@ -58,7 +58,7 @@ The only audit under 0.9 is Total Blocking Time (0.70 on `/cards`, 0.85–0.87 e
 
 ### S1. Share image URL not re-versioned after the rename
 
-**Problem**: every page points `og:image` and `twitter:image` at `/opengraph-image?v=1` (`SHARE_IMAGE_VERSION = "1"`, `src/lib/alternates.ts:27`). The comment above it says to change the version whenever the picture changes; the rename to Lucero (#264) replaced the picture but kept `1`.
+**Problem**: every page points `og:image` and `twitter:image` at `/opengraph-image?v=1` (`SHARE_IMAGE_VERSION = "1"`, `src/lib/alternates.ts:16`). The comment above it says to change the version whenever the picture changes; the rename to Lucero (#264) replaced the picture but kept `1`.
 
 **Why it matters**: Facebook, LinkedIn, Slack, WhatsApp and X cache share images by URL. Anyone who shared or previewed a link before today (the portfolio link included) keeps seeing the old Veyra card until those caches expire, which can take weeks.
 
@@ -93,7 +93,7 @@ Add both pages to the `noindex` checks in `e2e/metadata.spec.ts`.
 
 **Problem**: the home page JSON-LD (`src/app/page.tsx:22`) has `name` but no `alternateName`, and nothing ties the site to a logo.
 
-**Why it matters**: Google picks the site name shown above results from the home page's `WebSite` data, with `alternateName` as a fallback; on a host called `veyra-one`, with the old name still in its index, the hints decide whether results say "Lucero Tarot" or "Veyra". A publisher with a logo is also what Google uses for the brand image.
+**Why it matters**: Google picks the site name shown above results from the home page's `WebSite` data, with `alternateName` as a fallback; on a host called `veyra-one`, with the old name still in its index, the hints decide whether results say "Lucero Tarot" or "Veyra". A top-level `Organization` with a logo is what Google uses for the brand image.
 
 **Fix**:
 
@@ -106,12 +106,14 @@ Add both pages to the `noindex` checks in `e2e/metadata.spec.ts`.
   url: absoluteUrl("/", language),
   inLanguage: language,
   description: siteMeta.description,
-  publisher: {
-    "@type": "Organization",
-    name: "Lucero Tarot",
-    url: BASE_URL,
-    logo: `${BASE_URL}/icons/icon-512.png`,
-  },
+}
+// and, as its own top-level block, where Google looks for a logo:
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Lucero Tarot",
+  url: BASE_URL,
+  logo: `${BASE_URL}/icons/icon-512.png`,
 }
 ```
 
@@ -121,10 +123,10 @@ Add both pages to the `noindex` checks in `e2e/metadata.spec.ts`.
 
 **Why it matters**: `image` is one of Google's recommended Article properties; without it the lesson can't show a thumbnail in results that use one.
 
-**Fix**: reuse the share image, absolute:
+**Fix**: the share image, plus the square icon, since Google prefers 16:9, 4:3 or 1:1:
 
 ```ts
-image: new URL(SHARE_IMAGE.url, BASE_URL).href,
+image: [new URL(SHARE_IMAGE.url, BASE_URL).href, `${BASE_URL}/icons/icon-512.png`],
 ```
 
 ### S5. Search Console steps missing from the domain move

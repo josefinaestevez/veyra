@@ -30,12 +30,16 @@ export default async function Home() {
           url: absoluteUrl("/", language),
           inLanguage: language,
           description: siteMeta.description,
-          publisher: {
-            "@type": "Organization",
-            name: "Lucero Tarot",
-            url: BASE_URL,
-            logo: `${BASE_URL}/icons/icon-512.png`,
-          },
+        }}
+      />
+      {/* Top level, where Google looks for the brand's logo (#268). */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Lucero Tarot",
+          url: BASE_URL,
+          logo: `${BASE_URL}/icons/icon-512.png`,
         }}
       />
       <HomeContent />
