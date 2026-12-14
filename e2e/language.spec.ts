@@ -19,7 +19,7 @@ test.describe("Spanish pages live under /es, before any script runs", () => {
     await page.goto("/es");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
     await expect(page).toHaveTitle(SPANISH_TITLE);
-    await expect(page.getByRole("link", { name: "Iniciar lectura" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Empezar una lectura" }).first()).toBeVisible();
   });
 
   test("card pages are translated on the server", async ({ page }) => {
@@ -64,7 +64,7 @@ test.describe("/es pages", () => {
 
   test("the header, home and footer links stay in Spanish", async ({ page }) => {
     await page.goto("/es");
-    await page.getByRole("link", { name: "Iniciar lectura" }).first().click();
+    await page.getByRole("link", { name: "Empezar una lectura" }).first().click();
     await expect(page).toHaveURL(/\/es\/reading$/);
     await page.getByRole("contentinfo").getByRole("link", { name: "Feedback" }).click();
     await expect(page).toHaveURL(/\/es\/feedback$/);

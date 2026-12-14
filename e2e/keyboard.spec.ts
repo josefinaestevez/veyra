@@ -89,11 +89,13 @@ test("a daily card is turned over before Get my reading can take focus", async (
 test("face-down cards are labelled in Spanish", async ({ page }) => {
   await page.goto("/");
   await switchLanguage(page, "es");
-  await page.getByRole("link", { name: "Iniciar lectura" }).click();
+  await page.getByRole("link", { name: "Empezar una lectura" }).click();
   await startOpenReading(page);
   await page.getByRole("button", { name: "Comenzar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Carta 1 de 3" })).toBeFocused();
-  await expect(page.getByRole("button", { name: "La Raíz: carta boca abajo, pulsa para revelarla" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "La Raíz: carta boca abajo, pulsa para darle la vuelta" })
+  ).toBeVisible();
 });
 
 test("the sign-in window is a keyboard-accessible modal dialog", async ({ page }) => {

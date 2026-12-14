@@ -44,8 +44,8 @@ You must respond with valid JSON only, matching this exact structure:
 
 Field guidance:
 - "title": a short evocative title for the reading
-- "summary": 1-2 sentences summarizing the overall energy of the reading
-- "position_labels": one short label (2-4 words) per card, in the order given — choose labels that genuinely reflect the energy or role of each card in this specific reading. For several cards, choose labels that form a narrative arc — do NOT default to "Past / Present / Future" unless they truly fit. Examples: "The Root / The Tension / The Invitation"; "What Was / What Pulls / What Opens".
+- "summary": 1-2 sentences summarizing the overall theme of the reading
+- "position_labels": one short label (2-4 words) per card, in the order given — choose labels that genuinely reflect the theme or role of each card in this specific reading. For several cards, choose labels that form a narrative arc — do NOT default to "Past / Present / Future" unless they truly fit. Examples: "The Root / The Tension / The Invitation"; "What Was / What Pulls / What Opens".
 - "interpretations": one object per card, in the same order as position_labels
   - "short": 1 sentence capturing the card's core message — shown by default
   - "long": a full paragraph with deeper reflection — revealed when the user asks for more
@@ -57,7 +57,7 @@ Field guidance:
 Use plain, elegant language. Be specific enough to feel personal. Keep it concise. Return JSON only — no markdown, no code fences, no explanation.`;
 
 const SPANISH =
-  "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted). Use Spanish from Spain, not Latin American forms. Do not assume the reader's gender: prefer phrasing like 'cuando quieras' over 'cuando estés listo', and avoid gendered adjectives for the reader. Name the cards with the Spanish names given below, as written there, and the suits as Bastos, Copas, Espadas and Oros, never in English.\n\n";
+  "IMPORTANT: Respond entirely in Spanish from Spain (español de España). Every field in the JSON must be written in Spanish. Address the user as tú (never vos or usted). Use Spanish from Spain, not Latin American forms. Do not assume the reader's gender: prefer phrasing like 'cuando quieras' over 'cuando estés listo', and avoid gendered adjectives for the reader. Name the cards with the Spanish names given below, as written there, and the suits as Bastos, Copas, Espadas and Oros, never in English. Write natural Spanish, not a translation from English. Invite rather than state: 'Esta carta pregunta…', never 'Esta carta significa que…'. Avoid mystical words such as 'energía', 'manifestar', 'destino', 'universo' or 'vibración' (except 'energía' when describing the suit of Bastos). Use Spanish punctuation: always open questions with '¿'. Do not use English-style long dashes (—); use commas, colons or full stops instead. For what has just happened, use the present perfect ('has sacado', not 'sacaste').\n\n";
 
 /** What each reading type is for, and how many labels and interpretations to return. */
 const SPREAD_NOTES: Record<ReadingType, string> = {
@@ -75,7 +75,7 @@ const SPREAD_NOTES: Record<ReadingType, string> = {
 - OTHERS: the people and circumstances around the user.
 - ADVICE: an approach worth trying.
 - DIRECTION: the direction the current pattern points to, as something to reflect on now. Describe a pattern and a choice, never a prediction or what will happen.
-Keep the summary to the overall energy, and connect the cards in "together". Keep each "long" interpretation to 3 or 4 sentences. Respond with exactly 7 position_labels and 7 interpretations.`,
+Keep the summary to the overall theme, and connect the cards in "together". Keep each "long" interpretation to 3 or 4 sentences. Respond with exactly 7 position_labels and 7 interpretations.`,
 };
 
 const SUIT_NAMES: Record<Suit, string> = { wands: "Wands", cups: "Cups", swords: "Swords", pentacles: "Pentacles" };
