@@ -22,6 +22,7 @@ const UI = {
     back: "← Reading types",
     drawMyCards: "Draw my cards",
     getReading: "Get my reading",
+    oneCardConfirm: "This is your card. When you're ready, receive your reading.",
     begin: "Begin",
     turnOver: "Turn over",
     nextCard: "Next card",
@@ -56,6 +57,7 @@ const UI = {
     back: "← Tipos de lectura",
     drawMyCards: "Sacar mis cartas",
     getReading: "Obtener mi lectura",
+    oneCardConfirm: "Esta es tu carta. Cuando quieras, recibe tu lectura.",
     begin: "Comenzar",
     turnOver: "Dar la vuelta",
     nextCard: "Siguiente carta",
@@ -119,6 +121,8 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language,
 
   if (cardCount === 1) {
     await revealAllCards(page, cardCount);
+    // Faded in once the card is turned: opacity 0 still counts as visible.
+    await expect(page.getByText(ui.oneCardConfirm).locator("..")).toHaveCSS("opacity", "1");
     await page.getByRole("button", { name: ui.getReading }).click();
   }
 
@@ -228,6 +232,18 @@ for (const language of ["en", "es"] as const) {
       const request = await revealAndRead(page, gemini, language, 1);
       expect(request.readingType).toBe("daily");
       expect(request.intention).toBeNull();
+    });
+
+    test("on a phone, the question step starts at the top, back link in view", async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await startReading(page, language);
+      // Scrolled down the menu, as when reaching its last type on a phone.
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+      await chooseType(page, language, "deeper");
+      const back = page.getByRole("button", { name: UI[language].back });
+      await expect(back).toBeVisible();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     });
 
     test("big picture: three Major Arcana, with a question", async ({ page, gemini }) => {

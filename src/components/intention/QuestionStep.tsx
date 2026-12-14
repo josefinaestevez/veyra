@@ -24,8 +24,13 @@ export function QuestionStep({ type, value, onChange, onSubmit, onBack }: Questi
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // The menu button that was pressed is gone: start keyboard and screen reader users here.
-  useEffect(() => headingRef.current?.focus(), []);
+  // The menu button that was pressed is gone: start keyboard and screen reader users here,
+  // at the top of the page. The menu may have been scrolled, and focusing the heading alone
+  // would leave the back link under the sticky header on a phone (#261).
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
   const { label, desc } = t.intention.types[type];
 
   /** Puts a starter in front of what is typed, never over it, with the caret after the starter. */
