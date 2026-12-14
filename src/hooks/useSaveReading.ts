@@ -53,7 +53,7 @@ interface UseSaveReadingOptions {
 /**
  * Saving a reading to the journal, for the page that shows it: the request,
  * the sign-in window when signed out, and keeping the reading across a
- * sign-in that leaves the page (Google, or an email confirmation link) so it
+ * sign-in that leaves the page (Google, Apple, or an email confirmation link) so it
  * is saved on return. Also syncs with other tabs and moves focus to the saved
  * message. `abandon` drops all of that when the reading goes away.
  */
@@ -66,7 +66,7 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
   const { t } = useLanguage();
   // Set when the reader pressed Save to journal (directly or through the
   // sign-in window), so the saved message can take focus from the removed
-  // button. Not set for the automatic save after Google sign-in.
+  // button. Not set for the automatic save after Google or Apple sign-in.
   const focusSavedRef = useRef(false);
   const saveRequest = useCallback(
     (): SaveReadingRequest => ({
@@ -204,7 +204,7 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
     cancelPendingSave.current?.();
     cancelPendingSave.current = openAuthModal(saveReading, {
       view,
-      // Sign-in that leaves the page (Google, or the email confirmation link,
+      // Sign-in that leaves the page (Google, Apple, or the email confirmation link,
       // which opens in a new tab): keep the reading to save it on return, and
       // come back through a URL carrying the one-time code that unlocks it.
       keepForReturn: (via) => {
@@ -216,7 +216,7 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
             now: Date.now(),
             nonce,
             ttlMs: via === "oauth" ? OAUTH_PENDING_TTL_MS : EMAIL_PENDING_TTL_MS,
-            // Google: whoever comes back signed in. Email: only the new account, once known.
+            // Google or Apple: whoever comes back signed in. Email: only the new account, once known.
             anyUser: via === "oauth",
           });
         if (!storage || !stored) return;

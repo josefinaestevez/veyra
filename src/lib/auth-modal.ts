@@ -10,7 +10,7 @@
  * cancel function for the caller to run when it goes away (e.g. the reading is
  * reset), and signing out cancels it too.
  *
- * A callback cannot survive leaving the page: Google sign-in redirects away,
+ * A callback cannot survive leaving the page: Google and Apple sign-in redirect away,
  * and an email sign-up finishes wherever the confirmation link is opened. The
  * caller can pass `keepForReturn` to store what the callback needs; the window
  * calls it right before either, and it returns the path to come back to (e.g.

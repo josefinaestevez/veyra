@@ -15,7 +15,7 @@ saved-readings journal and its row-level security, the API routes, and handling 
 
 Out of scope: denial-of-service and volume testing (the AI quota is deliberately small, see
 [`docs/ai-quota.md`](docs/ai-quota.md)), social engineering, and vulnerabilities in third-party services
-(Supabase, Vercel, Google, Resend), which should be reported to them.
+(Supabase, Vercel, Google, Apple, Resend), which should be reported to them.
 
 ## Secrets
 
