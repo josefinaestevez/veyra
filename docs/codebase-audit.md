@@ -58,10 +58,10 @@ Checked and not a finding:
 -- used by the e2e fixtures and by account deletion's cascade.
 revoke all on table public.readings from anon, authenticated, service_role;
 grant select, insert, delete on table public.readings to authenticated;
-grant select, insert, delete on table public.readings to service_role;
+grant select, insert, update, delete on table public.readings to service_role;
 ```
 
-Check first that nothing updates a reading (`grep -rn "from(\"readings\")" src e2e`: only select, insert and delete today). The cascade from `auth.users` runs as the table owner, so it doesn't need `service_role` grants; the e2e fixtures do.
+The app only selects, inserts and deletes readings; one e2e fixture updates a row with the service role, which keeps `UPDATE`. The cascade from `auth.users` runs as the table owner, so it doesn't need `service_role` grants.
 
 ### F2. A Supabase Auth outage reads as "signed out"
 

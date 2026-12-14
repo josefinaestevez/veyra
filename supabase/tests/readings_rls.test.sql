@@ -61,8 +61,8 @@ select is(
   (select string_agg(privilege_type, ',' order by privilege_type)
      from information_schema.role_table_grants
      where table_schema = 'public' and table_name = 'readings' and grantee = 'service_role'),
-  'DELETE,INSERT,SELECT',
-  'service_role (e2e fixtures) can select, insert and delete readings, and nothing else'
+  'DELETE,INSERT,SELECT,UPDATE',
+  'service_role (e2e fixtures) can select, insert, update and delete readings, and nothing else'
 );
 select is_empty(
   $$ select privilege_type from information_schema.role_table_grants
