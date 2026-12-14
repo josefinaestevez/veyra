@@ -1,6 +1,6 @@
 # Codebase audit: Veyra
 
-2026-12-14, `main` at `f13aead` (line numbers refer to that commit). Analysis only. Replaces the 2026-12-10 report, whose findings (#214–#219) are all closed. This pass focuses on what shipped since and had no review yet: reading types and the step-by-step reading (#230–#243), the course's later phases and rewards (#228, #238, #244), account deletion with the Supabase secret key (#247), Sign in with Apple (#249) and the template sync (#252). The rest of the app was re-read for regressions only. The hosted database was checked too (grants, policies, Supabase's security and performance advisors), read-only.
+2026-12-14, `main` at `f13aead` (line numbers refer to that commit). Analysis only. Replaces the 2026-12-10 report, whose findings (#214–#219) are all closed. This pass focuses on what shipped since and had no review yet: reading types and the step-by-step reading (#230–#243), the course's later phases and rewards (#228, #238, #244), account deletion with the Supabase secret key (#247), Sign in with Apple (#249) and the template sync (#252). The rest of the app was re-read for regressions only. Findings are filed as P2 issues #254–#258. The hosted database was checked too (grants, policies, Supabase's security and performance advisors), read-only.
 
 Open issues not repeated here: #248 (revoke Apple tokens when an account is deleted), #251 (Apple set-up), #250 (rename to Lucero), #227, #223 and #7.
 
@@ -20,11 +20,11 @@ An interviewer would notice:
 
 | ID  | Issue | Area                | Finding                                                                                                      | Location                                                                                               | Severity | Effort |
 | --- | ----- | ------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | -------- | ------ |
-| F1  |       | Security (database) | `readings` grants every privilege to `anon` and `authenticated`, including `TRUNCATE` and `UPDATE`             | `supabase/migrations/20260320171408_create_readings_table.sql`; compare `20261212090000_lesson_progress_grants.sql` | Med      | S      |
-| F2  |       | Error handling      | API routes answer 401 when Supabase Auth can't answer, and the browser signs the reader out on a 401           | `src/app/api/*/route.ts` (7 handlers, e.g. `account/route.ts:24`); `LessonProgressProvider.tsx:68`, `:110`; `PracticeRhythm.tsx:27`; `DeleteAccount.tsx:36` | Med      | S      |
-| F3  |       | UX                  | Browser Back during a step-by-step reading leaves the reading instead of going back a card                     | `src/components/reading/ReadingFlow.tsx:77-100`; `src/hooks/useLeaveWarning.ts:8`                       | Med      | M      |
-| F4  |       | Security (structure) | The secret-key client has no `server-only` guard                                                             | `src/lib/supabase/admin.ts:1`                                                                           | Low      | S      |
-| F5  |       | Security (config)   | Supabase's leaked-password check is off                                                                       | Supabase dashboard, Authentication → Passwords; `docs/supabase-auth.md`                                | Low      | S      |
+| F1  | #254 | Security (database) | `readings` grants every privilege to `anon` and `authenticated`, including `TRUNCATE` and `UPDATE`             | `supabase/migrations/20260320171408_create_readings_table.sql`; compare `20261212090000_lesson_progress_grants.sql` | Med      | S      |
+| F2  | #255 | Error handling      | API routes answer 401 when Supabase Auth can't answer, and the browser signs the reader out on a 401           | `src/app/api/*/route.ts` (7 handlers, e.g. `account/route.ts:24`); `LessonProgressProvider.tsx:68`, `:110`; `PracticeRhythm.tsx:27`; `DeleteAccount.tsx:36` | Med      | S      |
+| F3  | #256 | UX                  | Browser Back during a step-by-step reading leaves the reading instead of going back a card                     | `src/components/reading/ReadingFlow.tsx:77-100`; `src/hooks/useLeaveWarning.ts:8`                       | Med      | M      |
+| F4  | #257 | Security (structure) | The secret-key client has no `server-only` guard                                                             | `src/lib/supabase/admin.ts:1`                                                                           | Low      | S      |
+| F5  | #258 | Security (config)   | Supabase's leaked-password check is off                                                                       | Supabase dashboard, Authentication → Passwords; `docs/supabase-auth.md`                                | Low      | S      |
 
 Checked and not a finding:
 
