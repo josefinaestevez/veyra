@@ -35,7 +35,7 @@ export default function GlobalError({ error, reset, unstable_retry }: GlobalErro
   return (
     <html lang={language} className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <title>{`${t.title} · Veyra`}</title>
+        <title>{`${t.title} · Lucero Tarot`}</title>
         <main className="max-w-2xl mx-auto px-6 py-16">
           <ErrorContent
             title={t.title}

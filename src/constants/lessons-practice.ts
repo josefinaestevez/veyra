@@ -14,7 +14,7 @@ export const PRACTICE_LESSONS: Lesson[] = [
         {
           heading: "Four kinds of reading",
           paragraphs: [
-            "Veyra offers four readings. They differ in how many cards you draw and which cards can come up. None is better than the others: each one fits a different moment.",
+            "Lucero offers four readings. They differ in how many cards you draw and which cards can come up. None is better than the others: each one fits a different moment.",
           ],
         },
         {
@@ -57,7 +57,7 @@ export const PRACTICE_LESSONS: Lesson[] = [
         {
           heading: "Cuatro tipos de lectura",
           paragraphs: [
-            "Veyra ofrece cuatro lecturas. Cambian en cuántas cartas sacas y qué cartas pueden salir. Ninguna es mejor que las demás: cada una encaja con un momento distinto.",
+            "Lucero ofrece cuatro lecturas. Cambian en cuántas cartas sacas y qué cartas pueden salir. Ninguna es mejor que las demás: cada una encaja con un momento distinto.",
           ],
         },
         {
@@ -197,7 +197,7 @@ export const PRACTICE_LESSONS: Lesson[] = [
           heading: "Look at the whole spread first",
           paragraphs: [
             "Before reading card by card, look at all of them together. The mix often says something on its own.",
-            "Veyra counts this for you too: how many Major Arcana came up, and which suits. The interpretation of your reading takes it into account.",
+            "Lucero counts this for you too: how many Major Arcana came up, and which suits. The interpretation of your reading takes it into account.",
           ],
         },
         {
@@ -241,7 +241,7 @@ export const PRACTICE_LESSONS: Lesson[] = [
           heading: "Mira primero la tirada entera",
           paragraphs: [
             "Antes de leer carta por carta, míralas todas juntas. La mezcla a menudo dice algo por sí sola.",
-            "Veyra también lo cuenta por ti: cuántos Arcanos Mayores han salido y de qué palos. La interpretación de tu lectura lo tiene en cuenta.",
+            "Lucero también lo cuenta por ti: cuántos Arcanos Mayores han salido y de qué palos. La interpretación de tu lectura lo tiene en cuenta.",
           ],
         },
         {

@@ -342,9 +342,8 @@ export interface Translations {
 export const translations: Record<Language, Translations> = {
   en: {
     siteMeta: {
-      title: "Veyra — Tarot for self-reflection",
-      description:
-        "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
+      title: "Lucero Tarot — Tarot for reflection",
+      description: "Pull a card, think it through, write it down. Tarot for self-knowledge, not fortune-telling.",
     },
     feedback: {
       title: "Share your thoughts",
@@ -384,10 +383,10 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Reading what's present\u2026",
       loadingSubtext: "This may take a few seconds",
       errorMessage: "We couldn't get your reading. Please try again.",
-      busyMessage: "Veyra is resting for a moment — too many readings right now. Please try again in a minute.",
+      busyMessage: "The star is resting for a moment: many people are reading right now. Try again in a minute.",
       limitMessage:
         "You've asked for several readings in a short time. Wait a minute and try again; if it still doesn't work, try again in 24 hours.",
-      timeoutMessage: "Veyra took too long to answer. Please try again.",
+      timeoutMessage: "Lucero took too long to answer. Please try again.",
       tryAgain: "Try again",
     },
     positions: {
@@ -449,7 +448,7 @@ export const translations: Record<Language, Translations> = {
     cardReveal: {
       faceDown: "face-down card, press to reveal",
     },
-    supportLink: "Support Veyra",
+    supportLink: "Support Lucero",
     opensInNewTab: "(opens in a new tab)",
     privacy: {
       footerLink: "Privacy",
@@ -457,21 +456,21 @@ export const translations: Record<Language, Translations> = {
       signUpNoteLink: "privacy note",
       title: "Privacy",
       intro:
-        "Veyra is a tarot app for self-reflection. This page explains in plain words what it collects, where it goes and what it does not do.",
-      backToApp: "Back to Veyra",
+        "Lucero Tarot is a tarot app for self-reflection. This page explains in plain words what it collects, where it goes and what it does not do.",
+      backToApp: "Back to Lucero",
       sections: [
         {
           heading: "Your intention and the reading",
           paragraphs: [
             "To create a reading, the intention you type (or pick) and the cards drawn are sent to Google Gemini, which writes the interpretation. On the free tier we use, Google may use prompts and responses to improve its products, and human reviewers may read them. Please do not enter sensitive personal details.",
-            "If you are not signed in, your reading is not stored by Veyra. It disappears when you leave the page.",
+            "If you are not signed in, your reading is not stored by Lucero. It disappears when you leave the page.",
           ],
         },
         {
           heading: "Your account and your journal",
           paragraphs: [
             "If you create an account, we keep your email and password (or your Google or Apple sign-in) with Supabase, which handles authentication. We never see your password in plain text.",
-            "If you sign in with Apple, Apple shares your email with us, and you can choose Hide My Email so that we get a private address that forwards to yours. The first time, Apple also asks whether to share your name; Supabase keeps it with your sign-in, but Veyra doesn't use or show it. You can stop using Sign in with Apple with Veyra from your Apple Account settings.",
+            "If you sign in with Apple, Apple shares your email with us, and you can choose Hide My Email so that we get a private address that forwards to yours. The first time, Apple also asks whether to share your name; Supabase keeps it with your sign-in, but Lucero doesn't use or show it. You can stop using Sign in with Apple with Lucero from your Apple Account settings.",
             "If you save a reading, its intention text, cards and interpretation are stored in Supabase and tied to your account. Access rules in the database let only you read them. You can delete any reading from your journal at any time.",
             "You can also delete your whole account from the foot of your journal. That removes your sign-in, every saved reading and your course progress from the database straight away, and it can’t be undone. Copies in Supabase’s backups are deleted as those backups expire.",
           ],
@@ -479,26 +478,26 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Feedback",
           paragraphs: [
-            "If you send feedback, your message and the email you chose to add (it is optional) are emailed to us through Resend. They are not stored in Veyra's database.",
+            "If you send feedback, your message and the email you chose to add (it is optional) are emailed to us through Resend. They are not stored in Lucero's database.",
           ],
         },
         {
           heading: "Browser storage",
           paragraphs: [
             "Your language choice is kept in a small cookie (veyra-language, one year) so the page can load in your language. While you sign in or confirm your email, a reading you have not yet saved is kept in your browser for up to an hour and removed once saved. When you are signed in, Supabase keeps your session in a cookie so you stay signed in.",
-            "Veyra sets no advertising or tracking cookies.",
+            "Lucero sets no advertising or tracking cookies.",
           ],
         },
         {
           heading: "Analytics",
           paragraphs: [
-            "Veyra uses Vercel Web Analytics to count visits and pages. It is cookieless and does not follow you across sites or build a profile of you.",
+            "Lucero uses Vercel Web Analytics to count visits and pages. It is cookieless and does not follow you across sites or build a profile of you.",
           ],
         },
         {
           heading: "Where data lives",
           paragraphs: [
-            "The app is hosted on Vercel and its data is in Supabase. The code of Veyra is public; user data is not.",
+            "The app is hosted on Vercel and its data is in Supabase. The code of Lucero is public; user data is not.",
             "To prevent abuse, a code derived from your IP address (not the address itself) is kept for up to a day in Upstash to count recent requests.",
           ],
         },
@@ -513,11 +512,14 @@ export const translations: Record<Language, Translations> = {
       journalEntry: { title: "Journal entry", description: "A saved tarot reading from your journal." },
       privacy: {
         title: "Privacy",
-        description: "What Veyra collects, where it goes and what it does not do with your data.",
+        description: "What Lucero collects, where it goes and what it does not do with your data.",
       },
-      feedback: { title: "Feedback", description: "Report a bug, suggest an idea, or tell us how Veyra feels to use." },
-      resetPassword: { title: "Reset password", description: "Choose a new password for your Veyra account." },
-      signIn: { title: "Sign in", description: "Sign in to Veyra to see your journal." },
+      feedback: {
+        title: "Feedback",
+        description: "Report a bug, suggest an idea, or tell us how Lucero feels to use.",
+      },
+      resetPassword: { title: "Reset password", description: "Choose a new password for your Lucero account." },
+      signIn: { title: "Sign in", description: "Sign in to Lucero to see your journal." },
       notFound: { title: "Page not found" },
       cardNotFound: { title: "Card not found" },
       lessonNotFound: { title: "Lesson not found" },
@@ -569,7 +571,7 @@ export const translations: Record<Language, Translations> = {
       requestNewLink: "Send a new link",
     },
     header: {
-      homeLabel: "Veyra — return to home",
+      homeLabel: "Lucero Tarot — return to home",
       journal: "Journal",
       signIn: "Sign in",
       signOut: "Sign out",
@@ -722,9 +724,8 @@ export const translations: Record<Language, Translations> = {
   },
   es: {
     siteMeta: {
-      title: "Veyra — Tarot para la autorreflexión",
-      description:
-        "Una tirada de tarot de 3 cartas para explorar tus emociones, patrones y posibilidades actuales. No es adivinación: es autoconocimiento.",
+      title: "Lucero Tarot — Tarot para reflexionar",
+      description: "Saca una carta, piénsalo, escríbelo. Tarot para conocerte, no para adivinar.",
     },
     feedback: {
       title: "Comparte tu opinión",
@@ -764,11 +765,10 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Leyendo lo que está presente\u2026",
       loadingSubtext: "Esto puede tardar unos segundos",
       errorMessage: "No hemos podido obtener tu lectura. Inténtalo de nuevo.",
-      busyMessage:
-        "Veyra está descansando un momento — hay demasiadas lecturas ahora. Por favor, inténtalo de nuevo en un minuto.",
+      busyMessage: "El lucero descansa un momento: hay mucha gente leyendo ahora. Vuelve a intentarlo en un minuto.",
       limitMessage:
         "Has pedido varias lecturas en poco tiempo. Espera un minuto e inténtalo de nuevo; si sigue sin funcionar, vuelve a intentarlo en 24 horas.",
-      timeoutMessage: "Veyra ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",
+      timeoutMessage: "Lucero ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",
       tryAgain: "Intentar de nuevo",
     },
     positions: {
@@ -830,7 +830,7 @@ export const translations: Record<Language, Translations> = {
     cardReveal: {
       faceDown: "carta boca abajo, pulsa para revelarla",
     },
-    supportLink: "Apoya Veyra",
+    supportLink: "Apoya Lucero",
     opensInNewTab: "(se abre en una pestaña nueva)",
     privacy: {
       footerLink: "Privacidad",
@@ -838,21 +838,21 @@ export const translations: Record<Language, Translations> = {
       signUpNoteLink: "nota de privacidad",
       title: "Privacidad",
       intro:
-        "Veyra es una aplicación de tarot para la autorreflexión. Esta página explica con palabras sencillas qué datos recoge, adónde van y qué no hace.",
-      backToApp: "Volver a Veyra",
+        "Lucero Tarot es una aplicación de tarot para la autorreflexión. Esta página explica con palabras sencillas qué datos recoge, adónde van y qué no hace.",
+      backToApp: "Volver a Lucero",
       sections: [
         {
           heading: "Tu intención y la lectura",
           paragraphs: [
             "Para crear una lectura, la intención que escribes (o eliges) y las cartas sacadas se envían a Google Gemini, que redacta la interpretación. En el plan gratuito que usamos, Google puede utilizar las consultas y respuestas para mejorar sus productos, y personas revisoras pueden leerlas. Por favor, no escribas datos personales sensibles.",
-            "Si no has iniciado sesión, Veyra no guarda tu lectura. Desaparece al salir de la página.",
+            "Si no has iniciado sesión, Lucero no guarda tu lectura. Desaparece al salir de la página.",
           ],
         },
         {
           heading: "Tu cuenta y tu diario",
           paragraphs: [
             "Si creas una cuenta, guardamos tu correo y tu contraseña (o tu acceso con Google o Apple) en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
-            "Si inicias sesión con Apple, Apple nos comparte tu correo, y puedes elegir Ocultar mi correo para que recibamos una dirección privada que reenvía al tuyo. La primera vez, Apple también te pregunta si quieres compartir tu nombre; Supabase lo guarda con tu acceso, pero Veyra no lo usa ni lo muestra. Puedes dejar de usar Iniciar sesión con Apple en Veyra desde los ajustes de tu cuenta de Apple.",
+            "Si inicias sesión con Apple, Apple nos comparte tu correo, y puedes elegir Ocultar mi correo para que recibamos una dirección privada que reenvía al tuyo. La primera vez, Apple también te pregunta si quieres compartir tu nombre; Supabase lo guarda con tu acceso, pero Lucero no lo usa ni lo muestra. Puedes dejar de usar Iniciar sesión con Apple en Lucero desde los ajustes de tu cuenta de Apple.",
             "Si guardas una lectura, el texto de la intención, las cartas y la interpretación se almacenan en Supabase, asociados a tu cuenta. Las reglas de acceso de la base de datos permiten que solo tú puedas leerlas. Puedes eliminar cualquier lectura de tu diario cuando quieras.",
             "También puedes eliminar tu cuenta entera desde el final de tu diario. Eso borra de la base de datos tu acceso, todas las lecturas guardadas y tu progreso en el curso al momento, y no se puede deshacer. Las copias en los respaldos de Supabase se borran cuando esos respaldos caducan.",
           ],
@@ -860,26 +860,26 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Comentarios",
           paragraphs: [
-            "Si nos envías comentarios, tu mensaje y el correo que decidas añadir (es opcional) nos llegan por email a través de Resend. No se guardan en la base de datos de Veyra.",
+            "Si nos envías comentarios, tu mensaje y el correo que decidas añadir (es opcional) nos llegan por email a través de Resend. No se guardan en la base de datos de Lucero.",
           ],
         },
         {
           heading: "Almacenamiento en el navegador",
           paragraphs: [
             "Tu idioma se guarda en una cookie pequeña (veyra-language, un año) para que la página cargue en tu idioma. Mientras inicias sesión o confirmas tu correo, una lectura que aún no has guardado se conserva en tu navegador hasta una hora y se borra al guardarla. Con la sesión iniciada, Supabase guarda tu sesión en una cookie para que no tengas que iniciar sesión cada vez.",
-            "Veyra no usa cookies de publicidad ni de seguimiento.",
+            "Lucero no usa cookies de publicidad ni de seguimiento.",
           ],
         },
         {
           heading: "Analítica",
           paragraphs: [
-            "Veyra usa Vercel Web Analytics para contar visitas y páginas. No usa cookies y no te sigue entre sitios web ni crea un perfil tuyo.",
+            "Lucero usa Vercel Web Analytics para contar visitas y páginas. No usa cookies y no te sigue entre sitios web ni crea un perfil tuyo.",
           ],
         },
         {
           heading: "Dónde están los datos",
           paragraphs: [
-            "La aplicación está alojada en Vercel y sus datos están en Supabase. El código de Veyra es público; los datos de las personas usuarias no.",
+            "La aplicación está alojada en Vercel y sus datos están en Supabase. El código de Lucero es público; los datos de las personas usuarias no.",
             "Para evitar abusos, un código derivado de tu dirección IP (no la dirección en sí) se conserva hasta un día en Upstash para contar las peticiones recientes.",
           ],
         },
@@ -893,16 +893,16 @@ export const translations: Record<Language, Translations> = {
       },
       journal: { title: "Diario", description: "Tus lecturas de tarot guardadas." },
       journalEntry: { title: "Entrada del diario", description: "Una lectura de tarot guardada en tu diario." },
-      privacy: { title: "Privacidad", description: "Qué recoge Veyra, adónde va y qué no hace con tus datos." },
+      privacy: { title: "Privacidad", description: "Qué recoge Lucero, adónde va y qué no hace con tus datos." },
       feedback: {
         title: "Tu opinión",
-        description: "Informa de un error, propón una idea o cuéntanos qué te parece Veyra.",
+        description: "Informa de un error, propón una idea o cuéntanos qué te parece Lucero.",
       },
       resetPassword: {
         title: "Restablecer contraseña",
-        description: "Elige una contraseña nueva para tu cuenta de Veyra.",
+        description: "Elige una contraseña nueva para tu cuenta de Lucero.",
       },
-      signIn: { title: "Iniciar sesión", description: "Inicia sesión en Veyra para ver tu diario." },
+      signIn: { title: "Iniciar sesión", description: "Inicia sesión en Lucero para ver tu diario." },
       notFound: { title: "Página no encontrada" },
       cardNotFound: { title: "Carta no encontrada" },
       lessonNotFound: { title: "Lección no encontrada" },
@@ -954,7 +954,7 @@ export const translations: Record<Language, Translations> = {
       requestNewLink: "Pedir un enlace nuevo",
     },
     header: {
-      homeLabel: "Veyra — volver al inicio",
+      homeLabel: "Lucero Tarot — volver al inicio",
       journal: "Diario",
       signIn: "Iniciar sesión",
       signOut: "Cerrar sesión",

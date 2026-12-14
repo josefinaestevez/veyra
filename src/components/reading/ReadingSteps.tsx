@@ -62,7 +62,7 @@ export function StepsOpening({ reading, drawnCards, intention, onBegin, headingR
             <div
               key={card.id}
               className="h-20 w-12 rounded-md border border-arcana-accent/35"
-              style={{ background: "radial-gradient(ellipse at 30% 30%, #2a2040 0%, #0D0D0F 70%)" }}
+              style={{ background: "radial-gradient(ellipse at 30% 30%, #2B3350 0%, #0E1116 70%)" }}
             />
           ))}
         </div>

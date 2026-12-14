@@ -14,16 +14,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const { siteMeta } = translations[language];
   return {
     metadataBase: new URL(BASE_URL),
-    // Pages set their own title; the template adds the app name, e.g. "The Tarot · Veyra".
+    // Pages set their own title; the template adds the app name, e.g. "The Tarot · Lucero Tarot".
     // The default title and description, and the tarot pages' titles, follow the language; other page titles are English.
-    title: { default: siteMeta.title, template: "%s · Veyra" },
+    title: { default: siteMeta.title, template: "%s · Lucero Tarot" },
     description: siteMeta.description,
-    appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Veyra" },
+    appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Lucero Tarot" },
     openGraph: {
       title: siteMeta.title,
       description: siteMeta.description,
       locale: OG_LOCALES[language],
-      siteName: "Veyra",
+      siteName: "Lucero Tarot",
       type: "website",
     },
     twitter: { card: "summary_large_image", title: siteMeta.title, description: siteMeta.description },
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0D0D0F",
+  themeColor: "#0E1116",
 };
 
 export default async function RootLayout({

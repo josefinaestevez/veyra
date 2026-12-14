@@ -21,9 +21,9 @@ export async function sendFeedbackEmail(
   { type, message, email }: FeedbackRequest
 ): Promise<void> {
   const payload = {
-    from: "Veyra Feedback <onboarding@resend.dev>",
+    from: "Lucero Tarot Feedback <onboarding@resend.dev>",
     to,
-    subject: `[Veyra] ${TYPE_LABELS[type]}`,
+    subject: `[Lucero Tarot] ${TYPE_LABELS[type]}`,
     text: [`Type: ${TYPE_LABELS[type]}`, `From: ${email ?? "anonymous"}`, "", message].join("\n"),
   };
   const replyTo = email && isSafeReplyTo(email) ? email : undefined;

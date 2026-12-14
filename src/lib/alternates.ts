@@ -60,7 +60,7 @@ export function openGraphFor(
     description,
     url: absoluteUrl(path, language),
     locale: OG_LOCALES[language],
-    siteName: "Veyra",
+    siteName: "Lucero Tarot",
     type: "website",
     images: [SHARE_IMAGE],
   };

@@ -6,8 +6,8 @@ import { cardDescription } from "@/lib/cardDescriptions";
 
 const fool = getCard("the-fool")!;
 
-const SPANISH_TITLE = "Veyra — Tarot para la autorreflexión";
-const ENGLISH_TITLE = "Veyra — Tarot for self-reflection";
+const SPANISH_TITLE = "Lucero Tarot — Tarot para reflexionar";
+const ENGLISH_TITLE = "Lucero Tarot — Tarot for reflection";
 
 const languageCookie = async (context: BrowserContext) =>
   (await context.cookies()).find((cookie) => cookie.name === "veyra-language")?.value;
@@ -68,7 +68,10 @@ test.describe("/es pages", () => {
     await expect(page).toHaveURL(/\/es\/reading$/);
     await page.getByRole("contentinfo").getByRole("link", { name: "Feedback" }).click();
     await expect(page).toHaveURL(/\/es\/feedback$/);
-    await page.getByRole("banner").getByRole("link", { name: /Veyra/ }).click();
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: /Lucero/ })
+      .click();
     await expect(page).toHaveURL(/\/es$/);
   });
 
@@ -94,27 +97,27 @@ test.describe("the language switcher", () => {
     await switchLanguage(page, "es");
     await expect(page).toHaveURL(/\/es\/cards\?q=fool#top$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page).toHaveTitle(/Las cartas · Veyra$/);
+    await expect(page).toHaveTitle(/Las cartas · Lucero Tarot$/);
     expect(await languageCookie(context)).toBe("es");
 
     await switchLanguage(page, "en");
     await expect(page).toHaveURL(/\/cards\?q=fool#top$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page).toHaveTitle(/The cards · Veyra$/);
+    await expect(page).toHaveTitle(/The cards · Lucero Tarot$/);
     expect(await languageCookie(context)).toBe("en");
   });
 
   test("a card page follows a language switch, server text and client components together", async ({ page }) => {
     await page.goto("/es/cards/the-fool");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "es"));
-    await expect(page).toHaveTitle(`${cardName(fool, "es")} · Las cartas · Veyra`);
+    await expect(page).toHaveTitle(`${cardName(fool, "es")} · Las cartas · Lucero Tarot`);
     await switchLanguage(page, "en");
     await expect(page).toHaveURL(/\/cards\/the-fool$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(cardName(fool, "en"));
     await expect(page.getByText(cardDescription(fool).en)).toBeVisible();
     await expect(page.getByRole("img", { name: cardName(fool, "en") })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-    await expect(page).toHaveTitle(`${cardName(fool, "en")} · The cards · Veyra`);
+    await expect(page).toHaveTitle(`${cardName(fool, "en")} · The cards · Lucero Tarot`);
   });
 
   test("the back button after a switch renders the page in the language of its URL", async ({ page }) => {

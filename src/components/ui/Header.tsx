@@ -31,11 +31,13 @@ export function Header() {
         <>
           <span
             aria-hidden="true"
-            className="select-none text-lg text-arcana-accent/60 transition-colors group-hover:text-arcana-accent"
+            className="select-none text-lg text-arcana-parchment/60 transition-colors group-hover:text-arcana-parchment"
           >
             ✦
           </span>
-          Veyra
+          {/* Bone, like the star: the shared header turns the brand to the accent on hover. */}
+          <span className="text-arcana-parchment">Lucero</span>
+          <span className="font-sans text-[0.6rem] uppercase tracking-[0.3em] text-arcana-muted"> Tarot</span>
         </>
       }
       brandLabel={t.header.homeLabel}

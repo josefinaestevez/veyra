@@ -1,9 +1,11 @@
-// The brand mark: the violet four-point star (✦) on the near-black background.
-// Shared by scripts/generate-icons.mjs (app icons) and src/app/opengraph-image.tsx,
-// which draws the star as a shape because the OG renderer has no font with the ✦ glyph.
+// The brand mark: the bone four-point star (✦) on ink, over indigo water (docs/brand/).
+// Used by src/app/opengraph-image.tsx, which draws the star as a shape because the OG
+// renderer has no font with the ✦ glyph. The app icons come from the SVGs in docs/brand/.
 
-export const BRAND_BACKGROUND = "#0D0D0F";
-export const BRAND_STAR = "#A78BFA";
+export const BRAND_BACKGROUND = "#0E1116";
+export const BRAND_STAR = "#EDE6D8";
+export const BRAND_WATER = "#2B3350";
+export const BRAND_SLATE = "#8A8F98";
 
 /**
  * SVG path of a four-point star centred in a 512 box.

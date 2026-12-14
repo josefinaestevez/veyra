@@ -56,7 +56,7 @@ test("the lessons follow the selected language", async ({ page }) => {
     "href",
     "/es/reading?type=reflection"
   );
-  await expect(page).toHaveTitle(`${threeCards.es.title} · Aprender · Veyra`);
+  await expect(page).toHaveTitle(`${threeCards.es.title} · Aprender · Lucero Tarot`);
 
   await page.getByRole("link", { name: "← Todas las lecciones" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Aprender" })).toBeVisible();

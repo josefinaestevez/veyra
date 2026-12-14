@@ -1,7 +1,7 @@
 import { requestProtocol } from "@/lib/supabase/cookie-options";
 
 /**
- * Whether a request comes from Veyra's own pages, for routes that change
+ * Whether a request comes from the app's own pages, for routes that change
  * account data (#245). The session cookie is `SameSite=Lax`, which already
  * keeps it off cross-site `fetch` calls; this is the second lock.
  *

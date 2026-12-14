@@ -52,7 +52,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
       <JsonLd
         data={breadcrumbs([
-          ["Veyra", absoluteUrl("/", language)],
+          ["Lucero Tarot", absoluteUrl("/", language)],
           [text.title, absoluteUrl("/cards", language)],
           [cardName(card, language), absoluteUrl(`/cards/${card.id}`, language)],
         ])}

@@ -1,6 +1,9 @@
 import type { Language } from "@/lib/translations";
 
-/** The cookie that remembers the reader's language, so the server can render it on the first paint. */
+/**
+ * The cookie that remembers the reader's language, so the server can render it on the first paint.
+ * Still named after the app's old name (Veyra): renaming it would forget every reader's choice (#250).
+ */
 export const LANGUAGE_COOKIE = "veyra-language";
 
 /** One year, in seconds. */

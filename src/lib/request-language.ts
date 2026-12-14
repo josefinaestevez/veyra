@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import type { Language } from "@/lib/translations";
 
-/** The request header the proxy sets on `/es` pages, which it rewrites to the unprefixed path. */
+/** The request header the proxy sets on `/es` pages, which it rewrites to the unprefixed path. Internal, so it keeps the old name. */
 export const LANGUAGE_HEADER = "x-veyra-language";
 
 /**

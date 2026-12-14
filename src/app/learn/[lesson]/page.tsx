@@ -94,13 +94,13 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           inLanguage: language,
           url: absoluteUrl(`/learn/${lesson.id}`, language),
           mainEntityOfPage: absoluteUrl(`/learn/${lesson.id}`, language),
-          author: { "@type": "Organization", name: "Veyra", url: BASE_URL },
-          publisher: { "@type": "Organization", name: "Veyra", url: BASE_URL },
+          author: { "@type": "Organization", name: "Lucero Tarot", url: BASE_URL },
+          publisher: { "@type": "Organization", name: "Lucero Tarot", url: BASE_URL },
         }}
       />
       <JsonLd
         data={breadcrumbs([
-          ["Veyra", absoluteUrl("/", language)],
+          ["Lucero Tarot", absoluteUrl("/", language)],
           [text.title, absoluteUrl("/learn", language)],
           [content.title, absoluteUrl(`/learn/${lesson.id}`, language)],
         ])}

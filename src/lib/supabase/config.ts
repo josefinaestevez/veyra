@@ -7,7 +7,7 @@ export interface SupabaseConfig {
  * The Supabase URL and anon key, or `null` when either is missing or blank. Read with
  * literal `process.env.NEXT_PUBLIC_*` names so Next.js inlines them in the
  * browser bundle. Same names as in `@josefinaestevez/auth`, which replaces this
- * once Veyra adopts it (#7).
+ * once this app adopts it (#7).
  */
 export function getSupabaseConfig(): SupabaseConfig | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();

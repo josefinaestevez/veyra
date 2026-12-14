@@ -1,6 +1,6 @@
 # Voice and tone
 
-Shared by Veyra and [Phase](https://github.com/josefinaestevez/phase). It covers UI copy, curated texts and AI prompts, in English and Spanish.
+Shared by Lucero Tarot and [Phase](https://github.com/josefinaestevez/phase). It covers UI copy, curated texts and AI prompts, in English and Spanish.
 
 ## Who is speaking
 

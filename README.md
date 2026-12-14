@@ -1,12 +1,12 @@
-# Veyra
+# Lucero Tarot
 
 A bilingual (English / Spanish) tarot app for self-reflection, not fortune-telling, for people who want a prompt to think something through.
 
 ## Demo
 
-Live: https://veyra-one.vercel.app/
+Live: https://veyra-one.vercel.app/ (moving to lucerotarot.com, see [#265](https://github.com/josefinaestevez/veyra/issues/265))
 
-![Three revealed Major Arcana cards (Strength, Justice, The High Priestess) in the Past, Present and Future positions, with a Get My Reading button](docs/images/veyra-reading.png)
+![The second card of a Big picture reading, The Empress, turned over under the label "Where you stand", with its keywords and a one-line reflection](docs/images/lucero-reading.png)
 
 ## Features
 
@@ -33,7 +33,7 @@ Live: https://veyra-one.vercel.app/
 
 ## Built with my libraries
 
-- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the Tailwind theme (`src/app/globals.css`) and the shared components: header, footer, language switcher, buttons, cards, text fields, the sign-in dialog, disclosure and not-found page. Veyra supplies the typefaces (Cormorant Garamond and Inter) in `src/app/fonts.ts`.
+- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the Tailwind theme and the shared components: header, footer, language switcher, buttons, cards, text fields, the sign-in dialog, disclosure and not-found page. `src/app/globals.css` overrides the theme's violet palette with Lucero's own (ink, indigo, bone, brass and slate), for this app only. The app supplies the typefaces (Cormorant Garamond and Inter) in `src/app/fonts.ts`.
 
 ## Getting started
 
@@ -56,7 +56,7 @@ You need Node 26, the version in `.nvmrc` (`nvm use` picks it up), a Supabase pr
    | `RESEND_API_KEY` | no | Feedback email; the form returns 503 without it |
    | `FEEDBACK_TO_EMAIL` | no | Where feedback is sent |
    | `NEXT_PUBLIC_URL` | no | Base URL for metadata, sitemap and robots, e.g. `http://localhost:3000` |
-   | `NEXT_PUBLIC_KOFI_URL` | no | `https` address of a Ko-fi page; adds a "Support Veyra" link to the footer |
+   | `NEXT_PUBLIC_KOFI_URL` | no | `https` address of a Ko-fi page; adds a "Support Lucero" link to the footer |
    | `NEXT_PUBLIC_APPLE_SIGN_IN` | no | `true` shows "Continue with Apple" in the sign-in window and page; set it once the Apple provider is set up ([docs/supabase-auth.md](docs/supabase-auth.md#sign-in-with-apple-246)) |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | no | Rate limits shared across instances; counted in memory without them |
 
@@ -152,7 +152,7 @@ Later recoloured editions of this deck (for example the 1971 U.S. Games version)
 
 ## App icons
 
-The favicon (`src/app/favicon.ico`, `src/app/icon.svg`), the Apple touch icon (`src/app/apple-icon.png`) and the manifest icons (`public/icons/`) are the violet ✦ on the dark background. `node scripts/generate-icons.mjs` regenerates them all with `sharp`, which Next.js already installs. The web app manifest is `src/app/manifest.ts`, served at `/manifest.webmanifest`.
+The favicon (`src/app/favicon.ico`, `src/app/icon.svg`), the Apple touch icon (`src/app/apple-icon.png`) and the manifest icons (`public/icons/`) are the bone morning star over indigo water, on ink. Below 32 px (the favicon) the star sits over a plain band of indigo. `node scripts/generate-icons.mjs` regenerates them all from the sources in [`docs/brand/`](docs/brand/README.md) with `sharp`, which Next.js already installs. The web app manifest is `src/app/manifest.ts`, served at `/manifest.webmanifest`.
 
 ## License
 
@@ -160,4 +160,4 @@ Code is released under the [MIT License](LICENSE). The card images are public do
 
 ## A note on intent
 
-Veyra treats tarot as a reflective writing prompt. It does not predict the future, and it isn't a substitute for professional advice.
+Lucero Tarot treats tarot as a reflective writing prompt. It does not predict the future, and it isn't a substitute for professional advice.
