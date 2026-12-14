@@ -512,3 +512,34 @@ test("step by step: Back keeps cards turned and returns to the opening", async (
   await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
   expect(gemini.readingRequests).toHaveLength(1);
 });
+
+test("step by step: the browser's Back goes to the previous card, not away from the reading (#256)", async ({
+  page,
+  gemini,
+}) => {
+  const ui = UI.en;
+  const text = FAKE_READING.en;
+  await page.goto("/reading");
+  await askOwnQuestion(page, "en", null);
+  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeVisible();
+
+  await page.getByRole("button", { name: ui.begin }).click();
+  await page.getByRole("button", { name: ui.turnOver }).click();
+  await page.getByRole("button", { name: ui.nextCard }).click();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(2, 3) })).toBeFocused();
+
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(1, 3) })).toBeFocused();
+  // Still turned, as with the page's own Back.
+  await expect(page.getByText(text.short(0))).toBeVisible();
+  await expect(page).toHaveURL(/\/reading$/);
+
+  await page.goForward();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(2, 3) })).toBeFocused();
+
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
+  await expect(page).toHaveURL(/\/reading$/);
+  expect(gemini.readingRequests).toHaveLength(1);
+});

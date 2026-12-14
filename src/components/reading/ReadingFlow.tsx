@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DrawnCard, ReadingResponse, ResumedSave } from "@/types";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSaveReading } from "@/hooks/useSaveReading";
+import { useStepHistory } from "@/hooks/useStepHistory";
 import { ReadingDisplay } from "./ReadingDisplay";
 import { CardStep, StepsEnding, StepsOpening } from "./ReadingSteps";
 
@@ -74,7 +75,8 @@ function ReadingResult({
   const stepByStep = drawnCards.length > 1;
   // A single card, or a reading restored after sign-in to be saved, is shown whole.
   const whole = !stepByStep || resume !== null;
-  const [step, setStep] = useState(0);
+  // In the browser's history, so its Back goes to the previous card (#256).
+  const { step, forward, back, leave } = useStepHistory();
   // Cards turned over so far: they stay turned when the reader goes back.
   const [turned, setTurned] = useState(0);
   const { saveState, savedRef, save, abandon } = useSaveReading({ reading, drawnCards, intention, resume });
@@ -94,10 +96,9 @@ function ReadingResult({
 
   function newReading() {
     abandon();
+    leave();
     onReset();
   }
-
-  const goTo = (next: number) => setStep(next);
 
   if (whole) {
     return <ReadingDisplay reading={reading} drawnCards={drawnCards} save={saveControls} onNewReading={newReading} />;
@@ -109,7 +110,7 @@ function ReadingResult({
         reading={reading}
         drawnCards={drawnCards}
         intention={intention}
-        onBegin={() => goTo(1)}
+        onBegin={forward}
         headingRef={headingRef}
       />
     );
@@ -124,8 +125,8 @@ function ReadingResult({
         index={index}
         turned={turned}
         onTurn={() => setTurned((n) => Math.max(n, index + 1))}
-        onBack={() => goTo(step - 1)}
-        onNext={() => goTo(step + 1)}
+        onBack={back}
+        onNext={forward}
         headingRef={headingRef}
       />
     );
@@ -136,7 +137,7 @@ function ReadingResult({
       reading={reading}
       drawnCards={drawnCards}
       save={saveControls}
-      onBack={() => goTo(drawnCards.length)}
+      onBack={back}
       onNewReading={newReading}
       headingRef={headingRef}
     />
