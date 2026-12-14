@@ -82,6 +82,15 @@ describe("DELETE /api/account", () => {
     expect(admin.deleted).toEqual([]);
   });
 
+  it("returns 503, not 401, when Supabase Auth can't answer (#255)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeSupabase.authError = { name: "AuthRetryableFetchError", status: 500, message: "Auth is down" };
+    const response = await remove();
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Auth unavailable" });
+    expect(admin.deleted).toEqual([]);
+  });
+
   it("returns 403 for a request from another site, before reading the session", async () => {
     fakeSupabase.user = USER;
     const response = await remove({ site: "cross-site" });

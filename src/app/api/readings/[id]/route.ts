@@ -1,17 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { requireUser } from "@/lib/supabase/require-user";
 import { isReadingId } from "@/lib/journal";
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  // An account whose email isn't confirmed counts as signed out (#224).
-  const user = confirmedUser((await supabase.auth.getUser()).data.user);
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await requireUser();
+  if (auth.response) return auth.response;
+  const { supabase, user } = auth;
 
   // A malformed id can't match any reading; answering here also keeps a
   // Postgres uuid cast error from being reported as a 500.

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { requireUser } from "@/lib/supabase/require-user";
 import {
   JOURNAL_FULL_ERROR,
   JOURNAL_LIST_COLUMNS,
@@ -17,13 +16,9 @@ const saveLimiter = createRateLimiter({ windowMs: 60_000 });
 const SAVES_PER_MINUTE = 10;
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  // An account whose email isn't confirmed counts as signed out (#224).
-  const user = confirmedUser((await supabase.auth.getUser()).data.user);
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await requireUser();
+  if (auth.response) return auth.response;
+  const { supabase, user } = auth;
 
   // Keyed by account, and before parsing, so malformed requests count too. The
   // error is not SAVE_LIMIT_ERROR: a minute's wait is enough, so "Try again" fits.
@@ -68,13 +63,10 @@ export async function POST(request: Request) {
  * Nth reading and the page holds JOURNAL_PAGE_SIZE of them.
  */
 export async function GET(request: Request) {
-  const supabase = await createClient();
-  // An account whose email isn't confirmed counts as signed out (#224).
-  const user = confirmedUser((await supabase.auth.getUser()).data.user);
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await requireUser();
+  if (auth.response) return auth.response;
+  // Row-level security keeps the query to the reader's own readings.
+  const { supabase } = auth;
 
   const offset = parseOffset(new URL(request.url).searchParams.get("offset"));
   if (offset === null) {

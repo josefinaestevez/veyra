@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { requireUser } from "@/lib/supabase/require-user";
 import { isLessonId } from "@/lib/lesson-progress";
 import { RHYTHM_LOOKBACK_DAYS, RHYTHM_MAX_TIMES } from "@/lib/practice-rhythm";
 
@@ -13,13 +12,9 @@ import { RHYTHM_LOOKBACK_DAYS, RHYTHM_MAX_TIMES } from "@/lib/practice-rhythm";
  * and marking a lesson done again counts for the week it's marked in.
  */
 export async function GET() {
-  const supabase = await createClient();
-  // An account whose email isn't confirmed counts as signed out (#224).
-  const user = confirmedUser((await supabase.auth.getUser()).data.user);
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await requireUser();
+  if (auth.response) return auth.response;
+  const { supabase, user } = auth;
 
   const since = new Date(Date.now() - RHYTHM_LOOKBACK_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const [lessons, readings] = await Promise.all([

@@ -1,23 +1,14 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { requireUser } from "@/lib/supabase/require-user";
 import { PROGRESS_FULL_ERROR, isLessonId } from "@/lib/lesson-progress";
 
 type Context = { params: Promise<{ lesson: string }> };
 
-/** Signed-in user, or the response to send instead. */
-async function signedIn() {
-  const supabase = await createClient();
-  // An account whose email isn't confirmed counts as signed out (#224).
-  const user = confirmedUser((await supabase.auth.getUser()).data.user);
-  return user ? { supabase, user } : null;
-}
-
 /** Marks a lesson as done. Marking one that is already done changes nothing. */
 export async function PUT(_request: Request, { params }: Context) {
   const { lesson } = await params;
-  const session = await signedIn();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const session = await requireUser();
+  if (session.response) return session.response;
   if (!isLessonId(lesson)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const { supabase, user } = session;
@@ -41,8 +32,8 @@ export async function PUT(_request: Request, { params }: Context) {
 /** Marks a lesson as not done. Unmarking one that isn't done changes nothing. */
 export async function DELETE(_request: Request, { params }: Context) {
   const { lesson } = await params;
-  const session = await signedIn();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const session = await requireUser();
+  if (session.response) return session.response;
   if (!isLessonId(lesson)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const { supabase, user } = session;

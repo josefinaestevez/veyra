@@ -44,6 +44,15 @@ describe("DELETE /api/readings/[id]", () => {
     expect(fakeSupabase.calls).toEqual([]);
   });
 
+  it("returns 503, not 401, when Supabase Auth can't answer (#255)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeSupabase.authError = { name: "AuthRetryableFetchError", status: 500, message: "Auth is down" };
+    const response = await remove(READING_ID);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Auth unavailable" });
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
   it("returns 401 when signed out even for a malformed id", async () => {
     const response = await remove("not-a-uuid");
     expect(response.status).toBe(401);
