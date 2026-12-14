@@ -7,6 +7,7 @@ import { JournalNotice } from "@/components/journal/JournalNotice";
 import { JournalList } from "@/components/journal/JournalList";
 import { PracticeRhythm } from "@/components/lessons/PracticeRhythm";
 import { DeleteAccount } from "@/components/account/DeleteAccount";
+import { usesSignInWithApple } from "@/lib/sign-in-method";
 import { getRequestLanguage } from "@/lib/request-language";
 import { localizedHref } from "@/lib/localized-href";
 import { signInHref, withQuery } from "@/lib/private-pages";
@@ -104,7 +105,7 @@ export default async function JournalPage({
         )}
 
         {/* The journal is the only page for signed-in readers, so the account lives here (#245). */}
-        <DeleteAccount />
+        <DeleteAccount email={user.email ?? null} usesApple={usesSignInWithApple(user)} />
       </main>
     </HeaderLayout>
   );
