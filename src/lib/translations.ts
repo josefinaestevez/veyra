@@ -41,7 +41,11 @@ export interface Translations {
     /** The same line for a single card. */
     spreadConfirmOne: string;
     getReading: string;
+    /** The same button for a single card. */
+    getReadingOne: string;
     loadingLabel: string;
+    /** The same loading line for a single card. */
+    loadingLabelOne: string;
     loadingSubtext: string;
     errorMessage: string;
     busyMessage: string;
@@ -380,7 +384,9 @@ export const translations: Record<Language, Translations> = {
       spreadConfirm: "These are your cards. When you're ready, receive your reading.",
       spreadConfirmOne: "This is your card. When you're ready, receive your reading.",
       getReading: "Get my reading",
+      getReadingOne: "Get my reading",
       loadingLabel: "Reading what's present\u2026",
+      loadingLabelOne: "Reading what's present\u2026",
       loadingSubtext: "This may take a few seconds",
       errorMessage: "We couldn't get your reading. Please try again.",
       busyMessage: "The star is resting for a moment: many people are reading right now. Try again in a minute.",
@@ -762,7 +768,9 @@ export const translations: Record<Language, Translations> = {
       spreadConfirm: "Estas son tus cartas. Míralas con calma antes de leerlas.",
       spreadConfirmOne: "Esta es tu carta. Mírala con calma antes de leerla.",
       getReading: "Leer mis cartas",
+      getReadingOne: "Leer mi carta",
       loadingLabel: "Leyendo tus cartas\u2026",
+      loadingLabelOne: "Leyendo tu carta\u2026",
       loadingSubtext: "Esto puede tardar unos segundos",
       errorMessage: "No hemos podido obtener tu lectura. Inténtalo de nuevo.",
       busyMessage: "El lucero descansa un momento: hay mucha gente leyendo ahora. Vuelve a intentarlo en un minuto.",
@@ -789,7 +797,7 @@ export const translations: Record<Language, Translations> = {
       togetherTitle: "Las cartas en conjunto",
       actionsTitle: "Posibles próximos pasos",
       newReading: "Empezar una nueva lectura",
-      saveToJournal: "Guardar en mi diario",
+      saveToJournal: "Guardar en tu diario",
       saveRetry: "Intentar de nuevo",
       saveError: "No hemos podido guardar tu lectura. Inténtalo de nuevo.",
       leaveWarning: "No has guardado esta lectura. ¿Salir igualmente?",

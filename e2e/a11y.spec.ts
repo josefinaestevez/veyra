@@ -35,7 +35,7 @@ const UI = {
     menuTitle: "¿Sobre qué te gustaría reflexionar hoy?",
     question: /Si algo te ronda la cabeza/,
     drawMyCards: "Sacar mis cartas",
-    getReading: "Leer mis cartas",
+    getReading: "Leer mi carta",
     begin: "Comenzar",
     turnOver: "Dar la vuelta",
     nextCard: "Siguiente carta",

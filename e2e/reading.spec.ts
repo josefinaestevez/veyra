@@ -56,7 +56,7 @@ const UI = {
     starterText: "Una decisión que tengo delante: ",
     back: "← Tipos de lectura",
     drawMyCards: "Sacar mis cartas",
-    getReading: "Leer mis cartas",
+    getReading: "Leer mi carta",
     oneCardConfirm: "Esta es tu carta. Mírala con calma antes de leerla.",
     begin: "Comenzar",
     turnOver: "Dar la vuelta",
@@ -74,7 +74,7 @@ const UI = {
     busy: /El lucero descansa un momento/,
     timeout: "Lucero ha tardado demasiado en responder. Inténtalo de nuevo.",
     tryAgain: "Intentar de nuevo",
-    saveToJournal: "Guardar en mi diario",
+    saveToJournal: "Guardar en tu diario",
   },
 } as const;
 
