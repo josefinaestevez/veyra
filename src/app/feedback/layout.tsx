@@ -5,7 +5,8 @@ import { HeaderLayout } from "@/components/ui/HeaderLayout";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { pageMeta } = translations[await getRequestLanguage()];
-  return { ...pageMeta.feedback };
+  // Kept out of search results, but crawlable so the noindex is read (#269).
+  return { ...pageMeta.feedback, robots: { index: false, follow: true } };
 }
 
 export default function FeedbackLayout({ children }: { children: React.ReactNode }) {

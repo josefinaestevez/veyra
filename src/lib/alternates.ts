@@ -13,7 +13,7 @@ import type { Language } from "@/lib/translations";
  * Social sites cache an image by its URL: change SHARE_IMAGE_VERSION whenever the
  * picture changes, so they fetch the new one.
  */
-const SHARE_IMAGE_VERSION = "1";
+const SHARE_IMAGE_VERSION = "2"; // 2: Lucero Tarot (#250)
 export const SHARE_IMAGE = {
   url: `/opengraph-image?v=${SHARE_IMAGE_VERSION}`,
   ...size,
