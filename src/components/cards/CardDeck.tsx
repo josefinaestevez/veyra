@@ -20,7 +20,7 @@ export function CardDeck({ onDraw }: CardDeckProps) {
             style={{
               transform: `translate(${offset * 3}px, ${offset * -3}px)`,
               zIndex: offset === 0 ? 10 : offset,
-              background: offset === 0 ? "radial-gradient(ellipse at 30% 30%, #2a2040 0%, #0D0D0F 70%)" : undefined,
+              background: offset === 0 ? "radial-gradient(ellipse at 30% 30%, #2B3350 0%, #0E1116 70%)" : undefined,
             }}
           >
             {offset === 0 && (

@@ -67,7 +67,7 @@ for (const language of ["en", "es"] as const) {
 
     test("home, card library, card page, feedback, privacy and 404", async ({ page }) => {
       await page.goto(url("/"));
-      await expect(page.getByRole("heading", { level: 1, name: "Veyra" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: /^Lucero Tarot$/i })).toBeVisible();
       await expectNoA11yViolations(page, "home");
 
       await page.goto(url("/learn"));

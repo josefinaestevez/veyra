@@ -28,6 +28,7 @@ import { DrawnCard, ReadingResponse, ResumedSave, SaveReadingRequest } from "@/t
  * current time.
  */
 
+// The storage keys keep the app's old name (Veyra), so a reading kept before the rename still comes back (#250).
 export const PENDING_READING_KEY = "veyra:pending-reading";
 
 /** Google or Apple sign-in: long enough for the round trip, short enough not to linger. */

@@ -4,22 +4,22 @@ import { switchLanguage } from "./helpers";
 
 /** Page titles in English. */
 const TITLES: [path: string, title: string][] = [
-  ["/", "Veyra — Tarot for self-reflection"],
-  ["/reading", "Your reading · Veyra"],
-  ["/learn", "Learn · Veyra"],
-  ["/learn/what-tarot-is", "What tarot is, and isn't · Learn · Veyra"],
-  ["/cards", "The cards · Veyra"],
-  ["/cards/the-fool", "The Fool · The cards · Veyra"],
-  ["/cards/the-magician", "The Magician · The cards · Veyra"],
-  ["/feedback", "Feedback · Veyra"],
-  ["/privacy", "Privacy · Veyra"],
+  ["/", "Lucero Tarot — Tarot for reflection"],
+  ["/reading", "Your reading · Lucero Tarot"],
+  ["/learn", "Learn · Lucero Tarot"],
+  ["/learn/what-tarot-is", "What tarot is, and isn't · Learn · Lucero Tarot"],
+  ["/cards", "The cards · Lucero Tarot"],
+  ["/cards/the-fool", "The Fool · The cards · Lucero Tarot"],
+  ["/cards/the-magician", "The Magician · The cards · Lucero Tarot"],
+  ["/feedback", "Feedback · Lucero Tarot"],
+  ["/privacy", "Privacy · Lucero Tarot"],
   // Signed out, the journal pages redirect here (#211); their own titles are checked in e2e/signed-in/.
-  ["/sign-in", "Sign in · Veyra"],
+  ["/sign-in", "Sign in · Lucero Tarot"],
   // Signed out, the reset page says the link is invalid or expired.
-  ["/auth/reset-password", "Reset password · Veyra"],
-  ["/no-such-page", "Page not found · Veyra"],
-  ["/cards/no-such-card", "Card not found · Veyra"],
-  ["/learn/no-such-lesson", "Lesson not found · Veyra"],
+  ["/auth/reset-password", "Reset password · Lucero Tarot"],
+  ["/no-such-page", "Page not found · Lucero Tarot"],
+  ["/cards/no-such-card", "Card not found · Lucero Tarot"],
+  ["/learn/no-such-lesson", "Lesson not found · Lucero Tarot"],
 ];
 
 test("each page has its own title", async ({ page }) => {
@@ -36,11 +36,11 @@ test("page titles follow the chosen language", async ({ page }) => {
   await switchLanguage(page, "es");
   await expect(page).toHaveURL(/\/es$/);
   for (const [path, title] of [
-    ["/es/reading", "Tu lectura · Veyra"],
-    ["/es/sign-in", "Iniciar sesión · Veyra"],
-    ["/es/privacy", "Privacidad · Veyra"],
-    ["/es/no-such-page", "Página no encontrada · Veyra"],
-    ["/es/cards/no-such-card", "Carta no encontrada · Veyra"],
+    ["/es/reading", "Tu lectura · Lucero Tarot"],
+    ["/es/sign-in", "Iniciar sesión · Lucero Tarot"],
+    ["/es/privacy", "Privacidad · Lucero Tarot"],
+    ["/es/no-such-page", "Página no encontrada · Lucero Tarot"],
+    ["/es/cards/no-such-card", "Carta no encontrada · Lucero Tarot"],
   ]) {
     await page.goto(path);
     await expect(page, path).toHaveTitle(title);
@@ -96,12 +96,12 @@ test("the favicon, apple touch icon, manifest and manifest icons load", async ({
   expect(manifestResponse.headers()["content-type"]).toMatch(/^application\/(manifest\+)?json/);
   const manifest = await manifestResponse.json();
   expect(manifest).toMatchObject({
-    name: "Veyra — Tarot for self-reflection",
-    short_name: "Veyra",
+    name: "Lucero Tarot — Tarot for reflection",
+    short_name: "Lucero Tarot",
     start_url: "/",
     display: "standalone",
-    background_color: "#0D0D0F",
-    theme_color: "#0D0D0F",
+    background_color: "#0E1116",
+    theme_color: "#0E1116",
   });
   const purposes = new Set<string>();
   for (const icon of manifest.icons as { src: string; sizes: string; type: string; purpose: string }[]) {
@@ -137,7 +137,7 @@ for (const path of ["/privacy", "/cards", "/cards/the-fool", "/learn", "/learn/w
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
     expect(ogImage, "og:image").toBeTruthy();
     await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", ogImage!);
-    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", "Veyra");
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", "Lucero Tarot");
     const url = new URL(ogImage!);
     // One static image for every page, not one rendered per route (#216).
     expect(url.pathname).toBe("/opengraph-image");
@@ -248,7 +248,7 @@ test("the home page describes the site as a WebSite, in each language", async ({
     expect(site).toMatchObject({
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Veyra",
+      name: "Lucero Tarot",
       inLanguage: language,
     });
     expect(pathOf(site.url as string), path).toBe(path);

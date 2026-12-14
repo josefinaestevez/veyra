@@ -255,7 +255,7 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Three positions",
           paragraphs: [
-            "Veyra has four kinds of reading, from a single daily card to seven cards. Two of them, the reflection and the big picture, use three cards. Each card sits in a position: past, present or future. The position gives the card a role in the story.",
+            "Lucero has four kinds of reading, from a single daily card to seven cards. Two of them, the reflection and the big picture, use three cards. Each card sits in a position: past, present or future. The position gives the card a role in the story.",
             "The reflection draws from all 78 cards. The big picture draws only from the 22 Major Arcana, for bigger turning points. If you're not sure, start with a reflection.",
           ],
         },
@@ -275,7 +275,7 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Try it",
           paragraphs: [
-            "Start a reflection. Add a question if you have one, or leave it empty for an open reading. Read your three cards on your own first. Then compare with the reading Veyra gives you, and see where you agree.",
+            "Start a reflection. Add a question if you have one, or leave it empty for an open reading. Read your three cards on your own first. Then compare with the reading Lucero gives you, and see where you agree.",
           ],
         },
       ],
@@ -288,7 +288,7 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Tres posiciones",
           paragraphs: [
-            "Veyra tiene cuatro tipos de lectura, desde una sola carta del día hasta siete cartas. Dos de ellos, la reflexión y la visión de conjunto, usan tres cartas. Cada una ocupa una posición: pasado, presente o futuro. La posición le da a la carta un papel en la historia.",
+            "Lucero tiene cuatro tipos de lectura, desde una sola carta del día hasta siete cartas. Dos de ellos, la reflexión y la visión de conjunto, usan tres cartas. Cada una ocupa una posición: pasado, presente o futuro. La posición le da a la carta un papel en la historia.",
             "La reflexión saca cartas de las 78. La visión de conjunto solo saca cartas de los 22 Arcanos Mayores, para los grandes momentos de cambio. Si no lo tienes claro, empieza con una reflexión.",
           ],
         },
@@ -308,7 +308,7 @@ export const ALL_LESSONS: Lesson[] = [
         {
           heading: "Pruébalo",
           paragraphs: [
-            "Empieza una reflexión. Añade una pregunta si tienes una, o déjala vacía para una lectura abierta. Lee primero tus tres cartas por tu cuenta. Después compáralas con la lectura que te da Veyra y mira en qué coincides.",
+            "Empieza una reflexión. Añade una pregunta si tienes una, o déjala vacía para una lectura abierta. Lee primero tus tres cartas por tu cuenta. Después compáralas con la lectura que te da Lucero y mira en qué coincides.",
           ],
         },
       ],

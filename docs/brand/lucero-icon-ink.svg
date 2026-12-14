@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1116"/>
+<stop offset="1" stop-color="#12151c"/>
+</linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3350"/>
+<stop offset="1" stop-color="#151925"/>
+</linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#EDE6D8" stop-opacity="0.1"/>
+<stop offset="1" stop-color="#EDE6D8" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#EDE6D8" stop-opacity="0"/>
+<stop offset=".5" stop-color="#EDE6D8" stop-opacity=".85"/>
+<stop offset="1" stop-color="#EDE6D8" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="rc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDE6D8" stop-opacity=".5"/>
+<stop offset="1" stop-color="#EDE6D8" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="below"><rect y="680" width="1024" height="400"/>
+</clipPath></defs>
+<rect width="1024" height="1024" fill="url(#sky)"/>
+<rect y="680" width="1024" height="344" fill="url(#water)"/>
+<circle cx="512" cy="460" r="300" fill="url(#halo)"/>
+<path d="M512.0 260.0C528.0 444.0 528.0 444.0 712.0 460.0C528.0 476.0 528.0 476.0 512.0 660.0C496.0 476.0 496.0 476.0 312.0 460.0C496.0 444.0 496.0 444.0 512.0 260.0Z" fill="#EDE6D8"/>
+<rect x="0" y="678.5" width="1024" height="3" fill="url(#ln)"/>
+<g clip-path="url(#below)"><path d="M512.0 688.0C528.0 754.2 528.0 754.2 712.0 760.0C528.0 765.8 528.0 765.8 512.0 832.0C496.0 765.8 496.0 765.8 312.0 760.0C496.0 754.2 496.0 754.2 512.0 688.0Z" fill="url(#rc)"/>
+</g>
+<rect x="402" y="800" width="220" height="4" rx="2" fill="#EDE6D8" opacity=".14"/>
+<rect x="457" y="830" width="110" height="4" rx="2" fill="#EDE6D8" opacity=".08"/>
+</svg>

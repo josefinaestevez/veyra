@@ -119,7 +119,7 @@ describe("POST /api/feedback", () => {
     expect(resend.sent).toHaveLength(1);
     expect(resend.sent[0]).toMatchObject({
       to: "inbox@example.com",
-      subject: "[Veyra] Bug Report",
+      subject: "[Lucero Tarot] Bug Report",
       replyTo: "me@example.com",
     });
     expect(resend.sent[0].text).toContain("The deck does not shuffle");

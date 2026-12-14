@@ -75,7 +75,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
             type="button"
             onClick={handleFlip}
             aria-label={`${label}: ${t.cardReveal.faceDown}`}
-            className="absolute inset-0 z-10 cursor-pointer rounded-xl ring-1 ring-inset ring-arcana-accent/0 outline-none transition-all duration-300 hover:ring-arcana-accent/40 hover:shadow-[0_0_18px_rgba(167,139,250,0.2)] focus-visible:ring-2 focus-visible:ring-arcana-accent motion-reduce:transition-none"
+            className="absolute inset-0 z-10 cursor-pointer rounded-xl ring-1 ring-inset ring-arcana-accent/0 outline-none transition-all duration-300 hover:ring-arcana-accent/40 hover:shadow-[0_0_18px_rgba(184,155,94,0.2)] focus-visible:ring-2 focus-visible:ring-arcana-accent motion-reduce:transition-none"
           />
         )}
 
@@ -94,7 +94,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
             className="absolute inset-0 flex items-center justify-center"
             style={{
               backfaceVisibility: "hidden",
-              background: "radial-gradient(ellipse at 30% 30%, #2a2040 0%, #0D0D0F 70%)",
+              background: "radial-gradient(ellipse at 30% 30%, #2B3350 0%, #0E1116 70%)",
             }}
           >
             <div className="absolute inset-3 rounded-lg border border-arcana-accent/30 flex items-center justify-center">

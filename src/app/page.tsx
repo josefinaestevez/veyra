@@ -23,7 +23,7 @@ export default async function Home() {
         data={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Veyra",
+          name: "Lucero Tarot",
           url: absoluteUrl("/", language),
           inLanguage: language,
           description: siteMeta.description,

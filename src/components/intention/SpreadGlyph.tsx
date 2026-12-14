@@ -29,14 +29,14 @@ const LAYOUTS: Record<ReadingType, { x: number; y: number; r?: number }[]> = {
 const CARD_WIDTH = 20;
 const CARD_HEIGHT = 32;
 
-/** A drawing of a reading type's spread. Major Arcana only spreads are filled in violet. Decorative. */
+/** A drawing of a reading type's spread. Major Arcana only spreads are filled in brass. Decorative. */
 export function SpreadGlyph({ type }: { type: ReadingType }) {
   const major = type === "big-picture";
   return (
     <div
       aria-hidden="true"
       className="relative h-24 w-full rounded-lg"
-      style={{ background: "radial-gradient(ellipse at 50% 40%, #241d36 0%, #121117 75%)" }}
+      style={{ background: "radial-gradient(ellipse at 50% 40%, #1f2538 0%, #0E1116 75%)" }}
     >
       <div className="absolute left-1/2 top-0 h-24 w-40 -translate-x-1/2">
         {LAYOUTS[type].map(({ x, y, r = 0 }, i) => {
@@ -53,8 +53,8 @@ export function SpreadGlyph({ type }: { type: ReadingType }) {
               style={style}
               className={`absolute rounded border ${
                 major
-                  ? "border-arcana-accent/90 bg-gradient-to-br from-[#8b6fe0] to-[#5b45a8]"
-                  : "border-arcana-accent/55 bg-[#1a1724]"
+                  ? "border-arcana-accent/90 bg-gradient-to-br from-[#cdb57f] to-[#8a7342]"
+                  : "border-arcana-accent/55 bg-arcana-indigo"
               }`}
             />
           );

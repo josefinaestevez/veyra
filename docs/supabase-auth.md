@@ -29,7 +29,7 @@ Under **Authentication → Emails → Reset Password**, keep the default `{{ .Co
 
 ## Sign in with Apple (#246)
 
-The sign-in window and page offer "Continue with Apple" next to Google. It runs the same way: `signInWithOAuth({ provider: "apple" })`, through Apple, then Supabase (Apple answers it with a form post), then `/auth/callback`, which exchanges the code. A reading kept for the round trip uses the same 10 minutes in the tab as Google (`src/lib/pending-reading.ts`), and the Redirect URLs above already cover it. The App Store asks for it (guideline 4.8) once Veyra ships as an Apple app, because the app offers Google sign-in. The button only shows when `NEXT_PUBLIC_APPLE_SIGN_IN` is `true` at build time, because until the provider is enabled it would lead to Supabase's "provider is not enabled" error.
+The sign-in window and page offer "Continue with Apple" next to Google. It runs the same way: `signInWithOAuth({ provider: "apple" })`, through Apple, then Supabase (Apple answers it with a form post), then `/auth/callback`, which exchanges the code. A reading kept for the round trip uses the same 10 minutes in the tab as Google (`src/lib/pending-reading.ts`), and the Redirect URLs above already cover it. The App Store asks for it (guideline 4.8) once Lucero Tarot ships as an Apple app, because the app offers Google sign-in. The button only shows when `NEXT_PUBLIC_APPLE_SIGN_IN` is `true` at build time, because until the provider is enabled it would lead to Supabase's "provider is not enabled" error.
 
 ### Setting it up
 
@@ -57,8 +57,8 @@ Apple rejects the client secret 6 months after it was made, and Apple sign-in th
 
 ### What the app does with an Apple account
 
-- **Name.** Apple sends the name only on the first sign-in, and only if the reader shares it; Supabase may keep it in the user's metadata. Veyra doesn't use or show names, so nothing depends on it.
+- **Name.** Apple sends the name only on the first sign-in, and only if the reader shares it; Supabase may keep it in the user's metadata. Lucero doesn't use or show names, so nothing depends on it.
 - **Email and relay addresses.** Apple confirms the email, so the account counts as confirmed (`isConfirmed()`). A reader whose shared email matches an existing account's confirmed email gets that account (Supabase links identities by email); with Hide My Email they get a new, separate account. The journal's account section says which email the reader is signed in as, that they use Sign in with Apple, and, for a relay address, what it is (`src/lib/sign-in-method.ts`), as Apple's guidelines ask.
 - **Password reset.** An account made with Apple has no password, but "Forgot password?" works for its email like any other and sets one. For a relay address it needs step 7.
 - **Deleting an account.** Deleting the account removes the user in Supabase, Apple identity included. Apple also asks apps that offer Sign in with Apple to revoke the reader's Apple tokens when they delete their account (App Store guideline 5.1.1(v)); that is for the native app, which gets the tokens, and is tracked in #248.
-- **The button.** Apple reviews custom Sign in with Apple buttons. Veyra's follows Apple's guidelines for a custom button: white on the dark background with a black logo and title, one of Apple's titles ("Continue with Apple", and Apple's own Spanish "Continuar con Apple"), and the same size and corners as the Google button (`src/components/auth/AuthForm.tsx`).
+- **The button.** Apple reviews custom Sign in with Apple buttons. Lucero's follows Apple's guidelines for a custom button: white on the dark background with a black logo and title, one of Apple's titles ("Continue with Apple", and Apple's own Spanish "Continuar con Apple"), and the same size and corners as the Google button (`src/components/auth/AuthForm.tsx`).

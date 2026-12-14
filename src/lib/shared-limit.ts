@@ -83,7 +83,8 @@ async function takeFromStore(name: string, windows: Window[], now: number, block
   blocked.delete(name);
   if (pausedUntil > now) return null;
 
-  // Preview and local runs must not spend production's budget.
+  // Preview and local runs must not spend production's budget. The "veyra" prefix is the app's old name, kept so
+  // the rename doesn't reset the counters (#250).
   const keys = windows.map(({ windowMs }) => `veyra:${process.env.VERCEL_ENV ?? "local"}:${name}:${windowMs}`);
   const args = windows.flatMap(({ windowMs, limit }) => [windowMs, limit]);
 

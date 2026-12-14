@@ -28,7 +28,7 @@ export default function ErrorPage({ error, reset, unstable_retry }: ErrorPagePro
   // Error pages are client components, so they can't export metadata.
   useEffect(() => {
     const previous = document.title;
-    document.title = "Something Went Wrong · Veyra";
+    document.title = "Something Went Wrong · Lucero Tarot";
     return () => {
       document.title = previous;
     };

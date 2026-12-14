@@ -14,7 +14,7 @@ test("an unknown URL returns 404 with a themed page and a link home", async ({ p
 
   await main.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Veyra" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Lucero Tarot$/i })).toBeVisible();
 });
 
 test("an unknown card returns 404 with a link to the card library", async ({ page }) => {
