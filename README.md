@@ -102,7 +102,7 @@ npm run build
 
 The browser and database tests need some setup first; see [docs/testing.md](docs/testing.md).
 
-GitHub Actions runs on Node 26: lint, format check, type-check, coverage and build on pull requests and on pushes to `main` that change more than docs; the database tests and both Playwright suites on pull requests; and a weekly check of the links in the Markdown files (`.github/workflows/`). Tests and builds need no secrets.
+GitHub Actions runs on Node 26: lint, format check, type-check, coverage and build on pull requests and on pushes to `main` that change more than docs; the database tests and both Playwright suites (against a production build, with 4 workers) on pull requests; and a weekly check of the links in the Markdown files (`.github/workflows/`). On pull requests, jobs the changed files can't affect are skipped: a docs-only PR skips the build and browser tests, and the database tests only run when the database or its tests may have changed (see [docs/testing.md](docs/testing.md#skipped-jobs)). Tests and builds need no secrets.
 
 ### Database migrations
 

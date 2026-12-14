@@ -13,8 +13,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/changes.yml
+
+  # A required check: keep the name. Skipped (which counts as passing) when
+  # the PR changes nothing under supabase/, the Supabase CLI version or this
+  # workflow; runs if `changes` fails.
   db-tests:
     name: Database tests (pgTAP)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.db != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

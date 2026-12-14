@@ -1,0 +1,56 @@
+name: Changed files
+
+# Called by ci.yml, e2e.yml and db-tests.yml on pull requests, to skip jobs
+# the PR's files can't affect. A skipped job reports success, so required
+# checks still pass; a workflow-level paths-ignore would leave them pending.
+# Callers run their jobs unless an output is exactly 'false', so a failure
+# here (or an empty file list) runs everything.
+on:
+  workflow_call:
+    outputs:
+      app:
+        description: "'false' when every file is docs only (nothing the app reads)"
+        value: ${{ jobs.changes.outputs.app }}
+      db:
+        description: "'false' when no file can change the database or its tests"
+        value: ${{ jobs.changes.outputs.db }}
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+      db: ${{ steps.files.outputs.db }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          # Old paths too, so moving a file out of supabase/ or src/ still counts where it came from.
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[] | [.filename, .previous_filename // ""] | @tsv' > "$RUNNER_TEMP/changed.tsv"
+          listed=$(wc -l < "$RUNNER_TEMP/changed.tsv")
+          tr '\t' '\n' < "$RUNNER_TEMP/changed.tsv" | grep -v '^$' > "$RUNNER_TEMP/files.txt" || true
+          echo "Changed files:"; cat "$RUNNER_TEMP/changed.tsv"
+          # Files the app and `check` never read: Markdown, docs/ and the licence (as ci.yml's push
+          # paths-ignore). Not the rest of .claude/ or .github/: Prettier checks them here.
+          docs='\.md$|^docs/|^LICENSE$'
+          # The migrations, the Supabase CLI version and the database test workflow.
+          db='^supabase/|^package(-lock)?\.json$|^scripts/check-migrations\.sh$|^\.github/workflows/(db-tests|changes)\.yml$'
+          # A list that is empty or incomplete (GitHub lists at most 3,000 files) runs everything.
+          if [ ! -s "$RUNNER_TEMP/files.txt" ] || [ "$listed" -ne "$CHANGED_FILES" ]; then all=true; else all=false; fi
+          if [ "$all" = true ] || grep -qvE "$docs" "$RUNNER_TEMP/files.txt"; then app=true; else app=false; fi
+          if [ "$all" = true ] || grep -qE "$db" "$RUNNER_TEMP/files.txt"; then db=true; else db=false; fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "db=$db" >> "$GITHUB_OUTPUT"
+          echo "Build and browser tests: $app, database tests: $db" >> "$GITHUB_STEP_SUMMARY"
