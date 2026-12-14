@@ -33,7 +33,7 @@ Live: https://veyra-one.vercel.app/ (moving to lucerotarot.com, see [#265](https
 
 ## Built with my libraries
 
-- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the Tailwind theme and the shared components: header, footer, language switcher, buttons, cards, text fields, the sign-in dialog, disclosure and not-found page. `src/app/globals.css` overrides the theme's violet palette with Lucero's own (ink, indigo, bone, brass and slate), for this app only. The app supplies the typefaces (Cormorant Garamond and Inter) in `src/app/fonts.ts`.
+- [`@josefinaestevez/ui`](https://github.com/josefinaestevez/ui): the Tailwind theme and the shared components: header, footer, language switcher, buttons, cards, text fields, alerts, the sign-in dialog, the confirm dialog for deleting an account, disclosure and not-found page. `src/app/globals.css` overrides the theme's violet palette with Lucero's own (ink, indigo, bone, brass and slate), for this app only. The app supplies the typefaces (Cormorant Garamond and Inter) in `src/app/fonts.ts`.
 
 ## Getting started
 
@@ -122,7 +122,7 @@ src/
   components/   Cards, intention flow, reading display, journal, sign-in, UI
   constants/    Card data, descriptions and lessons
   contexts/     Auth and language providers
-  hooks/        The reading flow, saving, the leave warning
+  hooks/        The reading flow, saving, Back between a reading's steps, the leave warning
   lib/          Supabase and Gemini clients, validation, rate limiting, translations
   proxy.ts      Content-Security-Policy, Supabase session refresh and the private-page guard
 supabase/
