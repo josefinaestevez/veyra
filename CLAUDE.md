@@ -2,6 +2,7 @@
 
 ## Workflow
 
+- When the user reports bugs or change requests, don't start fixing them right away. File each one as a GitHub issue first. Once they're collected, decide together with the user how to tackle them
 - `/qa-feature <description>`: run before every deploy
 - `/qa-app`: full QA pass before releases or sharing the project
 - `/codebase-audit [path]`: periodic review of code quality, security and scalability
