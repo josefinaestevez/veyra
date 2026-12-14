@@ -343,8 +343,7 @@ export const translations: Record<Language, Translations> = {
   en: {
     siteMeta: {
       title: "Lucero Tarot — Tarot for reflection",
-      description:
-        "A 3-card tarot reading to help you explore your current emotions, patterns, and possibilities. Not fortune-telling — self-knowledge.",
+      description: "Pull a card, think it through, write it down. Tarot for self-knowledge, not fortune-telling.",
     },
     feedback: {
       title: "Share your thoughts",
@@ -384,7 +383,7 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Reading what's present\u2026",
       loadingSubtext: "This may take a few seconds",
       errorMessage: "We couldn't get your reading. Please try again.",
-      busyMessage: "The star is resting for a moment. Try again in a minute.",
+      busyMessage: "The star is resting for a moment: many people are reading right now. Try again in a minute.",
       limitMessage:
         "You've asked for several readings in a short time. Wait a minute and try again; if it still doesn't work, try again in 24 hours.",
       timeoutMessage: "Lucero took too long to answer. Please try again.",
@@ -726,8 +725,7 @@ export const translations: Record<Language, Translations> = {
   es: {
     siteMeta: {
       title: "Lucero Tarot — Tarot para reflexionar",
-      description:
-        "Una tirada de tarot de 3 cartas para explorar tus emociones, patrones y posibilidades actuales. No es adivinación: es autoconocimiento.",
+      description: "Saca una carta, piénsalo, escríbelo. Tarot para conocerte, no para adivinar.",
     },
     feedback: {
       title: "Comparte tu opinión",
@@ -767,7 +765,7 @@ export const translations: Record<Language, Translations> = {
       loadingLabel: "Leyendo lo que está presente\u2026",
       loadingSubtext: "Esto puede tardar unos segundos",
       errorMessage: "No hemos podido obtener tu lectura. Inténtalo de nuevo.",
-      busyMessage: "El lucero descansa un momento. Vuelve a intentarlo en un minuto.",
+      busyMessage: "El lucero descansa un momento: hay mucha gente leyendo ahora. Vuelve a intentarlo en un minuto.",
       limitMessage:
         "Has pedido varias lecturas en poco tiempo. Espera un minuto e inténtalo de nuevo; si sigue sin funcionar, vuelve a intentarlo en 24 horas.",
       timeoutMessage: "Lucero ha tardado demasiado en responder. Por favor, inténtalo de nuevo.",

@@ -36,8 +36,8 @@ The sign-in window and page offer "Continue with Apple" next to Google. It runs 
 You need a paid Apple Developer Program membership. In the [Apple Developer account](https://developer.apple.com/account):
 
 1. **Team ID.** Note the 10-character Team ID under **Membership details**.
-2. **App ID.** Under **Certificates, Identifiers & Profiles → Identifiers**, add an **App ID** (type App), e.g. `app.veyra`, and tick **Sign in with Apple** in its capabilities. The native app will use the same one later. Leave the server-to-server notification endpoint empty: Supabase doesn't support it.
-3. **Services ID.** Add another identifier of type **Services IDs**, e.g. `app.veyra.web` (this is the web sign-in's client ID). Open it, tick **Sign in with Apple**, press **Configure**, choose the App ID from step 2 as the primary App ID, and enter:
+2. **App ID.** Under **Certificates, Identifiers & Profiles → Identifiers**, add an **App ID** (type App), e.g. `com.lucerotarot.app` (Apple doesn't let you rename an identifier, so use the new name), and tick **Sign in with Apple** in its capabilities. The native app will use the same one later. Leave the server-to-server notification endpoint empty: Supabase doesn't support it.
+3. **Services ID.** Add another identifier of type **Services IDs**, e.g. `com.lucerotarot.web` (this is the web sign-in's client ID). Open it, tick **Sign in with Apple**, press **Configure**, choose the App ID from step 2 as the primary App ID, and enter:
    - **Domains and Subdomains:** `<project-ref>.supabase.co` (no `https://`)
    - **Return URLs:** `https://<project-ref>.supabase.co/auth/v1/callback`
 

@@ -50,7 +50,10 @@ export function HomeContent() {
       {/* The wordmark: Lucero in Cormorant, TAROT small and widely spaced in slate underneath. */}
       <h1 className="mb-5 flex flex-col items-center font-serif text-6xl tracking-wide text-arcana-parchment sm:text-7xl">
         Lucero{" "}
-        <span className="mt-2 font-sans text-xs uppercase tracking-[0.5em] text-arcana-muted sm:text-sm">Tarot</span>
+        {/* The left padding balances the spacing letter-spacing adds after the last letter, so TAROT stays centred. */}
+        <span className="mt-2 pl-[0.5em] font-sans text-xs uppercase tracking-[0.5em] text-arcana-muted sm:text-sm">
+          Tarot
+        </span>
       </h1>
 
       <p className="font-serif text-arcana-parchment/80 text-xl sm:text-2xl mb-5 max-w-sm italic">{t.home.tagline}</p>

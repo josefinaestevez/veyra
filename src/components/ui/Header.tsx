@@ -35,7 +35,8 @@ export function Header() {
           >
             ✦
           </span>
-          Lucero
+          {/* Bone, like the star: the shared header turns the brand to the accent on hover. */}
+          <span className="text-arcana-parchment">Lucero</span>
           <span className="font-sans text-[0.6rem] uppercase tracking-[0.3em] text-arcana-muted"> Tarot</span>
         </>
       }

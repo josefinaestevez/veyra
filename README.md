@@ -4,7 +4,7 @@ A bilingual (English / Spanish) tarot app for self-reflection, not fortune-telli
 
 ## Demo
 
-Live: https://veyra-one.vercel.app/ (moving to lucerotarot.com, see [#250](https://github.com/josefinaestevez/veyra/issues/250))
+Live: https://veyra-one.vercel.app/ (moving to lucerotarot.com, see [#265](https://github.com/josefinaestevez/veyra/issues/265))
 
 ![The second card of a Big picture reading, The Empress, turned over under the label "Where you stand", with its keywords and a one-line reflection](docs/images/lucero-reading.png)
 
