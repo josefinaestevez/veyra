@@ -15,9 +15,6 @@ const ipLimit = createIpLimit("account-delete", [{ windowMs: 10 * 60_000, limit:
  * holds now belongs to no one.
  */
 export async function DELETE(request: Request): Promise<NextResponse> {
-  const limited = await ipLimit(request);
-  if (limited) return limited;
-
   if (!isSameOrigin(request)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
@@ -28,6 +25,11 @@ export async function DELETE(request: Request): Promise<NextResponse> {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  // Only signed-in requests count, so requests from other sites or with no
+  // session can't use up the budget of readers who share an IP.
+  const limited = await ipLimit(request);
+  if (limited) return limited;
 
   const admin = createAdminClient();
   if (!admin) {

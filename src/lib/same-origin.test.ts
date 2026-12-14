@@ -17,14 +17,29 @@ describe("isSameOrigin", () => {
   });
 
   it("without Sec-Fetch-Site, accepts an Origin that matches the host", () => {
-    expect(isSameOrigin(request({ origin: "https://veyra.app", host: "veyra.app" }))).toBe(true);
+    expect(
+      isSameOrigin(request({ origin: "https://veyra.app", host: "veyra.app", "x-forwarded-proto": "https" }))
+    ).toBe(true);
     expect(isSameOrigin(request({ origin: "http://localhost:3000", host: "localhost:3000" }))).toBe(true);
   });
 
   it("prefers the forwarded host the proxy in front reports", () => {
     expect(
-      isSameOrigin(request({ origin: "https://veyra.app", host: "internal:8080", "x-forwarded-host": "veyra.app" }))
+      isSameOrigin(
+        request({
+          origin: "https://veyra.app",
+          host: "internal:8080",
+          "x-forwarded-host": "veyra.app",
+          "x-forwarded-proto": "https",
+        })
+      )
     ).toBe(true);
+  });
+
+  it("refuses an http origin for a site served over https", () => {
+    expect(isSameOrigin(request({ origin: "http://veyra.app", host: "veyra.app", "x-forwarded-proto": "https" }))).toBe(
+      false
+    );
   });
 
   it("refuses another origin, a missing Origin and a malformed one", () => {

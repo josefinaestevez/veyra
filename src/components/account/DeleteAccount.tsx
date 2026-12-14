@@ -24,17 +24,24 @@ export function DeleteAccount() {
   async function handleDelete() {
     setDeleting(true);
     setFailed(false);
-    let deleted = false;
+    let status = 0;
     try {
-      const response = await fetch("/api/account", { method: "DELETE" });
-      deleted = response.ok;
+      status = (await fetch("/api/account", { method: "DELETE" })).status;
     } catch {
       // Network failure: keep the dialog open and report it.
     }
-    if (deleted) {
-      await expireSession();
-      router.replace(localizedHref("/", language));
-      router.refresh();
+    if (status === 200 || status === 401) {
+      // 200: the account is gone. 401: the server sees no account behind this
+      // session, either because an earlier try deleted it and its answer was
+      // lost, or because the session ended. Either way the browser's session is
+      // dead: drop it, even if signing out locally fails.
+      try {
+        await expireSession();
+      } finally {
+        if (status === 200) router.replace(localizedHref("/", language));
+        // The journal sends a signed-out reader to sign in.
+        router.refresh();
+      }
       return;
     }
     setDeleting(false);

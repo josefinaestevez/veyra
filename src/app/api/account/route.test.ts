@@ -105,6 +105,13 @@ describe("DELETE /api/account", () => {
     expect(await response.json()).not.toHaveProperty("ok");
   });
 
+  it("doesn't count signed-out requests against the IP's budget", async () => {
+    const ip = nextIp();
+    for (let i = 0; i < 6; i++) expect((await remove({ ip })).status).toBe(401);
+    fakeSupabase.user = USER;
+    expect((await remove({ ip })).status).toBe(200);
+  });
+
   it("limits each IP to 5 tries in 10 minutes", async () => {
     fakeSupabase.user = USER;
     admin.error = { message: "boom" };

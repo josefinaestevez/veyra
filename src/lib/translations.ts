@@ -461,7 +461,7 @@ export const translations: Record<Language, Translations> = {
           paragraphs: [
             "If you create an account, we keep your email and password (or your Google sign-in) with Supabase, which handles authentication. We never see your password in plain text.",
             "If you save a reading, its intention text, cards and interpretation are stored in Supabase and tied to your account. Access rules in the database let only you read them. You can delete any reading from your journal at any time.",
-            "You can also delete your whole account from the foot of your journal. That removes your sign-in, every saved reading and your course progress from Supabase straight away, and it can’t be undone.",
+            "You can also delete your whole account from the foot of your journal. That removes your sign-in, every saved reading and your course progress from the database straight away, and it can’t be undone. Copies in Supabase’s backups are deleted as those backups expire.",
           ],
         },
         {
@@ -835,7 +835,7 @@ export const translations: Record<Language, Translations> = {
           paragraphs: [
             "Si creas una cuenta, guardamos tu correo y tu contraseña (o tu acceso con Google) en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
             "Si guardas una lectura, el texto de la intención, las cartas y la interpretación se almacenan en Supabase, asociados a tu cuenta. Las reglas de acceso de la base de datos permiten que solo tú puedas leerlas. Puedes eliminar cualquier lectura de tu diario cuando quieras.",
-            "También puedes eliminar tu cuenta entera desde el final de tu diario. Eso borra de Supabase tu acceso, todas las lecturas guardadas y tu progreso en el curso al momento, y no se puede deshacer.",
+            "También puedes eliminar tu cuenta entera desde el final de tu diario. Eso borra de la base de datos tu acceso, todas las lecturas guardadas y tu progreso en el curso al momento, y no se puede deshacer. Las copias en los respaldos de Supabase se borran cuando esos respaldos caducan.",
           ],
         },
         {
