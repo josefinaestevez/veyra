@@ -34,6 +34,7 @@ export function CardSpread({ cards, onConfirm }: CardSpreadProps) {
         style={{ opacity: allFlipped ? 1 : 0 }}
         inert={!allFlipped}
       >
+        {/* Only a daily card shows this today (more cards are read step by step), but keep both lines. */}
         <p className="font-sans text-arcana-mist text-sm max-w-xs">
           {cards.length === 1 ? t.reading.spreadConfirmOne : t.reading.spreadConfirm}
         </p>

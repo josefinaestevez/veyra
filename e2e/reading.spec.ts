@@ -121,7 +121,8 @@ async function revealAndRead(page: Page, gemini: GeminiFake, language: Language,
 
   if (cardCount === 1) {
     await revealAllCards(page, cardCount);
-    await expect(page.getByText(ui.oneCardConfirm)).toBeVisible();
+    // Faded in once the card is turned: opacity 0 still counts as visible.
+    await expect(page.getByText(ui.oneCardConfirm).locator("..")).toHaveCSS("opacity", "1");
     await page.getByRole("button", { name: ui.getReading }).click();
   }
 
@@ -236,7 +237,9 @@ for (const language of ["en", "es"] as const) {
     test("on a phone, the question step starts at the top, back link in view", async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await startReading(page, language);
-      // The last type in the menu: the page scrolls down to reach it.
+      // Scrolled down the menu, as when reaching its last type on a phone.
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
       await chooseType(page, language, "deeper");
       const back = page.getByRole("button", { name: UI[language].back });
       await expect(back).toBeVisible();
