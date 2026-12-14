@@ -15,8 +15,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  e2e:
+  changes:
     if: github.event.pull_request.draft == false
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/changes.yml
+
+  # Both jobs are required checks: keep their names. Skipped (which counts as
+  # passing) when the PR only changes docs; they run if `changes` fails.
+  e2e:
+    needs: changes
+    if: ${{ !cancelled() && github.event.pull_request.draft == false && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,21 +39,20 @@ jobs:
           cache: npm
       - run: npm ci
 
+      # Only the headless shell, which headless runs use. The ubuntu-latest
+      # image already has its system libraries, so no `--with-deps` (its apt
+      # step can take minutes); if a launch fails over a missing library, add
+      # `npx playwright install-deps chromium` back. A no-op on a cache hit.
       - name: Get Playwright version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
-        id: playwright-cache
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - name: Install Chromium system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install --only-shell chromium
 
       # Builds and starts the app through Playwright's webServer, with dummy
       # Supabase values and Gemini faked in the browser. No secrets needed.
@@ -61,41 +70,52 @@ jobs:
 
   e2e-signed-in:
     name: e2e (signed in, local Supabase)
-    if: github.event.pull_request.draft == false
+    needs: changes
+    if: ${{ !cancelled() && github.event.pull_request.draft == false && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          # Keep in step with db-tests.yml and the `supabase` devDependency.
+          version: 3.4.0
+      # Local Supabase in Docker with the migrations applied, started in the
+      # background so its image pulls overlap `npm ci` and the browser
+      # install; "Wait for Supabase" below waits for it. Only Postgres, Auth,
+      # PostgREST, the API gateway and Mailpit (the password reset test reads
+      # its email there) are needed. Default local keys, no secrets.
+      - name: Start local Supabase (background)
+        run: |
+          (supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/supabase.log" 2>&1; echo $? > "$RUNNER_TEMP/supabase.exit") &
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
 
-      # Local Supabase in Docker with the migrations applied, using the CLI
-      # from package-lock.json. Only Postgres, Auth, PostgREST, the API
-      # gateway and Mailpit (the password reset test reads its email there)
-      # are needed. Default local keys, no secrets.
-      - name: Start local Supabase
-        run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-
+      # Only the headless shell, which headless runs use. The ubuntu-latest
+      # image already has its system libraries, so no `--with-deps` (its apt
+      # step can take minutes); if a launch fails over a missing library, add
+      # `npx playwright install-deps chromium` back. A no-op on a cache hit.
       - name: Get Playwright version
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
-        id: playwright-cache
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - name: Install Chromium system dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install --only-shell chromium
+
+      - name: Wait for Supabase
+        run: |
+          for _ in $(seq 300); do [ -f "$RUNNER_TEMP/supabase.exit" ] && break; sleep 1; done
+          cat "$RUNNER_TEMP/supabase.log"
+          exit "$(cat "$RUNNER_TEMP/supabase.exit" 2>/dev/null || echo 1)"
 
       # Reads the local URL and keys from `supabase status`, builds the app
       # with them and runs e2e/signed-in. Gemini is still faked in the browser.

@@ -17,7 +17,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Pull requests only; on a push to main it is skipped and `check` runs.
+  changes:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/changes.yml
+
+  # A required check: keep the name. Skipped (which counts as passing) when
+  # the PR only changes docs; runs if `changes` fails.
   check:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

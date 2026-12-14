@@ -41,7 +41,9 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   failOnFlakyTests: isCI,
-  workers: isCI ? 2 : undefined,
+  // GitHub's runners for public repos have 4 vCPUs. The tests run against a
+  // production build, so a worker never waits on a route compiling.
+  workers: isCI ? 4 : undefined,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
@@ -61,7 +63,7 @@ export default defineConfig({
     url: baseURL,
     env: appEnv,
     reuseExistingServer: false,
-    timeout: 240_000,
+    timeout: 300_000,
     stdout: "ignore",
     stderr: "pipe",
   },
