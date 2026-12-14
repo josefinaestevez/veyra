@@ -17,7 +17,8 @@ const PARTICLES = [
   { left: 25, size: 5, duration: 4.7, delay: 1.9, symbol: "·" },
 ];
 
-export function ReadingLoader() {
+/** `cardCount`: how many cards are being read, for the line under the stars. */
+export function ReadingLoader({ cardCount }: { cardCount: number }) {
   const { t } = useLanguage();
 
   return (
@@ -46,7 +47,9 @@ export function ReadingLoader() {
       </span>
 
       <div className="flex flex-col items-center gap-2">
-        <p className="font-sans text-arcana-mist text-sm tracking-wide">{t.reading.loadingLabel}</p>
+        <p className="font-sans text-arcana-mist text-sm tracking-wide">
+          {cardCount === 1 ? t.reading.loadingLabelOne : t.reading.loadingLabel}
+        </p>
         <p className="font-sans text-arcana-muted text-xs">{t.reading.loadingSubtext}</p>
       </div>
     </div>

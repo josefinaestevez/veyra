@@ -134,7 +134,7 @@ export default function ReadingPage() {
       {phase === "drawing" && !stepByStep && <CardSpread cards={drawnCards} onConfirm={submitReading} />}
 
       {/* ── Phase: loading ──────────────────────────────────────────────── */}
-      {phase === "loading" && !stepByStep && <ReadingLoader />}
+      {phase === "loading" && !stepByStep && <ReadingLoader cardCount={drawnCards.length} />}
 
       {/* ── Phase: result (and, for several cards, the draw and loading) ── */}
       {showsFlow && (

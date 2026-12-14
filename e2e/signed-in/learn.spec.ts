@@ -203,7 +203,7 @@ test("finishing a phase says so, marks it in the list and points to the next les
   await expectNoA11yViolations(page, "lessons with a finished phase");
 
   await switchLanguage(page, "es");
-  await expect(page.getByRole("region", { name: phase.es.title }).getByText(/Terminada$/)).toBeVisible();
+  await expect(page.getByRole("region", { name: phase.es.title }).getByText(/Fase terminada$/)).toBeVisible();
   await expect(page.getByText("Has practicado en 1 de las últimas 4 semanas.")).toBeVisible();
   await expect(page.getByRole("link", { name: `Continúa con ${firstOfNextPhase.es.title}` })).toBeVisible();
 });

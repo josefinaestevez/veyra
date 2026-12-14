@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 /** Face-down cards in the spread, in either language, e.g. "Past: face-down card, press to reveal". */
 export function faceDownCards(page: Page) {
   return page.getByRole("button", {
-    name: /: (face-down card, press to reveal|carta boca abajo, pulsa para revelarla)$/,
+    name: /: (face-down card, press to reveal|carta boca abajo, pulsa para darle la vuelta)$/,
   });
 }
 
