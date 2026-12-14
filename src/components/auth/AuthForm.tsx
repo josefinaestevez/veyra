@@ -10,14 +10,18 @@ import { authErrorKey } from "@/lib/auth-errors";
 import { isConfirmed } from "@/lib/supabase/session-state";
 import type { AuthModalView, AuthReturnVia } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
+import { appleSignInEnabled, type OAuthProvider } from "@/lib/sign-in-method";
 import { Button, TextField } from "@josefinaestevez/ui";
 
 type Tab = Exclude<AuthModalView, "reset">;
+
+/** Set at build time, once the Apple provider is set up in Supabase (#246). */
+const SHOW_APPLE = appleSignInEnabled(process.env.NEXT_PUBLIC_APPLE_SIGN_IN);
 const TABS: Tab[] = ["signup", "signin"];
 
 /**
- * Where sign-in comes back to when it continues outside the page (Google, or
- * the link in a confirmation email), and what to do with whatever was kept for
+ * Where sign-in comes back to when it continues outside the page (Google,
+ * Apple, or the link in a confirmation email), and what to do with whatever was kept for
  * that return. The sign-in window keeps a pending action; the sign-in page
  * only returns to the page it was asked for.
  */
@@ -32,7 +36,7 @@ export interface AuthFormReturn {
   here: () => string;
   /** An email sign-up has answered (see AuthModalController.settleSignUp). */
   settleSignUp?: (result: { userId: string | null; signedIn: boolean } | null) => void;
-  /** Google sign-in could not start: nothing kept for the return is needed. */
+  /** Google or Apple sign-in could not start: nothing kept for the return is needed. */
   abandon?: () => void;
 }
 
@@ -46,7 +50,7 @@ interface AuthFormProps {
 }
 
 /**
- * The sign-in form: Google, the sign-up / sign-in tabs and the password reset
+ * The sign-in form: Google and Apple, the sign-up / sign-in tabs and the password reset
  * view. The sign-in window (AuthModal) and the sign-in page (#211) both show
  * it. A successful sign-in is noticed by AuthContext (onAuthStateChange), which
  * closes the window; the sign-in page then moves on to its return path.
@@ -211,14 +215,16 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
     }
   }
 
-  async function handleGoogle() {
+  async function handleOAuth(provider: OAuthProvider) {
     setError(null);
-    // Google sign-in leaves the page: keep what the return needs.
+    // Google and Apple sign-in leave the page: keep what the return needs.
+    // Both come back through the auth callback in this tab (Apple posts to
+    // Supabase first, which then redirects here with a code).
     const returnTo = authReturn.prepare("oauth");
     let error: unknown = null;
     try {
       ({ error } = await createClient().auth.signInWithOAuth({
-        provider: "google",
+        provider,
         options: {
           redirectTo: authCallbackUrl(window.location.origin, returnTo),
         },
@@ -235,13 +241,38 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
 
   return (
     <div ref={rootRef} className="space-y-6 text-left">
-      {/* Google and the tabs; the reset view only asks for the email */}
+      {/* Google, Apple and the tabs; the reset view only asks for the email */}
       {!isReset && (
         <>
-          <Button type="button" variant="ghost" onClick={handleGoogle} className="w-full gap-3 rounded-xl py-2.5">
-            <GoogleIcon />
-            {text.authModal.continueWithGoogle}
-          </Button>
+          <div className="space-y-3">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => handleOAuth("google")}
+              className="w-full gap-3 rounded-xl py-2.5"
+            >
+              <GoogleIcon />
+              {text.authModal.continueWithGoogle}
+            </Button>
+            {/*
+              Apple's button guidelines for a custom button: a white button on
+              a dark background, with the logo and the title both black, one of
+              Apple's titles ("Continue with Apple", translated as Apple does),
+              and no smaller than the other sign-in buttons. Same height and
+              corners as the Google button.
+            */}
+            {SHOW_APPLE && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => handleOAuth("apple")}
+                className="w-full gap-2 rounded-xl border-white bg-white py-2.5 text-black hover:bg-white/90"
+              >
+                <AppleIcon />
+                {text.authModal.continueWithApple}
+              </Button>
+            )}
+          </div>
 
           <div className="flex items-center gap-3">
             <div className="flex-1 border-t border-arcana-accent/10" />
@@ -397,6 +428,18 @@ function GoogleIcon() {
         d="M8 3.18c1.22 0 2.3.42 3.16 1.24l2.37-2.37A8 8 0 0 0 .94 4.39L3.56 6.46A4.77 4.77 0 0 1 8 3.18Z"
         fill="#EA4335"
       />
+    </svg>
+  );
+}
+
+/**
+ * The Apple logo, black on the white button. Its size follows the proportions
+ * of Apple's "Continue with Apple" artwork for a 44px button.
+ */
+function AppleIcon() {
+  return (
+    <svg aria-hidden width="16" height="19" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
     </svg>
   );
 }

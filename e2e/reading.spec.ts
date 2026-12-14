@@ -431,6 +431,47 @@ test.describe("Google sign-in from Save to journal", () => {
   });
 });
 
+test.describe("Sign in with Apple from Save to journal", () => {
+  for (const language of ["en", "es"] as const) {
+    test(`${language}: asks Supabase for Apple and comes back to the reading`, async ({ page, gemini }) => {
+      const ui = { en: "Continue with Apple", es: "Continuar con Apple" }[language];
+      const save = UI[language].saveToJournal;
+      await startReading(page, language);
+      await askOwnQuestion(page, language, null);
+      await revealAndRead(page, gemini, language);
+
+      // Stand in for Apple and the auth callback, as for Google above. Apple
+      // answers Supabase with a form post; what matters here is the provider
+      // asked for and where Supabase is asked to send the reader back.
+      let authorize: URL | null = null;
+      await page.route("**/auth/v1/authorize**", async (route) => {
+        authorize = new URL(route.request().url());
+        const callbackUrl = new URL(authorize.searchParams.get("redirect_to") ?? "");
+        const next = callbackUrl.searchParams.get("next") ?? "/";
+        await route.fulfill({ status: 302, headers: { location: `${callbackUrl.origin}${next}` } });
+      });
+
+      await page.getByRole("button", { name: save }).click();
+      await page.getByRole("dialog").getByRole("button", { name: ui }).click();
+
+      await expect.poll(() => authorize).not.toBeNull();
+      expect(authorize!.searchParams.get("provider")).toBe("apple");
+      // PKCE: the code comes back to the auth callback, which exchanges it.
+      expect(authorize!.searchParams.get("code_challenge")).toBeTruthy();
+      const callback = new URL(authorize!.searchParams.get("redirect_to")!);
+      expect(callback.pathname).toBe("/auth/callback");
+      const prefix = language === "es" ? "/es" : "";
+      expect(callback.searchParams.get("next")).toMatch(new RegExp(`^${prefix}/reading\\?resume=[\\w-]+$`));
+
+      // The reading kept for the round trip is shown again, not fetched again.
+      await expect(page).toHaveURL(/\/reading\?resume=[\w-]+$/);
+      await expect(page.getByRole("heading", { level: 1, name: FAKE_READING[language].title })).toBeVisible();
+      expect(gemini.readingRequests).toHaveLength(1);
+      await expect(page.getByRole("button", { name: save })).toBeVisible();
+    });
+  }
+});
+
 test("leaving an unsaved reading by a link asks first", async ({ page }) => {
   await page.goto("/reading");
   await askOwnQuestion(page, "en", null);

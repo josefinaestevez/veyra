@@ -30,7 +30,7 @@ export default function ReadingPage() {
     reset,
   } = useReading(language);
 
-  // Back from a sign-in that left the page (Google, or an email confirmation
+  // Back from a sign-in that left the page (Google, Apple, or an email confirmation
   // link) with a reading to save: show it again. The `?resume=` code stays in
   // the address bar until it is saved or the reader starts a new reading, so a
   // reload shows it again. Otherwise skip idle and go straight to intention

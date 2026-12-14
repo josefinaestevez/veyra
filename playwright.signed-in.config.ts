@@ -32,6 +32,7 @@ const appEnv = {
   KV_REST_API_TOKEN: "",
   NEXT_PUBLIC_URL: baseURL,
   NEXT_PUBLIC_KOFI_URL: "",
+  NEXT_PUBLIC_APPLE_SIGN_IN: "",
 };
 
 export default defineConfig({

@@ -25,7 +25,7 @@ export function sessionState({ user, error }: { user: unknown; error: unknown })
 }
 
 /**
- * Whether the account's email is confirmed. Google sign-in confirms it; an
+ * Whether the account's email is confirmed. Google and Apple sign-in confirm it; an
  * email and password account confirms it with the link Supabase sends.
  */
 export function isConfirmed(user: unknown): boolean {

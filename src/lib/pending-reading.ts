@@ -8,7 +8,7 @@ import { DrawnCard, ReadingResponse, ResumedSave, SaveReadingRequest } from "@/t
  * in-memory "save after sign-in" callback cannot survive that, so the reading
  * is written to Web Storage first:
  *
- * - Google sign-in comes back to the same tab, so it uses sessionStorage (this
+ * - Google and Apple sign-in come back to the same tab, so it uses sessionStorage (this
  *   tab only, gone when the tab closes) for 10 minutes.
  * - The email confirmation link of a sign-up opens in a new tab, which cannot
  *   see the first tab's sessionStorage, so it uses localStorage for an hour
@@ -30,7 +30,7 @@ import { DrawnCard, ReadingResponse, ResumedSave, SaveReadingRequest } from "@/t
 
 export const PENDING_READING_KEY = "veyra:pending-reading";
 
-/** Google sign-in: long enough for the round trip, short enough not to linger. */
+/** Google or Apple sign-in: long enough for the round trip, short enough not to linger. */
 export const OAUTH_PENDING_TTL_MS = 10 * 60 * 1000;
 
 /** Email sign-up: Supabase's confirmation link expires after an hour by default. */
@@ -54,7 +54,7 @@ interface StoredPendingReading {
   nonce: string;
   expiresAt: number;
   /**
-   * ANY_USER: whoever signs in (Google, same tab). A user id: only that account
+   * ANY_USER: whoever signs in (Google or Apple, same tab). A user id: only that account
    * (email sign-up). Unset while not known yet: nobody.
    */
   user?: string;

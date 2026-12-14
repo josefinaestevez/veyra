@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, ConfirmDialog } from "@josefinaestevez/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { localizedHref } from "@/lib/localized-href";
+import { isAppleRelayEmail, usesSignInWithApple } from "@/lib/sign-in-method";
 
 /**
+ * The journal's account section: who is signed in, and how (#246), then
  * "Delete account", with a confirmation that lists what is lost (#245). Once
  * the server has deleted the user, the browser drops the session it holds
  * (it belongs to no one now) and goes home.
@@ -15,7 +17,7 @@ import { localizedHref } from "@/lib/localized-href";
 export function DeleteAccount() {
   const router = useRouter();
   const { t, language } = useLanguage();
-  const { expireSession } = useAuth();
+  const { user, expireSession } = useAuth();
   const text = t.account;
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -53,6 +55,26 @@ export function DeleteAccount() {
       <h2 id="account-heading" className="font-serif text-arcana-parchment text-xl">
         {text.heading}
       </h2>
+      {user?.email && (
+        <div className="space-y-1 font-sans text-arcana-mist text-sm break-words">
+          {/* Apple's guidelines: say how the reader signed in, and let them see a relay address. */}
+          <p>
+            {/* Inter's contextual alternates draw the "x" in "3x9" as "×": keep an address as typed. */}
+            {text.signedInAs.split("{email}").map((part, i) =>
+              i === 0 ? (
+                part
+              ) : (
+                <Fragment key={i}>
+                  <span className="[font-feature-settings:'calt'_0]">{user.email}</span>
+                  {part}
+                </Fragment>
+              )
+            )}
+            {usesSignInWithApple(user) && ` ${text.usingApple}`}
+          </p>
+          {isAppleRelayEmail(user.email) && <p className="text-arcana-muted">{text.relayEmail}</p>}
+        </div>
+      )}
       <p className="font-sans text-arcana-muted text-sm">{text.intro}</p>
       <button
         type="button"

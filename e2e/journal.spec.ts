@@ -14,6 +14,7 @@ for (const path of ["/journal", `${ENTRY}?x=1`]) {
     await expect(main.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
     await expect(main.getByRole("textbox", { name: "Email" })).toBeVisible();
     await expect(main.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    await expect(main.getByRole("button", { name: "Continue with Apple" })).toBeVisible();
     // A page, not the sign-in window.
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
@@ -34,6 +35,7 @@ test.describe("Spanish browser", () => {
       const main = page.getByRole("main");
       await expect(main.getByRole("heading", { level: 1, name: "Hola de nuevo" })).toBeVisible();
       await expect(main.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+      await expect(main.getByRole("button", { name: "Continuar con Apple" })).toBeVisible();
     });
   }
 });

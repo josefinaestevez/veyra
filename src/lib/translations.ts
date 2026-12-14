@@ -140,6 +140,8 @@ export interface Translations {
     signUpSubtitle: string;
     signInSubtitle: string;
     continueWithGoogle: string;
+    /** One of Apple's own button titles, as Apple translates it (#246). */
+    continueWithApple: string;
     or: string;
     signUpTab: string;
     /** Accessible name of the Sign Up / Sign In tab list. */
@@ -294,6 +296,12 @@ export interface Translations {
   account: {
     heading: string;
     intro: string;
+    /** "{email}" is replaced with the account's email. */
+    signedInAs: string;
+    /** Shown when the account can sign in with Apple. */
+    usingApple: string;
+    /** Shown when the email is a "Hide My Email" relay address made by Apple. */
+    relayEmail: string;
     deleteAccount: string;
     confirmTitle: string;
     /** What is lost, one line each. */
@@ -459,7 +467,8 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Your account and your journal",
           paragraphs: [
-            "If you create an account, we keep your email and password (or your Google sign-in) with Supabase, which handles authentication. We never see your password in plain text.",
+            "If you create an account, we keep your email and password (or your Google or Apple sign-in) with Supabase, which handles authentication. We never see your password in plain text.",
+            "If you sign in with Apple, Apple shares your email with us, and you can choose Hide My Email so that we get a private address that forwards to yours. The first time, Apple also asks whether to share your name; Supabase keeps it with your sign-in, but Veyra doesn't use or show it. You can stop using Sign in with Apple with Veyra from your Apple Account settings.",
             "If you save a reading, its intention text, cards and interpretation are stored in Supabase and tied to your account. Access rules in the database let only you read them. You can delete any reading from your journal at any time.",
             "You can also delete your whole account from the foot of your journal. That removes your sign-in, every saved reading and your course progress from the database straight away, and it can’t be undone. Copies in Supabase’s backups are deleted as those backups expire.",
           ],
@@ -518,6 +527,7 @@ export const translations: Record<Language, Translations> = {
       signUpSubtitle: "Create a free account to build your journal",
       signInSubtitle: "Sign in to access your journal",
       continueWithGoogle: "Continue with Google",
+      continueWithApple: "Continue with Apple",
       or: "or",
       signUpTab: "Sign up",
       tabsLabel: "Account",
@@ -642,10 +652,14 @@ export const translations: Record<Language, Translations> = {
     account: {
       heading: "Your account",
       intro: "You can delete your account and everything saved with it.",
+      signedInAs: "Signed in as {email}.",
+      usingApple: "Using Sign in with Apple.",
+      relayEmail:
+        "This is the private address Apple made for you with Hide My Email. Mail sent to it reaches your own inbox, and you can find it again in your Apple Account settings, under Sign in with Apple.",
       deleteAccount: "Delete account",
       confirmTitle: "Delete your account?",
       confirmLost: [
-        "Your sign-in (email and password, or Google).",
+        "Your sign-in (email and password, Google or Apple).",
         "Every reading saved in your journal.",
         "Your progress in the course.",
       ],
@@ -833,7 +847,8 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Tu cuenta y tu diario",
           paragraphs: [
-            "Si creas una cuenta, guardamos tu correo y tu contraseña (o tu acceso con Google) en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
+            "Si creas una cuenta, guardamos tu correo y tu contraseña (o tu acceso con Google o Apple) en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
+            "Si inicias sesión con Apple, Apple nos comparte tu correo, y puedes elegir Ocultar mi correo para que recibamos una dirección privada que reenvía al tuyo. La primera vez, Apple también te pregunta si quieres compartir tu nombre; Supabase lo guarda con tu acceso, pero Veyra no lo usa ni lo muestra. Puedes dejar de usar Iniciar sesión con Apple en Veyra desde los ajustes de tu cuenta de Apple.",
             "Si guardas una lectura, el texto de la intención, las cartas y la interpretación se almacenan en Supabase, asociados a tu cuenta. Las reglas de acceso de la base de datos permiten que solo tú puedas leerlas. Puedes eliminar cualquier lectura de tu diario cuando quieras.",
             "También puedes eliminar tu cuenta entera desde el final de tu diario. Eso borra de la base de datos tu acceso, todas las lecturas guardadas y tu progreso en el curso al momento, y no se puede deshacer. Las copias en los respaldos de Supabase se borran cuando esos respaldos caducan.",
           ],
@@ -896,6 +911,7 @@ export const translations: Record<Language, Translations> = {
       signUpSubtitle: "Crea una cuenta gratis para empezar tu diario",
       signInSubtitle: "Inicia sesión para acceder a tu diario",
       continueWithGoogle: "Continuar con Google",
+      continueWithApple: "Continuar con Apple",
       or: "o",
       signUpTab: "Crear cuenta",
       tabsLabel: "Cuenta",
@@ -1020,10 +1036,14 @@ export const translations: Record<Language, Translations> = {
     account: {
       heading: "Tu cuenta",
       intro: "Puedes eliminar tu cuenta y todo lo que tiene guardado.",
+      signedInAs: "Has iniciado sesión como {email}.",
+      usingApple: "Usas Iniciar sesión con Apple.",
+      relayEmail:
+        "Es la dirección privada que Apple creó para ti con Ocultar mi correo. Lo que se envía a ella llega a tu propio correo, y puedes volver a encontrarla en los ajustes de tu cuenta de Apple, en Iniciar sesión con Apple.",
       deleteAccount: "Eliminar cuenta",
       confirmTitle: "¿Eliminar tu cuenta?",
       confirmLost: [
-        "Tu acceso (correo y contraseña, o Google).",
+        "Tu acceso (correo y contraseña, Google o Apple).",
         "Todas las lecturas guardadas en tu diario.",
         "Tu progreso en el curso.",
       ],

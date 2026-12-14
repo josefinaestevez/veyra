@@ -26,3 +26,39 @@ The built-in Supabase mailer sends only a few emails an hour and is not meant fo
 Under **Authentication → Emails → Reset Password**, keep the default `{{ .ConfirmationURL }}` link. As with sign-up, the reader has to open it in the browser where they asked for it: the code verifier for PKCE is kept there. The link works once and lasts an hour (**Email OTP Expiration**, 3600 seconds by default); the window's message says "within an hour", so update the copy in `src/lib/translations.ts` if you change it. Supabase also limits how often reset emails go out (once a minute per address by default, plus the project's hourly email limit), and the window shows a friendly message when that limit is hit.
 
 **Session cookies.** The session cookies are `Secure` (see `src/lib/supabase/cookie-options.ts`): always in a production build, and outside it whenever the browser used https (the proxy, the server client and the auth callback read `X-Forwarded-Proto`, the browser client `window.location`). `npm run dev` on `http://localhost` or a LAN address signs in as before. A production build served over plain http (`next start`, as the signed-in end-to-end tests do) keeps its session only on `localhost`, where Chrome and Firefox accept `Secure` cookies over http (Safari may not); in Safari, on a LAN IP or on another host, serve it over https.
+
+## Sign in with Apple (#246)
+
+The sign-in window and page offer "Continue with Apple" next to Google. It runs the same way: `signInWithOAuth({ provider: "apple" })`, through Apple, then Supabase (Apple answers it with a form post), then `/auth/callback`, which exchanges the code. A reading kept for the round trip uses the same 10 minutes in the tab as Google (`src/lib/pending-reading.ts`), and the Redirect URLs above already cover it. The App Store asks for it (guideline 4.8) once Veyra ships as an Apple app, because the app offers Google sign-in. The button only shows when `NEXT_PUBLIC_APPLE_SIGN_IN` is `true` at build time, because until the provider is enabled it would lead to Supabase's "provider is not enabled" error.
+
+### Setting it up
+
+You need a paid Apple Developer Program membership. In the [Apple Developer account](https://developer.apple.com/account):
+
+1. **Team ID.** Note the 10-character Team ID under **Membership details**.
+2. **App ID.** Under **Certificates, Identifiers & Profiles → Identifiers**, add an **App ID** (type App), e.g. `app.veyra`, and tick **Sign in with Apple** in its capabilities. The native app will use the same one later. Leave the server-to-server notification endpoint empty: Supabase doesn't support it.
+3. **Services ID.** Add another identifier of type **Services IDs**, e.g. `app.veyra.web` (this is the web sign-in's client ID). Open it, tick **Sign in with Apple**, press **Configure**, choose the App ID from step 2 as the primary App ID, and enter:
+   - **Domains and Subdomains:** `<project-ref>.supabase.co` (no `https://`)
+   - **Return URLs:** `https://<project-ref>.supabase.co/auth/v1/callback`
+
+   The project ref is in the Supabase dashboard under **Project Settings → General**. If the project ever gets a custom auth domain, use that domain instead.
+4. **Key.** Under **Keys**, add a key with **Sign in with Apple** enabled, configured for the App ID from step 2. Download the `AuthKey_<KEY_ID>.p8` file (Apple only lets you download it once) and note its Key ID. Keep the file somewhere safe and private, such as a password manager, never in the repository: every renewal needs it.
+5. **Client secret.** Supabase needs a client secret: a JWT signed with the key, which Apple accepts for at most 6 months. Make it with the generator at the end of the web section of [Supabase's Sign in with Apple guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-apple) (it runs in the browser; it doesn't work in Safari, so use Chrome or Firefox): give it the Team ID, the Services ID, the Key ID and the `.p8` file.
+6. **Supabase.** In the dashboard, **Authentication → Sign In / Providers → Apple**: turn it on, put the Services ID in **Client IDs** (first in the list; the native app's App ID can follow it later), paste the secret into **Secret Key (for OAuth)**, and save.
+7. **Email relay.** People can choose **Hide My Email**, and then the account's email is an `@privaterelay.appleid.com` address. Apple forwards mail to it only from senders you register: under **Certificates, Identifiers & Profiles → Services → Sign in with Apple for Email Communication**, add the domain or address that Supabase's auth emails come from (the custom SMTP sender above; for a domain, Apple asks for SPF, and DKIM is recommended). Without this, a password reset asked for a relay address never arrives.
+
+8. **Vercel.** Add `NEXT_PUBLIC_APPLE_SIGN_IN` = `true` to the project's environment variables (Production, and Preview if previews should show it) and redeploy, since it is read at build time.
+
+Then sign in with Apple on the production site and check that it comes back signed in, and that the user shows Apple under **Authentication → Users**.
+
+### Renewing the secret every 6 months
+
+Apple rejects the client secret 6 months after it was made, and Apple sign-in then fails with an `invalid_client` error (other sign-in methods keep working). Before that date, repeat step 5 with the same `.p8` file and paste the new secret into the Apple provider in Supabase (step 6). Set a calendar reminder for 5 months after each renewal. If the `.p8` file is lost or leaks, revoke the key under **Keys**, make a new one (step 4) and a new secret.
+
+### What the app does with an Apple account
+
+- **Name.** Apple sends the name only on the first sign-in, and only if the reader shares it; Supabase may keep it in the user's metadata. Veyra doesn't use or show names, so nothing depends on it.
+- **Email and relay addresses.** Apple confirms the email, so the account counts as confirmed (`isConfirmed()`). A reader whose shared email matches an existing account's confirmed email gets that account (Supabase links identities by email); with Hide My Email they get a new, separate account. The journal's account section says which email the reader is signed in as, that they use Sign in with Apple, and, for a relay address, what it is (`src/lib/sign-in-method.ts`), as Apple's guidelines ask.
+- **Password reset.** An account made with Apple has no password, but "Forgot password?" works for its email like any other and sets one. For a relay address it needs step 7.
+- **Deleting an account.** Deleting the account removes the user in Supabase, Apple identity included. Apple also asks apps that offer Sign in with Apple to revoke the reader's Apple tokens when they delete their account (App Store guideline 5.1.1(v)); that is for the native app, which gets the tokens, and is tracked in #248.
+- **The button.** Apple reviews custom Sign in with Apple buttons. Veyra's follows Apple's guidelines for a custom button: white on the dark background with a black logo and title, one of Apple's titles ("Continue with Apple", and Apple's own Spanish "Continuar con Apple"), and the same size and corners as the Google button (`src/components/auth/AuthForm.tsx`).

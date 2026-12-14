@@ -12,7 +12,7 @@ import { AuthForm, type AuthFormReturn } from "./AuthForm";
 
 /**
  * The sign-in page's form (#211). Signing in here, or from the header, takes
- * the reader to `returnTo`. Google sign-in and the sign-up confirmation link
+ * the reader to `returnTo`. Google and Apple sign-in and the sign-up confirmation link
  * come back to it through the auth callback.
  */
 export function SignInPanel({ returnTo, signInFailed }: { returnTo: string; signInFailed: boolean }) {
