@@ -290,6 +290,19 @@ export interface Translations {
     reflectTitle: string;
     actionsTitle: string;
   };
+  /** Deleting the whole account, at the foot of the journal (#245). */
+  account: {
+    heading: string;
+    intro: string;
+    deleteAccount: string;
+    confirmTitle: string;
+    /** What is lost, one line each. */
+    confirmLost: string[];
+    confirmFinal: string;
+    confirmYes: string;
+    cancel: string;
+    deleteError: string;
+  };
   intention: {
     introLine1: string;
     introLine2: string;
@@ -448,6 +461,7 @@ export const translations: Record<Language, Translations> = {
           paragraphs: [
             "If you create an account, we keep your email and password (or your Google sign-in) with Supabase, which handles authentication. We never see your password in plain text.",
             "If you save a reading, its intention text, cards and interpretation are stored in Supabase and tied to your account. Access rules in the database let only you read them. You can delete any reading from your journal at any time.",
+            "You can also delete your whole account from the foot of your journal. That removes your sign-in, every saved reading and your course progress from the database straight away, and it can’t be undone. Copies in Supabase’s backups are deleted as those backups expire.",
           ],
         },
         {
@@ -624,6 +638,21 @@ export const translations: Record<Language, Translations> = {
       spread: "{count}-card spread",
       reflectTitle: "Reflect",
       actionsTitle: "Actions",
+    },
+    account: {
+      heading: "Your account",
+      intro: "You can delete your account and everything saved with it.",
+      deleteAccount: "Delete account",
+      confirmTitle: "Delete your account?",
+      confirmLost: [
+        "Your sign-in (email and password, or Google).",
+        "Every reading saved in your journal.",
+        "Your progress in the course.",
+      ],
+      confirmFinal: "This can’t be undone.",
+      confirmYes: "Delete my account",
+      cancel: "Cancel",
+      deleteError: "We couldn't delete your account. Please try again.",
     },
     intention: {
       introLine1: "Take a moment.",
@@ -806,6 +835,7 @@ export const translations: Record<Language, Translations> = {
           paragraphs: [
             "Si creas una cuenta, guardamos tu correo y tu contraseña (o tu acceso con Google) en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
             "Si guardas una lectura, el texto de la intención, las cartas y la interpretación se almacenan en Supabase, asociados a tu cuenta. Las reglas de acceso de la base de datos permiten que solo tú puedas leerlas. Puedes eliminar cualquier lectura de tu diario cuando quieras.",
+            "También puedes eliminar tu cuenta entera desde el final de tu diario. Eso borra de la base de datos tu acceso, todas las lecturas guardadas y tu progreso en el curso al momento, y no se puede deshacer. Las copias en los respaldos de Supabase se borran cuando esos respaldos caducan.",
           ],
         },
         {
@@ -986,6 +1016,21 @@ export const translations: Record<Language, Translations> = {
       spread: "Tirada de {count} cartas",
       reflectTitle: "Reflexionar",
       actionsTitle: "Acciones",
+    },
+    account: {
+      heading: "Tu cuenta",
+      intro: "Puedes eliminar tu cuenta y todo lo que tiene guardado.",
+      deleteAccount: "Eliminar cuenta",
+      confirmTitle: "¿Eliminar tu cuenta?",
+      confirmLost: [
+        "Tu acceso (correo y contraseña, o Google).",
+        "Todas las lecturas guardadas en tu diario.",
+        "Tu progreso en el curso.",
+      ],
+      confirmFinal: "No se puede deshacer.",
+      confirmYes: "Eliminar mi cuenta",
+      cancel: "Cancelar",
+      deleteError: "No hemos podido eliminar tu cuenta. Por favor, inténtalo de nuevo.",
     },
     intention: {
       introLine1: "Tómate un momento.",
