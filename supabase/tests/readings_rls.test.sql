@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(27);
 
 -- Fixtures, created as the postgres superuser (bypasses RLS).
 insert into auth.users (id, email, aud, role)
@@ -49,11 +49,32 @@ select is(
   'readings policies are exactly the three own-row policies for authenticated'
 );
 
+-- Table privileges (#254): exactly what the app does, nothing for anon.
+select is(
+  (select string_agg(privilege_type, ',' order by privilege_type)
+     from information_schema.role_table_grants
+     where table_schema = 'public' and table_name = 'readings' and grantee = 'authenticated'),
+  'DELETE,INSERT,SELECT',
+  'authenticated can select, insert and delete readings, and nothing else'
+);
+select is(
+  (select string_agg(privilege_type, ',' order by privilege_type)
+     from information_schema.role_table_grants
+     where table_schema = 'public' and table_name = 'readings' and grantee = 'service_role'),
+  'DELETE,INSERT,SELECT,UPDATE',
+  'service_role (e2e fixtures) can select, insert, update and delete readings, and nothing else'
+);
+select is_empty(
+  $$ select privilege_type from information_schema.role_table_grants
+     where table_schema = 'public' and table_name = 'readings' and grantee = 'anon' $$,
+  'anon has no privileges on readings'
+);
+
 -- Signed-out visitor (anon role, no JWT subject).
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-select is_empty($$ select id from public.readings $$, 'anon sees no readings');
+select throws_ok($$ select id from public.readings $$, '42501', null, 'anon cannot read readings');
 select throws_ok(
   $$ insert into public.readings (user_id, drawn_cards, reading)
      values ('11111111-1111-1111-1111-111111111111', '[{"card":{"id":"the-fool"},"position":"past"}]', '{"title":"t","summary":"s","closing":"c","position_labels":[],"interpretations":[],"reflection_questions":[],"actions":[]}') $$,
@@ -61,12 +82,12 @@ select throws_ok(
   null,
   'anon cannot insert a reading'
 );
--- No policy applies to anon (they are all `to authenticated`), so an
--- unfiltered delete runs and removes nothing. User C's delete below covers the
--- delete policy itself.
-select lives_ok($$ delete from public.readings $$, 'anon can run an unfiltered delete');
+-- anon has no privileges on readings (#254), so even an unfiltered delete is
+-- refused before row-level security. User C's delete below covers the delete
+-- policy itself.
+select throws_ok($$ delete from public.readings $$, '42501', null, 'anon cannot delete readings');
 reset role;
-select is((select count(*)::int from public.readings), 3, 'anon''s unfiltered delete removed nothing');
+select is((select count(*)::int from public.readings), 3, 'anon''s delete removed nothing');
 
 -- Signed in as user A.
 reset role;
@@ -98,13 +119,18 @@ select throws_ok(
   null,
   'A cannot insert a reading as B'
 );
-select is_empty(
-  $$ update public.readings set intention = 'changed' returning id $$,
+-- No UPDATE privilege (#254), so an update is refused before row-level security.
+select throws_ok(
+  $$ update public.readings set intention = 'changed' $$,
+  '42501',
+  null,
   'A cannot update any reading, including their own'
 );
-select is_empty(
+select throws_ok(
   $$ update public.readings set user_id = '11111111-1111-1111-1111-111111111111'
-     where id = 'bbbbbbbb-0000-0000-0000-000000000001' returning id $$,
+     where id = 'bbbbbbbb-0000-0000-0000-000000000001' $$,
+  '42501',
+  null,
   'A cannot take over B''s reading'
 );
 select is_empty(

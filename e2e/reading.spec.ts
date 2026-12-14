@@ -512,3 +512,69 @@ test("step by step: Back keeps cards turned and returns to the opening", async (
   await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
   expect(gemini.readingRequests).toHaveLength(1);
 });
+
+test("step by step: the browser's Back goes to the previous card, not away from the reading (#256)", async ({
+  page,
+  gemini,
+}) => {
+  const ui = UI.en;
+  const text = FAKE_READING.en;
+  await page.goto("/reading");
+  await askOwnQuestion(page, "en", null);
+  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeVisible();
+
+  await page.getByRole("button", { name: ui.begin }).click();
+  await page.getByRole("button", { name: ui.turnOver }).click();
+  await page.getByRole("button", { name: ui.nextCard }).click();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(2, 3) })).toBeFocused();
+
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(1, 3) })).toBeFocused();
+  // Still turned, as with the page's own Back.
+  await expect(page.getByText(text.short(0))).toBeVisible();
+  await expect(page).toHaveURL(/\/reading$/);
+
+  await page.goForward();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(2, 3) })).toBeFocused();
+
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
+  await expect(page).toHaveURL(/\/reading$/);
+  expect(gemini.readingRequests).toHaveLength(1);
+});
+
+test("step by step: a double tap on Back stops at the opening (#256)", async ({ page }) => {
+  const ui = UI.en;
+  const text = FAKE_READING.en;
+  await page.goto("/reading");
+  await askOwnQuestion(page, "en", null);
+  await page.getByRole("button", { name: ui.begin }).click();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(1, 3) })).toBeFocused();
+
+  await page.getByRole("button", { name: "Back", exact: true }).dblclick();
+  await expect(page.getByRole("heading", { level: 1, name: text.title })).toBeFocused();
+  await expect(page).toHaveURL(/\/reading$/);
+});
+
+test("step by step: back into a reading left by a link, one Back leaves the page (#256)", async ({ page }) => {
+  const ui = UI.en;
+  await page.goto("/");
+  await page.goto("/reading");
+  await askOwnQuestion(page, "en", null);
+  await page.getByRole("button", { name: ui.begin }).click();
+  await page.getByRole("button", { name: ui.turnOver }).click();
+  await page.getByRole("button", { name: ui.nextCard }).click();
+  await expect(page.getByRole("heading", { level: 1, name: ui.progress(2, 3) })).toBeFocused();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("banner").getByRole("link", { name: "The cards" }).click();
+  await expect(page).toHaveURL(/\/cards$/);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/reading$/);
+  // The reading is gone; its steps' entries go too, so Back leaves at once.
+  await page.waitForFunction(() => !(window.history.state as { readingStep?: unknown } | null)?.readingStep);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+});

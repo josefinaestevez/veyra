@@ -12,12 +12,14 @@ export interface FakeUser {
 
 export interface FakeSupabase {
   user: FakeUser | null;
+  /** What getUser() reports as its error: set one with a status of 500 for an Auth outage. */
+  authError: { name?: string; status?: number; message: string } | null;
   result: { data: unknown; error: unknown };
   /** A result for one table, in place of `result`, for routes that query more than one. */
   resultsByTable: Record<string, { data: unknown; error: unknown }>;
   calls: { method: string; args: unknown[] }[];
   client: {
-    auth: { getUser: () => Promise<{ data: { user: FakeUser | null } }> };
+    auth: { getUser: () => Promise<{ data: { user: FakeUser | null }; error: FakeSupabase["authError"] }> };
     from: (table: string) => unknown;
   };
 }
@@ -39,11 +41,12 @@ const QUERY_METHODS = [
 export function createFakeSupabase(): FakeSupabase {
   const fake: FakeSupabase = {
     user: null,
+    authError: null,
     result: { data: null, error: null },
     resultsByTable: {},
     calls: [],
     client: {
-      auth: { getUser: async () => ({ data: { user: fake.user } }) },
+      auth: { getUser: async () => ({ data: { user: fake.user }, error: fake.authError }) },
       from(table: string) {
         fake.calls.push({ method: "from", args: [table] });
         const builder: Record<string, unknown> = {
@@ -73,6 +76,7 @@ export const fakeSupabase = createFakeSupabase();
 /** Resets the fake to a signed-out user, an empty result and no recorded calls. */
 export function resetFakeSupabase(fake: FakeSupabase = fakeSupabase) {
   fake.user = null;
+  fake.authError = null;
   fake.result = { data: null, error: null };
   fake.resultsByTable = {};
   fake.calls = [];

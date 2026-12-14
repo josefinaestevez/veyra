@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { requireUser } from "@/lib/supabase/require-user";
 import { isSameOrigin } from "@/lib/same-origin";
 import { createIpLimit } from "@/lib/shared-limit";
 
@@ -19,12 +18,9 @@ export async function DELETE(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const supabase = await createClient();
-  // An account whose email isn't confirmed counts as signed out (#224).
-  const user = confirmedUser((await supabase.auth.getUser()).data.user);
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await requireUser();
+  if (auth.response) return auth.response;
+  const { user } = auth;
 
   // Only signed-in requests count, so requests from other sites or with no
   // session can't use up the budget of readers who share an IP.

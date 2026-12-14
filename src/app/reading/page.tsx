@@ -11,6 +11,7 @@ import { Button } from "@josefinaestevez/ui";
 import { AuthErrorNotice } from "@/components/auth/AuthErrorNotice";
 import { pendingReadingStores, resumeNonce, resumeReading, withoutResumeParam } from "@/lib/pending-reading";
 import { READING_TYPE_PARAM, SPREADS, readingTypeFromSearch, withoutReadingTypeParam } from "@/lib/spreads";
+import { staleSteps } from "@/hooks/useStepHistory";
 
 export default function ReadingPage() {
   const { language, t } = useLanguage();
@@ -40,6 +41,11 @@ export default function ReadingPage() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    // The page opened on a step of a reading it no longer shows (a reload, or
+    // Back into a reading left by a link): drop those entries, so Back leaves
+    // the page in one press (#256).
+    const stale = staleSteps(window.history.state);
+    if (stale > 0) window.history.go(-stale);
     const { search } = window.location;
     // `?type=` (a lesson's "Try it" link) is used once and dropped, whatever
     // its value, so a reload or a new reading opens the menu. A null state lets

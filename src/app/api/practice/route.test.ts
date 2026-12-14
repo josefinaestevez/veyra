@@ -42,6 +42,15 @@ describe("GET /api/practice", () => {
     expect(fakeSupabase.calls).toEqual([]);
   });
 
+  it("returns 503, not 401, when Supabase Auth can't answer (#255)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeSupabase.authError = { name: "AuthRetryableFetchError", status: 500, message: "Auth is down" };
+    const response = await GET();
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Auth unavailable" });
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
   it("returns the times of the reader's done lessons and saved readings, leaving out ids that aren't lessons", async () => {
     fakeSupabase.user = USER;
     fakeSupabase.resultsByTable = {

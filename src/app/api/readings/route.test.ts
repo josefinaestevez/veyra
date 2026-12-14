@@ -61,6 +61,15 @@ describe("POST /api/readings", () => {
     expect(fakeSupabase.calls).toEqual([]);
   });
 
+  it("returns 503, not 401, when Supabase Auth can't answer (#255)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeSupabase.authError = { name: "AuthRetryableFetchError", status: 500, message: "Auth is down" };
+    const response = await POST(post(validBody));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Auth unavailable" });
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
   it.each([
     ["malformed JSON", "{not json"],
     ["a missing reading", { cardIds, intention: null }],
@@ -157,6 +166,15 @@ describe("GET /api/readings", () => {
   it("returns 401 when signed out, without touching the database", async () => {
     const response = await get();
     expect(response.status).toBe(401);
+    expect(fakeSupabase.calls).toEqual([]);
+  });
+
+  it("returns 503, not 401, when Supabase Auth can't answer (#255)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fakeSupabase.authError = { name: "AuthRetryableFetchError", status: 500, message: "Auth is down" };
+    const response = await get();
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "Auth unavailable" });
     expect(fakeSupabase.calls).toEqual([]);
   });
 
