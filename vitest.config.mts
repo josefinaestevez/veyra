@@ -27,6 +27,8 @@ export default defineConfig({
         "src/**/*.d.ts",
       ],
       reporter: ["text", "text-summary", "html", "lcov", "json-summary"],
+      // Write the report even when a test fails, so CI still shows the coverage summary.
+      reportOnFailure: true,
       reportsDirectory: "coverage",
       // A little below the last measured numbers, so a real drop fails CI but a
       // small refactor does not. Raise them as tests grow. The React pages and
