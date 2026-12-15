@@ -83,7 +83,7 @@ test("the journal lists only the reader's own readings, newest first", async ({ 
     await expect(entries.nth(0)).toContainText("“Where am I headed?”");
     await expect(entries.nth(0)).toContainText("3-card spread");
     await expect(entries.nth(1)).toContainText("Older Reading");
-    await expect(entries.nth(1)).toContainText("Single card");
+    await expect(entries.nth(1)).toContainText("Daily card");
     await expect(page.getByText("Someone Else's Reading")).toHaveCount(0);
 
     await entries.nth(1).getByRole("link").click();

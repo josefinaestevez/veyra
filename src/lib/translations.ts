@@ -1,5 +1,5 @@
 import type { AuthErrorKey } from "./auth-errors";
-import type { ReadingType } from "./spreads";
+import { readingTypeForCount, type ReadingType } from "./spreads";
 
 export type Language = "en" | "es";
 
@@ -72,6 +72,8 @@ export interface Translations {
     /** Shown, as an alert, when the reader has saved too many readings this hour. */
     saveLimited: string;
     leaveWarning: string;
+    /** Asked when Start a new reading would drop an unsaved reading. */
+    newReadingWarning: string;
     /** Shown, as an alert, when the reader's journal holds as many readings as it can. */
     journalFull: string;
     /** The link to the journal shown with `journalFull`. */
@@ -131,7 +133,8 @@ export interface Translations {
     title: string;
     intro: string;
     backToApp: string;
-    sections: { heading: string; paragraphs: string[] }[];
+    /** A paragraph given as `{ appleSignIn }` shows only while Sign in with Apple is on (see privacyParagraphs). */
+    sections: { heading: string; paragraphs: (string | { appleSignIn: string })[] }[];
   };
   pageMeta: Record<
     "reading" | "journal" | "journalEntry" | "privacy" | "feedback" | "resetPassword" | "signIn",
@@ -417,6 +420,7 @@ export const translations: Record<Language, Translations> = {
       saveRetry: "Try again",
       saveError: "We couldn't save your reading. Please try again.",
       leaveWarning: "This reading isn't saved. Leave anyway?",
+      newReadingWarning: "This reading isn't saved. Discard it and start a new one?",
       saveLimited: "You've saved a lot of readings this hour. Please try again later.",
       journalFull: "Your journal is full. Delete some readings to save new ones.",
       openJournal: "Open your journal",
@@ -475,8 +479,11 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Your account and your journal",
           paragraphs: [
-            "If you create an account, we keep your email and password (or your Google or Apple sign-in) with Supabase, which handles authentication. We never see your password in plain text.",
-            "If you sign in with Apple, Apple shares your email with us, and you can choose Hide My Email so that we get a private address that forwards to yours. The first time, Apple also asks whether to share your name; Supabase keeps it with your sign-in, but Lucero doesn't use or show it. You can stop using Sign in with Apple with Lucero from your Apple Account settings.",
+            "If you create an account, we keep your email and sign-in details with Supabase, which handles authentication. We never see your password in plain text.",
+            {
+              appleSignIn:
+                "If you sign in with Apple, Apple shares your email with us, and you can choose Hide My Email so that we get a private address that forwards to yours. The first time, Apple also asks whether to share your name; Supabase keeps it with your sign-in, but Lucero doesn't use or show it. You can stop using Sign in with Apple with Lucero from your Apple Account settings.",
+            },
             "If you save a reading, its intention text, cards and interpretation are stored in Supabase and tied to your account. Access rules in the database let only you read them. You can delete any reading from your journal at any time.",
             "You can also delete your whole account from the foot of your journal. That removes your sign-in, every saved reading and your course progress from the database straight away, and it can’t be undone. Copies in Supabase’s backups are deleted as those backups expire.",
           ],
@@ -670,7 +677,7 @@ export const translations: Record<Language, Translations> = {
       deleteAccount: "Delete account",
       confirmTitle: "Delete your account?",
       confirmLost: [
-        "Your sign-in (email and password, Google or Apple).",
+        "Your account and how you sign in.",
         "Every reading saved in your journal.",
         "Your progress in the course.",
       ],
@@ -801,6 +808,7 @@ export const translations: Record<Language, Translations> = {
       saveRetry: "Intentar de nuevo",
       saveError: "No hemos podido guardar tu lectura. Inténtalo de nuevo.",
       leaveWarning: "No has guardado esta lectura. ¿Salir igualmente?",
+      newReadingWarning: "No has guardado esta lectura. ¿Descartarla y empezar otra?",
       saveLimited: "Has guardado muchas lecturas en esta hora. Inténtalo más tarde.",
       journalFull: "Tu diario está lleno. Elimina algunas lecturas para guardar otras nuevas.",
       openJournal: "Abrir tu diario",
@@ -859,8 +867,11 @@ export const translations: Record<Language, Translations> = {
         {
           heading: "Tu cuenta y tu diario",
           paragraphs: [
-            "Si creas una cuenta, guardamos tu correo y tu contraseña (o tu acceso con Google o Apple) en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
-            "Si inicias sesión con Apple, Apple nos comparte tu correo, y puedes elegir Ocultar mi correo para que recibamos una dirección privada que reenvía al tuyo. La primera vez, Apple también te pregunta si quieres compartir tu nombre; Supabase lo guarda con tu acceso, pero Lucero no lo usa ni lo muestra. Puedes dejar de usar Iniciar sesión con Apple en Lucero desde los ajustes de tu cuenta de Apple.",
+            "Si creas una cuenta, guardamos tu correo y tus datos de acceso en Supabase, que se encarga de la autenticación. Nunca vemos tu contraseña en texto plano.",
+            {
+              appleSignIn:
+                "Si inicias sesión con Apple, Apple nos comparte tu correo, y puedes elegir Ocultar mi correo para que recibamos una dirección privada que reenvía al tuyo. La primera vez, Apple también te pregunta si quieres compartir tu nombre; Supabase lo guarda con tu acceso, pero Lucero no lo usa ni lo muestra. Puedes dejar de usar Iniciar sesión con Apple en Lucero desde los ajustes de tu cuenta de Apple.",
+            },
             "Si guardas una lectura, el texto de la intención, las cartas y la interpretación se almacenan en Supabase, asociados a tu cuenta. Las reglas de acceso de la base de datos permiten que solo tú puedas leerlas. Puedes eliminar cualquier lectura de tu diario cuando quieras.",
             "También puedes eliminar tu cuenta entera desde el final de tu diario. Eso borra de la base de datos tu acceso, todas las lecturas guardadas y tu progreso en el curso al momento, y no se puede deshacer. Las copias en los respaldos de Supabase se borran cuando esos respaldos caducan.",
           ],
@@ -1047,18 +1058,14 @@ export const translations: Record<Language, Translations> = {
     },
     account: {
       heading: "Tu cuenta",
-      intro: "Puedes eliminar tu cuenta y todo lo que tiene guardado.",
+      intro: "Puedes eliminar tu cuenta y todo lo que has guardado en ella.",
       signedInAs: "Has iniciado sesión como {email}.",
       usingApple: "Usas Iniciar sesión con Apple.",
       relayEmail:
         "Es la dirección privada que Apple creó para ti con Ocultar mi correo. Lo que se envía a ella llega a tu propio correo, y puedes volver a encontrarla en los ajustes de tu cuenta de Apple, en Iniciar sesión con Apple.",
       deleteAccount: "Eliminar cuenta",
       confirmTitle: "¿Eliminar tu cuenta?",
-      confirmLost: [
-        "Tu acceso (correo y contraseña, Google o Apple).",
-        "Todas las lecturas guardadas en tu diario.",
-        "Tu progreso en el curso.",
-      ],
+      confirmLost: ["Tu cuenta y tu acceso.", "Todas las lecturas guardadas en tu diario.", "Tu progreso en el curso."],
       confirmFinal: "No se puede deshacer.",
       confirmYes: "Eliminar mi cuenta",
       cancel: "Cancelar",
@@ -1173,6 +1180,27 @@ export function showingLabel(t: Translations, shown: number, total: number): str
 /** "Single card" or "3-card spread", in the reader's language. */
 export function spreadLabel(t: Translations, count: number): string {
   return count === 1 ? t.journal.singleCard : withCount(t.journal.spread, count);
+}
+
+/**
+ * The name of a reading: its type ("Deeper reading"). A saved reading doesn't
+ * keep its type, so `type` is null there and the size names it where only one
+ * type has that many cards, "3-card spread" where two do.
+ */
+export function readingLabel(t: Translations, type: ReadingType | null, count: number): string {
+  const named = type ?? readingTypeForCount(count);
+  return named ? t.intention.types[named].label : spreadLabel(t, count);
+}
+
+/**
+ * A privacy section's paragraphs as shown: the ones about Sign in with Apple
+ * only while its button is offered (NEXT_PUBLIC_APPLE_SIGN_IN).
+ */
+export function privacyParagraphs(
+  paragraphs: Translations["privacy"]["sections"][number]["paragraphs"],
+  appleSignIn: boolean
+): string[] {
+  return paragraphs.flatMap((p) => (typeof p === "string" ? [p] : appleSignIn ? [p.appleSignIn] : []));
 }
 
 /** Where the reader is in a step-by-step reading: "Card 2 of 7". */

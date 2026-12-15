@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   authModalLabels,
+  privacyParagraphs,
+  readingLabel,
   savedReadingsLabel,
   showingLabel,
   spreadLabel,
@@ -113,6 +115,39 @@ describe("spreadLabel", () => {
     expect(spreadLabel(es, 1)).toBe("Carta única");
     expect(spreadLabel(en, 3)).toBe("3-card spread");
     expect(spreadLabel(es, 3)).toBe("Tirada de 3 cartas");
+  });
+});
+
+describe("readingLabel", () => {
+  it("names the reading type the reader chose", () => {
+    expect(readingLabel(en, "deeper", 7)).toBe("Deeper reading");
+    expect(readingLabel(es, "big-picture", 3)).toBe("Visión de conjunto");
+    expect(readingLabel(en, "reflection", 3)).toBe("Reflection");
+  });
+
+  it("names a saved reading by its size where only one type has that many cards", () => {
+    expect(readingLabel(en, null, 1)).toBe("Daily card");
+    expect(readingLabel(es, null, 7)).toBe("Lectura profunda");
+    // Reflection and Big picture both have 3 cards; old readings had 2.
+    expect(readingLabel(en, null, 3)).toBe("3-card spread");
+    expect(readingLabel(es, null, 2)).toBe("Tirada de 2 cartas");
+  });
+});
+
+describe("privacyParagraphs", () => {
+  const paragraphs = ["About accounts.", { appleSignIn: "About Apple." }, "About readings."];
+
+  it("shows the Sign in with Apple paragraph only while Apple is offered", () => {
+    expect(privacyParagraphs(paragraphs, true)).toEqual(["About accounts.", "About Apple.", "About readings."]);
+    expect(privacyParagraphs(paragraphs, false)).toEqual(["About accounts.", "About readings."]);
+  });
+
+  it("names Apple only in that paragraph, in each language", () => {
+    for (const t of [en, es]) {
+      const shown = t.privacy.sections.flatMap((section) => privacyParagraphs(section.paragraphs, false));
+      expect(shown.join(" ")).not.toMatch(/Apple/);
+      expect(t.account.confirmLost.join(" ")).not.toMatch(/Apple/);
+    }
   });
 });
 

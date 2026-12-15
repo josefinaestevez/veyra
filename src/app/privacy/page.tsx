@@ -2,6 +2,8 @@
 
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { APPLE_SIGN_IN } from "@/lib/sign-in-method";
+import { privacyParagraphs } from "@/lib/translations";
 
 export default function PrivacyPage() {
   const { t } = useLanguage();
@@ -23,7 +25,7 @@ export default function PrivacyPage() {
         {t.privacy.sections.map((section) => (
           <section key={section.heading} className="space-y-2">
             <h2 className="font-serif text-xl text-arcana-accent">{section.heading}</h2>
-            {section.paragraphs.map((paragraph) => (
+            {privacyParagraphs(section.paragraphs, APPLE_SIGN_IN).map((paragraph) => (
               <p key={paragraph} className="font-sans text-arcana-mist text-sm leading-relaxed">
                 {paragraph}
               </p>

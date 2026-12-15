@@ -7,7 +7,7 @@ import { ReadingDate } from "@/components/journal/ReadingDate";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardName, resolveDrawnCards } from "@/lib/cards";
 import { appendEntries, JOURNAL_PAGE_SIZE, type JournalEntry } from "@/lib/journal";
-import { showingLabel, spreadLabel } from "@/lib/translations";
+import { readingLabel, showingLabel } from "@/lib/translations";
 
 /**
  * The journal's list of readings, newest first. The server renders the first
@@ -67,14 +67,14 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
                 className: "flex flex-col gap-3 hover:border-arcana-accent/30 hover:bg-white/[0.02] transition-all",
               })}
             >
-              {/* Top row: date + spread type */}
+              {/* Top row: date + reading type */}
               <div className="flex items-center justify-between gap-4">
                 <p className="font-sans text-arcana-muted text-xs">
                   <ReadingDate iso={entry.created_at} />
                 </p>
                 {entry.drawn_cards.length > 0 && (
                   <span className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
-                    {spreadLabel(t, entry.drawn_cards.length)}
+                    {readingLabel(t, null, entry.drawn_cards.length)}
                   </span>
                 )}
               </div>

@@ -18,6 +18,9 @@ export function appleSignInEnabled(value: string | undefined): boolean {
   return value?.trim().toLowerCase() === "true";
 }
 
+/** Whether Sign in with Apple is offered in this build (#246). */
+export const APPLE_SIGN_IN = appleSignInEnabled(process.env.NEXT_PUBLIC_APPLE_SIGN_IN);
+
 /**
  * The domain of the addresses Apple makes with "Hide My Email". Mail sent to
  * one reaches the reader's own inbox only if it comes from a domain or address

@@ -5,6 +5,7 @@ import {
   SPREAD_SIZES,
   positionLabel,
   positionsForCount,
+  readingTypeForCount,
   readingTypeFromSearch,
   withoutReadingTypeParam,
 } from "./spreads";
@@ -14,6 +15,15 @@ describe("spreads", () => {
   it("has a spread for every reading type, and every size can be saved", () => {
     for (const type of READING_TYPES) expect(positionsForCount(SPREADS[type].positions.length)).not.toBeNull();
     expect(SPREAD_SIZES).toEqual([1, 3, 7]);
+  });
+});
+
+describe("readingTypeForCount", () => {
+  it("names the type only where one type has that many cards", () => {
+    expect(readingTypeForCount(1)).toBe("daily");
+    expect(readingTypeForCount(7)).toBe("deeper");
+    expect(readingTypeForCount(3)).toBeNull();
+    expect(readingTypeForCount(2)).toBeNull();
   });
 });
 

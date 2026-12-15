@@ -10,13 +10,11 @@ import { authErrorKey } from "@/lib/auth-errors";
 import { isConfirmed } from "@/lib/supabase/session-state";
 import type { AuthModalView, AuthReturnVia } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
-import { appleSignInEnabled, type OAuthProvider } from "@/lib/sign-in-method";
+import { APPLE_SIGN_IN, type OAuthProvider } from "@/lib/sign-in-method";
 import { Button, TextField } from "@josefinaestevez/ui";
 
 type Tab = Exclude<AuthModalView, "reset">;
 
-/** Set at build time, once the Apple provider is set up in Supabase (#246). */
-const SHOW_APPLE = appleSignInEnabled(process.env.NEXT_PUBLIC_APPLE_SIGN_IN);
 const TABS: Tab[] = ["signup", "signin"];
 
 /**
@@ -261,7 +259,7 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
               and no smaller than the other sign-in buttons. Same height and
               corners as the Google button.
             */}
-            {SHOW_APPLE && (
+            {APPLE_SIGN_IN && (
               <Button
                 type="button"
                 variant="ghost"
