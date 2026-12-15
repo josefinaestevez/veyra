@@ -181,7 +181,8 @@ test("the email confirmation tab saves a reading kept for its account, but not o
   await page.waitForLoadState("networkidle");
   expect(saves.count).toBe(0);
 
-  // Starting a new reading forgets it.
+  // Starting a new reading asks first, since it isn't saved, then forgets it.
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Start a new reading" }).click();
   expect(await keptEntries(page)).toEqual([]);
 

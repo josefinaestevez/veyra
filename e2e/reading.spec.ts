@@ -447,7 +447,9 @@ test.describe("Google sign-in from Save to journal", () => {
     await expect(page.getByRole("heading", { level: 1, name: FAKE_READING.en.title })).toBeVisible();
     expect(gemini.readingRequests).toHaveLength(1);
 
-    // A new reading forgets it: the code leaves the address bar and a reload starts fresh.
+    // A new reading asks first, since it isn't saved, then forgets it: the code
+    // leaves the address bar and a reload starts fresh.
+    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Start a new reading" }).click();
     await expect(page).toHaveURL(/\/reading$/);
     await page.reload();

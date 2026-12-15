@@ -241,9 +241,13 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
   const isUnsaved = useCallback(() => keptNonces.current.size === 0, []);
   useLeaveWarning(saveState !== "saved", isUnsaved, t.readingDisplay.leaveWarning);
 
-  /** Whether to go on to a new reading: asks first when this one would be lost, as following a link does. */
+  /**
+   * Whether to go on to a new reading: asks first unless it is saved or being
+   * saved. Unlike following a link, a new reading also forgets any copy kept
+   * for a sign-in (abandon), so a kept copy doesn't spare the question.
+   */
   function confirmAbandon(): boolean {
-    if (saveState === "saved" || !isUnsaved()) return true;
+    if (saveState === "saved" || saveState === "saving") return true;
     return window.confirm(t.readingDisplay.newReadingWarning);
   }
 
