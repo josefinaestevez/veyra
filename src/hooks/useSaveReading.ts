@@ -241,11 +241,17 @@ export function useSaveReading({ reading, drawnCards, intention, resume }: UseSa
   const isUnsaved = useCallback(() => keptNonces.current.size === 0, []);
   useLeaveWarning(saveState !== "saved", isUnsaved, t.readingDisplay.leaveWarning);
 
+  /** Whether to go on to a new reading: asks first when this one would be lost, as following a link does. */
+  function confirmAbandon(): boolean {
+    if (saveState === "saved" || !isUnsaved()) return true;
+    return window.confirm(t.readingDisplay.newReadingWarning);
+  }
+
   /** Drops the pending save and any kept copy of this reading: a new reading starts, or the reader leaves. */
   function abandon() {
     cancelPendingSave.current?.();
     forgetKept();
   }
 
-  return { saveState, savedRef, save, abandon };
+  return { saveState, savedRef, save, confirmAbandon, abandon };
 }

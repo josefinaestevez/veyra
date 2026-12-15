@@ -141,6 +141,7 @@ export default function ReadingPage() {
         <ReadingFlow
           reading={phase === "result" ? reading : null}
           drawnCards={drawnCards}
+          readingType={readingType}
           intention={intention}
           resume={resume}
           onReset={reset}

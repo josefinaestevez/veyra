@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DrawnCard, ReadingResponse, ResumedSave } from "@/types";
+import type { ReadingType } from "@/lib/spreads";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useSaveReading } from "@/hooks/useSaveReading";
 import { useStepHistory } from "@/hooks/useStepHistory";
@@ -15,6 +16,8 @@ interface ReadingFlowProps {
   /** Null while the reading is being written: only the opening shows. */
   reading: ReadingResponse | null;
   drawnCards: DrawnCard[];
+  /** The type the reader chose; null for a reading restored without it. */
+  readingType: ReadingType | null;
   intention: string | null;
   /** Restored after a sign-in that left the page, with a save pending. */
   resume?: ResumedSave | null;
@@ -27,7 +30,7 @@ interface ReadingFlowProps {
  * together). A single card, or a reading restored to be saved, shows whole
  * on one page; the journal shows saved readings whole too.
  */
-export function ReadingFlow({ reading, drawnCards, intention, resume = null, onReset }: ReadingFlowProps) {
+export function ReadingFlow({ reading, drawnCards, readingType, intention, resume = null, onReset }: ReadingFlowProps) {
   const { t } = useLanguage();
   // "Your reading is ready", announced once when the opening's Begin starts
   // to work, and cleared soon after so nothing else (a language switch)
@@ -53,12 +56,19 @@ export function ReadingFlow({ reading, drawnCards, intention, resume = null, onR
         <ReadingResult
           reading={reading}
           drawnCards={drawnCards}
+          readingType={readingType}
           intention={intention}
           resume={resume}
           onReset={onReset}
         />
       ) : (
-        <StepsOpening reading={null} drawnCards={drawnCards} intention={intention} onBegin={() => {}} />
+        <StepsOpening
+          reading={null}
+          drawnCards={drawnCards}
+          readingType={readingType}
+          intention={intention}
+          onBegin={() => {}}
+        />
       )}
     </>
   );
@@ -68,6 +78,7 @@ export function ReadingFlow({ reading, drawnCards, intention, resume = null, onR
 function ReadingResult({
   reading,
   drawnCards,
+  readingType,
   intention,
   resume,
   onReset,
@@ -79,7 +90,12 @@ function ReadingResult({
   const { step, forward, back, leave } = useStepHistory();
   // Cards turned over so far: they stay turned when the reader goes back.
   const [turned, setTurned] = useState(0);
-  const { saveState, savedRef, save, abandon } = useSaveReading({ reading, drawnCards, intention, resume });
+  const { saveState, savedRef, save, confirmAbandon, abandon } = useSaveReading({
+    reading,
+    drawnCards,
+    intention,
+    resume,
+  });
   const saveControls = { saveState, savedRef, save };
 
   // Each new step starts at the top, with focus on its heading so keyboard
@@ -95,6 +111,8 @@ function ReadingResult({
   }, [step]);
 
   function newReading() {
+    // An unsaved reading would be lost: ask first, as following a link does.
+    if (!confirmAbandon()) return;
     abandon();
     leave();
     onReset();
@@ -109,6 +127,7 @@ function ReadingResult({
       <StepsOpening
         reading={reading}
         drawnCards={drawnCards}
+        readingType={readingType}
         intention={intention}
         onBegin={forward}
         headingRef={headingRef}

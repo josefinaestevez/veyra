@@ -47,7 +47,7 @@ You need a paid Apple Developer Program membership. In the [Apple Developer acco
 6. **Supabase.** In the dashboard, **Authentication → Sign In / Providers → Apple**: turn it on, put the Services ID in **Client IDs** (first in the list; the native app's App ID can follow it later), paste the secret into **Secret Key (for OAuth)**, and save.
 7. **Email relay.** People can choose **Hide My Email**, and then the account's email is an `@privaterelay.appleid.com` address. Apple forwards mail to it only from senders you register: under **Certificates, Identifiers & Profiles → Services → Sign in with Apple for Email Communication**, add the domain or address that Supabase's auth emails come from (the custom SMTP sender above; for a domain, Apple asks for SPF, and DKIM is recommended). Without this, a password reset asked for a relay address never arrives.
 
-8. **Vercel.** Add `NEXT_PUBLIC_APPLE_SIGN_IN` = `true` to the project's environment variables (Production, and Preview if previews should show it) and redeploy, since it is read at build time.
+8. **Vercel.** Add `NEXT_PUBLIC_APPLE_SIGN_IN` = `true` to the project's environment variables (Production, and Preview if previews should show it) and redeploy, since it is read at build time. The same flag shows the privacy page's paragraph on what Apple shares.
 
 Then sign in with Apple on the production site and check that it comes back signed in, and that the user shows Apple under **Authentication → Users**.
 

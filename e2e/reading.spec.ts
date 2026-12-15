@@ -210,8 +210,13 @@ for (const language of ["en", "es"] as const) {
       const request = await revealAndRead(page, gemini, language);
       expect(request.intention).toBe(question);
 
-      // A new reading goes back to the intention menu.
-      await page.getByRole("button", { name: UI[language].newReading }).click();
+      // A new reading asks first, since this one isn't saved, then goes back to the intention menu.
+      const newReading = page.getByRole("button", { name: UI[language].newReading });
+      page.once("dialog", (dialog) => dialog.dismiss());
+      await newReading.click();
+      await expect(newReading).toBeVisible();
+      page.once("dialog", (dialog) => dialog.accept());
+      await newReading.click();
       await expect(page.getByRole("heading", { name: UI[language].menuTitle })).toBeVisible();
     });
 
@@ -254,6 +259,10 @@ for (const language of ["en", "es"] as const) {
         language === "es" ? "¿Qué etapa empieza?" : "What chapter is starting?",
         "big-picture"
       );
+      // The opening names the reading type, not "3-card spread".
+      await expect(
+        page.getByRole("main").getByText(language === "es" ? "Visión de conjunto" : "Big picture", { exact: true })
+      ).toBeVisible();
 
       const request = await revealAndRead(page, gemini, language);
       expect(request.readingType).toBe("big-picture");

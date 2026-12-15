@@ -9,7 +9,8 @@ import { CardReveal } from "@/components/cards/CardReveal";
 import { cardName } from "@/lib/cards";
 import { paragraphs } from "@/lib/reading-text";
 import { positionLabel } from "@/lib/spreads";
-import { spreadLabel, stepProgress } from "@/lib/translations";
+import type { ReadingType } from "@/lib/spreads";
+import { readingLabel, stepProgress } from "@/lib/translations";
 import { ReadingClosing, type SaveControls } from "./ReadingClosing";
 
 // The screens of a reading of several cards, read one card at a time (#236):
@@ -32,19 +33,21 @@ interface OpeningProps {
   /** Null while the reading is being written. */
   reading: ReadingResponse | null;
   drawnCards: DrawnCard[];
+  /** Null for a reading restored without its type: its size names it. */
+  readingType: ReadingType | null;
   intention: string | null;
   onBegin: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
 }
 
 /** The title, the reader's question and the cards face down, with Begin. */
-export function StepsOpening({ reading, drawnCards, intention, onBegin, headingRef }: OpeningProps) {
+export function StepsOpening({ reading, drawnCards, readingType, intention, onBegin, headingRef }: OpeningProps) {
   const { t } = useLanguage();
   return (
     <section className={STEP_CLASS}>
       <div className="flex flex-col items-center gap-7 text-center">
         <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
-          {spreadLabel(t, drawnCards.length)}
+          {readingLabel(t, readingType, drawnCards.length)}
         </p>
         <h1 ref={headingRef} tabIndex={-1} className="font-serif text-4xl text-arcana-parchment outline-none">
           {reading ? reading.title : t.reading.title}

@@ -71,6 +71,16 @@ export function positionsForCount(count: number): readonly SpreadPosition[] | nu
   return null;
 }
 
+/**
+ * The reading type of a saved spread with `count` cards, when only one type
+ * has that many: the journal doesn't keep the type, and a 3-card spread can be
+ * a Reflection or a Big picture. Null otherwise.
+ */
+export function readingTypeForCount(count: number): ReadingType | null {
+  const types = READING_TYPES.filter((type) => SPREADS[type].positions.length === count);
+  return types.length === 1 ? types[0] : null;
+}
+
 /** The sizes a reading can have, smallest first. */
 export const SPREAD_SIZES = [...new Set(READING_TYPES.map((type) => SPREADS[type].positions.length))].sort(
   (a, b) => a - b
