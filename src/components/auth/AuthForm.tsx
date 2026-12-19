@@ -11,7 +11,7 @@ import { isConfirmed } from "@/lib/supabase/session-state";
 import type { AuthModalView, AuthReturnVia } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
 import { APPLE_SIGN_IN, type OAuthProvider } from "@/lib/sign-in-method";
-import { Alert, Button, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, Divider, TextField } from "@josefinaestevez/ui";
 
 type Tab = Exclude<AuthModalView, "reset">;
 
@@ -272,11 +272,7 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
             )}
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex-1 border-t border-accent/10" />
-            <span className="font-text text-text-muted text-xs">{text.authModal.or}</span>
-            <div className="flex-1 border-t border-accent/10" />
-          </div>
+          <Divider>{text.authModal.or}</Divider>
 
           <div
             role="tablist"
