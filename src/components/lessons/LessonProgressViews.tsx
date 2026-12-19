@@ -39,10 +39,10 @@ function NextLessonLink({ course, afterId }: { course: CourseLesson[]; afterId?:
   const next = course.find((lesson) => lesson.id === nextId);
   if (!next) return null;
   return (
-    <p className="font-sans text-sm">
+    <p className="font-text text-sm">
       <Link
         href={`/learn/${next.id}`}
-        className="rounded-sm text-arcana-accent underline underline-offset-4 hover:text-arcana-mist transition-colors focus-ring"
+        className="rounded-sm text-accent underline underline-offset-4 hover:text-text-secondary transition-colors focus-ring"
       >
         {t.lessons.nextLesson.replaceAll("{lesson}", next.title)}
       </Link>
@@ -55,12 +55,12 @@ function SignInToSave() {
   const { t } = useLanguage();
   const { openAuthModal } = useAuth();
   return (
-    <p className="font-sans text-arcana-muted text-sm">
+    <p className="font-text text-text-muted text-sm">
       {t.lessons.signInToSave}{" "}
       <button
         type="button"
         onClick={() => openAuthModal()}
-        className="rounded-sm text-arcana-accent underline underline-offset-4 hover:text-arcana-mist transition-colors focus-ring"
+        className="rounded-sm text-accent underline underline-offset-4 hover:text-text-secondary transition-colors focus-ring"
       >
         {t.header.signIn}
       </button>
@@ -73,12 +73,12 @@ function LoadError() {
   const { t } = useLanguage();
   const { reload } = useLessonProgress();
   return (
-    <p role="alert" className="font-sans text-arcana-muted text-sm">
+    <p role="alert" className="font-text text-text-muted text-sm">
       {t.lessons.loadError}{" "}
       <button
         type="button"
         onClick={reload}
-        className="rounded-sm text-arcana-accent underline underline-offset-4 hover:text-arcana-mist transition-colors focus-ring"
+        className="rounded-sm text-accent underline underline-offset-4 hover:text-text-secondary transition-colors focus-ring"
       >
         {t.lessons.retry}
       </button>
@@ -101,7 +101,7 @@ export function ProgressSummary({ course }: { course: CourseLesson[] }) {
   const lessonIds = course.map((lesson) => lesson.id);
   if (allDone(lessonIds, done)) {
     return (
-      <p role="status" className="font-sans text-arcana-accent text-sm">
+      <p role="status" className="font-text text-accent text-sm">
         <Star />
         {t.lessons.courseFinished}
       </p>
@@ -110,7 +110,7 @@ export function ProgressSummary({ course }: { course: CourseLesson[] }) {
   const count = lessonIds.filter((id) => done.has(id)).length;
   return (
     <div className="space-y-2">
-      <p role="status" className="font-sans text-arcana-muted text-sm">
+      <p role="status" className="font-text text-text-muted text-sm">
         {progressLabel(t, count, lessonIds.length)}
       </p>
       {count > 0 && <NextLessonLink course={course} />}
@@ -124,7 +124,7 @@ export function LessonDoneMark({ lessonId }: { lessonId: string }) {
   const { done } = useLessonProgress();
   if (!done.has(lessonId)) return null;
   return (
-    <span className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">
+    <span className="font-text text-accent text-[10px] uppercase tracking-widest">
       <span aria-hidden="true">✓ </span>
       {t.lessons.done}
     </span>
@@ -182,11 +182,11 @@ export function MarkDone({
         {t.lessons.markDone}
       </Button>
       {saveFailedFor === lessonId && (
-        <p role="alert" className="font-sans text-arcana-danger text-xs">
+        <p role="alert" className="font-text text-danger text-xs">
           {t.lessons.saveError}
         </p>
       )}
-      <p role="status" className="font-sans text-arcana-accent text-sm empty:hidden">
+      <p role="status" className="font-text text-accent text-sm empty:hidden">
         {phaseDone && phaseDoneOnLoad === false && (
           <>
             <Star />
@@ -206,14 +206,14 @@ export function PhaseProgress({ lessonIds }: { lessonIds: string[] }) {
   if (status !== "ready") return null;
   if (allDone(lessonIds, done)) {
     return (
-      <span className="font-sans text-arcana-accent text-xs">
+      <span className="font-text text-accent text-xs">
         <Star />
         {t.lessons.phaseFinished}
       </span>
     );
   }
   const count = lessonIds.filter((id) => done.has(id)).length;
-  return <span className="font-sans text-arcana-muted text-xs">{phaseProgressLabel(t, count, lessonIds.length)}</span>;
+  return <span className="font-text text-text-muted text-xs">{phaseProgressLabel(t, count, lessonIds.length)}</span>;
 }
 
 /**
@@ -227,6 +227,6 @@ export function SignInToOpenMark() {
   // Without Supabase nobody can sign in, and the lesson page says it can't check.
   if (status !== "signed-out" || isLoadingAuth || !getSupabaseConfig()) return null;
   return (
-    <span className="font-sans text-arcana-muted text-[10px] uppercase tracking-widest">{t.lessons.signInToOpen}</span>
+    <span className="font-text text-text-muted text-[10px] uppercase tracking-widest">{t.lessons.signInToOpen}</span>
   );
 }

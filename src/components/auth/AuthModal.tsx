@@ -44,7 +44,7 @@ function AuthDialog() {
       }}
       title={
         <>
-          <span aria-hidden className="block text-sm text-arcana-accent/60">
+          <span aria-hidden className="block text-sm text-accent/60">
             ✦
           </span>
           {labels.title}

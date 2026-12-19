@@ -27,7 +27,7 @@ export function ReadingLoader({ cardCount }: { cardCount: number }) {
         <span
           key={i}
           aria-hidden="true"
-          className="absolute top-0 text-arcana-accent select-none pointer-events-none motion-safe:animate-float-down"
+          className="absolute top-0 text-accent select-none pointer-events-none motion-safe:animate-float-down"
           style={{
             left: `${p.left}%`,
             fontSize: `${p.size}px`,
@@ -39,18 +39,15 @@ export function ReadingLoader({ cardCount }: { cardCount: number }) {
         </span>
       ))}
 
-      <span
-        aria-hidden="true"
-        className="font-serif text-arcana-accent text-5xl select-none motion-safe:animate-pulse-glow"
-      >
+      <span aria-hidden="true" className="font-display text-accent text-5xl select-none motion-safe:animate-pulse-glow">
         ✦
       </span>
 
       <div className="flex flex-col items-center gap-2">
-        <p className="font-sans text-arcana-mist text-sm tracking-wide">
+        <p className="font-text text-text-secondary text-sm tracking-wide">
           {cardCount === 1 ? t.reading.loadingLabelOne : t.reading.loadingLabel}
         </p>
-        <p className="font-sans text-arcana-muted text-xs">{t.reading.loadingSubtext}</p>
+        <p className="font-text text-text-muted text-xs">{t.reading.loadingSubtext}</p>
       </div>
     </div>
   );

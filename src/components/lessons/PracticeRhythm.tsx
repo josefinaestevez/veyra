@@ -40,8 +40,8 @@ export function PracticeRhythm({ className }: { className?: string }) {
   if (!weeks || weeks.userId !== userId || weeks.count === 0) return null;
   return (
     <div className={className}>
-      <p className="font-sans text-arcana-muted text-sm">{rhythmLabel(t, weeks.count, RHYTHM_WEEKS)}</p>
-      <p className="font-sans text-arcana-muted text-xs">{t.lessons.rhythmHint}</p>
+      <p className="font-text text-text-muted text-sm">{rhythmLabel(t, weeks.count, RHYTHM_WEEKS)}</p>
+      <p className="font-text text-text-muted text-xs">{t.lessons.rhythmHint}</p>
     </div>
   );
 }

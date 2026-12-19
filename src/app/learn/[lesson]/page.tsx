@@ -65,11 +65,11 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
     if (!user) {
       return (
         <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto text-center space-y-6">
-          <h1 className="font-serif text-4xl text-arcana-parchment">{lesson[language].title}</h1>
-          <p role="alert" className="font-sans text-arcana-muted text-sm">
+          <h1 className="font-display text-4xl text-text">{lesson[language].title}</h1>
+          <p role="alert" className="font-text text-text-muted text-sm">
             {text.accessError}
           </p>
-          <Link href="/learn" className="font-sans text-arcana-accent text-sm underline underline-offset-4">
+          <Link href="/learn" className="font-text text-accent text-sm underline underline-offset-4">
             {text.back}
           </Link>
         </main>
@@ -109,25 +109,25 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
       />
       <Link
         href="/learn"
-        className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
+        className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors mb-10 inline-block"
       >
         {text.back}
       </Link>
 
       <header className="space-y-2 mb-10">
-        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
+        <p className="font-text text-accent text-xs uppercase tracking-widest">
           {text.phaseLabel} {PHASES.indexOf(phase) + 1} · {phase[language].title} · {text.lessonLabel} {index + 1}
         </p>
-        <h1 className="font-serif text-4xl text-arcana-parchment">{content.title}</h1>
-        <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">{content.summary}</p>
+        <h1 className="font-display text-4xl text-text">{content.title}</h1>
+        <p className="font-text text-text/70 text-sm leading-relaxed">{content.summary}</p>
       </header>
 
       <div className="space-y-10">
         {content.sections.map((section, s) => (
           <section key={s} className="space-y-3">
-            <h2 className="font-serif text-2xl text-arcana-accent">{section.heading}</h2>
+            <h2 className="font-display text-2xl text-accent">{section.heading}</h2>
             {section.paragraphs.map((paragraph, p) => (
-              <p key={p} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
+              <p key={p} className="font-text text-text/80 text-sm leading-relaxed">
                 {paragraph}
               </p>
             ))}
@@ -135,10 +135,10 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         ))}
 
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl text-arcana-accent">{text.promptsTitle}</h2>
-          <ul className="list-disc pl-5 space-y-2 marker:text-arcana-accent/60">
+          <h2 className="font-display text-2xl text-accent">{text.promptsTitle}</h2>
+          <ul className="list-disc pl-5 space-y-2 marker:text-accent/60">
             {content.prompts.map((prompt, p) => (
-              <li key={p} className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
+              <li key={p} className="font-text text-text/80 text-sm leading-relaxed">
                 {prompt}
               </li>
             ))}
@@ -147,13 +147,13 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
 
         {cards.length > 0 && (
           <section className="space-y-3">
-            <h2 className="font-serif text-2xl text-arcana-accent">{text.cardsTitle}</h2>
+            <h2 className="font-display text-2xl text-accent">{text.cardsTitle}</h2>
             <ul className="flex flex-wrap gap-2">
               {cards.map((card) => (
                 <li key={card.id}>
                   <Link
                     href={`/cards/${card.id}`}
-                    className="inline-block font-sans text-xs text-arcana-mist border border-arcana-mist/20 rounded px-2 py-1 hover:text-arcana-accent hover:border-arcana-accent/40 transition-colors"
+                    className="inline-block font-text text-xs text-text-secondary border border-text-secondary/20 rounded px-2 py-1 hover:text-accent hover:border-accent/40 transition-colors"
                   >
                     {cardName(card, language)}
                   </Link>
@@ -181,12 +181,12 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
         )}
       </div>
 
-      <nav aria-label={text.pagerLabel} className="flex justify-between mt-14 pt-6 border-t border-arcana-accent/10">
+      <nav aria-label={text.pagerLabel} className="flex justify-between mt-14 pt-6 border-t border-accent/10">
         {prev ? (
           <Link
             href={`/learn/${prev.id}`}
             prefetch={isLockedLesson(prev.id) ? false : undefined}
-            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
+            className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors"
           >
             ← {prev[language].title}
           </Link>
@@ -197,7 +197,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lesson:
           <Link
             href={`/learn/${next.id}`}
             prefetch={isLockedLesson(next.id) ? false : undefined}
-            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
+            className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors"
           >
             {next[language].title} →
           </Link>

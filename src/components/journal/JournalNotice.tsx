@@ -30,16 +30,16 @@ export function JournalNotice({
 
   return (
     <div className="text-center py-20 space-y-6">
-      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">
+      <p className="font-display text-text-secondary/40 text-2xl" aria-hidden="true">
         ✦
       </p>
       {isPageTitle ? (
         // The alert role sits inside the heading so it doesn't replace it.
-        <h1 className="font-sans text-arcana-muted text-sm">
+        <h1 className="font-text text-text-muted text-sm">
           <span role={isError ? "alert" : undefined}>{t.journal[kind]}</span>
         </h1>
       ) : (
-        <p role={isError ? "alert" : undefined} className="font-sans text-arcana-muted text-sm">
+        <p role={isError ? "alert" : undefined} className="font-text text-text-muted text-sm">
           {t.journal[kind]}
         </p>
       )}
@@ -61,7 +61,7 @@ export function JournalBackLink() {
   return (
     <Link
       href="/journal"
-      className="font-sans text-xs uppercase tracking-widest text-arcana-muted hover:text-arcana-mist transition-colors"
+      className="font-text text-xs uppercase tracking-widest text-text-muted hover:text-text-secondary transition-colors"
     >
       {t.journal.backToJournal}
     </Link>

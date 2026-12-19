@@ -29,15 +29,12 @@ export function Header() {
       fixed
       brand={
         <>
-          <span
-            aria-hidden="true"
-            className="select-none text-lg text-arcana-parchment/60 transition-colors group-hover:text-arcana-parchment"
-          >
+          <span aria-hidden="true" className="select-none text-lg text-text/60 transition-colors group-hover:text-text">
             ✦
           </span>
           {/* Bone, like the star: the shared header turns the brand to the accent on hover. */}
-          <span className="text-arcana-parchment">Lucero</span>
-          <span className="font-sans text-[0.6rem] uppercase tracking-[0.3em] text-arcana-muted"> Tarot</span>
+          <span className="text-text">Lucero</span>
+          <span className="font-text text-[0.6rem] uppercase tracking-[0.3em] text-text-muted"> Tarot</span>
         </>
       }
       brandLabel={t.header.homeLabel}
@@ -48,7 +45,7 @@ export function Header() {
           <button
             type="button"
             onClick={user ? signOut : () => openAuthModal()}
-            className="shrink-0 rounded-sm font-sans text-xs uppercase tracking-widest text-arcana-muted transition-colors hover:text-arcana-mist focus-ring"
+            className="shrink-0 rounded-sm font-text text-xs uppercase tracking-widest text-text-muted transition-colors hover:text-text-secondary focus-ring"
           >
             {user ? t.header.signOut : t.header.signIn}
           </button>

@@ -105,12 +105,12 @@ export default async function JournalEntryPage({
 
           {/* Header */}
           <header className="text-center space-y-3 max-w-2xl mx-auto wrap-anywhere">
-            <p className="font-sans text-arcana-muted text-xs">
+            <p className="font-text text-text-muted text-xs">
               <ReadingDate iso={created_at} />
             </p>
-            <h1 className="font-serif text-arcana-parchment text-4xl">{reading.title}</h1>
-            {intention && <p className="font-sans text-arcana-accent text-sm italic">&ldquo;{intention}&rdquo;</p>}
-            <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
+            <h1 className="font-display text-text text-4xl">{reading.title}</h1>
+            {intention && <p className="font-text text-accent text-sm italic">&ldquo;{intention}&rdquo;</p>}
+            <p className="font-text text-accent text-base leading-relaxed">{reading.summary}</p>
           </header>
 
           {/* Cards */}
@@ -127,15 +127,15 @@ export default async function JournalEntryPage({
                   />
                 </div>
                 <div className="text-center space-y-1">
-                  <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
+                  <p className="font-text text-xs uppercase tracking-widest text-accent">
                     {positionLabel(reading.position_labels[i], dc.position, translations[language].positions)}
                   </p>
-                  <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(dc.card, language)}</p>
+                  <p className="font-display text-text text-lg font-bold">{cardName(dc.card, language)}</p>
                 </div>
                 {reading.interpretations[i] && (
                   <div className="space-y-2 text-center">
                     {paragraphs(reading.interpretations[i].short).map((para, j) => (
-                      <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
+                      <p key={j} className="font-text text-text/70 text-sm leading-relaxed">
                         {para}
                       </p>
                     ))}
@@ -157,25 +157,25 @@ export default async function JournalEntryPage({
           {/* Reflection + Actions */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-3xl mx-auto">
             <div className="space-y-3">
-              <h2 className="font-serif text-arcana-accent text-lg">{text.reflectTitle}</h2>
+              <h2 className="font-display text-accent text-lg">{text.reflectTitle}</h2>
               <ul className="space-y-3">
                 {reading.reflection_questions.map((q, i) => (
                   <li key={i} className="flex gap-3 items-start">
-                    <span aria-hidden="true" className="text-arcana-accent/40 mt-1 shrink-0">
+                    <span aria-hidden="true" className="text-accent/40 mt-1 shrink-0">
                       ✦
                     </span>
-                    <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{q}</p>
+                    <p className="font-text text-text/80 text-sm leading-relaxed">{q}</p>
                   </li>
                 ))}
               </ul>
             </div>
             <div className="space-y-3">
-              <h2 className="font-serif text-arcana-accent text-lg">{text.actionsTitle}</h2>
+              <h2 className="font-display text-accent text-lg">{text.actionsTitle}</h2>
               <ol className="space-y-3">
                 {reading.actions.map((action, i) => (
                   <li key={i} className="flex gap-3 items-start">
-                    <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
-                    <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
+                    <span className="font-text text-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                    <p className="font-text text-text/80 text-sm leading-relaxed">{action}</p>
                   </li>
                 ))}
               </ol>
@@ -183,9 +183,9 @@ export default async function JournalEntryPage({
           </section>
 
           {/* Closing */}
-          <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
-            <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
-            <p className="font-sans text-arcana-muted text-xs">{translations[language].readingDisplay.aiNote}</p>
+          <footer className="text-center border-t border-accent/20 pt-8 space-y-6">
+            <p className="font-display text-text-secondary text-base italic">&ldquo;{reading.closing}&rdquo;</p>
+            <p className="font-text text-text-muted text-xs">{translations[language].readingDisplay.aiNote}</p>
             <DeleteReadingButton id={entry.id} />
           </footer>
         </article>

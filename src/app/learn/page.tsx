@@ -34,8 +34,8 @@ export default async function LearnPage() {
   return (
     <main className="min-h-screen px-6 py-16 max-w-3xl mx-auto">
       <div className="text-center mb-12 space-y-3">
-        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">{text.subtitle}</p>
-        <h1 className="font-serif text-5xl text-arcana-parchment">{text.title}</h1>
+        <p className="font-text text-accent text-xs uppercase tracking-widest">{text.subtitle}</p>
+        <h1 className="font-display text-5xl text-text">{text.title}</h1>
       </div>
 
       <div className="mb-6 text-center empty:hidden">
@@ -52,17 +52,15 @@ export default async function LearnPage() {
               <section aria-labelledby={`phase-${phase.id}`} className="space-y-4">
                 <header className="space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
+                    <p className="font-text text-accent text-xs uppercase tracking-widest">
                       {text.phaseLabel} {phaseIndex + 1} · {open ? text.phaseOpen : text.phaseAccount}
                     </p>
                     <PhaseProgress lessonIds={phase.lessons} />
                   </div>
-                  <h2 id={`phase-${phase.id}`} className="font-serif text-3xl text-arcana-parchment">
+                  <h2 id={`phase-${phase.id}`} className="font-display text-3xl text-text">
                     {phase[language].title}
                   </h2>
-                  <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
-                    {phase[language].summary}
-                  </p>
+                  <p className="font-text text-text/70 text-sm leading-relaxed">{phase[language].summary}</p>
                 </header>
                 <ol className="space-y-4">
                   {lessons.map((lesson) => (
@@ -89,21 +87,20 @@ function LessonItem({ lesson, language }: { lesson: Lesson; language: Language }
         prefetch={isLockedLesson(lesson.id) ? false : undefined}
         className={cardVariants({
           variant: "muted",
-          className:
-            "group block space-y-2 p-5 sm:p-6 hover:border-arcana-accent/30 hover:bg-white/[0.04] transition-all",
+          className: "group block space-y-2 p-5 sm:p-6 hover:border-accent/30 hover:bg-white/[0.04] transition-all",
         })}
       >
         <div className="flex items-center justify-between gap-4">
-          <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">
+          <p className="font-text text-accent text-[10px] uppercase tracking-widest">
             {text.lessonLabel} {LESSONS.indexOf(lesson) + 1}
           </p>
           <LessonDoneMark lessonId={lesson.id} />
           {isLockedLesson(lesson.id) && <SignInToOpenMark />}
         </div>
-        <h3 className="font-serif text-2xl text-arcana-parchment group-hover:text-arcana-accent transition-colors">
+        <h3 className="font-display text-2xl text-text group-hover:text-accent transition-colors">
           {lesson[language].title}
         </h3>
-        <p className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">{lesson[language].summary}</p>
+        <p className="font-text text-text/70 text-sm leading-relaxed">{lesson[language].summary}</p>
       </Link>
     </li>
   );

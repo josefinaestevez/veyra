@@ -41,11 +41,11 @@ export function DeleteReadingButton({ id }: { id: string }) {
     return (
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-4">
-          <span className="font-sans text-arcana-muted text-xs">{t.journal.removeConfirm}</span>
+          <span className="font-text text-text-muted text-xs">{t.journal.removeConfirm}</span>
           <button
             onClick={handleDelete}
             disabled={deleting}
-            className="font-sans text-arcana-danger text-xs transition-colors disabled:opacity-40"
+            className="font-text text-danger text-xs transition-colors disabled:opacity-40"
           >
             {deleting ? t.journal.removing : t.journal.removeYes}
           </button>
@@ -55,13 +55,13 @@ export function DeleteReadingButton({ id }: { id: string }) {
               setFailed(false);
             }}
             disabled={deleting}
-            className="font-sans text-arcana-muted text-xs hover:text-arcana-mist transition-colors disabled:opacity-40"
+            className="font-text text-text-muted text-xs hover:text-text-secondary transition-colors disabled:opacity-40"
           >
             {t.journal.cancel}
           </button>
         </div>
         {failed && (
-          <p role="alert" className="font-sans text-arcana-danger text-xs">
+          <p role="alert" className="font-text text-danger text-xs">
             {t.journal.deleteError}
           </p>
         )}
@@ -72,7 +72,7 @@ export function DeleteReadingButton({ id }: { id: string }) {
   return (
     <button
       onClick={() => setConfirming(true)}
-      className="font-sans text-arcana-muted text-xs hover:text-arcana-danger transition-colors"
+      className="font-text text-text-muted text-xs hover:text-danger transition-colors"
     >
       {t.journal.removeReading}
     </button>

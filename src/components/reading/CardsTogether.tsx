@@ -11,11 +11,11 @@ export function CardsTogether({ title, text }: CardsTogetherProps) {
   if (!text?.trim()) return null;
   return (
     <section aria-labelledby="cards-together" className="max-w-2xl mx-auto space-y-4">
-      <h2 id="cards-together" className="font-serif text-arcana-accent text-2xl text-center">
+      <h2 id="cards-together" className="font-display text-accent text-2xl text-center">
         {title}
       </h2>
       {paragraphs(text).map((para, i) => (
-        <p key={i} className="font-sans text-arcana-parchment/85 text-base leading-relaxed">
+        <p key={i} className="font-text text-text/85 text-base leading-relaxed">
           {para}
         </p>
       ))}

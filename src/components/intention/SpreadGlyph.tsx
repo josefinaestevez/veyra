@@ -53,8 +53,8 @@ export function SpreadGlyph({ type }: { type: ReadingType }) {
               style={style}
               className={`absolute rounded border ${
                 major
-                  ? "border-arcana-accent/90 bg-gradient-to-br from-[#cdb57f] to-[#8a7342]"
-                  : "border-arcana-accent/55 bg-arcana-indigo"
+                  ? "border-accent/90 bg-gradient-to-br from-[#cdb57f] to-[#8a7342]"
+                  : "border-accent/55 bg-arcana-indigo"
               }`}
             />
           );
