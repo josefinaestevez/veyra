@@ -48,7 +48,7 @@ export function QuestionStep({ type, value, onChange, onSubmit, onBack }: Questi
       <button
         type="button"
         onClick={onBack}
-        className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors min-h-11"
+        className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors min-h-11"
       >
         {t.intention.back}
       </button>
@@ -57,20 +57,20 @@ export function QuestionStep({ type, value, onChange, onSubmit, onBack }: Questi
         <div className="mx-auto max-w-xs">
           <SpreadGlyph type={type} />
         </div>
-        <h1 ref={headingRef} tabIndex={-1} className="font-serif text-3xl text-arcana-parchment outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl text-text outline-none">
           {label}
         </h1>
-        <p className="font-sans text-arcana-mist text-sm">{desc}</p>
+        <p className="font-text text-text-secondary text-sm">{desc}</p>
       </div>
 
-      <div className="rounded-xl bg-arcana-accent/[0.07] px-4 py-3 space-y-1">
-        <p className="font-sans text-arcana-parchment text-sm">{t.intention.noQuestionTitle}</p>
-        <p className="font-sans text-arcana-mist text-sm leading-relaxed">{t.intention.noQuestionBody}</p>
+      <div className="rounded-xl bg-accent/[0.07] px-4 py-3 space-y-1">
+        <p className="font-text text-text text-sm">{t.intention.noQuestionTitle}</p>
+        <p className="font-text text-text-secondary text-sm leading-relaxed">{t.intention.noQuestionBody}</p>
       </div>
 
       <div className="space-y-3">
-        <label htmlFor="reading-question" className="block font-sans text-arcana-parchment text-sm">
-          {t.intention.questionLabel} <span className="text-arcana-muted">{t.intention.optional}</span>
+        <label htmlFor="reading-question" className="block font-text text-text text-sm">
+          {t.intention.questionLabel} <span className="text-text-muted">{t.intention.optional}</span>
         </label>
         <textarea
           ref={textareaRef}
@@ -88,7 +88,7 @@ export function QuestionStep({ type, value, onChange, onSubmit, onBack }: Questi
               key={key}
               type="button"
               onClick={() => start(t.intention.starters[key].text)}
-              className="min-h-9 rounded-full border border-arcana-accent/25 px-3.5 font-sans text-sm text-arcana-mist transition-colors hover:border-arcana-accent/50 hover:text-arcana-parchment"
+              className="min-h-9 rounded-full border border-accent/25 px-3.5 font-text text-sm text-text-secondary transition-colors hover:border-accent/50 hover:text-text"
             >
               {t.intention.starters[key].label}
             </button>
@@ -100,8 +100,8 @@ export function QuestionStep({ type, value, onChange, onSubmit, onBack }: Questi
         <Button className="w-full" size="lg" onClick={() => onSubmit(value.trim() || null)}>
           {t.intention.submit}
         </Button>
-        <p className="font-sans text-arcana-muted text-sm text-center">{t.intention.emptyNote}</p>
-        <p className="font-sans text-arcana-muted text-xs text-center">{t.intention.privacyNote}</p>
+        <p className="font-text text-text-muted text-sm text-center">{t.intention.emptyNote}</p>
+        <p className="font-text text-text-muted text-xs text-center">{t.intention.privacyNote}</p>
       </div>
     </div>
   );

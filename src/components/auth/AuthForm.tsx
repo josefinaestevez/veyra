@@ -273,15 +273,15 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex-1 border-t border-arcana-accent/10" />
-            <span className="font-sans text-arcana-muted text-xs">{text.authModal.or}</span>
-            <div className="flex-1 border-t border-arcana-accent/10" />
+            <div className="flex-1 border-t border-accent/10" />
+            <span className="font-text text-text-muted text-xs">{text.authModal.or}</span>
+            <div className="flex-1 border-t border-accent/10" />
           </div>
 
           <div
             role="tablist"
             aria-label={text.authModal.tabsLabel}
-            className="flex border border-arcana-accent/20 rounded-xl overflow-hidden"
+            className="flex border border-accent/20 rounded-xl overflow-hidden"
           >
             {TABS.map((t) => (
               <button
@@ -294,8 +294,8 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
                 tabIndex={tab === t ? 0 : -1}
                 onClick={() => switchView(t)}
                 onKeyDown={(e) => handleTabKeyDown(e, t)}
-                className={`flex-1 py-2 font-sans text-xs uppercase tracking-widest transition-all ${
-                  tab === t ? "bg-arcana-accent/10 text-arcana-accent" : "text-arcana-muted hover:text-arcana-mist"
+                className={`flex-1 py-2 font-text text-xs uppercase tracking-widest transition-all ${
+                  tab === t ? "bg-accent/10 text-accent" : "text-text-muted hover:text-text-secondary"
                 }`}
               >
                 {t === "signup" ? text.authModal.signUpTab : text.authModal.signInTab}
@@ -341,7 +341,7 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
             <button
               type="button"
               onClick={() => switchView("reset")}
-              className="font-sans text-arcana-muted text-xs underline underline-offset-2 hover:text-arcana-mist transition-colors"
+              className="font-text text-text-muted text-xs underline underline-offset-2 hover:text-text-secondary transition-colors"
             >
               {text.authModal.forgotPassword}
             </button>
@@ -349,12 +349,12 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
         )}
 
         {error && (
-          <p role="alert" className="font-sans text-arcana-danger text-xs">
+          <p role="alert" className="font-text text-danger text-xs">
             {error}
           </p>
         )}
         {message && (
-          <p role="status" className="font-sans text-arcana-accent text-xs">
+          <p role="status" className="font-text text-accent text-xs">
             {message}
           </p>
         )}
@@ -364,7 +364,7 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
             type="button"
             onClick={handleResend}
             disabled={resending}
-            className="font-sans text-arcana-muted text-xs underline underline-offset-2 hover:text-arcana-mist transition-colors disabled:opacity-60"
+            className="font-text text-text-muted text-xs underline underline-offset-2 hover:text-text-secondary transition-colors disabled:opacity-60"
           >
             {resending ? "…" : text.authModal.resendConfirmation}
           </button>
@@ -374,9 +374,9 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
           {loading ? "…" : authModalLabels(text, view).submit}
         </Button>
         {tab === "signup" && !isReset && (
-          <p className="font-sans text-arcana-muted text-xs text-center">
+          <p className="font-text text-text-muted text-xs text-center">
             {text.privacy.signUpNote}{" "}
-            <Link href="/privacy" onClick={onLeave} className="underline underline-offset-2 hover:text-arcana-mist">
+            <Link href="/privacy" onClick={onLeave} className="underline underline-offset-2 hover:text-text-secondary">
               {text.privacy.signUpNoteLink}
             </Link>
             .
@@ -389,7 +389,7 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
           <button
             type="button"
             onClick={() => switchView("signin")}
-            className="font-sans text-arcana-muted text-xs underline underline-offset-2 hover:text-arcana-mist transition-colors"
+            className="font-text text-text-muted text-xs underline underline-offset-2 hover:text-text-secondary transition-colors"
           >
             {text.authModal.backToSignIn}
           </button>

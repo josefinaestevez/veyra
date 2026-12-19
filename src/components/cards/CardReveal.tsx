@@ -56,13 +56,13 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Position label */}
-      <span className="font-sans text-xs uppercase tracking-widest text-arcana-accent">{label}</span>
+      <span className="font-text text-xs uppercase tracking-widest text-accent">{label}</span>
 
       {/* Card flip container. Once revealed it is an image that can hold
           focus (moved here from the flip button) but is not a tab stop. */}
       <div
         ref={cardRef}
-        className="relative h-52 w-36 rounded-xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-arcana-accent"
+        className="relative h-52 w-36 rounded-xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-accent"
         style={{ perspective: "800px" }}
         role={revealed ? "img" : undefined}
         aria-label={revealed ? `${label}: ${name}` : undefined}
@@ -75,7 +75,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
             type="button"
             onClick={handleFlip}
             aria-label={`${label}: ${t.cardReveal.faceDown}`}
-            className="absolute inset-0 z-10 cursor-pointer rounded-xl ring-1 ring-inset ring-arcana-accent/0 outline-none transition-all duration-300 hover:ring-arcana-accent/40 hover:shadow-[0_0_18px_rgba(184,155,94,0.2)] focus-visible:ring-2 focus-visible:ring-arcana-accent motion-reduce:transition-none"
+            className="absolute inset-0 z-10 cursor-pointer rounded-xl ring-1 ring-inset ring-accent/0 outline-none transition-all duration-300 hover:ring-accent/40 hover:shadow-[0_0_18px_rgba(184,155,94,0.2)] focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
           />
         )}
 
@@ -97,8 +97,8 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
               background: "radial-gradient(ellipse at 30% 30%, #2B3350 0%, #0E1116 70%)",
             }}
           >
-            <div className="absolute inset-3 rounded-lg border border-arcana-accent/30 flex items-center justify-center">
-              <span aria-hidden="true" className="font-serif text-arcana-accent/60 text-3xl select-none">
+            <div className="absolute inset-3 rounded-lg border border-accent/30 flex items-center justify-center">
+              <span aria-hidden="true" className="font-display text-accent/60 text-3xl select-none">
                 ✦
               </span>
             </div>
@@ -106,7 +106,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
 
           {/* Card face */}
           <div
-            className="absolute inset-0 bg-arcana-parchment flex items-center justify-center"
+            className="absolute inset-0 bg-text flex items-center justify-center"
             style={{
               backfaceVisibility: "hidden",
               transform: "rotateY(180deg)",
@@ -123,8 +123,8 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
               />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-b from-stone-200 to-stone-300">
-                <span className="text-stone-500 text-4xl font-serif select-none">{card.number}</span>
-                <span className="text-stone-600 text-xs font-sans text-center px-2">{name}</span>
+                <span className="text-stone-500 text-4xl font-display select-none">{card.number}</span>
+                <span className="text-stone-600 text-xs font-text text-center px-2">{name}</span>
               </div>
             )}
           </div>
@@ -138,7 +138,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
         aria-hidden={!revealed}
       >
         {/* The revealed card's image already carries the name */}
-        <p aria-hidden className="font-serif text-arcana-parchment text-xl font-bold tracking-wide">
+        <p aria-hidden className="font-display text-text text-xl font-bold tracking-wide">
           {name}
         </p>
         <div className="flex flex-wrap justify-center gap-1">
@@ -147,7 +147,7 @@ export function CardReveal({ drawnCard, delay = 0, positionLabel, onFlipped, rev
             .map((kw) => (
               <span
                 key={kw}
-                className="font-sans text-[10px] uppercase tracking-wide text-arcana-muted border border-arcana-mist/20 rounded px-1.5 py-0.5"
+                className="font-text text-[10px] uppercase tracking-wide text-text-muted border border-text-secondary/20 rounded px-1.5 py-0.5"
               >
                 {kw}
               </span>

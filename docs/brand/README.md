@@ -19,13 +19,13 @@ The app is **Lucero Tarot**, Lucero for short. A *lucero* is the morning star: t
 
 | Name | Hex | Use | Token in `src/app/globals.css` |
 | --- | --- | --- | --- |
-| Ink | `#0E1116` | Backgrounds, the sky of the icon | `arcana-ink` |
+| Ink | `#0E1116` | Backgrounds, the sky of the icon | `surface` |
 | Indigo | `#2B3350` | Card backs, panels, the water | `arcana-indigo` |
-| Bone | `#EDE6D8` | Text, headings, the star, the wordmark | `arcana-parchment` |
-| Brass | `#B89B5E` | The warm accent: the main button, labels, a finished phase. Use sparingly | `arcana-accent` |
-| Slate | `#8A8F98` | Secondary text, labels, TAROT in the wordmark | `arcana-muted` |
+| Bone | `#EDE6D8` | Text, headings, the star, the wordmark | `text` |
+| Brass | `#B89B5E` | The warm accent: the main button, labels, a finished phase. Use sparingly | `accent` |
+| Slate | `#8A8F98` | Secondary text, labels, TAROT in the wordmark | `text-muted` |
 
-The token names come from the shared theme in `@josefinaestevez/ui`, which this app overrides; `arcana-mist` (`#B9BCC3`) is a lighter slate for hover states. No violet.
+The token names come from the shared theme in `@josefinaestevez/ui`, which this app overrides; `text-secondary` (`#B9BCC3`) is a lighter slate for hover states. No violet.
 
 ## Wordmark and type
 

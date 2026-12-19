@@ -64,31 +64,29 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
               data-entry-id={entry.id}
               className={cardVariants({
                 variant: "muted",
-                className: "flex flex-col gap-3 hover:border-arcana-accent/30 hover:bg-white/[0.02] transition-all",
+                className: "flex flex-col gap-3 hover:border-accent/30 hover:bg-white/[0.02] transition-all",
               })}
             >
               {/* Top row: date + reading type */}
               <div className="flex items-center justify-between gap-4">
-                <p className="font-sans text-arcana-muted text-xs">
+                <p className="font-text text-text-muted text-xs">
                   <ReadingDate iso={entry.created_at} />
                 </p>
                 {entry.drawn_cards.length > 0 && (
-                  <span className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
+                  <span className="font-text text-accent text-xs uppercase tracking-widest">
                     {readingLabel(t, null, entry.drawn_cards.length)}
                   </span>
                 )}
               </div>
 
               {/* Reading title */}
-              <p className="font-serif text-arcana-parchment text-xl leading-snug wrap-anywhere">
+              <p className="font-display text-text text-xl leading-snug wrap-anywhere">
                 {entry.title || t.journal.entryUnreadable}
               </p>
 
               {/* Intention if present */}
               {entry.intention && (
-                <p className="font-sans text-arcana-muted text-sm italic line-clamp-1">
-                  &ldquo;{entry.intention}&rdquo;
-                </p>
+                <p className="font-text text-text-muted text-sm italic line-clamp-1">&ldquo;{entry.intention}&rdquo;</p>
               )}
 
               {/* Cards */}
@@ -96,7 +94,7 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
                 {resolveDrawnCards(entry.drawn_cards).map((dc) => (
                   <span
                     key={dc.card.id}
-                    className="font-sans text-xs text-arcana-accent border border-arcana-accent/15 rounded-full px-2.5 py-0.5"
+                    className="font-text text-xs text-accent border border-accent/15 rounded-full px-2.5 py-0.5"
                   >
                     {cardName(dc.card, language)}
                   </span>
@@ -110,11 +108,11 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
       {total > JOURNAL_PAGE_SIZE && (
         <div className="flex flex-col items-center gap-3">
           {/* The polite status announces each page as it is added. */}
-          <p role="status" className="font-sans text-arcana-muted text-xs">
+          <p role="status" className="font-text text-text-muted text-xs">
             {showingLabel(t, Math.min(entries.length, shownTotal), shownTotal)}
           </p>
           {failed && (
-            <p role="alert" className="font-sans text-arcana-danger text-xs">
+            <p role="alert" className="font-text text-danger text-xs">
               {t.journal.loadMoreError}
             </p>
           )}

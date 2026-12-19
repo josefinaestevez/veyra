@@ -151,7 +151,7 @@ export default function ReadingPage() {
       {/* ── Phase: error ────────────────────────────────────────────────── */}
       {phase === "error" && (
         <div className="flex flex-col items-center gap-6 text-center max-w-sm">
-          <p role="alert" className="font-sans text-arcana-mist text-sm">
+          <p role="alert" className="font-text text-text-secondary text-sm">
             {errorMessages[error ?? "failed"]}
           </p>
           <Button ref={retryRef} variant="primary" onClick={retry}>

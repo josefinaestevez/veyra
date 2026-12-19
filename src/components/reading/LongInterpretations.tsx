@@ -27,7 +27,7 @@ export function LongInterpretations({ drawnCards, interpretations = [], gridClas
 
   return (
     <Disclosure
-      className="group -mt-4 [&>summary]:mx-auto [&>summary]:w-fit [&>summary]:px-5 [&>summary]:py-2"
+      className="group -mt-4 [&>summary]:mx-auto [&>summary]:flex [&>summary]:w-fit [&>summary]:px-5 [&>summary]:py-2"
       summary={
         <>
           <span className="group-open:hidden">{t.expandable.more}</span>
@@ -49,7 +49,7 @@ export function LongInterpretations({ drawnCards, interpretations = [], gridClas
               className="space-y-2 text-center"
             >
               {paras.map((para, j) => (
-                <p key={j} className="text-arcana-parchment/70">
+                <p key={j} className="text-text/70">
                   {para}
                 </p>
               ))}

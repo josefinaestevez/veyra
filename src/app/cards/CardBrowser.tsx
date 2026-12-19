@@ -25,15 +25,15 @@ function CardGrid({ cards }: { cards: Card[] }) {
           className={cardVariants({
             variant: "muted",
             className:
-              "group flex flex-col items-center gap-3 p-3 sm:p-3 hover:border-arcana-accent/30 hover:bg-white/[0.04] transition-all",
+              "group flex flex-col items-center gap-3 p-3 sm:p-3 hover:border-accent/30 hover:bg-white/[0.04] transition-all",
           })}
         >
           <div className="relative h-32 w-20 rounded-lg overflow-hidden">
             <Image src={card.imageUrl} alt={cardName(card, language)} fill sizes="80px" className="object-contain" />
           </div>
           <div className="text-center space-y-0.5">
-            <p className="font-sans text-arcana-accent text-[10px] uppercase tracking-widest">{card.number}</p>
-            <p className="font-serif text-arcana-parchment text-xs group-hover:text-arcana-accent transition-colors leading-snug">
+            <p className="font-text text-accent text-[10px] uppercase tracking-widest">{card.number}</p>
+            <p className="font-display text-text text-xs group-hover:text-accent transition-colors leading-snug">
               {cardName(card, language)}
             </p>
           </div>
@@ -80,8 +80,8 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
     <main className="min-h-screen px-6 py-16 max-w-7xl mx-auto">
       {/* Header */}
       <div className="text-center mb-10 space-y-3">
-        <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">{t.cards.subtitle}</p>
-        <h1 className="font-serif text-5xl text-arcana-parchment">{t.cards.title}</h1>
+        <p className="font-text text-accent text-xs uppercase tracking-widest">{t.cards.subtitle}</p>
+        <h1 className="font-display text-5xl text-text">{t.cards.title}</h1>
       </div>
 
       {/* Search */}
@@ -101,16 +101,14 @@ export function CardBrowser({ sections }: { sections: Section[] }) {
           {filteredSections.map(({ key, label, cards }) => (
             <section key={key}>
               {!isSearching && (
-                <h2 className="font-serif text-2xl text-arcana-accent mb-6 pb-3 border-b border-arcana-accent/10">
-                  {label}
-                </h2>
+                <h2 className="font-display text-2xl text-accent mb-6 pb-3 border-b border-accent/10">{label}</h2>
               )}
               <CardGrid cards={cards} />
             </section>
           ))}
         </div>
       ) : (
-        <p className="text-center font-sans text-arcana-muted text-sm">{t.cards.searchEmpty}</p>
+        <p className="text-center font-text text-text-muted text-sm">{t.cards.searchEmpty}</p>
       )}
     </main>
   );

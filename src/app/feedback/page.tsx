@@ -44,9 +44,9 @@ export default function FeedbackPage() {
   if (status === "success") {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center px-6 gap-4 text-center">
-        <h1 className="font-serif text-arcana-accent text-2xl">{t.feedback.successTitle}</h1>
-        <p className="font-sans text-arcana-mist text-sm max-w-xs">{t.feedback.successMessage}</p>
-        <Link href="/" className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mt-4">
+        <h1 className="font-display text-accent text-2xl">{t.feedback.successTitle}</h1>
+        <p className="font-text text-text-secondary text-sm max-w-xs">{t.feedback.successMessage}</p>
+        <Link href="/" className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors mt-4">
           {t.feedback.backToApp}
         </Link>
       </main>
@@ -60,12 +60,12 @@ export default function FeedbackPage() {
         <div className="space-y-2">
           <Link
             href="/"
-            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors inline-block mb-4"
+            className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors inline-block mb-4"
           >
             {t.feedback.backToApp}
           </Link>
-          <h1 className="font-serif text-3xl text-arcana-parchment">{t.feedback.title}</h1>
-          <p className="font-sans text-arcana-muted text-sm leading-relaxed">{t.feedback.subtitle}</p>
+          <h1 className="font-display text-3xl text-text">{t.feedback.title}</h1>
+          <p className="font-text text-text-muted text-sm leading-relaxed">{t.feedback.subtitle}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -76,10 +76,10 @@ export default function FeedbackPage() {
                 key={value}
                 type="button"
                 onClick={() => setType(value)}
-                className={`font-sans text-xs px-4 py-2 rounded-full border transition-all ${
+                className={`font-text text-xs px-4 py-2 rounded-full border transition-all ${
                   type === value
-                    ? "border-arcana-accent/50 text-arcana-accent bg-arcana-accent/10"
-                    : "border-arcana-accent/15 text-arcana-muted hover:text-arcana-mist"
+                    ? "border-accent/50 text-accent bg-accent/10"
+                    : "border-accent/15 text-text-muted hover:text-text-secondary"
                 }`}
               >
                 {label}
@@ -117,7 +117,7 @@ export default function FeedbackPage() {
           />
 
           {(status === "error" || status === "limit") && (
-            <p role="alert" className="font-sans text-arcana-danger text-sm">
+            <p role="alert" className="font-text text-danger text-sm">
               {status === "limit" ? t.feedback.limitMessage : t.feedback.errorMessage}
             </p>
           )}

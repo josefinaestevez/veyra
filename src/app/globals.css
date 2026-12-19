@@ -3,16 +3,16 @@
 
 /*
  * Lucero Tarot's palette: ink, indigo, bone, with brass as the one warm accent and slate for
- * secondary text (docs/brand/README.md). It overrides the shared theme's violet palette for this
- * app only; the token names stay the same so the shared components pick it up.
+ * secondary text (docs/brand/README.md). It sets the shared theme's colour roles for this app
+ * only, so the shared components pick it up (`--color-arcana-indigo` is Veyra's own).
  * Every text colour keeps at least 4.5:1 on ink (bone 15.2:1, brass 7.1:1, mist 10:1, slate 5.8:1); ink on brass, for the main button, is 7.1:1.
  */
 @theme {
-  --color-arcana-ink: #0e1116;
-  --color-arcana-parchment: #ede6d8;
-  --color-arcana-accent: #b89b5e;
-  --color-arcana-mist: #b9bcc3;
-  --color-arcana-muted: #8a8f98;
+  --color-surface: #0e1116;
+  --color-text: #ede6d8;
+  --color-accent: #b89b5e;
+  --color-text-secondary: #b9bcc3;
+  --color-text-muted: #8a8f98;
   /* The water of the icon: card backs, panels and surfaces that need more than ink. */
   --color-arcana-indigo: #2b3350;
 }

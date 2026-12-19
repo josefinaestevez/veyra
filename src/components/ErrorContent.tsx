@@ -21,11 +21,11 @@ export interface ErrorContentProps {
 export function ErrorContent({ title, message, retryLabel, onRetry, homeLabel, homeHref }: ErrorContentProps) {
   return (
     <div className="flex flex-col items-center text-center py-20 space-y-6">
-      <p className="font-serif text-arcana-accent/40 text-5xl select-none" aria-hidden="true">
+      <p className="font-display text-accent/40 text-5xl select-none" aria-hidden="true">
         ✦
       </p>
-      <h1 className="font-serif text-4xl sm:text-5xl text-arcana-parchment tracking-wide">{title}</h1>
-      <p role="alert" className="font-sans text-arcana-muted text-sm max-w-sm leading-relaxed">
+      <h1 className="font-display text-4xl sm:text-5xl text-text tracking-wide">{title}</h1>
+      <p role="alert" className="font-text text-text-muted text-sm max-w-sm leading-relaxed">
         {message}
       </p>
       <div className="flex flex-col items-center gap-3">

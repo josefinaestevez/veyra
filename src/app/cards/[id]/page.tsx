@@ -59,38 +59,36 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
       />
       <Link
         href="/cards"
-        className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors mb-10 inline-block"
+        className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors mb-10 inline-block"
       >
         {text.back}
       </Link>
 
       <div className="flex flex-col sm:flex-row gap-10 items-start">
         {/* Card image */}
-        <div className="relative h-72 w-48 rounded-xl overflow-hidden shrink-0 border border-arcana-accent/10 mx-auto sm:mx-0">
+        <div className="relative h-72 w-48 rounded-xl overflow-hidden shrink-0 border border-accent/10 mx-auto sm:mx-0">
           <Image src={card.imageUrl} alt={cardName(card, language)} fill sizes="192px" className="object-contain" />
         </div>
 
         {/* Card info */}
         <div className="flex flex-col gap-5 flex-1">
           <div className="space-y-1">
-            <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">
+            <p className="font-text text-accent text-xs uppercase tracking-widest">
               {card.number} — {text[sectionLabel]}
             </p>
-            <h1 className="font-serif text-4xl text-arcana-parchment">{cardName(card, language)}</h1>
+            <h1 className="font-display text-4xl text-text">{cardName(card, language)}</h1>
           </div>
 
-          <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">
-            {cardDescription(card)[language]}
-          </p>
+          <p className="font-text text-text/80 text-sm leading-relaxed">{cardDescription(card)[language]}</p>
 
           {/* Keywords */}
           <div className="space-y-2">
-            <p className="font-sans text-arcana-accent text-xs uppercase tracking-widest">{text.keywords}</p>
+            <p className="font-text text-accent text-xs uppercase tracking-widest">{text.keywords}</p>
             <div className="flex flex-wrap gap-2">
               {cardKeywords(card, language).map((keyword) => (
                 <span
                   key={keyword}
-                  className="font-sans text-xs text-arcana-mist border border-arcana-mist/20 rounded px-2 py-1"
+                  className="font-text text-xs text-text-secondary border border-text-secondary/20 rounded px-2 py-1"
                 >
                   {keyword}
                 </span>
@@ -101,11 +99,11 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
       </div>
 
       {/* Prev / Next navigation */}
-      <div className="flex justify-between mt-14 pt-6 border-t border-arcana-accent/10">
+      <div className="flex justify-between mt-14 pt-6 border-t border-accent/10">
         {prev ? (
           <Link
             href={`/cards/${prev.id}`}
-            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
+            className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors"
           >
             ← {cardName(prev, language)}
           </Link>
@@ -115,7 +113,7 @@ export default async function CardDetailPage({ params }: { params: Promise<{ id:
         {next ? (
           <Link
             href={`/cards/${next.id}`}
-            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors"
+            className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors"
           >
             {cardName(next, language)} →
           </Link>

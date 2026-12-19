@@ -46,30 +46,28 @@ export function StepsOpening({ reading, drawnCards, readingType, intention, onBe
   return (
     <section className={STEP_CLASS}>
       <div className="flex flex-col items-center gap-7 text-center">
-        <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
+        <p className="font-text text-xs uppercase tracking-widest text-accent">
           {readingLabel(t, readingType, drawnCards.length)}
         </p>
-        <h1 ref={headingRef} tabIndex={-1} className="font-serif text-4xl text-arcana-parchment outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="font-display text-4xl text-text outline-none">
           {reading ? reading.title : t.reading.title}
         </h1>
         {intention && (
           <div className="space-y-1 max-w-sm">
-            <p className="font-sans text-xs uppercase tracking-widest text-arcana-muted">
-              {t.readingSteps.yourQuestion}
-            </p>
-            <p className="font-serif text-xl italic text-arcana-parchment">{intention}</p>
+            <p className="font-text text-xs uppercase tracking-widest text-text-muted">{t.readingSteps.yourQuestion}</p>
+            <p className="font-display text-xl italic text-text">{intention}</p>
           </div>
         )}
         <div aria-hidden="true" className="flex flex-wrap justify-center gap-2 max-w-xs">
           {drawnCards.map(({ card }) => (
             <div
               key={card.id}
-              className="h-20 w-12 rounded-md border border-arcana-accent/35"
+              className="h-20 w-12 rounded-md border border-accent/35"
               style={{ background: "radial-gradient(ellipse at 30% 30%, #2B3350 0%, #0E1116 70%)" }}
             />
           ))}
         </div>
-        <p className="font-sans text-sm text-arcana-mist max-w-xs">
+        <p className="font-text text-sm text-text-secondary max-w-xs">
           {reading ? t.readingSteps.intro : t.readingSteps.preparing}
         </p>
         <Button variant="primary" onClick={onBegin} isLoading={!reading} disabled={!reading}>
@@ -89,10 +87,10 @@ function SpreadProgress({ total, current, turned }: { total: number; current: nu
           key={i}
           className={`h-7 w-[18px] rounded-sm border ${
             i === current
-              ? "border-2 border-arcana-accent bg-arcana-accent/25"
+              ? "border-2 border-accent bg-accent/25"
               : i < turned
-                ? "border-arcana-mist/60 bg-arcana-parchment/60"
-                : "border-arcana-accent/35 bg-arcana-accent/5"
+                ? "border-text-secondary/60 bg-text/60"
+                : "border-accent/35 bg-accent/5"
           }`}
         />
       ))}
@@ -126,7 +124,7 @@ export function CardStep({ reading, drawnCards, index, turned, onTurn, onBack, o
     <section className={STEP_CLASS}>
       <div className="flex flex-col items-center gap-2">
         <SpreadProgress total={drawnCards.length} current={index} turned={turned} />
-        <h1 ref={headingRef} tabIndex={-1} className="font-sans text-xs text-arcana-mist outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="font-text text-xs text-text-secondary outline-none">
           {stepProgress(t, index + 1, drawnCards.length)}
         </h1>
       </div>
@@ -139,18 +137,18 @@ export function CardStep({ reading, drawnCards, index, turned, onTurn, onBack, o
           revealed={revealed}
           onFlipped={onTurn}
         />
-        {!revealed && <p className="font-sans text-sm text-arcana-mist">{t.readingSteps.tapHint}</p>}
+        {!revealed && <p className="font-text text-sm text-text-secondary">{t.readingSteps.tapHint}</p>}
       </div>
 
       {revealed && interpretation && (
         <div className="space-y-4 motion-safe:animate-card-enter">
           {paragraphs(interpretation.short).map((para, i) => (
-            <p key={i} className="font-serif text-xl italic text-center text-arcana-parchment leading-snug">
+            <p key={i} className="font-display text-xl italic text-center text-text leading-snug">
               {para}
             </p>
           ))}
           {paragraphs(interpretation.long).map((para, i) => (
-            <p key={i} className="font-sans text-base text-arcana-parchment/85 leading-relaxed">
+            <p key={i} className="font-text text-base text-text/85 leading-relaxed">
               {para}
             </p>
           ))}
@@ -190,22 +188,18 @@ export function StepsEnding({ reading, drawnCards, save, onBack, onNewReading, h
       <div className={STEP_CLASS}>
         <ul className="flex flex-wrap justify-center gap-2">
           {drawnCards.map(({ card }) => (
-            <li key={card.id} className="relative h-24 w-14 rounded-md overflow-hidden bg-arcana-parchment">
+            <li key={card.id} className="relative h-24 w-14 rounded-md overflow-hidden bg-text">
               <Image src={card.imageUrl} alt={cardName(card, language)} fill sizes="56px" className="object-contain" />
             </li>
           ))}
         </ul>
         <div className="space-y-4">
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="font-serif text-3xl text-center text-arcana-accent outline-none"
-          >
+          <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl text-center text-accent outline-none">
             {t.readingDisplay.togetherTitle}
           </h1>
-          <p className="font-serif text-xl text-center text-arcana-parchment leading-snug">{reading.summary}</p>
+          <p className="font-display text-xl text-center text-text leading-snug">{reading.summary}</p>
           {paragraphs(reading.together).map((para, i) => (
-            <p key={i} className="font-sans text-base text-arcana-parchment/85 leading-relaxed">
+            <p key={i} className="font-text text-base text-text/85 leading-relaxed">
               {para}
             </p>
           ))}

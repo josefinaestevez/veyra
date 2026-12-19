@@ -39,12 +39,12 @@ export function ReadingClosing({
         <ReflectionQuestions questions={reading.reflection_questions} />
 
         <div className="space-y-3">
-          <h2 className="font-serif text-arcana-accent text-lg">{t.readingDisplay.actionsTitle}</h2>
+          <h2 className="font-display text-accent text-lg">{t.readingDisplay.actionsTitle}</h2>
           <ol className="space-y-3">
             {reading.actions.map((action, i) => (
               <li key={i} className="flex gap-3 items-start">
-                <span className="font-sans text-arcana-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
-                <p className="font-sans text-arcana-parchment/80 text-sm leading-relaxed">{action}</p>
+                <span className="font-text text-accent text-sm mt-0.5 shrink-0">{i + 1}.</span>
+                <p className="font-text text-text/80 text-sm leading-relaxed">{action}</p>
               </li>
             ))}
           </ol>
@@ -52,13 +52,13 @@ export function ReadingClosing({
       </section>
 
       {/* Closing */}
-      <footer className="text-center border-t border-arcana-accent/20 pt-8 space-y-6">
-        <p className="font-serif text-arcana-mist text-base italic">&ldquo;{reading.closing}&rdquo;</p>
-        <p className="font-sans text-arcana-muted text-xs">{t.readingDisplay.aiNote}</p>
+      <footer className="text-center border-t border-accent/20 pt-8 space-y-6">
+        <p className="font-display text-text-secondary text-base italic">&ldquo;{reading.closing}&rdquo;</p>
+        <p className="font-text text-text-muted text-xs">{t.readingDisplay.aiNote}</p>
 
         <div className="flex flex-col items-center gap-4">
           {(saveState === "error" || saveState === "limited" || saveState === "full") && (
-            <p role="alert" className="font-sans text-arcana-mist text-sm">
+            <p role="alert" className="font-text text-text-secondary text-sm">
               {saveState === "limited"
                 ? t.readingDisplay.saveLimited
                 : saveState === "full"
@@ -81,7 +81,7 @@ export function ReadingClosing({
               </Button>
             )}
             {saveState === "saved" && (
-              <p ref={savedRef} tabIndex={-1} className="font-sans text-arcana-accent text-sm outline-none px-2">
+              <p ref={savedRef} tabIndex={-1} className="font-text text-accent text-sm outline-none px-2">
                 {t.readingDisplay.savedToJournal}
               </p>
             )}

@@ -52,12 +52,12 @@ export function DeleteAccount({ email, usesApple }: { email: string | null; uses
   }
 
   return (
-    <section aria-labelledby="account-heading" className="border-t border-arcana-mist/10 pt-8 space-y-3">
-      <h2 id="account-heading" className="font-serif text-arcana-parchment text-xl">
+    <section aria-labelledby="account-heading" className="border-t border-text-secondary/10 pt-8 space-y-3">
+      <h2 id="account-heading" className="font-display text-text text-xl">
         {text.heading}
       </h2>
       {email && (
-        <div className="space-y-1 font-sans text-arcana-mist text-sm break-words">
+        <div className="space-y-1 font-text text-text-secondary text-sm break-words">
           {/* Apple's guidelines: say how the reader signed in, and let them see a relay address. */}
           <p>
             {/* Inter's contextual alternates draw the "x" in "3x9" as "×": keep an address as typed. */}
@@ -73,14 +73,14 @@ export function DeleteAccount({ email, usesApple }: { email: string | null; uses
             )}
             {usesApple && ` ${text.usingApple}`}
           </p>
-          {isAppleRelayEmail(email) && <p className="text-arcana-muted">{text.relayEmail}</p>}
+          {isAppleRelayEmail(email) && <p className="text-text-muted">{text.relayEmail}</p>}
         </div>
       )}
-      <p className="font-sans text-arcana-muted text-sm">{text.intro}</p>
+      <p className="font-text text-text-muted text-sm">{text.intro}</p>
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="font-sans text-arcana-muted text-xs hover:text-arcana-danger transition-colors"
+        className="font-text text-text-muted text-xs hover:text-danger transition-colors"
       >
         {text.deleteAccount}
       </button>

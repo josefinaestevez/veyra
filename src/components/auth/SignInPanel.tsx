@@ -43,14 +43,14 @@ export function SignInPanel({ returnTo, signInFailed }: { returnTo: string; sign
   return (
     <div className="space-y-8 text-center">
       <header className="space-y-2">
-        <span aria-hidden className="block text-sm text-arcana-accent/60">
+        <span aria-hidden className="block text-sm text-accent/60">
           ✦
         </span>
-        <h1 className="font-serif text-arcana-parchment text-3xl">{labels.title}</h1>
-        <p className="font-sans text-arcana-muted text-sm">{labels.subtitle}</p>
+        <h1 className="font-display text-text text-3xl">{labels.title}</h1>
+        <p className="font-text text-text-muted text-sm">{labels.subtitle}</p>
       </header>
       {signInFailed && !user && (
-        <p role="alert" className="font-sans text-arcana-danger text-sm">
+        <p role="alert" className="font-text text-danger text-sm">
           {t.home.authError}
         </p>
       )}

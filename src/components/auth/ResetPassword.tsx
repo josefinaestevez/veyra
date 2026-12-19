@@ -73,13 +73,13 @@ export function ResetPasswordForm() {
   if (changed) {
     return (
       <main className={`${MAIN} text-center`}>
-        <h1 ref={doneHeadingRef} tabIndex={-1} className="font-serif text-arcana-parchment text-4xl outline-none">
+        <h1 ref={doneHeadingRef} tabIndex={-1} className="font-display text-text text-4xl outline-none">
           {t.resetPassword.successTitle}
         </h1>
-        <p className="font-sans text-arcana-mist text-sm">{t.resetPassword.successMessage}</p>
+        <p className="font-text text-text-secondary text-sm">{t.resetPassword.successMessage}</p>
         <Link
           href="/"
-          className="inline-block font-sans text-xs uppercase tracking-widest text-arcana-accent hover:text-arcana-parchment transition-colors"
+          className="inline-block font-text text-xs uppercase tracking-widest text-accent hover:text-text transition-colors"
         >
           {t.resetPassword.home}
         </Link>
@@ -90,8 +90,8 @@ export function ResetPasswordForm() {
   return (
     <main className={MAIN}>
       <header className="space-y-2">
-        <h1 className="font-serif text-arcana-parchment text-4xl">{t.resetPassword.title}</h1>
-        <p className="font-sans text-arcana-muted text-sm">{t.resetPassword.subtitle}</p>
+        <h1 className="font-display text-text text-4xl">{t.resetPassword.title}</h1>
+        <p className="font-text text-text-muted text-sm">{t.resetPassword.subtitle}</p>
       </header>
 
       {/* noValidate: the checks below explain problems in the reader's
@@ -122,7 +122,7 @@ export function ResetPasswordForm() {
         />
 
         {error && (
-          <p role="alert" className="font-sans text-arcana-danger text-sm">
+          <p role="alert" className="font-text text-danger text-sm">
             {error}
           </p>
         )}
@@ -162,11 +162,11 @@ export function ResetLinkExpired({ signedIn }: { signedIn: boolean }) {
 
   return (
     <main className={`${MAIN} text-center`}>
-      <p className="font-serif text-arcana-mist/40 text-2xl" aria-hidden="true">
+      <p className="font-display text-text-secondary/40 text-2xl" aria-hidden="true">
         ✦
       </p>
-      <h1 className="font-serif text-arcana-parchment text-3xl">{t.resetPassword.expiredTitle}</h1>
-      <p className="font-sans text-arcana-muted text-sm">{t.resetPassword.expiredMessage}</p>
+      <h1 className="font-display text-text text-3xl">{t.resetPassword.expiredTitle}</h1>
+      <p className="font-text text-text-muted text-sm">{t.resetPassword.expiredMessage}</p>
       <RequestNewLinkButton />
     </main>
   );

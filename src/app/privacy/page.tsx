@@ -14,19 +14,19 @@ export default function PrivacyPage() {
         <div className="space-y-2">
           <Link
             href="/"
-            className="font-sans text-arcana-muted text-sm hover:text-arcana-mist transition-colors inline-block mb-4"
+            className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors inline-block mb-4"
           >
             {t.privacy.backToApp}
           </Link>
-          <h1 className="font-serif text-3xl text-arcana-parchment">{t.privacy.title}</h1>
-          <p className="font-sans text-arcana-muted text-sm leading-relaxed">{t.privacy.intro}</p>
+          <h1 className="font-display text-3xl text-text">{t.privacy.title}</h1>
+          <p className="font-text text-text-muted text-sm leading-relaxed">{t.privacy.intro}</p>
         </div>
 
         {t.privacy.sections.map((section) => (
           <section key={section.heading} className="space-y-2">
-            <h2 className="font-serif text-xl text-arcana-accent">{section.heading}</h2>
+            <h2 className="font-display text-xl text-accent">{section.heading}</h2>
             {privacyParagraphs(section.paragraphs, APPLE_SIGN_IN).map((paragraph) => (
-              <p key={paragraph} className="font-sans text-arcana-mist text-sm leading-relaxed">
+              <p key={paragraph} className="font-text text-text-secondary text-sm leading-relaxed">
                 {paragraph}
               </p>
             ))}

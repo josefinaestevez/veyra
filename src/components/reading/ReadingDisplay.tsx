@@ -27,9 +27,9 @@ export function ReadingDisplay({ reading, drawnCards, save, onNewReading }: Read
     <article className="w-full max-w-6xl mx-auto px-4 py-10 space-y-14">
       {/* Title + summary */}
       <header className="text-center space-y-4 max-w-2xl mx-auto">
-        <p className="font-sans text-arcana-muted text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
-        <h1 className="font-serif text-4xl text-arcana-parchment">{reading.title}</h1>
-        <p className="font-sans text-arcana-accent text-base leading-relaxed">{reading.summary}</p>
+        <p className="font-text text-text-muted text-xs uppercase tracking-widest">{t.readingDisplay.tagline}</p>
+        <h1 className="font-display text-4xl text-text">{reading.title}</h1>
+        <p className="font-text text-accent text-base leading-relaxed">{reading.summary}</p>
       </header>
 
       {/* Card interpretations: one column on small screens, one per card from md up */}
@@ -47,16 +47,16 @@ export function ReadingDisplay({ reading, drawnCards, save, onNewReading }: Read
             </div>
 
             <div className="text-center space-y-1">
-              <p className="font-sans text-xs uppercase tracking-widest text-arcana-accent">
+              <p className="font-text text-xs uppercase tracking-widest text-accent">
                 {positionLabel(reading.position_labels[i], drawnCard.position, t.positions)}
               </p>
-              <p className="font-serif text-arcana-parchment text-lg font-bold">{cardName(drawnCard.card, language)}</p>
+              <p className="font-display text-text text-lg font-bold">{cardName(drawnCard.card, language)}</p>
             </div>
 
             {interpretations[i] && (
               <div className="space-y-2 text-center">
                 {paragraphs(interpretations[i].short).map((para, j) => (
-                  <p key={j} className="font-sans text-arcana-parchment/70 text-sm leading-relaxed">
+                  <p key={j} className="font-text text-text/70 text-sm leading-relaxed">
                     {para}
                   </p>
                 ))}
