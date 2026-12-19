@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button, TextField, inputVariants } from "@josefinaestevez/ui";
+import { Alert, Button, SegmentedControl, TextAreaField, TextField } from "@josefinaestevez/ui";
 import { LIMIT_ERROR } from "@/lib/api";
 import { FeedbackRequest } from "@/types";
 
@@ -69,37 +69,25 @@ export default function FeedbackPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Type selector */}
-          <div className="flex gap-2 flex-wrap">
-            {types.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setType(value)}
-                className={`font-text text-xs px-4 py-2 rounded-full border transition-all ${
-                  type === value
-                    ? "border-accent/50 text-accent bg-accent/10"
-                    : "border-accent/15 text-text-muted hover:text-text-secondary"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label={t.feedback.typeLabel}
+            appearance="chips"
+            options={types}
+            value={type}
+            onChange={setType}
+          />
 
-          {/* Message */}
-          <label htmlFor="feedback-message" className="sr-only">
-            {t.feedback.messagePlaceholder}
-          </label>
-          <textarea
+          <TextAreaField
             id="feedback-message"
+            label={t.feedback.messagePlaceholder}
+            hideLabel
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t.feedback.messagePlaceholder}
             rows={5}
             maxLength={1000}
             required
-            className={inputVariants({ className: "resize-none rounded-xl p-4 leading-relaxed" })}
+            textareaClassName="resize-none"
           />
 
           {/* Email */}
@@ -117,9 +105,7 @@ export default function FeedbackPage() {
           />
 
           {(status === "error" || status === "limit") && (
-            <p role="alert" className="font-text text-danger text-sm">
-              {status === "limit" ? t.feedback.limitMessage : t.feedback.errorMessage}
-            </p>
+            <Alert appearance="inline">{status === "limit" ? t.feedback.limitMessage : t.feedback.errorMessage}</Alert>
           )}
 
           <Button type="submit" disabled={message.trim().length < 3} isLoading={status === "sending"}>

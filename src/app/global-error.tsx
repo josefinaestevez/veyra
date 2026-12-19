@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorState } from "@josefinaestevez/ui";
 import { useEffect, useSyncExternalStore } from "react";
-import { ErrorContent } from "@/components/ErrorContent";
 import { languageOfPath, localizedHref } from "@/lib/localized-href";
 import { translations } from "@/lib/translations";
 import { fontVariables } from "./fonts";
@@ -37,13 +38,15 @@ export default function GlobalError({ error, reset, unstable_retry }: GlobalErro
       <body className="min-h-full flex flex-col">
         <title>{`${t.title} · Lucero Tarot`}</title>
         <main className="max-w-2xl mx-auto px-6 py-16">
-          <ErrorContent
+          <ErrorState
             title={t.title}
             message={t.message}
             retryLabel={t.retry}
             onRetry={unstable_retry ?? reset}
             homeLabel={t.home}
             homeHref={localizedHref("/", language)}
+            linkComponent={Link}
+            className="px-0 py-4"
           />
         </main>
       </body>

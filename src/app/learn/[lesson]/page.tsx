@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { notFound, redirect } from "next/navigation";
 import { buttonVariants } from "@josefinaestevez/ui";
-import { JsonLd, breadcrumbs } from "@/components/JsonLd";
+import { JsonLd, breadcrumbs } from "@josefinaestevez/ui";
 import { MarkDone } from "@/components/lessons/LessonProgressViews";
 import { LESSONS, PHASES, getLesson, phaseOf } from "@/constants/lessons";
 import { isLockedLesson } from "@/constants/lesson-access";

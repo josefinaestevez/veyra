@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button, inputVariants } from "@josefinaestevez/ui";
+import { Button, TextAreaField } from "@josefinaestevez/ui";
 import type { ReadingType } from "@/lib/spreads";
 import { SpreadGlyph } from "./SpreadGlyph";
 
@@ -69,18 +69,20 @@ export function QuestionStep({ type, value, onChange, onSubmit, onBack }: Questi
       </div>
 
       <div className="space-y-3">
-        <label htmlFor="reading-question" className="block font-text text-text text-sm">
-          {t.intention.questionLabel} <span className="text-text-muted">{t.intention.optional}</span>
-        </label>
-        <textarea
+        <TextAreaField
           ref={textareaRef}
           id="reading-question"
+          label={
+            <>
+              {t.intention.questionLabel} <span className="text-text-muted">{t.intention.optional}</span>
+            </>
+          }
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t.intention.questionPlaceholder}
           maxLength={280}
           rows={3}
-          className={inputVariants({ className: "resize-none rounded-xl p-4 leading-relaxed" })}
+          textareaClassName="resize-none"
         />
         <div role="group" aria-label={t.intention.startersLabel} className="flex flex-wrap gap-2">
           {STARTERS.map((key) => (

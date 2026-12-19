@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert } from "@josefinaestevez/ui";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -49,11 +50,7 @@ export function SignInPanel({ returnTo, signInFailed }: { returnTo: string; sign
         <h1 className="font-display text-text text-3xl">{labels.title}</h1>
         <p className="font-text text-text-muted text-sm">{labels.subtitle}</p>
       </header>
-      {signInFailed && !user && (
-        <p role="alert" className="font-text text-danger text-sm">
-          {t.home.authError}
-        </p>
-      )}
+      {signInFailed && !user && <Alert appearance="inline">{t.home.authError}</Alert>}
       <AuthForm view={view} onViewChange={setView} authReturn={formReturn} />
     </div>
   );

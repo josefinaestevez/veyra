@@ -11,7 +11,7 @@ import { isConfirmed } from "@/lib/supabase/session-state";
 import type { AuthModalView, AuthReturnVia } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
 import { APPLE_SIGN_IN, type OAuthProvider } from "@/lib/sign-in-method";
-import { Button, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, TextField } from "@josefinaestevez/ui";
 
 type Tab = Exclude<AuthModalView, "reset">;
 
@@ -349,9 +349,9 @@ export function AuthForm({ view, onViewChange, authReturn, onLeave }: AuthFormPr
         )}
 
         {error && (
-          <p role="alert" className="font-text text-danger text-xs">
+          <Alert appearance="inline" className="text-xs">
             {error}
-          </p>
+          </Alert>
         )}
         {message && (
           <p role="status" className="font-text text-accent text-xs">

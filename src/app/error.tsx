@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { ErrorState } from "@josefinaestevez/ui";
 import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
-import { ErrorContent } from "@/components/ErrorContent";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { localizedHref } from "@/lib/localized-href";
 
@@ -49,13 +50,15 @@ export default function ErrorPage({ error, reset, unstable_retry }: ErrorPagePro
   return (
     <HeaderLayout>
       <main className="max-w-2xl mx-auto px-6 py-16">
-        <ErrorContent
+        <ErrorState
           title={t.errorPage.title}
           message={t.errorPage.message}
           retryLabel={t.errorPage.retry}
           onRetry={retry}
           homeLabel={t.errorPage.home}
           homeHref={localizedHref("/", language)}
+          linkComponent={Link}
+          className="px-0 py-4"
         />
       </main>
     </HeaderLayout>

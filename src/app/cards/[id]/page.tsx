@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { notFound } from "next/navigation";
-import { JsonLd, breadcrumbs } from "@/components/JsonLd";
+import { JsonLd, breadcrumbs } from "@josefinaestevez/ui";
 import { absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { ALL_CARDS, cardKeywords, cardName } from "@/lib/cards";
 import { cardDescription } from "@/lib/cardDescriptions";

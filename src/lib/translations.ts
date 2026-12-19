@@ -9,6 +9,8 @@ export interface Translations {
   feedback: {
     title: string;
     subtitle: string;
+    /** The accessible name of the feedback type picker. */
+    typeLabel: string;
     typeBug: string;
     typeIdea: string;
     typeGeneral: string;
@@ -277,7 +279,6 @@ export interface Translations {
     removeReading: string;
     removeConfirm: string;
     removeYes: string;
-    removing: string;
     cancel: string;
     retry: string;
     /** The button that adds the next page of readings to the journal list. */
@@ -355,6 +356,7 @@ export const translations: Record<Language, Translations> = {
     feedback: {
       title: "Share your thoughts",
       subtitle: "Found a bug, have an idea, or just want to say something? We'd love to hear it.",
+      typeLabel: "Kind of feedback",
       typeBug: "Bug report",
       typeIdea: "New idea",
       typeGeneral: "General feedback",
@@ -648,7 +650,6 @@ export const translations: Record<Language, Translations> = {
       removeReading: "Delete reading",
       removeConfirm: "Delete this reading? This can’t be undone.",
       removeYes: "Yes, delete",
-      removing: "Deleting…",
       cancel: "Cancel",
       retry: "Try again",
       loadMore: "Load more",
@@ -743,6 +744,7 @@ export const translations: Record<Language, Translations> = {
     feedback: {
       title: "Comparte tu opinión",
       subtitle: "¿Has encontrado un error, tienes una idea o simplemente quieres decirnos algo? Nos encantaría leerte.",
+      typeLabel: "Tipo de comentario",
       typeBug: "Informe de error",
       typeIdea: "Nueva idea",
       typeGeneral: "Comentario general",
@@ -1037,7 +1039,6 @@ export const translations: Record<Language, Translations> = {
       removeReading: "Eliminar lectura",
       removeConfirm: "¿Eliminar esta lectura? No se puede deshacer.",
       removeYes: "Sí, eliminar",
-      removing: "Eliminando…",
       cancel: "Cancelar",
       retry: "Intentar de nuevo",
       loadMore: "Cargar más",
