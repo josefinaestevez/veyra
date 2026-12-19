@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import { Alert } from "@josefinaestevez/ui";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -31,19 +32,8 @@ export function AuthErrorNotice() {
   if (!hasError || user) return null;
 
   return (
-    <div
-      role="alert"
-      className="mb-8 flex items-center gap-4 rounded-md border border-red-500/20 bg-red-500/5 px-4 py-2 text-left"
-    >
-      <p className="font-text text-danger text-sm">{t.home.authError}</p>
-      <button
-        type="button"
-        onClick={clearError}
-        aria-label={t.home.dismiss}
-        className="font-text text-text-muted text-sm hover:text-text-secondary transition-colors"
-      >
-        ✕
-      </button>
-    </div>
+    <Alert onDismiss={clearError} dismissLabel={t.home.dismiss} className="mb-8 text-left">
+      {t.home.authError}
+    </Alert>
   );
 }

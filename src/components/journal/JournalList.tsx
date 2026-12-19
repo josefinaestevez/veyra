@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
-import { Button, cardVariants } from "@josefinaestevez/ui";
+import { Alert, Button, cardVariants } from "@josefinaestevez/ui";
 import { ReadingDate } from "@/components/journal/ReadingDate";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cardName, resolveDrawnCards } from "@/lib/cards";
@@ -112,9 +112,9 @@ export function JournalList({ initialEntries, total }: { initialEntries: Journal
             {showingLabel(t, Math.min(entries.length, shownTotal), shownTotal)}
           </p>
           {failed && (
-            <p role="alert" className="font-text text-danger text-xs">
+            <Alert appearance="inline" className="text-xs">
               {t.journal.loadMoreError}
-            </p>
+            </Alert>
           )}
           {hasMore && (
             <Button variant="ghost" isLoading={loading} onClick={loadMore}>

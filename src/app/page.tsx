@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HomeContent } from "@/components/home/HomeContent";
-import { JsonLd } from "@/components/JsonLd";
+import { JsonLd } from "@josefinaestevez/ui";
 import { absoluteUrl, alternatesFor, openGraphFor } from "@/lib/alternates";
 import { BASE_URL } from "@/lib/site";
 import { getRequestLanguage } from "@/lib/request-language";

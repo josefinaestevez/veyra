@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useRouter } from "next/navigation";
-import { Button, TextField } from "@josefinaestevez/ui";
+import { Alert, Button, TextField } from "@josefinaestevez/ui";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -121,11 +121,7 @@ export function ResetPasswordForm() {
           inputClassName="rounded-xl"
         />
 
-        {error && (
-          <p role="alert" className="font-text text-danger text-sm">
-            {error}
-          </p>
-        )}
+        {error && <Alert appearance="inline">{error}</Alert>}
 
         <Button type="submit" variant="primary" className="w-full" isLoading={loading} disabled={loading}>
           {t.resetPassword.save}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@josefinaestevez/ui";
+import { Alert, Button } from "@josefinaestevez/ui";
 import { LocalizedLink as Link } from "@/components/ui/LocalizedLink";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -182,9 +182,9 @@ export function MarkDone({
         {t.lessons.markDone}
       </Button>
       {saveFailedFor === lessonId && (
-        <p role="alert" className="font-text text-danger text-xs">
+        <Alert appearance="inline" className="text-xs">
           {t.lessons.saveError}
-        </p>
+        </Alert>
       )}
       <p role="status" className="font-text text-accent text-sm empty:hidden">
         {phaseDone && phaseDoneOnLoad === false && (

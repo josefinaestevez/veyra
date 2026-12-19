@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Alert, Button, ConfirmDialog } from "@josefinaestevez/ui";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { deleteOutcome } from "@/lib/journal";
@@ -37,44 +38,25 @@ export function DeleteReadingButton({ id }: { id: string }) {
     setFailed(true);
   }
 
-  if (confirming) {
-    return (
-      <div className="flex flex-col items-center gap-3">
-        <div className="flex items-center gap-4">
-          <span className="font-text text-text-muted text-xs">{t.journal.removeConfirm}</span>
-          <button
-            onClick={handleDelete}
-            disabled={deleting}
-            className="font-text text-danger text-xs transition-colors disabled:opacity-40"
-          >
-            {deleting ? t.journal.removing : t.journal.removeYes}
-          </button>
-          <button
-            onClick={() => {
-              setConfirming(false);
-              setFailed(false);
-            }}
-            disabled={deleting}
-            className="font-text text-text-muted text-xs hover:text-text-secondary transition-colors disabled:opacity-40"
-          >
-            {t.journal.cancel}
-          </button>
-        </div>
-        {failed && (
-          <p role="alert" className="font-text text-danger text-xs">
-            {t.journal.deleteError}
-          </p>
-        )}
-      </div>
-    );
-  }
-
   return (
-    <button
-      onClick={() => setConfirming(true)}
-      className="font-text text-text-muted text-xs hover:text-danger transition-colors"
-    >
-      {t.journal.removeReading}
-    </button>
+    <>
+      <Button variant="link" tone="muted" size="sm" className="hover:text-danger" onClick={() => setConfirming(true)}>
+        {t.journal.removeReading}
+      </Button>
+      <ConfirmDialog
+        open={confirming}
+        title={t.journal.removeConfirm}
+        confirmLabel={t.journal.removeYes}
+        cancelLabel={t.journal.cancel}
+        busy={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => {
+          setConfirming(false);
+          setFailed(false);
+        }}
+      >
+        {failed && <Alert appearance="inline">{t.journal.deleteError}</Alert>}
+      </ConfirmDialog>
+    </>
   );
 }
