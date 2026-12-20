@@ -102,7 +102,7 @@ npm run build
 
 The browser and database tests need some setup first; see [docs/testing.md](docs/testing.md).
 
-GitHub Actions runs on Node 26: lint, format check, type-check, coverage and build on pull requests and on pushes to `main` that change more than docs; the database tests and both Playwright suites (against a production build, with 4 workers) on pull requests; and a weekly check of the links in the Markdown files (`.github/workflows/`). On pull requests, jobs the changed files can't affect are skipped: a docs-only PR skips the build and browser tests, and the database tests only run when the database or its tests may have changed (see [docs/testing.md](docs/testing.md#skipped-jobs)). Tests and builds need no secrets.
+GitHub Actions runs on Node 26: lint, format check, type-check, coverage and build on pull requests and on pushes to `main` that change more than docs; the database tests and both Playwright suites (against a production build, with 4 workers) on pull requests; a weekly check of the links in the Markdown files; and, twice a day, a call to the production database through the Supabase API so the Free plan project isn't paused for inactivity (`.github/workflows/`). The keep-alive (`supabase-keepalive.yml`) reads two repository secrets, the production `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and calls `public.keepalive()`, the only thing anon may use. On pull requests, jobs the changed files can't affect are skipped: a docs-only PR skips the build and browser tests, and the database tests only run when the database or its tests may have changed (see [docs/testing.md](docs/testing.md#skipped-jobs)). Tests and builds need no secrets.
 
 ### Database migrations
 
@@ -126,7 +126,7 @@ src/
   lib/          Supabase and Gemini clients, validation, rate limiting, translations
   proxy.ts      Content-Security-Policy, Supabase session refresh and the private-page guard
 supabase/
-  migrations/   Readings and lesson progress tables, RLS policies, shape checks, limits
+  migrations/   Readings and lesson progress tables, RLS policies, shape checks, limits, keep-alive function
   tests/        pgTAP tests
 e2e/            Playwright tests, guest and signed-in
 scripts/        Card images, icons, CI helpers
