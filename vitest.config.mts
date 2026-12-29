@@ -7,6 +7,9 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    // Node can't resolve `next/server` from an installed ESM package. Inlining it
+    // also lets `vi.mock("@supabase/ssr")` reach it.
+    server: { deps: { inline: ["@josefinaestevez/auth"] } },
     // Blank, so variables exported in the shell cannot point tests at a real rate limit store.
     env: { UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "", KV_REST_API_URL: "", KV_REST_API_TOKEN: "" },
     // Node 25+ has its own localStorage and sessionStorage (undefined without

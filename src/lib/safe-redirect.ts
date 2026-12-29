@@ -1,3 +1,4 @@
+import { safeRedirectPath } from "@josefinaestevez/auth";
 import { languageOfPath, localizedHref, stripLanguagePrefix } from "@/lib/localized-href";
 import { isPrivatePage, isSignInPath, signInHref } from "@/lib/private-pages";
 import type { Language } from "@/lib/translations";
@@ -17,26 +18,8 @@ export function isResetPasswordPath(path: string): boolean {
 }
 
 /**
- * Returns `next` only if it is a same-origin relative path, otherwise "/".
- * Spanish pages (`/es/...`) are ordinary paths here.
- * Parsing against a base catches tricks like "//evil.com", "/\evil.com"
- * or "/\t/evil.com" that a plain startsWith("/") check would let through.
- * The normalized path is checked too: dot segments can collapse "/.//evil.com"
- * into "//evil.com", which is protocol-relative if used as a relative URL.
- */
-export function safeRedirectPath(next: string | null): string {
-  if (!next?.startsWith("/")) return "/";
-
-  const base = "http://localhost";
-  const url = new URL(next, base);
-  if (url.origin !== base || url.pathname.startsWith("//")) return "/";
-
-  return `${url.pathname}${url.search}${url.hash}`;
-}
-
-/**
  * Where the sign-in page sends the reader once signed in (#211): `next` if it
- * is a same-origin path (see safeRedirectPath), otherwise the home page in the
+ * is a same-origin path (see safeRedirectPath in @josefinaestevez/auth), otherwise the home page in the
  * sign-in page's language. Never the sign-in page itself, which would loop.
  */
 export function signInReturnPath(next: string | null, language: Language): string {

@@ -7,7 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { authCallbackUrl, RESET_PASSWORD_PATH } from "@/lib/safe-redirect";
 import { localizedHref } from "@/lib/localized-href";
 import { authErrorKey } from "@/lib/auth-errors";
-import { isConfirmed } from "@/lib/supabase/session-state";
+import { isConfirmed } from "@josefinaestevez/auth";
 import type { AuthModalView, AuthReturnVia } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
 import { APPLE_SIGN_IN, type OAuthProvider } from "@/lib/sign-in-method";

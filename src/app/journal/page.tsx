@@ -11,7 +11,7 @@ import { usesSignInWithApple } from "@/lib/sign-in-method";
 import { getRequestLanguage } from "@/lib/request-language";
 import { localizedHref } from "@/lib/localized-href";
 import { signInHref, withQuery } from "@/lib/private-pages";
-import { sessionState } from "@/lib/supabase/session-state";
+import { sessionState } from "@josefinaestevez/auth";
 import { savedReadingsLabel, translations } from "@/lib/translations";
 import { JOURNAL_LIST_COLUMNS, journalListResult, journalPageRange, parseJournalEntries } from "@/lib/journal";
 

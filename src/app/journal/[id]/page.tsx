@@ -9,7 +9,7 @@ import { cardName, resolveDrawnCards } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";
 import { localizedHref } from "@/lib/localized-href";
 import { signInHref, withQuery } from "@/lib/private-pages";
-import { sessionState } from "@/lib/supabase/session-state";
+import { sessionState } from "@josefinaestevez/auth";
 import { translations } from "@/lib/translations";
 import { isReadingId, journalEntryResult, parseSavedReading } from "@/lib/journal";
 import { DeleteReadingButton } from "@/components/journal/DeleteReadingButton";

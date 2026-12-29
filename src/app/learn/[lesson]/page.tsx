@@ -11,7 +11,7 @@ import { localizedHref } from "@/lib/localized-href";
 import { signInHref } from "@/lib/private-pages";
 import { createClient } from "@/lib/supabase/server";
 import { READING_TYPE_PARAM } from "@/lib/spreads";
-import { sessionState } from "@/lib/supabase/session-state";
+import { sessionState } from "@josefinaestevez/auth";
 import { SHARE_IMAGE, absoluteUrl, alternatesFor, openGraphFor, twitterFor } from "@/lib/alternates";
 import { cardName, getCard } from "@/lib/cards";
 import { getRequestLanguage } from "@/lib/request-language";

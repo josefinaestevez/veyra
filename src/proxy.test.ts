@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { config, proxy } from "./proxy";
@@ -151,6 +151,73 @@ describe("proxy private pages", () => {
     const response = await signedOut(path);
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
+  });
+});
+
+describe("proxy session refresh", () => {
+  // Supabase logs a failed refresh, which Next.js's console wrapper can't take outside a server.
+  beforeAll(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
+  afterAll(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  const USER = { id: "u", email: "reader@example.com", email_confirmed_at: "2026-01-01T00:00:00Z" };
+  const base64url = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const accessToken = (exp: number) => `${base64url({ alg: "HS256", typ: "JWT" })}.${base64url({ sub: "u", exp })}.sig`;
+  const session = (exp: number, refreshToken: string) => ({
+    access_token: accessToken(exp),
+    refresh_token: refreshToken,
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: exp,
+    user: USER,
+  });
+
+  /** A request from a reader whose access token has expired, with Supabase Auth answered by `auth`. */
+  const visit = (path: string, auth: typeof fetch) => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://proj.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
+    vi.stubGlobal("fetch", auth);
+    const expired = session(Math.floor(Date.now() / 1000) - 60, "old-refresh");
+    const cookie = `sb-proj-auth-token=base64-${base64url(expired)}`;
+    return proxy(new NextRequest(`https://veyra.test${path}`, { headers: { cookie } }));
+  };
+  const renews: typeof fetch = async (input) =>
+    String(input).includes("/token")
+      ? Response.json(session(Math.floor(Date.now() / 1000) + 3600, "new-refresh"))
+      : Response.json(USER);
+
+  it.each(["/journal", "/es/journal"])("renews an expired session on %s for the page and the browser", async (path) => {
+    const response = await visit(path, renews);
+    expect(response.status).toBe(200);
+    const renewed = response.cookies.get("sb-proj-auth-token");
+    expect(renewed?.secure).toBe(true);
+    // The page rendered by this request reads the new session, not the expired one.
+    expect(response.headers.get("x-middleware-request-cookie")).toContain(renewed!.value);
+    expect(response.headers.get("content-security-policy")).toMatch(/'nonce-[^']+'/);
+  });
+
+  it("sends a revoked session to sign in and clears its cookie", async () => {
+    const response = await visit("/journal", async () =>
+      Response.json({ code: "refresh_token_not_found", message: "Refresh token not found" }, { status: 400 })
+    );
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("https://veyra.test/sign-in?next=%2Fjournal");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.cookies.get("sb-proj-auth-token")?.value).toBe("");
+  });
+
+  it("lets the page decide when Supabase doesn't answer in time", async () => {
+    vi.useFakeTimers();
+    const pending = visit("/journal", () => new Promise<Response>(() => {}));
+    await vi.advanceTimersByTimeAsync(2_500);
+    const response = await pending;
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.cookies.getAll()).toEqual([]);
   });
 });
 

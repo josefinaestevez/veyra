@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+import { authCookieOptions } from "@josefinaestevez/auth";
+import { applySession, refreshSession, type RefreshedSession } from "@josefinaestevez/auth/supabase/proxy";
 import { contentSecurityPolicy, createNonce } from "@/lib/csp";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { sessionState } from "@/lib/supabase/session-state";
-import { requestProtocol, sessionCookieOptions } from "@/lib/supabase/cookie-options";
+import { requestProtocol } from "@/lib/request-protocol";
 import { LANGUAGE_COOKIE, parseLanguage, resolveLanguage } from "@/lib/language";
 import { LANGUAGE_HEADER } from "@/lib/request-language";
 import { hasLanguagePrefix, localizedHref, stripLanguagePrefix } from "@/lib/localized-href";
@@ -54,17 +54,18 @@ export async function proxy(request: NextRequest) {
     return redirect;
   }
 
+  const supabaseConfig = getSupabaseConfig();
   const protocol = requestProtocol(request.headers, request.nextUrl.protocol);
   const csp = pathname.startsWith("/api/")
     ? null
     : contentSecurityPolicy({
         nonce: createNonce(),
         dev: process.env.NODE_ENV === "development",
-        supabaseUrl: getSupabaseConfig()?.url ?? null,
+        supabaseUrl: supabaseConfig?.url ?? null,
         https: protocol === "https:",
       });
 
-  // Rebuilt after the session refresh changes the request's cookies.
+  // Called after the session refresh, which changes the request's cookies.
   const next = () => {
     const headers = new Headers(request.headers);
     // The header means Spanish or nothing: drop any other value.
@@ -77,13 +78,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(url, { request: { headers } });
   };
 
-  let response = next();
-  if (readsSession(pathname)) {
-    const session = await refreshSession(request, protocol, next);
-    response = session.response;
-    // Signed out (and Supabase configured): sign in first, then come back.
-    if (session.signedOut && isPrivatePage(pathname)) return signInRedirect(request, pathname, spanish, response);
+  // The refresh waits at most 2.5 seconds for Supabase. Without the settings, or when
+  // Supabase can't answer, the state is "unknown" and the route decides: the
+  // auth callback redirects to its failure page, and the pages that need
+  // Supabase say what is wrong (#152).
+  const session =
+    readsSession(pathname) && supabaseConfig
+      ? await refreshSession(request, { config: supabaseConfig, cookieOptions: authCookieOptions({ protocol }) })
+      : null;
+  // Signed out: sign in first, then come back.
+  if (session?.state === "signedOut" && isPrivatePage(pathname)) {
+    return signInRedirect(request, pathname, spanish, session);
   }
+  const response = session ? applySession(next(), session) : next();
   if (csp) response.headers.set("Content-Security-Policy", csp);
   // An unprefixed page can redirect on the cookie and Accept-Language, and the
   // header picks the language, so a shared cache must key on all of them.
@@ -135,54 +142,14 @@ function readsSession(pathname: string): boolean {
  * signInReturnPath), since anyone can write a link to it. Any cookies the
  * session refresh set or cleared go along.
  */
-function signInRedirect(request: NextRequest, pathname: string, spanish: boolean, refreshed: NextResponse) {
+function signInRedirect(request: NextRequest, pathname: string, spanish: boolean, session: RefreshedSession) {
   const language = spanish ? "es" : "en";
   const returnTo = localizedHref(`${pathname}${request.nextUrl.search}`, language);
-  const redirect = NextResponse.redirect(new URL(signInHref(returnTo, language), request.nextUrl), 307);
-  refreshed.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  const url = new URL(signInHref(returnTo, language), request.nextUrl);
+  const redirect = applySession(NextResponse.redirect(url, 307), session);
   // It depends on the session cookie: never cache it.
   redirect.headers.set("Cache-Control", "private, no-store");
   return redirect;
-}
-
-/**
- * Refreshes the session and says whether there is none. `signedOut` is false
- * when Supabase isn't configured or can't answer (see sessionState): nothing
- * can be known, so the route decides.
- */
-async function refreshSession(
-  request: NextRequest,
-  protocol: string,
-  next: () => NextResponse
-): Promise<{ response: NextResponse; signedOut: boolean }> {
-  // Without the Supabase settings there is no session to refresh. Let the route
-  // run: the auth callback redirects to its failure page, and the pages that
-  // need Supabase fail there with an error naming the variables (#152).
-  const supabaseConfig = getSupabaseConfig();
-  if (!supabaseConfig) return { response: next(), signedOut: false };
-  let response = next();
-
-  const supabase = createServerClient(supabaseConfig.url, supabaseConfig.key, {
-    cookieOptions: sessionCookieOptions(protocol),
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = next();
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
-    },
-  });
-
-  // Refresh session — do not add any logic between createServerClient and getUser
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  return { response, signedOut: sessionState({ user, error }) === "signedOut" };
 }
 
 export const config = {

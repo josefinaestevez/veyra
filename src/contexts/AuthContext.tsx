@@ -19,7 +19,7 @@ import {
   type AuthModalView,
 } from "@/lib/auth-modal";
 import { forgetPendingReadings } from "@/lib/pending-reading";
-import { confirmedUser, sessionState } from "@/lib/supabase/session-state";
+import { confirmedUser, sessionState } from "@josefinaestevez/auth";
 
 interface AuthContextValue {
   user: User | null;
