@@ -216,17 +216,17 @@ test.describe("routes that are not language pages", () => {
       headers: { "accept-language": "es" },
       maxRedirects: 0,
     });
-    expect([302, 307]).toContain(response.status());
+    expect(response.status()).toBe(303);
     // No code: the failure page, in the language of next. For the journal
-    // that is its sign-in page (#211).
-    expect(new URL(response.headers()["location"]).pathname).toBe("/es/sign-in");
+    // that is its sign-in page (#211). The Location is relative.
+    expect(new URL(response.headers()["location"], response.url()).pathname).toBe("/es/sign-in");
   });
 
   test("a sign-in return to an /es page works", async ({ request }) => {
     const response = await request.get("/auth/callback?next=/es/reading?resume=abc", {
       maxRedirects: 0,
     });
-    const location = new URL(response.headers()["location"]);
+    const location = new URL(response.headers()["location"], response.url());
     expect(location.pathname).toBe("/es/reading");
     expect(location.searchParams.get("auth_error")).toBe("1");
   });

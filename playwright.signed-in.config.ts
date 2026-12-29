@@ -8,9 +8,9 @@ import { localSupabase } from "./e2e/signed-in/local-supabase";
  * Gemini is still faked in the browser (see e2e/fixtures.ts). Emails (the
  * password reset link) are read from the stack's mail catcher, Mailpit.
  *
- * The browser uses `localhost`, not 127.0.0.1: `next start` gives route
- * handlers a `localhost` request URL whatever host was used, so the auth
- * callback redirects there, and its session cookies must be for that host.
+ * The browser uses `localhost`, not 127.0.0.1: `next start` gives the proxy a
+ * `localhost` request URL whatever host was used, so its redirects to the
+ * sign-in page go there, and the session cookies must be for that host.
  * The server still only listens on 127.0.0.1.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);

@@ -200,15 +200,13 @@ test("a cancelled sign-in comes back to the kept reading with a message, and doe
   await page.goto("/");
   await keep(page, "sessionStorage", entry("oauth", "code-cancel"));
 
-  // What Supabase sends back when the reader cancels at Google. The callback
-  // builds its redirect from the request's host, which `next start` reports as
-  // localhost rather than 127.0.0.1, so follow its path on this origin, where
-  // the entry was stored.
+  // What Supabase sends back when the reader cancels at Google. The redirect is
+  // relative, so it stays on this origin, where the entry was stored.
   const next = encodeURIComponent("/reading?resume=code-cancel");
   const response = await page.request.get(`/auth/callback?next=${next}&error=access_denied&error_description=denied`, {
     maxRedirects: 0,
   });
-  const location = new URL(response.headers().location);
+  const location = new URL(response.headers().location, response.url());
   expect(`${location.pathname}${location.search}`).toBe("/reading?resume=code-cancel&auth_error=1");
   await page.goto(`${location.pathname}${location.search}`);
 
