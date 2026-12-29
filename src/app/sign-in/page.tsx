@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { confirmedUser } from "@josefinaestevez/auth";
 import { HeaderLayout } from "@/components/ui/HeaderLayout";
 import { SignInPanel } from "@/components/auth/SignInPanel";
 import { getRequestLanguage } from "@/lib/request-language";

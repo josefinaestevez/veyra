@@ -1,4 +1,4 @@
-import { requestProtocol } from "@/lib/supabase/cookie-options";
+import { requestProtocol } from "@/lib/request-protocol";
 
 /**
  * Whether a request comes from the app's own pages, for routes that change

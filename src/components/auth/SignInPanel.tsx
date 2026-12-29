@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { createClient } from "@/lib/supabase/client";
-import { confirmedUser } from "@/lib/supabase/session-state";
+import { confirmedUser } from "@josefinaestevez/auth";
 import type { AuthModalView } from "@/lib/auth-modal";
 import { authModalLabels } from "@/lib/translations";
 import { AuthForm, type AuthFormReturn } from "./AuthForm";

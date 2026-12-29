@@ -1,35 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  authCallbackUrl,
-  authFailurePath,
-  isResetPasswordPath,
-  safeRedirectPath,
-  signInReturnPath,
-} from "./safe-redirect";
-
-describe("safeRedirectPath", () => {
-  it.each(["/", "/journal", "/journal/abc?tab=1#top", "/es", "/es/journal", "/es/reading?resume=abc#top"])(
-    "keeps same-origin path %s",
-    (path) => {
-      expect(safeRedirectPath(path)).toBe(path);
-    }
-  );
-
-  it.each([
-    null,
-    "",
-    "journal",
-    "https://evil.com",
-    "//evil.com",
-    "/\\evil.com",
-    "/\t/evil.com",
-    "/.//evil.com",
-    "/..//evil.com",
-    "/%2e%2e//evil.com",
-  ])("falls back to / for %j", (next) => {
-    expect(safeRedirectPath(next)).toBe("/");
-  });
-});
+import { authCallbackUrl, authFailurePath, isResetPasswordPath, signInReturnPath } from "./safe-redirect";
 
 describe("authCallbackUrl", () => {
   const origin = "https://veyra.example";

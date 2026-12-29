@@ -1,13 +1,7 @@
-import { createBrowserClient } from "@supabase/ssr";
+import { createBrowserClient } from "@josefinaestevez/auth/supabase/client";
 import { requireSupabaseConfig } from "./config";
-import { sessionCookieOptions } from "./cookie-options";
 
+/** The Supabase client for Client Components, with this app's settings (see config.ts). */
 export function createClient() {
-  const { url, key } = requireSupabaseConfig();
-  return createBrowserClient(
-    url,
-    key,
-    // Without `window` (a render on the server) there is no protocol to follow: stay Secure.
-    { cookieOptions: sessionCookieOptions(typeof window === "undefined" ? "https:" : window.location.protocol) }
-  );
+  return createBrowserClient(requireSupabaseConfig());
 }

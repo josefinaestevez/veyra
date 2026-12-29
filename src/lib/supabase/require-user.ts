@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { sessionState } from "@/lib/supabase/session-state";
+import { sessionState } from "@josefinaestevez/auth";
 
 /** Error the API routes send with a 503 when Supabase Auth can't say who is signed in. */
 export const AUTH_UNAVAILABLE_ERROR = "Auth unavailable";
